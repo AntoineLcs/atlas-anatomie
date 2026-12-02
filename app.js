@@ -281,6 +281,7 @@ function onOrganClick(m) {
 
 function select(id, focus = true) {
   if (selected && selected.userData.focusPart != null) { selected.userData.focusPart = null; if (selected.userData.compo) paintParts(selected); }
+  if (selected && selected.userData.parts) selected.userData.sepTarget = 0;
   selected = id ? organs[id] : null;
   document.querySelectorAll('.item').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
   renderCard(id);
@@ -291,7 +292,7 @@ function select(id, focus = true) {
 // centre de l'organe, ou de la sous-partie choisie dans sa composition
 function worldPos(m) {
   const u = m.userData;
-  if (u.focusPart != null && u.partBoxes) return u.partBoxes[u.focusPart].getCenter(new THREE.Vector3()).multiplyScalar(m.scale.x).add(m.position);
+  if (u.focusPart != null && u.partBoxes) return u.partBoxes[u.focusPart].getCenter(new THREE.Vector3()).addScaledVector(u.partOffs[u.focusPart], u.sep * SEP).multiplyScalar(m.scale.x).add(m.position);
   return m.position.clone();
 }
 
@@ -773,6 +774,7 @@ function fitView(k) {
     t = 20 + (top.bottom - 12) * explodeT;   // vue éclatée : on garde la place des étiquettes sous l'en-tête
   }
   const fw = Math.max(80, r - l), fh = Math.max(80, b - t);
+  Object.assign(frame, { l, r, t, b });
   const unitsPerPx = 2.24 / H;
   const cf = SYS ? SYS.cadre : { h: 2.1, w: 0.9, he: 0.75, we: 1.4 };
   let mh = cf.h + cf.he * explodeT, mw = cf.w + cf.we * explodeT;
@@ -782,7 +784,9 @@ function fitView(k) {
   // Organe choisi : on s'approche des petites pièces (cœur, valves…).
   if (selected && !puzzle.on) {
     const u = selected.userData, sz = u.focusPart != null && u.partBoxes ? u.partBoxes[u.focusPart].getSize(new THREE.Vector3()).length() * 0.8 : u.size;
-    zoom *= Math.min(u.focusPart != null ? 4 : (SYS.zoomMax ?? 2.2), Math.max(1, 0.8 / (sz * selected.scale.x)));
+    zoom *= Math.min(u.focusPart != null || u.parts ? 4 : (SYS.zoomMax ?? 2.2), Math.max(1, (u.parts && u.focusPart == null ? 1.15 : 0.8) / (sz * selected.scale.x)));   // organe composé : plus gros, pour lire ses parties
+    // mais on laisse la place des étiquettes fléchées de chaque côté
+    if (u.parts && showArrows && u.focusPart == null && !narrow) zoom = Math.max(Math.min(1.6, fw / (mw / unitsPerPx)), Math.min(zoom, Math.max(140, fw - 480) / ((u.half.x * 2 * selected.scale.x) / unitsPerPx)));
   }
   const cx = (l + r) / 2, cy = (t + b) / 2;
   if (!frame.init) { Object.assign(frame, { cx, cy, zoom, init: true }); }
@@ -851,6 +855,7 @@ function tick() {
   fitView(k);
   controls.update(dt);
   drawColumnLabels();
+  updateSeparation(k); drawCallouts();
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
 }
@@ -995,7 +1000,14 @@ function setupParts(m, g, mat, parts, couleur) {
     for (let i = v0; i < v0 + nv; i++) b.expandByPoint(p.fromBufferAttribute(pos, i));
     return b;
   });
-  Object.assign(m.userData, { parts, partCols: cols, partStrong: strong, partBoxes: boxes, compo: false, hiPart: -1, focusPart: null });
+  // point d'accroche de chaque flèche : le sommet de la partie le plus proche du centre de sa boîte (reste sur l'os même s'il est courbe)
+  const anchors = parts.map(([, v0, nv], i) => {
+    const c = boxes[i].getCenter(new THREE.Vector3()), p = new THREE.Vector3(); let best = c.clone(), bd = Infinity;
+    for (let j = v0; j < v0 + nv; j += 2) { p.fromBufferAttribute(pos, j); const d = p.distanceToSquared(c); if (d < bd) { bd = d; best.copy(p); } }
+    return best;
+  });
+  const offs = boxes.map((b) => b.getCenter(new THREE.Vector3()));   // direction d'écartement des parties (depuis le centre de l'organe)
+  Object.assign(m.userData, { parts, partCols: cols, partStrong: strong, partBoxes: boxes, partAnchors: anchors, partOffs: offs, basePos: pos.array.slice(), sep: 0, sepTarget: 0, compo: false, hiPart: -1, focusPart: null });
 }
 const _grey = new THREE.Color(0xd9dcdc);
 function paintParts(m) {
@@ -1033,11 +1045,17 @@ function setHiPart(m, i) {
 }
 function compoHTML(id) {
   const m = organs[id], P = m?.userData.parts; if (!P) return '';
-  return `<div class="compo"><dt>Composition · ${P.length} parties</dt><p class="chint">Survole l’organe ou une partie pour la repérer ; clique une partie pour zoomer dessus.</p>
+  return `<div class="compo"><dt>Composition · ${P.length} parties</dt>
+    <div class="ctools"><button type="button" class="ctog" data-c="fleches" aria-pressed="${showArrows}">Flèches</button><button type="button" class="ctog" data-c="ecarter" aria-pressed="${m.userData.sepTarget > 0}">Écarter les parties</button></div>
+    <p class="chint">Survole l’organe, une partie ou une étiquette pour la repérer ; clique une partie pour zoomer dessus.</p>
     <ul>${P.map(([nom], i) => `<li><button type="button" class="part" data-i="${i}" aria-pressed="${m.userData.focusPart === i}"><span class="dot" style="background:#${m.userData.partCols[i].getHexString()}"></span>${esc(nom)}</button></li>`).join('')}</ul></div>`;
 }
 function bindCompo(id) {
   const m = organs[id]; if (!m?.userData.parts) return;
+  card.querySelectorAll('.ctog').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.c === 'fleches') { showArrows = !showArrows; b.setAttribute('aria-pressed', String(showArrows)); try { localStorage.setItem('atlas-fleches', showArrows ? '1' : '0'); } catch { /* */ } }
+    else { m.userData.sepTarget = m.userData.sepTarget > 0 ? 0 : 1; b.setAttribute('aria-pressed', String(m.userData.sepTarget > 0)); }
+  }));
   card.querySelectorAll('.part').forEach((b) => {
     const i = +b.dataset.i;
     b.addEventListener('pointerenter', () => setHiPart(m, i));
@@ -1048,6 +1066,86 @@ function bindCompo(id) {
       followSel = true; focusTarget = worldPos(m); paintParts(m);
     });
   });
+}
+
+// ---------- Flèches vers les parties et écartement des parties ----------
+let showArrows = true;
+try { showArrows = localStorage.getItem('atlas-fleches') !== '0'; } catch { /* stockage indisponible */ }
+const SEP = 0.6;   // écartement : chaque partie s'éloigne du centre de l'organe de 60 % de sa distance
+function updateSeparation(k) {
+  for (const m of pickables) {
+    const u = m.userData; if (!u.parts) continue;
+    if (Math.abs(u.sep - u.sepTarget) < 1e-3) { if (u.sep !== u.sepTarget) u.sep = u.sepTarget; else continue; }
+    else u.sep += (u.sepTarget - u.sep) * k;
+    const a = m.geometry.attributes.position, arr = a.array, base = u.basePos;
+    u.parts.forEach(([, v0, nv], i) => {
+      const o = u.partOffs[i], dx = o.x * u.sep * SEP, dy = o.y * u.sep * SEP, dz = o.z * u.sep * SEP;
+      for (let j = v0; j < v0 + nv; j++) { arr[j * 3] = base[j * 3] + dx; arr[j * 3 + 1] = base[j * 3 + 1] + dy; arr[j * 3 + 2] = base[j * 3 + 2] + dz; }
+    });
+    a.needsUpdate = true; m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox();
+  }
+}
+const callouts = $('callouts'), cSvg = callouts.querySelector('svg'), cBox = callouts.querySelector('.clabels');
+let calloutFor = null;
+function buildCallouts(m) {
+  calloutFor = m;
+  cSvg.innerHTML = ''; cBox.innerHTML = '';
+  if (!m) return;
+  const u = m.userData;
+  const sides = new Set(u.parts.map(([n]) => (n.match(/ · côté \w+$/) || [''])[0]));
+  const same = sides.size === 1 ? [...sides][0] : '';   // toutes du même côté : inutile de le répéter sur chaque étiquette
+  u.parts.forEach(([nom], i) => {
+    if (same) nom = nom.slice(0, -same.length);
+    const col = '#' + u.partStrong[i].getHexString();
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('stroke', col); path.setAttribute('marker-end', 'url(#cArrow)');
+    cSvg.append(path);
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'clabel'; el.style.setProperty('--c', col);
+    el.textContent = nom.replace(/ \(zone approximative\)/, ' (approx.)');
+    el.addEventListener('pointerenter', () => setHiPart(m, i));
+    el.addEventListener('pointerleave', () => setHiPart(m, -1));
+    el.addEventListener('click', () => { const b = card.querySelector(`.part[data-i="${i}"]`); if (b) b.click(); });
+    cBox.append(el);
+  });
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+  defs.innerHTML = '<marker id="cArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>';
+  cSvg.prepend(defs);
+}
+const _a = new THREE.Vector3();
+function drawCallouts() {
+  const m = selected && selected.userData.compo && showArrows && !puzzle.on && !quiz.on && selected.visible ? selected : null;
+  if (m !== calloutFor) buildCallouts(m);
+  callouts.hidden = !m;
+  if (!m) return;
+  const u = m.userData, W = host.clientWidth, narrow = W <= 860;
+  const pts = u.partAnchors.map((a, i) => toPx(_a.copy(a).addScaledVector(u.partOffs[i], u.sep * SEP).multiplyScalar(m.scale.x).add(m.position)));
+  const xs = pts.map((p) => p.x), cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const labels = [...cBox.children], paths = [...cSvg.querySelectorAll('path[marker-end]')];
+  const L = [], R = [];
+  pts.forEach((p, i) => ((p.x < cx ? L : R).push(i)));
+  const top = (frame.t ?? 0) + 6, bot = (frame.b ?? host.clientHeight) - 6;
+  const gap = narrow ? 18 : 21;
+  for (const [side, ids] of [['l', L], ['r', R]]) {
+    ids.sort((a, b) => pts[a].y - pts[b].y);
+    // on étale les étiquettes pour qu'elles ne se chevauchent pas, en restant entre les panneaux
+    const ys = ids.map((i) => pts[i].y);
+    for (let j = 1; j < ys.length; j++) ys[j] = Math.max(ys[j], ys[j - 1] + gap);
+    const over = ys.length ? ys[ys.length - 1] - (bot - gap / 2) : 0;
+    if (over > 0) for (let j = ys.length - 1; j >= 0; j--) ys[j] = Math.min(ys[j] - (j === ys.length - 1 ? over : 0), j < ys.length - 1 ? ys[j + 1] - gap : Infinity);
+    if (ys.length && ys[0] < top + gap / 2) { const sh = top + gap / 2 - ys[0]; for (let j = 0; j < ys.length; j++) ys[j] += sh; }
+    const edge = side === 'l' ? Math.min(...ids.map((i) => pts[i].x)) - (narrow ? 26 : 48) : Math.max(...ids.map((i) => pts[i].x)) + (narrow ? 26 : 48);
+    ids.forEach((i, j) => {
+      const el = labels[i], y = ys[j];
+      let x = side === 'l' ? Math.max((frame.l ?? 0) + 4 + el.offsetWidth, edge) : Math.min((frame.r ?? W) - 4 - el.offsetWidth, edge);
+      el.classList.toggle('r', side === 'r');
+      el.style.left = (side === 'l' ? x - el.offsetWidth : x) + 'px'; el.style.top = y + 'px';
+      el.classList.toggle('hi', u.hiPart === i || u.focusPart === i);
+      const p = pts[i], sx = side === 'l' ? x + 2 : x - 2, mx = sx + (side === 'l' ? 10 : -10);
+      paths[i].setAttribute('d', `M${sx} ${y}L${mx} ${y}L${p.x} ${p.y}`);
+      paths[i].classList.toggle('hi', u.hiPart === i || u.focusPart === i);
+    });
+  }
 }
 
 const route = () => showSystem((location.hash || '').slice(1));
