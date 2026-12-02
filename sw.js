@@ -1,6 +1,6 @@
 // Service worker : l'application marche hors connexion une fois chaque section ouverte.
 // Change VERSION à chaque mise à jour du site pour que les téléphones récupèrent la nouvelle version.
-const VERSION = 'atlas-v3';
+const VERSION = 'atlas-v4';
 const SHELL = [
   './', 'index.html', 'app.js', 'pwa.js', 'systemes.js', 'organes.js', 'respiratoire.js', 'squelette.js',
   'coeur.js', 'endocrine.js', 'muscles.js', 'manifest.webmanifest',
@@ -10,13 +10,13 @@ const SHELL = [
 // Modèles 3D : téléchargés en arrière-plan après l'installation, pour que tout marche hors connexion
 const DATA = ['digestif', 'respiratoire', 'squelette', 'coeur', 'endocrine', 'muscles'].map((s) => `data/${s}.json`);
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))   // jamais la copie du cache HTTP (GitHub la garde 10 min).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
     .then(() => self.clients.claim())
     .then(() => caches.open(VERSION))
-    .then((c) => Promise.all(DATA.map((u) => c.match(u).then((hit) => hit || c.add(u).catch(() => {})))))); 
+    .then((c) => Promise.all(DATA.map((u) => c.match(u).then((hit) => hit || c.add(new Request(u, { cache: 'reload' })).catch(() => {})))))); 
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
@@ -33,7 +33,7 @@ self.addEventListener('fetch', (e) => {
   }
   if (url.origin !== location.origin) return;
   // pages et scripts : réseau d'abord (version à jour), cache si hors connexion
-  e.respondWith(fetch(req).then((res) => {
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then((res) => {   // revérifie toujours auprès du serveur
     if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
     return res;
   }).catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match('index.html'))));
