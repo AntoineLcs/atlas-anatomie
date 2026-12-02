@@ -182,7 +182,17 @@ function buildMeshes(data) {
     const m = new THREE.Mesh(g, mat);
     m.name = id;
     // composition utile seulement si les sous-parties ne sont pas juste « côté droit / côté gauche » d'un même muscle
-    if (d.parts && !repere && new Set(d.parts.map(([n]) => n.replace(/ · côté \w+$/, ''))).size > 1) setupParts(m, g, mat, d.parts, info.couleur);
+    if (d.parts && !repere && new Set(d.parts.map(([n]) => n.replace(/ · côté \w+$/, ''))).size > 1) {
+      setupParts(m, g, mat, d.parts, info.couleur);
+      m.userData.zones = !!d.zones;
+      // repères du cours (cardia, pylore…) : même transformation que les sommets, puis recentrés comme la géométrie
+      m.userData.marks = (d.marks || []).map(([nom, q]) => {
+        const p = new THREE.Vector3(...q.map((x, a) => (xf ? (x * xf.s + xf.c[a] - xf.gc[a]) / xf.gs : x))).sub(c);
+        let best = 0, bd = Infinity; const w = new THREE.Vector3();
+        for (let j = 0; j < g.attributes.position.count; j += 3) { w.fromBufferAttribute(g.attributes.position, j); const dd = w.distanceToSquared(p); if (dd < bd) { bd = dd; best = j; } }
+        return { nom, p, part: d.parts.findIndex(([, v0, nv]) => best >= v0 && best < v0 + nv) };   // le repère suit sa partie quand on écarte
+      });
+    }
     const size = g.boundingBox.getSize(new THREE.Vector3());
     m.userData = { ...m.userData, id, repere, hidden: false, size: Math.max(size.x, size.y, size.z), placed: false, snapped: false, pzScale: 1, hintT: 0, slot: new THREE.Vector3(), home: c.clone(), drag: new THREE.Vector3(), dragTarget: new THREE.Vector3(), explode: new THREE.Vector3(), half: size.clone().multiplyScalar(0.5), opacity: 1 };
     if (repere) { m.renderOrder = 2; mat.depthWrite = false; m.visible = !!info.toujours; }
@@ -1045,7 +1055,10 @@ function setHiPart(m, i) {
 }
 function compoHTML(id) {
   const m = organs[id], P = m?.userData.parts; if (!P) return '';
-  return `<div class="compo"><dt>Composition · ${P.length} parties</dt>
+  const u = m.userData;
+  return `<div class="compo"><dt>${u.zones ? 'Zones' : 'Composition'} · ${P.length} parties</dt>
+    ${u.zones ? '<p class="chint">Zones tracées d’après le cours sur le modèle 3D : les limites sont approximatives.</p>' : ''}
+    ${u.marks?.length ? `<p class="chint">Repères fléchés : ${u.marks.map((k) => esc(k.nom)).join(', ')}.</p>` : ''}
     <div class="ctools"><button type="button" class="ctog" data-c="fleches" aria-pressed="${showArrows}">Flèches</button><button type="button" class="ctog" data-c="ecarter" aria-pressed="${m.userData.sepTarget > 0}">Écarter les parties</button></div>
     <p class="chint">Survole l’organe, une partie ou une étiquette pour la repérer ; clique une partie pour zoomer dessus.</p>
     <ul>${P.map(([nom], i) => `<li><button type="button" class="part" data-i="${i}" aria-pressed="${m.userData.focusPart === i}"><span class="dot" style="background:#${m.userData.partCols[i].getHexString()}"></span>${esc(nom)}</button></li>`).join('')}</ul></div>`;
@@ -1108,6 +1121,12 @@ function buildCallouts(m) {
     el.addEventListener('click', () => { const b = card.querySelector(`.part[data-i="${i}"]`); if (b) b.click(); });
     cBox.append(el);
   });
+  u.marks.forEach(({ nom }) => {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('stroke', 'currentColor'); path.setAttribute('marker-end', 'url(#cArrow)'); path.classList.add('mk');
+    cSvg.append(path);
+    const el = document.createElement('span'); el.className = 'clabel mark'; el.textContent = nom; cBox.append(el);
+  });
   const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
   defs.innerHTML = '<marker id="cArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>';
   cSvg.prepend(defs);
@@ -1120,6 +1139,10 @@ function drawCallouts() {
   if (!m) return;
   const u = m.userData, W = host.clientWidth, narrow = W <= 860;
   const pts = u.partAnchors.map((a, i) => toPx(_a.copy(a).addScaledVector(u.partOffs[i], u.sep * SEP).multiplyScalar(m.scale.x).add(m.position)));
+  for (const mk of u.marks) {
+    _a.copy(mk.p); if (mk.part >= 0) _a.addScaledVector(u.partOffs[mk.part], u.sep * SEP);
+    pts.push(toPx(_a.multiplyScalar(m.scale.x).add(m.position)));
+  }
   const xs = pts.map((p) => p.x), cx = (Math.min(...xs) + Math.max(...xs)) / 2;
   const labels = [...cBox.children], paths = [...cSvg.querySelectorAll('path[marker-end]')];
   const L = [], R = [];

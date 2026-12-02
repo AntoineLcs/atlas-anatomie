@@ -330,6 +330,9 @@ input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(-
 .clabel { position: absolute; transform: translateY(-50%); pointer-events: auto; cursor: pointer; padding: 1px 8px 1px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 500; white-space: nowrap; background: var(--panel); border: 1px solid var(--line); border-right: 3px solid var(--c); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); line-height: 1.5; }
 .clabel.r { border-right: 1px solid var(--line); border-left: 3px solid var(--c); }
 .clabel.hi, .clabel:hover { background: var(--c); color: #fff; border-color: var(--c); }
+.clabel.mark { cursor: default; font-style: italic; border: 1px dashed var(--muted) !important; background: var(--panel-solid); }
+.clabel.mark:hover { background: var(--panel-solid); color: inherit; }
+.callouts path.mk { color: var(--ink); stroke-dasharray: 3 3; opacity: .7; }
 .ctools { display: flex; gap: 6px; margin: 2px 0 8px; }
 .ctog { border: 1px solid var(--line); background: var(--panel-solid); border-radius: 8px; padding: 5px 10px; font-size: 12.5px; font-weight: 500; cursor: pointer; }
 .ctog[aria-pressed="true"] { background: var(--accent); color: var(--panel-solid); border-color: var(--accent); }

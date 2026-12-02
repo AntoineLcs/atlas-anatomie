@@ -127,15 +127,69 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'squelette':(['7486','7487','7488','12521','12522','12523','12524','12525','10037','10059','10081','13072']+RIBS,1800),
  },
 }
-# Pièces d'un seul tenant découpées en zones schématiques (pas de sous-parties dans BodyParts3D).
-# Foie : le ligament falciforme sépare grossièrement lobe droit et lobe gauche près de la ligne médiane (X patient = -5 mm).
-ZONES = {'foie': (0, -5.0, ['Lobe droit (zone approximative)', 'Lobe gauche (zone approximative)'])}
-def split(v, f, axis, cut):
-    c = v[f].mean(1)[:, axis]; out = []
-    for sel in (c < cut, c >= cut):
-        ff = f[sel]; u, inv = np.unique(ff.ravel(), return_inverse=True)
+# Pièces d'un seul tenant découpées en zones qui suivent le cours (BodyParts3D n'a pas ces sous-parties).
+# Chaque règle reçoit les centres des faces en coordonnées patient (mm ; x vers la gauche du patient, y vers l'arrière, z vers le haut)
+# et rend le numéro de zone de chaque face. Les limites sont posées à l'œil sur le modèle : zones approximatives.
+def _foie(c): return (c[:, 0] >= -5).astype(int)
+def _oeso(c): return np.where(c[:, 2] > 1346, 0, np.where(c[:, 2] > 1190, 1, 2))
+def _estomac(c): return np.where(c[:, 2] > 1155, 0, np.where((c[:, 0] < 30) & (c[:, 2] < 1110), 2, 1))
+def _duod(c):
+    x, z = c[:, 0], c[:, 2]
+    return np.where(z >= 1068, 0, np.where(x >= 5, 3, np.where((x < -38) & (z >= 1030), 1, 2)))
+def _colon(c):
+    x, z = c[:, 0], c[:, 2]
+    return np.where((z >= 1012) & (x >= -72) & (x < 62), 2,
+           np.where(x < -30, np.where(z < 945, 0, 1), np.where((x >= 30) & (z >= 895), 3, 4)))
+def _pancreas(c): x = c[:, 0]; return np.where(x < -22, 0, np.where(x < -8, 1, np.where(x < 45, 2, 3)))
+def _rectum(c): return (c[:, 2] < 782).astype(int)
+def _long(c):   # os long (CM 1) : position le long du grand axe, de l'extrémité haute (0) à la basse (1)
+    ax = np.linalg.svd(c - c.mean(0), full_matrices=False)[2][0]
+    if ax[2] < 0: ax = -ax
+    t = (c - c.mean(0)) @ ax; t = (t.max() - t) / (t.max() - t.min())
+    return np.digitize(t, [0.12, 0.22, 0.78, 0.88])
+OS_LONG = ['Épiphyse proximale', 'Métaphyse proximale', 'Diaphyse (corps)', 'Métaphyse distale', 'Épiphyse distale']
+ZONES = {
+ 'foie': (_foie, ['Lobe droit', 'Lobe gauche']),
+ 'oesophage': (_oeso, ['Segment cervical', 'Segment thoracique', 'Segments diaphragmatique et abdominal']),
+ 'estomac': (_estomac, ['Fundus', 'Corps', 'Antre (partie pylorique)']),
+ 'duodenum': (_duod, ['D1 · bulbe (partie supérieure)', 'D2 · partie descendante', 'D3 · partie horizontale', 'D4 · partie ascendante']),
+ 'colon': (_colon, ['Caecum', 'Côlon ascendant', 'Côlon transverse', 'Côlon descendant', 'Côlon sigmoïde']),
+ 'pancreas': (_pancreas, ['Tête', 'Isthme', 'Corps', 'Queue']),
+ 'rectum': (_rectum, ['Ampoule rectale', 'Canal anal']),
+ 'humerus_d': (_long, OS_LONG),
+ 'humerus_g': (_long, OS_LONG),
+ 'radius_d': (_long, OS_LONG),
+ 'radius_g': (_long, OS_LONG),
+ 'ulna_d': (_long, OS_LONG),
+ 'ulna_g': (_long, OS_LONG),
+ 'femur_d': (_long, OS_LONG),
+ 'femur_g': (_long, OS_LONG),
+ 'tibia_d': (_long, OS_LONG),
+ 'tibia_g': (_long, OS_LONG),
+ 'fibula_d': (_long, OS_LONG),
+ 'fibula_g': (_long, OS_LONG),
+}
+def split(v, f, rule):
+    lab = rule(v[f].mean(1)); out = []
+    for k in range(lab.max() + 1):
+        ff = f[lab == k]
+        if not len(ff): out.append(None); continue
+        u, inv = np.unique(ff.ravel(), return_inverse=True)
         out.append((v[u], inv.reshape(-1, 3)))
     return out
+# Repères du cours montrés par une flèche (point en coordonnées patient, calculé sur le maillage d'origine)
+def _pt(v, sel, key): w = v[sel]; return w[key(w)]
+MARKS = {
+ 'estomac': lambda v: [('Cardia', v[np.argmin(np.linalg.norm(v - [7, -104, 1166], axis=1))]),
+                       ('Pylore', _pt(v, v[:, 2] < 1100, lambda w: np.argmin(w[:, 0]))),
+                       ('Grande courbure', _pt(v, (v[:, 2] > 1095) & (v[:, 2] < 1125), lambda w: np.argmax(w[:, 0]))),
+                       ('Petite courbure', _pt(v, (v[:, 0] > 20) & (v[:, 0] < 45) & (v[:, 2] > 1105), lambda w: np.argmin(w[:, 2])))],
+ 'duodenum': lambda v: [('Angle de Treitz', _pt(v, v[:, 0] > 5, lambda w: np.argmax(w[:, 2]))),
+                        ('Ampoule de Vater (D2)', _pt(v, (v[:, 0] < -38) & (abs(v[:, 2] - 1048) < 6), lambda w: np.argmax(w[:, 0])))],
+ 'colon': lambda v: [('Angle colique droit', _pt(v, v[:, 0] < -60, lambda w: np.argmax(w[:, 2]))),
+                     ('Angle colique gauche', _pt(v, v[:, 0] > 55, lambda w: np.argmax(w[:, 2])))],
+ 'foie': lambda v: [('Ligament falciforme (limite des lobes)', _pt(v, abs(v[:, 0] + 5) < 4, lambda w: np.argmin(w[:, 1])))],
+}
 def load(fid, target):
     name = fid if fid.startswith(('BP', 'SYN')) else 'FMA' + fid
     m = trimesh.load(f'{SRC}/{name}.stl'); m.merge_vertices()
@@ -143,7 +197,7 @@ def load(fid, target):
     if target and len(f) > target:
         v, f = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_reduction=1 - target/len(f))
     return np.asarray(v, np.float64), np.asarray(f, np.int64)
-meshes = {}; parts = {}
+meshes = {}; parts = {}; marks = {}
 for k, (ids, t) in SYSTEMES[SYS].items():
     vs, fs_ = [], []; off = 0; nf = 0; pr = []
     per = max(300, t // len(ids)) if len(ids) > 3 else t
@@ -151,7 +205,8 @@ for k, (ids, t) in SYSTEMES[SYS].items():
         v, f = load(i, per)
         key = i if i.startswith(('BP', 'SYN')) else 'FMA' + i
         en = NOMS.get(key, '')
-        pieces = list(zip(ZONES[k][2], split(v, f, *ZONES[k][:2]))) if k in ZONES else [((fr(en) or en or key), (v, f))]
+        if k in MARKS: marks[k] = [[n, list(p)] for n, p in MARKS[k](v)]
+        pieces = [(n, p) for n, p in zip(ZONES[k][1], split(v, f, ZONES[k][0])) if p] if k in ZONES else [((fr(en) or en or key), (v, f))]
         for nom, (v, f) in pieces:
             vs.append(v); fs_.append(f + off)
             pr.append([nom, off, len(v), nf, len(f)]); off += len(v); nf += len(f)
@@ -167,5 +222,8 @@ for k, (v, f) in meshes.items():
     q = np.round((v - center) / scale * 32767).clip(-32767, 32767).astype('<i2')
     idx = f.astype('<u2' if len(v) < 65536 else '<u4')
     out['meshes'][k] = {'pos': base64.b64encode(q.tobytes()).decode(), 'idx': base64.b64encode(idx.tobytes()).decode(), 'i32': len(v) >= 65536}
-    if k in parts: out['meshes'][k]['parts'] = parts[k]  # [nom, 1er sommet, nb sommets, 1re face, nb faces]
+    if k in parts: out['meshes'][k]['parts'] = parts[k]
+    if k in ZONES and k in parts: out['meshes'][k]['zones'] = True   # découpage approximatif (pas dans BodyParts3D)
+    if k in marks:   # repères : même passage de coordonnées que les sommets, puis normalisés comme eux
+        out['meshes'][k]['marks'] = [[n, [round(float(x), 4) for x in (np.array([p[0], p[2], -p[1]]) - center) / scale]] for n, p in marks[k]]  # [nom, 1er sommet, nb sommets, 1re face, nb faces]
 json.dump(out, open(OUT, 'w'), separators=(',', ':'))
