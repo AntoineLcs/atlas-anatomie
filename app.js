@@ -153,9 +153,27 @@ async function loadData(url) {
 const root = new THREE.Group(); scene.add(root);
 let SYS_CENTER = new THREE.Vector3();
 
+// Modèle masculin (BodyParts3D) ou féminin (bassin déformé, appareil génital schématique) : les pièces marquées « sexe » ne s'affichent que pour lui
+let SEXE = 'h';
+try { SEXE = localStorage.getItem('atlas-sexe') === 'f' ? 'f' : 'h'; } catch { /* stockage indisponible */ }
+const pourSexe = (o) => !o.sexe || o.sexe === SEXE;
+function paintSexe() {
+  const any = Object.values(ORG).some((o) => o.sexe);
+  $('bSexe').hidden = !any;
+  $('lSexe').textContent = SEXE === 'f' ? 'Femme' : 'Homme';
+  $('icF').toggleAttribute('hidden', SEXE !== 'f'); $('icH').toggleAttribute('hidden', SEXE === 'f');
+  $('bSexe').setAttribute('aria-pressed', String(SEXE === 'f'));
+  $('bSexe').title = SEXE === 'f' ? 'Modèle féminin affiché : passer au modèle masculin' : 'Modèle masculin affiché : passer au modèle féminin';
+}
+$('bSexe').addEventListener('click', () => {
+  stopIntro(); SEXE = SEXE === 'f' ? 'h' : 'f';
+  try { localStorage.setItem('atlas-sexe', SEXE); } catch { /* stockage indisponible */ }
+  const id = SYS_ID; SYS = null; showSystem(id);
+});
+
 function buildMeshes(data) {
   for (const [id, d] of Object.entries(data.meshes)) {
-    const info = ORG[id]; if (!info) continue;
+    const info = ORG[id]; if (!info || !pourSexe(info)) continue;
     const q = b64(d.pos, Int16Array);
     const pos = new Float32Array(q.length), xf = d.xf;
     if (xf) for (let i = 0; i < q.length; i++) { const a = i % 3; pos[i] = ((q[i] / 32767) * xf.s + xf.c[a] - xf.gc[a]) / xf.gs; }
@@ -434,7 +452,7 @@ function buildLayers() {
       <button class="lreset" type="button" id="lreset">Tout réafficher</button>
     </div>` + SYS.GROUPES.map((g) => {
     const L = layers[g.id];
-    const items = Object.entries(ORG).filter(([, o]) => o.groupe === g.id);
+    const items = Object.entries(ORG).filter(([, o]) => o.groupe === g.id && pourSexe(o));
     return `<section class="group sys" data-sys="${g.id}">
       <div class="sysrow">
         <button class="vis" type="button" data-sys="${g.id}" aria-pressed="${L.on}" title="Afficher ou masquer"><span class="dot" style="background:${g.couleur}"></span><span class="sname">${esc(g.nom)}</span></button>
@@ -516,7 +534,7 @@ function buildList() {
   nav.classList.remove('layers');
   if (SYS.composite) return buildLayers();
   nav.innerHTML = SYS.GROUPES.map((g, gi) => {
-    const items = Object.entries(ORG).filter(([, o]) => o.groupe === g.id);
+    const items = Object.entries(ORG).filter(([, o]) => o.groupe === g.id && pourSexe(o));
     const extra = gi === SYS.GROUPES.length - 2 ? `<p class="absent">Pas encore en 3D : <b>${SYS.ABSENTS.join(', ')}</b>.</p>` : '';
     return `<section class="group"><h2>${g.nom}</h2><ul>${items.map(([id, o]) =>
       `<li><button class="item" type="button" data-id="${id}" aria-pressed="false"><span class="dot" style="background:${o.couleur}"></span>${esc(o.nom)}</button></li>`).join('')}</ul>${extra}</section>`;
@@ -911,7 +929,7 @@ async function showSystem(id) {
     clearScene();
     buildMeshes(data);
     $('subtitle').textContent = `${SYS.nom} · ${pickables.length} pièces anatomiques`;
-    buildList(); select(null, false); toggleReperes(false); paintFold('list');
+    buildList(); paintSexe(); select(null, false); toggleReperes(false); paintFold('list');
     explodeT = reduceMotion ? 0 : 0.9; setExplode(0);
     camera.position.copy(HOME_CAM); controls.target.copy(HOME_TARGET); focusTarget = null; camAnim = null;
     controls.autoRotate = !reduceMotion;

@@ -160,6 +160,17 @@ for (const [cote, nomCote, s] of [['d', 'droit', -1], ['g', 'gauche', 1]]) {
   }
 }
 
+// Bassin féminin (bouton Homme / Femme) : os coxaux et sacrum déformés à partir du bassin masculin de BodyParts3D
+const BASSIN_F = ['Bassin féminin', 'Plus large et plus évasé, moins haut. Détroit supérieur arrondi (ovale transversal), arcade pubienne ouverte (environ 90° contre 60° chez l’homme), tubérosités ischiatiques écartées, sacrum plus large et plus court. Il est adapté à l’accouchement.'];
+const NOTE_F = 'Bassin féminin obtenu en déformant le bassin masculin de BodyParts3D (proportions classiques) : ce n’est pas le scan d’une vraie femme.';
+for (const k of ['coxal_d', 'coxal_g', 'sacrum']) {
+  const o = ORGANES[k]; o.sexe = 'h';
+  ORGANES[`${k}_f`] = { ...o, sexe: 'f', fiches: [...o.fiches, BASSIN_F], note: o.note ? `${o.note} ${NOTE_F}` : NOTE_F };
+  o.fiches = [...o.fiches, ['Bassin masculin', 'Plus étroit et plus haut, détroit supérieur en cœur de carte à jouer, arcade pubienne fermée (environ 60°). Le bouton Femme montre le bassin féminin.']];
+}
+// remet chaque pièce féminine juste après sa version masculine dans la liste
+for (const [k, o] of Object.entries(ORGANES)) { if (k.endsWith('_f')) continue; delete ORGANES[k]; ORGANES[k] = o; if (ORGANES[`${k}_f`]) { const f = ORGANES[`${k}_f`]; delete ORGANES[`${k}_f`]; ORGANES[`${k}_f`] = f; } }
+
 const COTE = {
   clavicule: [0.42, 0.12, 0.1], scapula: [0.5, 0, -0.15], humerus: [0.6, 0.02, 0], radius: [0.74, -0.08, 0.05],
   ulna: [0.6, -0.1, 0], main: [0.66, -0.2, 0.05], cotes: [0.3, 0, 0], coxal: [0.25, 0, 0], femur: [0.25, -0.08, 0],
@@ -170,3 +181,4 @@ export const ECLATE = {
   sternum: [0.19, 0.02, 0.2], lombal: [0, -0.08, 0], sacrum: [0, -0.18, 0],
 };
 for (const [k, [x, y, z]] of Object.entries(COTE)) { ECLATE[`${k}_d`] = [-x, y, z]; ECLATE[`${k}_g`] = [x, y, z]; }
+for (const k of ['coxal_d', 'coxal_g', 'sacrum']) ECLATE[`${k}_f`] = ECLATE[k];

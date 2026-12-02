@@ -9,6 +9,7 @@ for l in open(os.path.join(os.path.dirname(SRC.rstrip('/')), 'parts_list_e.txt')
     if len(a) == 2: NOMS[a[0].strip('"')] = a[1]
 # Pièces tirées de Z-Anatomy (CC BY-SA 4.0), extraites et calées par zanatomy.py : identifiant ZA<slug> -> nom français
 ZNOMS = {
+ 'SYNuterus': 'Utérus (corps et fond)', 'SYNcol': 'Col de l’utérus', 'SYNvagin': 'Vagin', 'SYNtrompe_d': 'Trompe utérine droite', 'SYNtrompe_g': 'Trompe utérine gauche',
  'SYNovaire_d': 'Ovaire droit', 'SYNovaire_g': 'Ovaire gauche',
  'ZAmenisque_med_d': 'Ménisque médial', 'ZAmenisque_lat_d': 'Ménisque latéral', 'ZAmenisque_med_g': 'Ménisque médial', 'ZAmenisque_lat_g': 'Ménisque latéral',
  'ZAlca_d': 'Ligament croisé antérieur (LCA)', 'ZAlcp_d': 'Ligament croisé postérieur (LCP)', 'ZAlca_g': 'Ligament croisé antérieur (LCA)', 'ZAlcp_g': 'Ligament croisé postérieur (LCP)',
@@ -95,7 +96,7 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'cervical':(['12519', '12520', '12521', '12522', '12523', '12524', '12525'],5000),
   'thoracique':(['10014', '10037', '10059', '10081', '9165', '9187', '9209', '9248', '9922', '9945', '9968', '9991'],8000),
   'lombal':(['13072', '13073', '13074', '13075', '13076'],5000),
-  'sacrum':(['16202'],3000),
+  'sacrum':(['16202'],3000), 'sacrum_f':(['16202'],3000), 'coxal_d_f':(['16586'],3000), 'coxal_g_f':(['16587'],3000),
   'sternum':(['7486', '7487', '7488'],2500),
   'cotes_d':(['7857', '7875', '7882', '7886', '7909', '7913', '7957', '7976', '8066', '8070', '8175', '8194', '8229', '8248', '8283', '8364', '8445', '8531', '8533', 'BP28'],9000),
   'clavicule_d':(['13322'],3000),
@@ -148,9 +149,11 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'thyroide':(['ZAthyroide'],5000), 'parathyroides':(['ZAparathyr_sd','ZAparathyr_id','ZAparathyr_sg','ZAparathyr_ig'],2000),
   'thymus':(['71194','71195'],9000), 'surrenale_d':(['15629'],3500), 'surrenale_g':(['15630'],3500),
   'pancreas':(['7198nsn'],8000), 'testicules':(['7211','7212'],1500), 'ovaires':(['SYNovaire_d','SYNovaire_g'],2400),
+  'genital_f':(['SYNuterus','SYNcol','SYNvagin','SYNtrompe_d','SYNtrompe_g'],9000),
   'encephale':(['258714','258716','61993nsn','67943','62004','67944','86464'],9000),
   'voies_air':(['55099','7394'],5000), 'reins':(['ZArein_d','ZArein_g','ZAbassinet_d','ZAbassinet_g'],8000), 'duodenum':(['7206'],4000),
   'squelette':(['52734','52735','52736','52738','52739','52740','52788','52789','52748','12519','12520','12521','12522','12523','12524','12525','16202','16586','16587','7486','7487','7488','10037','10059','10081','13072','13073','13074','13075','13076']+RIBS,2400),
+  'squelette_f':(['52734','52735','52736','52738','52739','52740','52788','52789','52748','12519','12520','12521','12522','12523','12524','12525','16202','16586','16587','7486','7487','7488','10037','10059','10081','13072','13073','13074','13075','13076']+RIBS,2400),
  },
  'muscles': {  # muscles squelettiques, pièces bilatérales (droite + gauche) ; ids : outils/muscles_ids.py
   'temporal':(['49007', '49008'],5000),
@@ -227,7 +230,8 @@ ZONES = {
  'colon': (_colon, ['Caecum', 'Côlon ascendant', 'Côlon transverse', 'Côlon descendant', 'Côlon sigmoïde']),
  'pancreas': (_pancreas, ['Tête', 'Isthme', 'Corps', 'Queue']),
  'rectum': (_rectum, ['Ampoule rectale', 'Canal anal']),
- 'sacrum': (lambda c: (c[:, 2] < 822).astype(int), ['Sacrum', 'Coccyx']),   # le « sacrum » de BodyParts3D inclut le coccyx (sous z = 822 mm)
+ 'sacrum': (lambda c: (c[:, 2] < 822).astype(int), ['Sacrum', 'Coccyx']),
+ 'sacrum_f': (lambda c: (c[:, 2] < 831).astype(int), ['Sacrum', 'Coccyx']),   # le « sacrum » de BodyParts3D inclut le coccyx (sous z = 822 mm)
  'humerus_d': (_long, OS_LONG),
  'humerus_g': (_long, OS_LONG),
  'radius_d': (_long, OS_LONG),
@@ -261,6 +265,24 @@ MARKS = {
  'colon': lambda v: [('Angle colique droit', _pt(v, v[:, 0] < -60, lambda w: np.argmax(w[:, 2]))),
                      ('Angle colique gauche', _pt(v, v[:, 0] > 55, lambda w: np.argmax(w[:, 2])))],
 }
+# Bassin féminin : BodyParts3D est un homme. Les pièces « _f » déforment os coxaux et sacrum selon les différences classiques :
+# bassin plus large et plus évasé, détroit supérieur plus rond, arcade pubienne plus ouverte (environ 90° au lieu de 60°),
+# tubérosités ischiatiques plus écartées, petit bassin moins haut, sacrum plus large et plus court.
+# Les cotyles restent en place pour que les fémurs s'emboîtent toujours.
+OS_BASSIN = {'16586', '16587', '16202'}
+COTYLE = np.array([[-80.0, -92, 818], [80.0, -92, 818]])
+def femme(v, fid):
+    v = v.copy()
+    if fid == '16202':   # sacrum (avec coccyx) : plus large, plus court, base fixe
+        top = v[:, 2].max(); v[:, 0] *= 1.08; v[:, 2] = top - (top - v[:, 2]) * 0.92; return v
+    x, z = v[:, 0], v[:, 2]
+    a = np.interp(z, [770, 800, 830, 900, 970], [0.17, 0.15, 0.09, 0.07, 0.06])   # écartement : fort en bas (arcade, ischions), modéré aux ailes
+    d = np.min(np.linalg.norm(v[:, None, :] - COTYLE[None], axis=2), 1)
+    w = 1 - np.exp(-(d / 38) ** 2)          # 0 au cotyle, 1 loin de lui
+    dx = x * a * w; dx = np.where(np.abs(x) < 4, dx * np.abs(x) / 4, dx)   # la symphyse reste sur la ligne médiane
+    v[:, 0] = x + dx
+    low = z < 818; v[low, 2] = 818 - (818 - z[low]) * (1 - 0.08 * w[low])       # petit bassin moins haut
+    return v
 def load(fid, target):
     name = fid if fid.startswith(('BP', 'SYN', 'ZA')) else 'FMA' + fid
     m = trimesh.load(f'{SRC}/{name}.stl'); m.merge_vertices()
@@ -274,6 +296,7 @@ for k, (ids, t) in SYSTEMES[SYS].items():
     per = max(300, t // len(ids)) if len(ids) > 3 else t
     for i in ids:
         v, f = load(i, per)
+        if (k.endswith('_f') or k == 'squelette_f') and i in OS_BASSIN: v = femme(v, i)
         key = i if i.startswith(('BP', 'SYN', 'ZA')) else 'FMA' + i
         en = ZNOMS.get(key) or NOMS.get(key, '')
         if k in MARKS: marks[k] = [[n, list(p)] for n, p in MARKS[k](v)]

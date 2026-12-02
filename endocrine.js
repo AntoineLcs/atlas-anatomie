@@ -117,7 +117,7 @@ export const ORGANES = {
     retenir: 'Insuline et glucagon sont antagonistes : l’une baisse la glycémie, l’autre la monte.',
   },
   testicules: {
-    nom: 'Testicules', groupe: 'gonades', couleur: '#d9a7b5', role: 'Hormones sexuelles',
+    nom: 'Testicules', groupe: 'gonades', sexe: 'h', couleur: '#d9a7b5', role: 'Hormones sexuelles',
     accroche: 'Gonades masculines : elles produisent les spermatozoïdes et la testostérone.',
     fiches: [
       ['Testicules', 'Spermatozoïdes. Testostérone et inhibine : production du sperme, caractères sexuels secondaires (voix, barbe).'],
@@ -126,7 +126,7 @@ export const ORGANES = {
     retenir: 'FSH et LH de l’hypophyse pilotent les gonades.',
   },
   ovaires: {
-    nom: 'Ovaires', groupe: 'gonades', couleur: '#e0a3c0', role: 'Hormones sexuelles',
+    nom: 'Ovaires', groupe: 'gonades', sexe: 'f', couleur: '#e0a3c0', role: 'Hormones sexuelles',
     accroche: 'Gonades féminines : 2 petites amandes dans le petit bassin, qui produisent les ovocytes et les hormones sexuelles.',
     fiches: [
       ['Situation', 'Dans le petit bassin, contre la paroi latérale (fossette ovarique), sous la bifurcation de l’artère iliaque commune. Environ 3 à 4 cm de long.'],
@@ -135,7 +135,19 @@ export const ORGANES = {
       ['Commande', 'GnRH (hypothalamus) → FSH et LH (adénohypophyse) → ovaires.'],
     ],
     retenir: 'Ovaires : ovocytes + œstrogènes et progestérone, pilotés par FSH et LH.',
-    note: 'Forme schématique : le modèle 3D de base est masculin et n’a pas d’ovaires. Ils sont dessinés à leur place habituelle, sans utérus ni trompes.',
+    note: 'Forme schématique : le modèle 3D de base est masculin et n’a pas d’ovaires. Ils sont dessinés à leur place habituelle.',
+  },
+  genital_f: {
+    nom: 'Utérus, trompes et vagin', groupe: 'gonades', sexe: 'f', couleur: '#d98da6', role: 'Appareil génital féminin',
+    accroche: 'L’utérus, entre vessie et rectum, reçoit les trompes qui coiffent les ovaires.',
+    fiches: [
+      ['Utérus', 'Organe musculaire creux en poire (environ 7,5 x 5 x 2,5 cm) : fond, corps, isthme et col. Normalement antéversé et antéfléchi, basculé en avant au-dessus de la vessie.'],
+      ['Trompes', 'Environ 10 cm, de la corne utérine à l’ovaire : partie interstitielle, isthme, ampoule (lieu de la fécondation) et pavillon frangé qui capte l’ovocyte.'],
+      ['Rapports', 'Devant : la vessie. Derrière : le rectum (CM 10 : chez la femme, le rectum est derrière l’utérus et le vagin), avec entre les deux le cul-de-sac de Douglas.'],
+      ['Commande hormonale', 'Œstrogènes (phase folliculaire) puis progestérone (corps jaune) préparent la muqueuse utérine à la nidation.'],
+    ],
+    retenir: 'Ovaire → pavillon → trompe (ampoule : fécondation) → utérus (nidation) → col → vagin.',
+    note: 'Formes schématiques placées dans le petit bassin : le modèle 3D de base est masculin. Vessie non représentée.',
   },
   encephale: {
     nom: 'Encéphale (partiel)', groupe: 'repere', couleur: '#e3cfc8', role: 'Repère', opacite: 0.3, toujours: true,
@@ -169,17 +181,19 @@ export const ORGANES = {
     retenir: 'Duodénum en C autour de la tête du pancréas.',
   },
   squelette: {
-    nom: 'Squelette', groupe: 'repere', couleur: '#e9e2d3', role: 'Repères osseux', opacite: 0.3,
+    nom: 'Squelette', groupe: 'repere', sexe: 'h', couleur: '#e9e2d3', role: 'Repères osseux', opacite: 0.3,
     accroche: 'Crâne, colonne, cage thoracique et bassin.',
     fiches: [['Repère', 'L’hypophyse est logée dans la selle turcique de l’os sphénoïde.']],
     retenir: 'Voir la section Squelette pour le détail des os.',
   },
 };
 
+ORGANES.squelette_f = { ...ORGANES.squelette, sexe: 'f', fiches: [...ORGANES.squelette.fiches, ['Bassin', 'Bassin féminin, plus large et plus évasé.']] };
+
 // Vue éclatée : chaque glande s'écarte sur le côté de sa région.
 export const ECLATE = {
   hypothalamus: [-0.17, -0.07, 0.1], hypophyse: [0.17, -0.1, 0.12], epiphyse: [0.17, 0.04, 0],
   thyroide: [-0.32, 0.06, 0.12], parathyroides: [0.3, 0.1, 0.06], thymus: [0.34, -0.06, 0.1],
   surrenale_d: [-0.34, 0.06, 0.05], surrenale_g: [0.34, 0.06, 0.05], pancreas: [0, -0.18, 0.25], reins: [0, 0.1, -0.2],
-  testicules: [0, 0.07, 0.15], ovaires: [0, 0.12, 0.25],
+  testicules: [0, 0.07, 0.15], ovaires: [0, 0.12, 0.25], genital_f: [0, 0.2, 0.35],
 };

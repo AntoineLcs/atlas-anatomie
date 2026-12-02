@@ -235,6 +235,10 @@ dd { margin: 0; font-size: 13.5px; line-height: 1.55; }
   .btn .lbl { display: none; }
   .btn { padding: 0 11px; }
 }
+@media (max-width: 420px) {
+  .btn { padding: 0 8px; }
+  .slider input { width: 64px; }
+}
 
 /* Puzzle */
 body.puzzle-on .dock .exp { display: none; }
@@ -398,6 +402,8 @@ input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(-
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M7 7c2 1 8 1 10 0M6 11c3 1.3 9 1.3 12 0M7 15c2 1 8 1 10 0"/></svg><span class="lbl">Repères</span></button>
   <button class="btn exp" id="bQuiz" type="button" title="Retrouver les organes">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01"/></svg><span class="lbl">Quiz</span></button>
+  <button class="btn" id="bSexe" type="button" title="Passer au modèle féminin ou masculin" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g id="icF"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></g><g id="icH" hidden><circle cx="10" cy="14" r="5"/><path d="M13.5 10.5 20 4M15 4h5v5"/></g></svg><span class="lbl" id="lSexe">Femme</span></button>
   <button class="btn" id="bInstall" type="button" title="Installer l’application sur cet appareil" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="lbl">Installer</span></button>
   <button class="btn" id="bReset" type="button" title="Recentrer la vue">

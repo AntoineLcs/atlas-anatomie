@@ -51,3 +51,9 @@ modèles modifiés sous la même licence.
 
 
 Autres découpes : le coccyx est séparé du « sacrum » de BodyParts3D (qui l’inclut) sous l’apex du sacrum (zone `sacrum` de `convert.py`). Le palais osseux est extrait des maxillaires et palatins par `outils/palais.py` (fichiers `SYNpalais_*.stl`). Les lèvres sont le maillage BodyParts3D « labial part of mouth ». Les ovaires n’existent ni dans BodyParts3D ni dans Z-Anatomy : `outils/synth_ovaires.py` dessine deux amandes schématiques (3,5 x 2 x 1 cm) dans la fossette ovarique (`SYNovaire_*.stl`).
+
+## Modèle féminin (bouton Homme / Femme)
+BodyParts3D et Z-Anatomy sont des modèles masculins. Le bouton Homme / Femme (sections Squelette, Endocrine et Corps entier, choix gardé dans `localStorage` `atlas-sexe`) remplace les pièces marquées `sexe: 'h'` par leurs versions `sexe: 'f'` :
+- os coxaux et sacrum `_f` : le bassin masculin est déformé dans `convert.py` (fonction `femme`) : bassin plus large, arcade pubienne plus ouverte, ischions écartés, petit bassin moins haut, sacrum plus large et plus court ; les cotyles restent en place ;
+- utérus, col, vagin et trompes schématiques (`outils/synth_genital.py`, fichiers `SYNuterus/col/vagin/trompe_*.stl`) et ovaires (`outils/synth_ovaires.py`) à la place des testicules.
+Ce ne sont pas des scans d'une vraie femme. Un vrai bassin féminin scanné existe sur NIH 3D (3DPX-015843, CC BY-NC-SA 4.0) si on veut le substituer plus tard.
