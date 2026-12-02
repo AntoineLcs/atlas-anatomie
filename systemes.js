@@ -58,7 +58,7 @@ export const SYSTEMES = {
     zoomMax: 5,
     repereGlobal: 'squelette',
     masques: ['muscles'],    // affichés à la demande, sinon ils cachent tout
-    doublons: ['respiratoire.bouche', 'endocrine.pancreas', 'respiratoire.art_pulm', 'respiratoire.veines_pulm', 'muscles.diaphragme'],
+    doublons: ['respiratoire.bouche', 'respiratoire.pharynx', 'endocrine.pancreas', 'respiratoire.art_pulm', 'respiratoire.veines_pulm', 'muscles.diaphragme'],
     GROUPES: [], ORGANES: {}, ABSENTS: [], ECLATE: {},
   },
 };

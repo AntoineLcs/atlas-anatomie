@@ -28,7 +28,7 @@ export const ORGANES = {
       ['Cycle', 'Environ 0,8 s (75/min) : systole auriculaire 0,1 s, systole ventriculaire 0,3 s, diastole 0,4 s. ECG : onde P (atriums), complexe QRS (ventricules), onde T (repolarisation).'],
     ],
     retenir: 'Cœur droit = sang pauvre en O₂ vers les poumons. Cœur gauche = sang riche en O₂ vers tout le corps.',
-    note: 'Le modèle est une seule pièce : les 4 cavités ne se séparent pas.',
+    note: 'Les 4 cavités viennent de Z-Anatomy (CC BY-SA 4.0), calées sur BodyParts3D.',
   },
   tricuspide: {
     nom: 'Valve tricuspide', groupe: 'coeur', couleur: '#ead7ad', role: 'Entre atrium et ventricule droits',

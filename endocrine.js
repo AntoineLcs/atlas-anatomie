@@ -1,5 +1,5 @@
 // Système endocrinien : résumé du cours CM 4 (glandes endocrines).
-// Thyroïde et parathyroïdes : formes schématiques (absentes de BodyParts3D), placées autour de la trachée.
+// Thyroïde, parathyroïdes et hypophyse (adéno- et neurohypophyse) : modèles Z-Anatomy calés sur BodyParts3D.
 
 export const GROUPES = [
   { id: 'tete', nom: 'Dans la tête' },
@@ -11,7 +11,6 @@ export const GROUPES = [
 
 export const ABSENTS = ['Ovaires', 'Îlots de Langerhans (microscopiques)', 'Tissus endocrines diffus (eicosanoïdes)'];
 
-const SCHEMA = 'Forme schématique : la base 3D ne contient pas cette glande, sa place et sa taille sont approximatives.';
 
 export const ORGANES = {
   hypothalamus: {
@@ -58,7 +57,7 @@ export const ORGANES = {
       ['Régulation', 'Froid → hypothalamus (TRH) → adénohypophyse (TSH) → captation d’iode et sécrétion de T3 et T4 → production d’ATP et de chaleur.'],
     ],
     retenir: 'Axe TRH → TSH → T3/T4, freiné par rétro-inhibition.',
-    note: SCHEMA,
+    note: 'Modèle Z-Anatomy (CC BY-SA 4.0), calé sur BodyParts3D.',
   },
   parathyroides: {
     nom: 'Glandes parathyroïdes', groupe: 'cou', couleur: '#e8a65a', role: 'Calcium et phosphore',
@@ -69,7 +68,7 @@ export const ORGANES = {
       ['Couple', 'Elle travaille en face de la calcitonine thyroïdienne.'],
     ],
     retenir: 'Parathormone et calcitonine règlent le calcium sanguin en sens opposés.',
-    note: SCHEMA,
+    note: 'Modèle Z-Anatomy (CC BY-SA 4.0), calé sur BodyParts3D.',
   },
   thymus: {
     nom: 'Thymus', groupe: 'cou', couleur: '#b7a2b8', role: 'Immunité',

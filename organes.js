@@ -8,7 +8,7 @@ export const GROUPES = [
   { id: 'repere', nom: 'Repères' },
 ];
 
-export const ABSENTS = ['Langue, lèvres et palais', 'Pharynx', 'Glandes salivaires', 'Voies biliaires'];
+export const ABSENTS = ['Lèvres', 'Palais osseux', 'Glandes salivaires accessoires'];
 
 export const ORGANES = {
   bouche: {
@@ -22,7 +22,57 @@ export const ORGANES = {
       ['Langue', 'Pyramide triangulaire sur le plancher oral, divisée par le V lingual (1/3 postérieur fixe, 2/3 antérieurs mobiles). 4 muscles extrinsèques (position) et 4 intrinsèques (forme).'],
     ],
     retenir: 'La digestion commence dans la bouche : mastication (dents) et salive.',
-    note: 'seules les dents et les gencives existent dans BodyParts3D. Langue, lèvres, palais et glandes salivaires n’y sont pas.',
+    note: 'cette pièce montre les dents et les gencives ; la langue, le palais et les glandes salivaires sont des pièces à part.',
+  },
+  langue: {
+    nom: 'Langue', groupe: 'tube', couleur: '#d9747a', role: 'Goût, mastication, déglutition',
+    accroche: 'Organe musculaire en pyramide triangulaire, sur le plancher de la bouche.',
+    fiches: [
+      ['Situation', 'Paroi inférieure de la bouche, sur le plancher oral, sous le palais, entre les arcades dentaires, devant l’épiglotte et les tonsilles.'],
+      ['Forme', 'Pyramide triangulaire : base, dos, pointe, bords latéraux. Le V lingual la divise en 1/3 postérieur fixe et 2/3 antérieurs mobiles.'],
+      ['Constitution', 'Muqueuse à papilles (goût), glandes salivaires et tonsille linguale. 4 muscles extrinsèques (position) et 4 intrinsèques (forme).'],
+      ['Vascularisation', 'Artère et veine linguales. Innervation : nerf lingual (trijumeau), hypoglosse (motricité), facial, glosso-pharyngien et vague.'],
+    ],
+    retenir: 'Muscles extrinsèques = position de la langue ; muscles intrinsèques = sa forme.',
+    note: 'Modèle Z-Anatomy (CC BY-SA 4.0), calé sur BodyParts3D.',
+  },
+  palais: {
+    nom: 'Voile du palais et luette', groupe: 'tube', couleur: '#e3a0a0', role: 'Ferme les choanes',
+    accroche: 'Partie postérieure, molle, du palais : paroi supérieure de la bouche entre fosses nasales et cavité orale.',
+    fiches: [
+      ['Situation', 'Paroi supérieure de la bouche, entre les fosses nasales et la cavité orale.'],
+      ['Forme', 'Horizontal. Palais osseux en avant, voile du palais et luette en arrière, arcs palato-glosses et palato-pharyngiens sur les côtés, avec les tonsilles palatines (amygdales).'],
+      ['Constitution', 'Muqueuse (glandes salivaires accessoires), 5 muscles. Artères et veines palatines. Innervation : 3 nerfs palatins (trijumeau).'],
+    ],
+    retenir: 'Le voile ferme les choanes pendant la phonation et la déglutition.',
+    note: 'Le palais osseux (maxillaires, palatins) n’est pas modélisé ici. Modèle Z-Anatomy (CC BY-SA 4.0), calé sur BodyParts3D.',
+  },
+  salivaires: {
+    nom: 'Glandes salivaires', groupe: 'annexe', couleur: '#e0b36a', role: 'Salivation',
+    accroche: '3 paires de glandes principales qui versent la salive dans la bouche.',
+    fiches: [
+      ['Parotide', 'Devant le pavillon de l’oreille, 30 g. Son conduit s’ouvre sur la face interne de la joue (vestibule supérieur).'],
+      ['Submandibulaire', 'Sous le bord inférieur de la mandibule, 10 g. Son conduit s’ouvre sur le plancher oral.'],
+      ['Sublinguale', 'Sous le plancher et la langue, 3 g. Ses conduits s’ouvrent sur le plancher oral.'],
+      ['Accessoires', 'Dans la muqueuse du palais et de la langue.'],
+      ['Salive', 'Eau, sels, amylase, lysozyme, immunoglobulines : lubrification, digestion, défense, goût.'],
+    ],
+    retenir: 'Parotide 30 g, submandibulaire 10 g, sublinguale 3 g.',
+    note: 'Modèle Z-Anatomy (CC BY-SA 4.0), calé sur BodyParts3D.',
+  },
+  pharynx: {
+    nom: 'Pharynx', groupe: 'tube', couleur: '#d88f86', role: 'Déglutition',
+    accroche: 'Conduit musculaire derrière les fosses nasales, la bouche et le larynx : il mène le bol alimentaire vers l’œsophage.',
+    fiches: [
+      ['Situation', 'Devant la colonne vertébrale, de l’occipital à C6. Carrefour des voies respiratoires et digestives.'],
+      ['Rapports', 'En avant : fosses nasales, bouche et larynx. Sur les côtés : paquet vasculo-nerveux du cou.'],
+      ['Forme', 'Demi-cylindre ouvert en avant. 3 étages : nasopharynx, oropharynx, laryngopharynx. 3 orifices : choanes, isthme du gosier, margelle du larynx.'],
+      ['Constitution', 'Muqueuse lisse et rosée, tunique fibreuse attachée au crâne, 3 muscles constricteurs, adventice (aponévrose péripharyngienne).'],
+      ['Vascularisation', 'Artère et veine pharyngiennes ascendantes. Innervation : nerfs IX et X.'],
+      ['Déglutition', 'Le voile et le larynx s’élèvent, l’épiglotte descend, le muscle crico-pharyngien se relâche ; les 3 constricteurs poussent le bol vers l’œsophage.'],
+    ],
+    retenir: 'Carrefour aéro-digestif : 3 étages, 3 orifices, 3 constricteurs.',
+    note: 'Le modèle montre la paroi des 3 étages. Modèle Z-Anatomy (CC BY-SA 4.0), calé sur BodyParts3D.',
   },
   oesophage: {
     nom: 'Œsophage', groupe: 'tube', couleur: '#d98b84', role: 'Conduction',
@@ -138,6 +188,7 @@ export const ORGANES = {
       ['Situation', 'Hypochondre droit, épigastre, hypochondre gauche.'],
       ['Rapports', 'Sous le diaphragme, à droite de l’estomac, au-dessus du côlon droit et du rein droit.'],
       ['Configuration', 'Ovoïde à grosse extrémité droite. 2 lobes, 8 segments. 3 faces, 3 bords. Hile : veine porte, artère hépatique, conduit hépatique.'],
+      ['Segments', 'Les 8 segments (I à VIII) suivent les branches de la veine porte. Lobe gauche anatomique : II et III. Le lobe carré fait partie du IV, le lobe caudé est le segment I.'],
       ['Constitution', 'Capsule de Glisson, séreuse discontinue, 5 ligaments. Artère hépatique (nutritive), veine porte (fonctionnelle), veines sus-hépatiques.'],
       ['Fonctions', 'Production : albumine, facteurs de coagulation, bile. Stockage : glucides, lipides, vitamines A, B12, D, E, K. Détoxification : hémoglobine → bilirubine, protéines → urée.'],
     ],
@@ -153,6 +204,16 @@ export const ORGANES = {
       ['Clinique', 'Les calculs se forment dans la vésicule, puis peuvent migrer dans le cystique et le cholédoque. Repère : point de Murphy.'],
     ],
     retenir: 'La vésicule n’est pas indispensable à la vie, contrairement à la voie biliaire principale.',
+  },
+  voies_biliaires: {
+    nom: 'Voie biliaire principale', groupe: 'annexe', couleur: '#7fae6a', role: 'Conduit la bile au duodénum',
+    accroche: 'Conduit hépatique commun puis cholédoque : la bile descend du foie jusqu’à l’ampoule de Vater (D2).',
+    fiches: [
+      ['Trajet', 'Le conduit hépatique commun reçoit le conduit cystique (vésicule) et devient le cholédoque, qui passe derrière le pancréas et s’ouvre dans D2 avec le conduit pancréatique.'],
+      ['Clinique', 'Un calcul venu de la vésicule peut bloquer le cholédoque : ictère.'],
+    ],
+    retenir: 'La voie biliaire principale est indispensable, contrairement à la vésicule.',
+    note: 'Modèle Z-Anatomy (CC BY-SA 4.0), calé sur BodyParts3D.',
   },
   pancreas: {
     nom: 'Pancréas', groupe: 'annexe', couleur: '#e8c27a', role: 'Digestion (et hormones)',
@@ -207,9 +268,10 @@ export const ORGANES = {
 };
 
 export const ECLATE = {   // vue éclatée : chaque pièce rejoint sa place dans une planche lisible de face
-  bouche: [0, 0.3, 0.08],
-  oesophage: [-0.009, 0.25, 0.036], foie: [-0.535, 0.312, 0.0], estomac: [0.375, 0.277, 0.0], rate: [0.66, 0.196, 0.0],
-  vesicule: [-0.705, 0.009, 0.0], duodenum: [-0.437, 0.045, 0.0], pancreas: [0.205, 0.116, 0.0], wirsung: [0.259, -0.107, 0.152],
-  colon: [0.0, -0.08, -0.152], jejunum: [-0.669, -0.232, 0.152], ileon: [0.66, -0.116, 0.161], appendice: [-0.286, -0.384, 0.098],
-  rectum: [0.0, -0.223, 0.036], anus: [0.0, -0.384, 0.062],
+  langue: [-0.21, 0.27, 0.1], palais: [-0.4, 0.31, 0.1], pharynx: [0.2, 0.3, 0], salivaires: [0.45, 0.32, 0], voies_biliaires: [-0.82, 0.16, 0],
+  bouche: [0.0, 0.286, 0.076],
+  oesophage: [-0.009, 0.238, 0.034], foie: [-0.51, 0.297, 0.0], estomac: [0.357, 0.264, 0.0], rate: [0.629, 0.187, 0.0],
+  vesicule: [-0.672, 0.009, 0.0], duodenum: [-0.416, 0.043, 0.0], pancreas: [0.195, 0.111, 0.0], wirsung: [0.247, -0.102, 0.145],
+  colon: [0.0, -0.076, -0.145], jejunum: [-0.637, -0.221, 0.145], ileon: [0.629, -0.111, 0.153], appendice: [-0.272, -0.366, 0.093],
+  rectum: [0.0, -0.212, 0.034], anus: [0.0, -0.366, 0.059],
 };

@@ -7,6 +7,30 @@ NOMS = {}  # identifiant -> nom anglais (parts_list_e.txt), pour la composition 
 for l in open(os.path.join(os.path.dirname(SRC.rstrip('/')), 'parts_list_e.txt'), encoding='utf-8', errors='ignore'):
     a = l.rstrip('\n').split('\t')
     if len(a) == 2: NOMS[a[0].strip('"')] = a[1]
+# Pièces tirées de Z-Anatomy (CC BY-SA 4.0), extraites et calées par zanatomy.py : identifiant ZA<slug> -> nom français
+ZNOMS = {
+ 'ZAfoie1': 'Segment I (lobe caudé)', 'ZAfoie2': 'Segment II (lobe gauche)', 'ZAfoie3': 'Segment III (lobe gauche)',
+ 'ZAfoie4': 'Segment IV (avec le lobe carré)', 'ZAfoie5': 'Segment V (lobe droit)', 'ZAfoie6': 'Segment VI (lobe droit)',
+ 'ZAfoie7': 'Segment VII (lobe droit)', 'ZAfoie8': 'Segment VIII (lobe droit)',
+ 'ZAlangue': 'Langue', 'ZAvoile': 'Voile du palais', 'ZAluette': 'Luette',
+ 'ZAparotide_d': 'Glande parotide · côté droit', 'ZAparotide_g': 'Glande parotide · côté gauche',
+ 'ZAparotide_acc_d': 'Parotide accessoire · côté droit', 'ZAparotide_acc_g': 'Parotide accessoire · côté gauche',
+ 'ZAc_parotide_d': 'Conduit parotidien · côté droit', 'ZAc_parotide_g': 'Conduit parotidien · côté gauche',
+ 'ZAsubmand_d': 'Glande submandibulaire · côté droit', 'ZAsubmand_g': 'Glande submandibulaire · côté gauche',
+ 'ZAc_submand_d': 'Conduit submandibulaire · côté droit', 'ZAc_submand_g': 'Conduit submandibulaire · côté gauche',
+ 'ZAsublinguale_d': 'Glande sublinguale · côté droit', 'ZAsublinguale_g': 'Glande sublinguale · côté gauche',
+ 'ZAnasopharynx': 'Nasopharynx', 'ZAoropharynx': 'Oropharynx', 'ZAlaryngopharynx': 'Laryngopharynx',
+ 'ZAvoie_biliaire': 'Voie biliaire principale', 'ZAepiglotte': 'Épiglotte', 'ZAthyroide': 'Glande thyroïde',
+ 'ZAparathyr_sd': 'Parathyroïde supérieure · côté droit', 'ZAparathyr_id': 'Parathyroïde inférieure · côté droit',
+ 'ZAparathyr_sg': 'Parathyroïde supérieure · côté gauche', 'ZAparathyr_ig': 'Parathyroïde inférieure · côté gauche',
+ 'ZAadenohypophyse': 'Adénohypophyse (lobe antérieur)', 'ZAneurohypophyse': 'Neurohypophyse (lobe postérieur)',
+ 'ZAatrium_d': 'Atrium droit', 'ZAventricule_d': 'Ventricule droit', 'ZAatrium_g': 'Atrium gauche', 'ZAventricule_g': 'Ventricule gauche',
+}
+ZFOIE = [f'ZAfoie{i}' for i in range(1, 9)]
+ZSAL = ['ZAparotide_d', 'ZAparotide_g', 'ZAparotide_acc_d', 'ZAparotide_acc_g', 'ZAc_parotide_d', 'ZAc_parotide_g', 'ZAsubmand_d', 'ZAsubmand_g',
+        'ZAc_submand_d', 'ZAc_submand_g', 'ZAsublinguale_d', 'ZAsublinguale_g']
+ZPHAR = ['ZAnasopharynx', 'ZAoropharynx', 'ZAlaryngopharynx']
+ZMARKS = json.load(open(os.path.join(os.path.dirname(SRC.rstrip('/')), 'za_reperes.json'), encoding='utf-8'))
 DENTS = ['55680','55681','55682','55683','55798','55799','55688','55689','55690','55691','55697','55698','55699','55700',
          '57140','57141','57142','57143','55686','55687','55692','55693','55694','55695','55703','55704','55705','55706']
 RIBS = ['7857','7882','7909','7957','8066','8175','7987','8012','8039','8148','8093','8202',
@@ -14,10 +38,12 @@ RIBS = ['7857','7882','7909','7957','8066','8175','7987','8012','8039','8148','8
 SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
  'digestif': {
   'bouche':(['59763','59764']+DENTS,9000),
+  'langue':(['ZAlangue'],2500), 'palais':(['ZAvoile','ZAluette'],3000), 'salivaires':(ZSAL,7000),
+  'pharynx':(ZPHAR,5000), 'voies_biliaires':(['ZAvoie_biliaire'],2000),
   'oesophage':(['7131'],6000), 'estomac':(['7148'],9000), 'duodenum':(['7206'],9000),
   'jejunum':(['7207'],14000), 'ileon':(['7208'],14000), 'colon':(['14543nsn'],22000),
   'appendice':(['14542'],700), 'rectum':(['14544'],8000), 'anus':(['21930'],3600),
-  'foie':(['7197'],14000), 'vesicule':(['7202'],6000), 'pancreas':(['7198nsn'],9000),
+  'foie':(ZFOIE,16000), 'vesicule':(['7202'],6000), 'pancreas':(['7198nsn'],9000),
   'wirsung':(['10419'],3000), 'rate':(['7196'],8000), 'diaphragme':(['13295'],9000),
   'squelette':(['16202','10037','10059','10081','13072','13073','13074','13075','13076','16586','16587']+RIBS[12:],2200),
  },
@@ -57,7 +83,7 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'pied_g':(['230988', '24483', '24498', '24501', '24508', '24510', '24512', '24514', '24516', '24522', '24524', '24526', '24529', '32635', '32637', '32639', '32641', '32643', '32645', '32647', '32651', '32653', '32655', '32657', '32659', '43254'],7000),
  },
  'coeur': {  # cœur et gros vaisseaux (CM 7, CM 9)
-  'coeur':(['7274'],18000), 'tricuspide':(['7234'],5000), 'mitrale':(['7235'],5000), 'pulmonaire':(['7246'],3000),
+  'coeur':(['ZAatrium_d','ZAventricule_d','ZAatrium_g','ZAventricule_g'],20000), 'tricuspide':(['7234'],5000), 'mitrale':(['7235'],5000), 'pulmonaire':(['7246'],3000),
   'papillaires':(['7260','7261','7262','7266','9352nsn'],4000),
   'coronaire_d':(['3802','3818','3840nsn','76994','71669'],6000), 'coronaire_g':(['4685','3862nsn','3895','71670'],6000),
   'veines_coeur':(['4706','76751'],4000),
@@ -72,8 +98,8 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'squelette':(['7486','7487','7488','16202','16586','16587','12525','10037','10059','10081','13072','13073','13074','13075','13076']+RIBS,1800),
  },
  'endocrine': {  # glandes endocrines (CM 4) ; SYN* = formes schématiques de synth_thyroide.py
-  'hypothalamus':(['62008nsn'],3000), 'hypophyse':(['13889'],2500), 'epiphyse':(['62033'],1500),
-  'thyroide':(['SYNthyroide'],5000), 'parathyroides':(['SYNparathyroides'],2000),
+  'hypothalamus':(['62008nsn'],3000), 'hypophyse':(['ZAadenohypophyse','ZAneurohypophyse'],2500), 'epiphyse':(['62033'],1500),
+  'thyroide':(['ZAthyroide'],5000), 'parathyroides':(['ZAparathyr_sd','ZAparathyr_id','ZAparathyr_sg','ZAparathyr_ig'],2000),
   'thymus':(['71194','71195'],9000), 'surrenale_d':(['15629'],3500), 'surrenale_g':(['15630'],3500),
   'pancreas':(['7198nsn'],8000), 'testicules':(['7211','7212'],1500),
   'encephale':(['258714','258716','61993nsn','67943','62004','67944','86464'],9000),
@@ -118,7 +144,7 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
  'respiratoire': {
   'bouche':(['59763','59764']+DENTS,6000),
   'nez':(['71704','53647','53648'],4000), 'cavites':(['9710','54737','54738'],2500),
-  'hyoide':(['52749'],2500), 'larynx':(['55099'],7000), 'trachee':(['7394'],8000),
+  'hyoide':(['52749'],2500), 'larynx':(['55099','ZAepiglotte'],7000), 'pharynx':(ZPHAR,5000), 'trachee':(['7394'],8000),
   'bronches':(['7409'],22000), 'lobe_sup_d':(['7333'],10000), 'lobe_moy':(['7383'],8000),
   'lobe_inf_d':(['7337'],12000), 'lobe_sup_g':(['7370'],11000), 'lobe_inf_g':(['7371'],11000),
   'art_pulm':(['66326'],20000), 'veines_pulm':(['66643'],14000), 'diaphragme':(['13295'],9000),
@@ -149,7 +175,6 @@ def _long(c):   # os long (CM 1) : position le long du grand axe, de l'extrémit
     return np.digitize(t, [0.12, 0.22, 0.78, 0.88])
 OS_LONG = ['Épiphyse proximale', 'Métaphyse proximale', 'Diaphyse (corps)', 'Métaphyse distale', 'Épiphyse distale']
 ZONES = {
- 'foie': (_foie, ['Lobe droit', 'Lobe gauche']),
  'oesophage': (_oeso, ['Segment cervical', 'Segment thoracique', 'Segments diaphragmatique et abdominal']),
  'estomac': (_estomac, ['Fundus', 'Corps', 'Antre (partie pylorique)']),
  'duodenum': (_duod, ['D1 · bulbe (partie supérieure)', 'D2 · partie descendante', 'D3 · partie horizontale', 'D4 · partie ascendante']),
@@ -188,10 +213,9 @@ MARKS = {
                         ('Ampoule de Vater (D2)', _pt(v, (v[:, 0] < -38) & (abs(v[:, 2] - 1048) < 6), lambda w: np.argmax(w[:, 0])))],
  'colon': lambda v: [('Angle colique droit', _pt(v, v[:, 0] < -60, lambda w: np.argmax(w[:, 2]))),
                      ('Angle colique gauche', _pt(v, v[:, 0] > 55, lambda w: np.argmax(w[:, 2])))],
- 'foie': lambda v: [('Ligament falciforme (limite des lobes)', _pt(v, abs(v[:, 0] + 5) < 4, lambda w: np.argmin(w[:, 1])))],
 }
 def load(fid, target):
-    name = fid if fid.startswith(('BP', 'SYN')) else 'FMA' + fid
+    name = fid if fid.startswith(('BP', 'SYN', 'ZA')) else 'FMA' + fid
     m = trimesh.load(f'{SRC}/{name}.stl'); m.merge_vertices()
     v, f = np.asarray(m.vertices, np.float64), np.asarray(m.faces, np.int64)
     if target and len(f) > target:
@@ -203,9 +227,10 @@ for k, (ids, t) in SYSTEMES[SYS].items():
     per = max(300, t // len(ids)) if len(ids) > 3 else t
     for i in ids:
         v, f = load(i, per)
-        key = i if i.startswith(('BP', 'SYN')) else 'FMA' + i
-        en = NOMS.get(key, '')
+        key = i if i.startswith(('BP', 'SYN', 'ZA')) else 'FMA' + i
+        en = ZNOMS.get(key) or NOMS.get(key, '')
         if k in MARKS: marks[k] = [[n, list(p)] for n, p in MARKS[k](v)]
+        if k in ZMARKS and i == ids[0] and SYS in ('digestif', 'coeur'): marks[k] = [[n, p] for n, p in ZMARKS[k]]
         pieces = [(n, p) for n, p in zip(ZONES[k][1], split(v, f, ZONES[k][0])) if p] if k in ZONES else [((fr(en) or en or key), (v, f))]
         for nom, (v, f) in pieces:
             vs.append(v); fs_.append(f + off)

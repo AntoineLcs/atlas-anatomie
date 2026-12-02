@@ -3,7 +3,7 @@
 Site statique, organisé en sections (un système à la fois, choisi par les onglets ; lien direct : `#corps`, `#digestif`, `#respiratoire`, `#squelette`, `#coeur`, `#endocrine`, `#muscles`). L’onglet Corps entier réunit toutes les sections dans le repère du squelette (`loadComposite` dans app.js) avec calques par système, transparence, recherche, isoler, masquer et coupe frontale.
 - `index.html`, `app.js` : page et scène Three.js
 - `systemes.js` : liste des sections (nom, fichier 3D, cadrage)
-- `organes.js` : textes du digestif (CM 8, CM 10) ; `respiratoire.js` : textes du respiratoire (CM 3, CM 2.2) ; `squelette.js` : textes du squelette (CM 1, genou du CM 5), 216 os regroupés en 33 pièces ; `coeur.js` : textes du cœur et des vaisseaux (CM 7, CM 9), 20 pièces ; `endocrine.js` : glandes endocrines (CM 4), 10 pièces dont thyroïde et parathyroïdes schématiques (`outils/synth_thyroide.py`, à lancer avant `convert.py endocrine`) ; `muscles.js` : muscles (CM 6), 32 pièces droite + gauche, identifiants dans `outils/muscles_ids.py`
+- `organes.js` : textes du digestif (CM 8, CM 10) ; `respiratoire.js` : textes du respiratoire (CM 3, CM 2.2) ; `squelette.js` : textes du squelette (CM 1, genou du CM 5), 216 os regroupés en 33 pièces ; `coeur.js` : textes du cœur et des vaisseaux (CM 7, CM 9), 20 pièces ; `endocrine.js` : glandes endocrines (CM 4), 10 pièces dont thyroïde, parathyroïdes et hypophyse tirées de Z-Anatomy ; `muscles.js` : muscles (CM 6), 32 pièces droite + gauche, identifiants dans `outils/muscles_ids.py`
 - `data/*.json` : modèles 3D compressés, un fichier par système
 
 Pour ajouter un système : un fichier de textes sur le modèle de `respiratoire.js` (ORGANES, GROUPES, ABSENTS, ECLATE),
@@ -35,6 +35,7 @@ Pousser ce dossier dans un dépôt GitHub, puis Settings > Pages > Deploy from b
 Dans `organes.js` ou `respiratoire.js` : nom, couleur, rôle, accroche, fiches, « À retenir ».
 
 ## Modèles 3D
+Certaines pièces viennent de Z-Anatomy (https://www.z-anatomy.com, licence CC BY-SA 4.0, dérivé de BodyParts3D) : 8 segments du foie, 4 cavités du cœur, langue, voile du palais, pharynx (3 étages), glandes salivaires, voie biliaire principale, épiglotte, thyroïde, parathyroïdes, adéno- et neurohypophyse. `outils/fbxread.py` lit les FBX du dépôt GitHub LluisV/Z-Anatomy (Resources/Models/FBX) ; `outils/zanatomy.py` les cale sur BodyParts3D (échelle et translation ajustées par ICP, écart médian 1 à 5 mm ; thyroïde descendue de 23 mm sous le cartilage thyroïde) et les écrit en STL `ZA*.stl` à côté des STL BodyParts3D, avec `za_reperes.json` (repères fléchés). Les modèles Z-Anatomy sous licence NC (rein, oreille interne) ne sont pas utilisés.
 BodyParts3D, © The Database Center for Life Science, licence CC BY-SA 2.1 Japon
 (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html), via la copie en STL de
 https://github.com/Kevin-Mattheus-Moerman/BodyParts3D (version 3.0). Les maillages ont été simplifiés

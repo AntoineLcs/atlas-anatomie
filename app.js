@@ -336,7 +336,7 @@ function renderCard(id) {
         <li><span class="ic">${ICON.grab}</span><div><b>Déplacer</b><span>Attrape un organe et tire-le où tu veux.</span></div></li>
         <li><span class="ic">${ICON.click}</span><div><b>Apprendre</b><span>Clique sur un organe pour voir sa fiche.</span></div></li>
       </ul>
-      <p class="credit">Modèles 3D : BodyParts3D, © The Database Center for Life Science, licence <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.fr" target="_blank" rel="noopener">CC BY-SA 2.1 JP</a>, simplifiés pour le web. Textes : résumés des cours ${SYS.cours}.</p>`;
+      <p class="credit">Modèles 3D : BodyParts3D, © The Database Center for Life Science, licence <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.fr" target="_blank" rel="noopener">CC BY-SA 2.1 JP</a>, et <a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a>, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a> (segments du foie, cavités du cœur, langue, palais, pharynx, glandes salivaires, voies biliaires, thyroïde, hypophyse), simplifiés pour le web. Textes : résumés des cours ${SYS.cours}.</p>`;
     return;
   }
   const o = ORG[id];
@@ -794,7 +794,7 @@ function fitView(k) {
   // Organe choisi : on s'approche des petites pièces (cœur, valves…).
   if (selected && !puzzle.on) {
     const u = selected.userData, sz = u.focusPart != null && u.partBoxes ? u.partBoxes[u.focusPart].getSize(new THREE.Vector3()).length() * 0.8 : u.size;
-    zoom *= Math.min(u.focusPart != null || u.parts ? 4 : (SYS.zoomMax ?? 2.2), Math.max(1, (u.parts && u.focusPart == null ? 1.15 : 0.8) / (sz * selected.scale.x)));   // organe composé : plus gros, pour lire ses parties
+    zoom *= Math.min(u.focusPart != null || u.parts ? Math.max(4, (SYS.zoomMax ?? 2.2) * 1.5) : (SYS.zoomMax ?? 2.2), Math.max(1, (u.parts && u.focusPart == null ? 1.15 : 0.8) / (sz * selected.scale.x)));   // organe composé : plus gros, pour lire ses parties
     // mais on laisse la place des étiquettes fléchées de chaque côté
     if (u.parts && showArrows && u.focusPart == null && !narrow) zoom = Math.max(Math.min(1.6, fw / (mw / unitsPerPx)), Math.min(zoom, Math.max(140, fw - 480) / ((u.half.x * 2 * selected.scale.x) / unitsPerPx)));
   }

@@ -10,7 +10,7 @@ export const GROUPES = [
   { id: 'repere', nom: 'Repères' },
 ];
 
-export const ABSENTS = ['Pharynx', 'Cartilages cricoïde et aryténoïdes', 'Plèvres', 'Sinus paranasaux'];
+export const ABSENTS = ['Cartilages cricoïde et aryténoïdes', 'Plèvres', 'Sinus paranasaux'];
 
 const SURFACTANT = 'Les pneumocytes de type 2 (60 % des cellules) sécrètent le surfactant, qui abaisse la tension superficielle et empêche l’alvéole de se collaber. Les pneumocytes de type 1 (40 % des cellules, 95 % de la surface) assurent les échanges gazeux.';
 
@@ -26,7 +26,21 @@ export const ORGANES = {
       ['Langue', 'Pyramide triangulaire sur le plancher oral, divisée par le V lingual (1/3 postérieur fixe, 2/3 antérieurs mobiles). 4 muscles extrinsèques (position) et 4 intrinsèques (forme).'],
     ],
     retenir: 'On respire normalement par le nez ; la bouche prend le relais à l’effort ou quand le nez est bouché.',
-    note: 'seules les dents et les gencives existent dans BodyParts3D. Langue, lèvres, palais et glandes salivaires n’y sont pas.',
+    note: 'les dents et les gencives ; la langue et le palais sont dans la section digestive.',
+  },
+  pharynx: {
+    nom: 'Pharynx', groupe: 'haut', couleur: '#d88f86', role: 'Carrefour aéro-digestif',
+    accroche: 'Conduit musculaire derrière les fosses nasales, la bouche et le larynx : l’air et les aliments s’y croisent.',
+    fiches: [
+      ['Situation', 'Devant la colonne vertébrale, de l’occipital à C6. Carrefour des voies respiratoires et digestives.'],
+      ['Rapports', 'En avant : fosses nasales, bouche et larynx. Sur les côtés : paquet vasculo-nerveux du cou.'],
+      ['Forme', 'Demi-cylindre ouvert en avant. 3 étages : nasopharynx, oropharynx, laryngopharynx. 3 orifices : choanes, isthme du gosier, margelle du larynx.'],
+      ['Constitution', 'Muqueuse lisse et rosée, tunique fibreuse attachée au crâne, 3 muscles constricteurs, adventice (aponévrose péripharyngienne).'],
+      ['Vascularisation', 'Artère et veine pharyngiennes ascendantes. Innervation : nerfs IX et X.'],
+      ['Déglutition', 'Le voile et le larynx s’élèvent, l’épiglotte descend, le muscle crico-pharyngien se relâche ; les 3 constricteurs poussent le bol vers l’œsophage.'],
+    ],
+    retenir: 'Pendant la déglutition, l’épiglotte ferme le larynx : les aliments vont dans l’œsophage, pas dans la trachée.',
+    note: 'Modèle Z-Anatomy (CC BY-SA 4.0), calé sur BodyParts3D.',
   },
   nez: {
     nom: 'Nez', groupe: 'haut', couleur: '#e9c9b4', role: 'Filtre et réchauffe l’air',
@@ -73,7 +87,7 @@ export const ORGANES = {
       ['Innervation', 'Nerf laryngé récurrent (branche du nerf vague) : sa paralysie donne une dysphonie.'],
     ],
     retenir: 'La voix naît de la vibration de la glotte : tension des plis vocaux et mouvement des aryténoïdes.',
-    note: 'Seul le cartilage thyroïde existe dans la base 3D utilisée.',
+    note: 'Le modèle montre le cartilage thyroïde (BodyParts3D) et l’épiglotte (Modèle Z-Anatomy (CC BY-SA 4.0), calé sur BodyParts3D).',
   },
   trachee: {
     nom: 'Trachée', groupe: 'bas', couleur: '#d7e7ea', role: 'Conduction de l’air',
@@ -223,7 +237,7 @@ export const ORGANES = {
 };
 
 export const ECLATE = {   // vue éclatée : planche lisible de face (poumons sur les côtés, vaisseaux en bas)
-  bouche: [0, 0.22, 0.1], nez: [-0.3, 0.12, 0.05], cavites: [0.3, 0.12, 0.1], hyoide: [-0.32, 0.02, 0.1], larynx: [0.32, 0.05, 0.1],
+  bouche: [0, 0.22, 0.1], pharynx: [0.02, 0.16, -0.2], nez: [-0.3, 0.12, 0.05], cavites: [0.3, 0.12, 0.1], hyoide: [-0.32, 0.02, 0.1], larynx: [0.32, 0.05, 0.1],
   trachee: [0, 0.1, 0.15], bronches: [0, 0.02, 0.35],
   lobe_sup_d: [-0.78, 0.31, 0], lobe_moy: [-1.07, 0, 0.1], lobe_inf_d: [-0.77, -0.33, -0.05],
   lobe_sup_g: [0.77, 0.34, 0], lobe_inf_g: [0.74, -0.35, -0.05],
