@@ -57,3 +57,6 @@ BodyParts3D et Z-Anatomy sont des modèles masculins. Le bouton Homme / Femme (s
 - os coxaux et sacrum `_f` : le bassin masculin est déformé dans `convert.py` (fonction `femme`) : bassin plus large, arcade pubienne plus ouverte, ischions écartés, petit bassin moins haut, sacrum plus large et plus court ; les cotyles restent en place ;
 - utérus, col, vagin et trompes schématiques (`outils/synth_genital.py`, fichiers `SYNuterus/col/vagin/trompe_*.stl`) et ovaires (`outils/synth_ovaires.py`) à la place des testicules.
 Ce ne sont pas des scans d'une vraie femme. Un vrai bassin féminin scanné existe sur NIH 3D (3DPX-015843, CC BY-NC-SA 4.0) si on veut le substituer plus tard.
+
+## Articulations (CM 5)
+Section `articulations.js` / `data/articulations.json` : capsules, ligaments, disques, bourrelets et ménisques de Z-Anatomy (`Joints100.fbx`, CC BY-SA 4.0), membres du côté droit. `outils/articulations.py` cale chaque région (ATM, rachis, bassin, épaule, coude, poignet, hanche, genou, jambe, cheville) par translation ICP des os Z-Anatomy voisins sur ceux de BodyParts3D (écart médian 0,3 à 2,3 mm) et écrit `ZAart_*.stl`.

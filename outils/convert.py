@@ -9,6 +9,25 @@ for l in open(os.path.join(os.path.dirname(SRC.rstrip('/')), 'parts_list_e.txt')
     if len(a) == 2: NOMS[a[0].strip('"')] = a[1]
 # Pièces tirées de Z-Anatomy (CC BY-SA 4.0), extraites et calées par zanatomy.py : identifiant ZA<slug> -> nom français
 ZNOMS = {
+ 'ZAart_atm_capsule': 'Capsule articulaire', 'ZAart_atm_disque': 'Disque articulaire', 'ZAart_atm_ligs': 'Ligaments (latéral, sphéno- et stylo-mandibulaire)',
+ 'ZAart_disques_c': 'Disques cervicaux', 'ZAart_disques_t': 'Disques thoraciques', 'ZAart_disques_l': 'Disques lombaux',
+ 'ZAart_noyaux_c': 'Noyaux pulpeux cervicaux', 'ZAart_noyaux_t': 'Noyaux pulpeux thoraciques', 'ZAart_noyaux_l': 'Noyaux pulpeux lombaux',
+ 'ZAart_lig_long_ant': 'Ligament longitudinal antérieur', 'ZAart_lig_long_post': 'Ligament longitudinal postérieur', 'ZAart_lig_jaunes': 'Ligaments jaunes',
+ 'ZAart_lig_epineux': 'Ligaments supra- et interépineux', 'ZAart_nucal': 'Ligament nucal',
+ 'ZAart_symphyse': 'Symphyse pubienne (disque interpubien)', 'ZAart_lig_pubiens': 'Ligaments pubiens supérieur et inférieur',
+ 'ZAart_sacroil': 'Ligaments sacro-iliaques', 'ZAart_sacrotub': 'Ligaments sacro-tubéral et sacro-épineux', 'ZAart_iliolomb': 'Ligaments ilio-lombaux', 'ZAart_obturatrice': 'Membranes obturatrices',
+ 'ZAart_sc_capsule': 'Capsule et disque sterno-claviculaires', 'ZAart_sc_ligs': 'Ligaments sterno-claviculaires et interclaviculaire',
+ 'ZAart_ac': 'Articulation acromio-claviculaire', 'ZAart_coracoclav': 'Ligaments coraco-claviculaires (trapézoïde, conoïde)',
+ 'ZAart_gh_capsule': 'Capsule articulaire', 'ZAart_gh_labrum': 'Bourrelet glénoïdal', 'ZAart_gh_ligs': 'Ligaments gléno-huméraux', 'ZAart_coracohum': 'Ligaments coraco-huméral et transverse',
+ 'ZAart_coude_capsule': 'Capsule articulaire', 'ZAart_coude_lcr': 'Ligament collatéral radial', 'ZAart_coude_lcu': 'Ligament collatéral ulnaire', 'ZAart_annulaire': 'Ligament annulaire du radius',
+ 'ZAart_membrane_ab': 'Membrane interosseuse de l’avant-bras',
+ 'ZAart_rc_capsule': 'Capsule radio-carpienne', 'ZAart_ru_disque': 'Disque radio-ulnaire distal', 'ZAart_rc_ligs': 'Ligaments du poignet',
+ 'ZAart_h_capsule': 'Capsule et zone orbiculaire', 'ZAart_h_labrum': 'Bourrelet acétabulaire', 'ZAart_iliofem': 'Ligament ilio-fémoral', 'ZAart_pubofem': 'Ligament pubo-fémoral',
+ 'ZAart_ischiofem': 'Ligament ischio-fémoral', 'ZAart_lig_tete': 'Ligament de la tête fémorale',
+ 'ZAart_g_capsule': 'Capsule articulaire', 'ZAart_g_menisques': 'Ménisques', 'ZAart_g_croises': 'Ligaments croisés (LCA, LCP)', 'ZAart_g_lct': 'Ligament collatéral tibial',
+ 'ZAart_g_lcf': 'Ligament collatéral fibulaire', 'ZAart_g_poplites': 'Ligaments poplités oblique et arqué',
+ 'ZAart_tf_sup': 'Articulation tibio-fibulaire supérieure', 'ZAart_membrane_j': 'Membrane interosseuse de la jambe', 'ZAart_tf_inf': 'Syndesmose tibio-fibulaire inférieure',
+ 'ZAart_deltoide': 'Ligament collatéral médial (deltoïde)', 'ZAart_lig_lat': 'Ligament collatéral latéral', 'ZAart_plantaires': 'Ligaments plantaires',
  'SYNuterus': 'Utérus (corps et fond)', 'SYNcol': 'Col de l’utérus', 'SYNvagin': 'Vagin', 'SYNtrompe_d': 'Trompe utérine droite', 'SYNtrompe_g': 'Trompe utérine gauche',
  'SYNovaire_d': 'Ovaire droit', 'SYNovaire_g': 'Ovaire gauche',
  'ZAmenisque_med_d': 'Ménisque médial', 'ZAmenisque_lat_d': 'Ménisque latéral', 'ZAmenisque_med_g': 'Ménisque médial', 'ZAmenisque_lat_g': 'Ménisque latéral',
@@ -201,6 +220,23 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'coeur':(['7274'],9000),
   'squelette':(['7486','7487','7488','12521','12522','12523','12524','12525','10037','10059','10081','13072']+RIBS,1800),
  },
+ 'articulations': {  # articulations (CM 5) : objets Z-Anatomy de outils/articulations.py ; membres du côté droit
+  'atm':(['ZAart_atm_capsule','ZAart_atm_disque','ZAart_atm_ligs'],2500),
+  'disques':(['ZAart_disques_c','ZAart_disques_t','ZAart_disques_l','ZAart_noyaux_c','ZAart_noyaux_t','ZAart_noyaux_l'],12000),
+  'lig_rachis':(['ZAart_lig_long_ant','ZAart_lig_long_post','ZAart_lig_jaunes','ZAart_lig_epineux','ZAart_nucal'],9000),
+  'symphyse':(['ZAart_symphyse','ZAart_lig_pubiens'],2000),
+  'bassin_ligs':(['ZAart_sacroil','ZAart_sacrotub','ZAart_iliolomb','ZAart_obturatrice'],6000),
+  'sterno_clav':(['ZAart_sc_capsule','ZAart_sc_ligs'],2000),
+  'acromio':(['ZAart_ac','ZAart_coracoclav'],2000),
+  'epaule':(['ZAart_gh_capsule','ZAart_gh_labrum','ZAart_gh_ligs','ZAart_coracohum'],5000),
+  'coude':(['ZAart_coude_capsule','ZAart_coude_lcr','ZAart_coude_lcu','ZAart_annulaire'],4000),
+  'membrane_ab':(['ZAart_membrane_ab'],1500),
+  'poignet':(['ZAart_rc_capsule','ZAart_ru_disque','ZAart_rc_ligs'],4000),
+  'hanche':(['ZAart_h_capsule','ZAart_h_labrum','ZAart_iliofem','ZAart_pubofem','ZAart_ischiofem','ZAart_lig_tete'],6000),
+  'genou':(['ZAart_g_capsule','ZAart_g_menisques','ZAart_g_croises','ZAart_g_lct','ZAart_g_lcf','ZAart_g_poplites'],6000),
+  'tibiofib':(['ZAart_tf_sup','ZAart_membrane_j','ZAart_tf_inf'],3000),
+  'cheville':(['ZAart_deltoide','ZAart_lig_lat','ZAart_plantaires'],4000),
+ },
 }
 # Pièces d'un seul tenant découpées en zones qui suivent le cours (BodyParts3D n'a pas ces sous-parties).
 # Chaque règle reçoit les centres des faces en coordonnées patient (mm ; x vers la gauche du patient, y vers l'arrière, z vers le haut)
@@ -283,6 +319,7 @@ def femme(v, fid):
     v[:, 0] = x + dx
     low = z < 818; v[low, 2] = 818 - (818 - z[low]) * (1 - 0.08 * w[low])       # petit bassin moins haut
     return v
+SYSTEMES['articulations']['squelette'] = (list(dict.fromkeys(i for ids, _ in SYSTEMES['squelette'].values() for i in ids if not i.startswith('ZA'))), 14000)
 def load(fid, target):
     name = fid if fid.startswith(('BP', 'SYN', 'ZA')) else 'FMA' + fid
     m = trimesh.load(f'{SRC}/{name}.stl'); m.merge_vertices()

@@ -5,6 +5,7 @@ import * as squelette from './squelette.js';
 import * as coeur from './coeur.js';
 import * as endocrine from './endocrine.js';
 import * as muscles from './muscles.js';
+import * as articulations from './articulations.js';
 
 export const SYSTEMES = {
   digestif: {
@@ -27,6 +28,14 @@ export const SYSTEMES = {
     titre: 'Explore le squelette',
     cadre: { h: 2.05, w: 0.85, he: 0.85, we: 1.45, dy: 0.08 },
     ...squelette,
+  },
+  articulations: {
+    couleur: '#c9a35f',
+    court: 'Articulations', nom: 'Articulations', data: 'data/articulations.json', cours: 'CM 5',
+    titre: 'Explore les articulations',
+    cadre: { h: 2.05, w: 0.85, he: 0.85, we: 1.45, dy: 0.08 },
+    zoomMax: 5, pzMax: 3,   // capsules et ligaments petits : on zoome plus fort
+    ...articulations,
   },
   coeur: {
     couleur: '#b9524e',
@@ -57,9 +66,9 @@ export const SYSTEMES = {
     cadre: { h: 2.05, w: 0.85, he: 0.55, we: 0.7, dy: 0 },
     zoomMax: 5,
     repereGlobal: 'squelette',
-    masques: ['muscles'],    // affichés à la demande, sinon ils cachent tout
+    masques: ['muscles', 'articulations'],    // affichés à la demande, sinon ils cachent tout
     doublons: ['respiratoire.bouche', 'respiratoire.pharynx', 'endocrine.pancreas', 'endocrine.duodenum', 'respiratoire.art_pulm', 'respiratoire.veines_pulm', 'muscles.diaphragme'],
     GROUPES: [], ORGANES: {}, ABSENTS: [], ECLATE: {},
   },
 };
-export const ORDRE = ['corps', 'digestif', 'respiratoire', 'squelette', 'coeur', 'endocrine', 'muscles'];
+export const ORDRE = ['corps', 'digestif', 'respiratoire', 'squelette', 'articulations', 'coeur', 'endocrine', 'muscles'];
