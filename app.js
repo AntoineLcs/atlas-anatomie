@@ -286,7 +286,7 @@ function hoverAt(e) {
   const pi = m ? partAt(m, hit.faceIndex) : -1;
   setHover(m);
   if (m) setHiPart(m, pi);
-  setTip(exam.on ? null : m, e, pi);   // examen : pas de nom au survol
+  setTip(exam.on || quiz.on ? null : m, e, pi);   // quiz et examen : pas de nom au survol
 }
 function setHover(m) {
   if (hovered === m) return;

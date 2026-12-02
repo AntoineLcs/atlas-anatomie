@@ -203,6 +203,10 @@ dd { margin: 0; font-size: 13.5px; line-height: 1.55; }
 .quiz .qchoices button.ok { border-color: var(--good); background: color-mix(in srgb, var(--good) 18%, var(--panel-solid)); }
 .quiz .qchoices button.ko { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 18%, var(--panel-solid)); }
 .quiz.qa .qbtns { justify-content: flex-end; }
+/* Quiz : la liste des noms est cachée, sinon on trouve la réponse en la lisant */
+body.quiz-on #list { display: none !important; }
+.quiz { top: calc(78px + env(safe-area-inset-top, 0px)); width: min(560px, calc(100% - 620px)); min-width: 340px; box-sizing: border-box; justify-content: space-between; }
+@media (max-width: 860px) { .quiz { width: auto; min-width: 0; top: calc(64px + env(safe-area-inset-top, 0px)); } }
 /* Examen blanc */
 .exam { position: fixed; z-index: 6; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(16px + env(safe-area-inset-top, 0px)); width: 420px; max-height: calc(100% - 120px); overflow: auto; padding: 18px 20px; box-sizing: border-box; font-size: 14px; }
 body.exam-on #list, body.exam-on #card, body.exam-on .dock, body.exam-on .secmenu, body.exam-on #quiz, body.exam-on .callouts, body.exam-on #tip { display: none !important; }
@@ -252,8 +256,8 @@ body:has(#exam:not([hidden])) #card { display: none; }
 .quiz .qbar i { display: block; height: 100%; width: 0; background: var(--good); border-radius: 5px; transition: width .4s; }
 .quiz.qa .qrev { order: 0; }
 .tab .rv { margin-left: 8px; font-size: 11px; font-weight: 600; color: var(--good); font-variant-numeric: tabular-nums; }
-body.quiz-on .item[data-rv="ok"]::after { content: "✓"; margin-left: auto; padding-left: 8px; color: var(--good); font-weight: 700; }
-body.quiz-on .item[data-rv="ko"]::after { content: "à revoir"; margin-left: auto; padding-left: 8px; color: var(--bad); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.item[data-rv="ok"]::after { content: "✓"; margin-left: auto; padding-left: 8px; color: var(--good); font-weight: 700; }
+.item[data-rv="ko"]::after { content: "à revoir"; margin-left: auto; padding-left: 8px; color: var(--bad); font-size: 11px; font-weight: 600; white-space: nowrap; }
 .loader { position: fixed; inset: 0; display: grid; place-items: center; z-index: 10; pointer-events: none; transition: opacity .5s; }
 .loader div { display: grid; gap: 10px; justify-items: center; font-size: 13px; color: var(--muted); }
 .bar { width: 180px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
