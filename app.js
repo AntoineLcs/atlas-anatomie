@@ -181,7 +181,7 @@ function buildMeshes(data) {
     const m = new THREE.Mesh(g, mat);
     m.name = id;
     const size = g.boundingBox.getSize(new THREE.Vector3());
-    m.userData = { id, repere, hidden: false, size: Math.max(size.x, size.y, size.z), placed: false, snapped: false, pzScale: 1, hintT: 0, slot: new THREE.Vector3(), home: c.clone(), drag: new THREE.Vector3(), dragTarget: new THREE.Vector3(), explode: new THREE.Vector3(), opacity: 1 };
+    m.userData = { id, repere, hidden: false, size: Math.max(size.x, size.y, size.z), placed: false, snapped: false, pzScale: 1, hintT: 0, slot: new THREE.Vector3(), home: c.clone(), drag: new THREE.Vector3(), dragTarget: new THREE.Vector3(), explode: new THREE.Vector3(), half: size.clone().multiplyScalar(0.5), opacity: 1 };
     if (repere) { m.renderOrder = 2; mat.depthWrite = false; m.visible = !!info.toujours; }
     m.position.copy(c);
     root.add(m); organs[id] = m;
@@ -204,13 +204,30 @@ function buildMeshes(data) {
     else m.userData.explode.copy(m.userData.home).sub(SYS_CENTER).multiplyScalar(1.2);
     m.userData.explodeGoal = m.userData.explode.clone();
   }
+  if (SYS.composite) {
+    // Corps entier : écartement propre à chaque système (u.inner), calculé autour du centre de ce système
+    const centers = {};
+    for (const m of pickables) { const s = ORG[m.userData.id].sys; (centers[s] ??= new THREE.Box3()).expandByPoint(m.userData.home); }
+    for (const m of pickables) {
+      const u = m.userData, c = custom[u.id];
+      u.inner = c ? new THREE.Vector3(...c) : u.home.clone().sub(centers[ORG[u.id].sys].getCenter(new THREE.Vector3())).multiplyScalar(1.2);
+      u.inner.z *= 0.3;   // on reste à plat face à la caméra : la largeur mesurée reste juste
+      u.explode2 = new THREE.Vector3(); u.explode2Goal = new THREE.Vector3();
+    }
+  }
   layoutColumns(true);
 }
 
 // ---------- Écartement ----------
 let explodeT = 0, explodeTarget = 0;
 function basePosition(m) {
-  return m.userData.home.clone().addScaledVector(m.userData.explode, explodeT);
+  const u = m.userData;
+  if (u.inner) {
+    // Corps entier, en deux temps : 1re moitié du curseur = systèmes en colonnes, 2e moitié = chaque organe écarté dans sa colonne
+    const s1 = Math.min(1, explodeT * 2), s2 = Math.max(0, explodeT * 2 - 1);
+    return u.home.clone().addScaledVector(u.explode, s1).addScaledVector(u.explode2, s2);
+  }
+  return u.home.clone().addScaledVector(u.explode, explodeT);
 }
 function setExplode(v, fromSlider = false) {
   explodeTarget = THREE.MathUtils.clamp(v, 0, 1);
@@ -319,23 +336,42 @@ function renderCard(id) {
 
 // ---------- Vue éclatée en colonnes ----------
 // Corps entier : chaque système visible dans sa colonne. Muscles : couches superficielle et profonde côte à côte.
-const COL_W = { squelette: 0.72, muscles: 0.74, respiratoire: 0.38, coeur: 0.34, digestif: 0.34, endocrine: 0.22 };
 const COL_ORDRE = ['squelette', 'respiratoire', 'coeur', 'digestif', 'endocrine', 'muscles'];
 let columns = [];
 function layoutColumns(snap = false) {
   if (!SYS) return;
   if (SYS.composite) {
     const vis = COL_ORDRE.filter((s) => layers[s] && layers[s].on);
-    const gap = 0.14, total = vis.reduce((a, s) => a + COL_W[s], 0) + gap * Math.max(0, vis.length - 1);
-    let x = -total / 2; const pos = {};
-    for (const s of vis) { pos[s] = x + COL_W[s] / 2; x += COL_W[s] + gap; }
+    // largeur de chaque colonne : regroupée (w0) et tout écartée (w1), mesurée sur les pièces
+    const ext = {};
     for (const m of pickables) {
-      const s = ORG[m.userData.id].sys;
-      m.userData.explodeGoal.set(pos[s] ?? 0, 0, 0);
-      if (snap) m.userData.explode.copy(m.userData.explodeGoal);
+      const u = m.userData, s = ORG[u.id].sys; if (!vis.includes(s)) continue;
+      const e = ext[s] ??= { a0: Infinity, b0: -Infinity, a1: Infinity, b1: -Infinity, y0: Infinity, y1: -Infinity };
+      const x0 = u.home.x, x1 = u.home.x + u.inner.x, y1 = u.home.y + u.inner.y;
+      e.a0 = Math.min(e.a0, x0 - u.half.x); e.b0 = Math.max(e.b0, x0 + u.half.x);
+      e.a1 = Math.min(e.a1, x1 - u.half.x); e.b1 = Math.max(e.b1, x1 + u.half.x);
+      e.y0 = Math.min(e.y0, y1 - u.half.y, u.home.y - u.half.y); e.y1 = Math.max(e.y1, y1 + u.half.y, u.home.y + u.half.y);
     }
-    SYS.cadre.we = Math.max(0.2, total - SYS.cadre.w + 0.35);
-    columns = vis.map((s) => ({ nom: SYSTEMES[s].court, couleur: SYSTEMES[s].couleur, x: pos[s], test: (m) => ORG[m.userData.id].sys === s }));
+    const gap = 0.14;
+    const place = (A, B) => {
+      const W = vis.map((s) => ext[s] ? ext[s][B] - ext[s][A] : 0);
+      const total = W.reduce((a, w) => a + w, 0) + gap * Math.max(0, vis.length - 1);
+      let x = -total / 2; const pos = {};
+      vis.forEach((s, i) => { pos[s] = x - (ext[s] ? ext[s][A] : 0); x += W[i] + gap; });   // décalage qui pose le bord gauche de la colonne en x
+      return { pos, total };
+    };
+    const L0 = place('a0', 'b0'), L1 = place('a1', 'b1');
+    for (const m of pickables) {
+      const u = m.userData, s = ORG[u.id].sys;
+      u.explodeGoal.set(L0.pos[s] ?? 0, 0, 0);
+      u.explode2Goal.copy(u.inner).add(new THREE.Vector3((L1.pos[s] ?? 0) - (L0.pos[s] ?? 0), 0, 0));
+      if (snap) { u.explode.copy(u.explodeGoal); u.explode2.copy(u.explode2Goal); }
+    }
+    const ys = Object.values(ext);
+    const H1 = ys.length ? Math.max(...ys.map((e) => e.y1)) - Math.min(...ys.map((e) => e.y0)) : 2;
+    SYS.cadre.we = Math.max(0.2, (L1.total + 0.2) * 1.12 - SYS.cadre.w);
+    SYS.cadre.he = Math.max(0.3, H1 - SYS.cadre.h + 0.4);
+    columns = vis.map((s) => ({ nom: SYSTEMES[s].court, couleur: SYSTEMES[s].couleur, test: (m) => ORG[m.userData.id].sys === s }));
   } else if (SYS.COLONNES) {
     columns = SYS.COLONNES.map((c) => ({ ...c, test: (m) => Math.abs(m.userData.explodeGoal.x - c.x) < 1e-3 }));
   } else columns = [];
@@ -350,7 +386,7 @@ function drawColumnLabels() {
     if (!show) { el.style.opacity = 0; continue; }
     // au-dessus de la pièce la plus haute de la colonne
     let top = -Infinity, cx = 0, n = 0;
-    for (const m of pickables) if (m.visible && c.test(m)) { top = Math.max(top, m.position.y + m.userData.size * 0.5); cx += m.userData.explode.x * explodeT; n++; }
+    for (const m of pickables) if (m.visible && c.test(m)) { top = Math.max(top, m.position.y + m.userData.size * 0.5); cx += m.position.x; n++; }
     if (!n) { el.style.opacity = 0; continue; }
     const p = toPx(_v.set(cx / n, top + 0.05, 0));
     el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
@@ -759,6 +795,7 @@ function tick() {
     }
     const grabbed = press && press.dragging && press.hit.object === m;
     if (u.explodeGoal) u.explode.lerp(u.explodeGoal, k);
+    if (u.explode2Goal) u.explode2.lerp(u.explode2Goal, k);
     m.position.copy(basePosition(m));
     if (!(puzzle.on && u.snapped && grabbed)) m.position.add(u.drag);
     const sc = !puzzle.on || u.placed || grabbed ? 1 : u.pzScale;
@@ -868,7 +905,7 @@ async function loadComposite(C) {
       const { opacite, toujours, ...rest } = o;
       C.ORGANES[key] = { ...rest, groupe: s, sys: s };
       meshes[key] = { ...d, xf: { s: D.scale, c: D.center, gs: G.scale, gc: G.center } };
-      if (S.ECLATE[k]) C.ECLATE[key] = S.ECLATE[k].map((v) => v * D.scale / G.scale * 0.6);
+      if (S.ECLATE[k]) C.ECLATE[key] = S.ECLATE[k].map((v) => v * D.scale / G.scale);
     }
   }
   C.ready = true; C.data = { meshes };
