@@ -8,6 +8,7 @@ import * as muscles from './muscles.js';
 import * as articulations from './articulations.js';
 import * as lymphatique from './lymphatique.js';
 import * as oreille from './oreille.js';
+import * as tissus from './tissus.js';
 
 export const SYSTEMES = {
   digestif: {
@@ -70,6 +71,14 @@ export const SYSTEMES = {
     zoomMax: 4, pzMax: 3,   // glandes minuscules : on zoome plus fort et on les grossit dans le bac du puzzle
     ...endocrine,
   },
+  tissus: {
+    couleur: '#b06a9e', horsCorps: true,   // échelle microscopique : pas dans le corps entier
+    court: 'Tissus', nom: 'Tissus (histologie)', data: 'data/tissus.json', cours: 'CM 2.1 et CM 2.2',
+    titre: 'Explore les tissus',
+    cadre: { h: 1.8, w: 2.2, he: 0.45, we: 0.5, dy: 0 },
+    zoomMax: 4,
+    ...tissus,
+  },
   muscles: {
     couleur: '#a8413f',
     court: 'Muscles', nom: 'Muscles', data: 'data/muscles.json', cours: 'CM 6',
@@ -89,4 +98,4 @@ export const SYSTEMES = {
     GROUPES: [], ORGANES: {}, ABSENTS: [], ECLATE: {},
   },
 };
-export const ORDRE = ['corps', 'digestif', 'respiratoire', 'squelette', 'articulations', 'coeur', 'lymphatique', 'endocrine', 'oreille', 'muscles'];
+export const ORDRE = ['corps', 'tissus', 'digestif', 'respiratoire', 'squelette', 'articulations', 'coeur', 'lymphatique', 'endocrine', 'oreille', 'muscles'];

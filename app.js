@@ -601,7 +601,7 @@ const revEtat = (k) => { const r = REV[k]; return !r ? '' : r.b >= MAITRISE ? 'o
 // Pièces qui comptent pour la progression d'une section (sans repères, selon le modèle homme/femme)
 function revPieces(sec) {
   const S = SYSTEMES[sec];
-  if (S.composite) return ORDRE.filter((x) => x !== sec && !SYSTEMES[x].composite).flatMap((x) => revPieces(x).filter((k) => !(S.doublons || []).includes(k)));
+  if (S.composite) return ORDRE.filter((x) => x !== sec && !SYSTEMES[x].composite && !SYSTEMES[x].horsCorps).flatMap((x) => revPieces(x).filter((k) => !(S.doublons || []).includes(k)));
   return Object.entries(S.ORGANES).filter(([, o]) => o.groupe !== 'repere' && pourSexe(o)).map(([k]) => `${sec}.${k}`);
 }
 function revStats(sec) {
@@ -1063,7 +1063,7 @@ async function showSystem(id) {
 }
 // Corps entier : tous les systèmes dans le repère du squelette (même échelle pour tous)
 async function loadComposite(C) {
-  const ids = ORDRE.filter((s) => !SYSTEMES[s].composite);
+  const ids = ORDRE.filter((s) => !SYSTEMES[s].composite && !SYSTEMES[s].horsCorps);   // les tissus (échelle microscopique) n'ont pas de place dans le corps
   const all = {};
   for (const [i, s] of ids.entries()) {
     $('loadtxt').textContent = `Chargement du corps entier : ${SYSTEMES[s].nom.toLowerCase()} (${i + 1}/${ids.length})…`;
@@ -1138,8 +1138,11 @@ function setupParts(m, g, mat, parts, couleur) {
   // teintes douces bien distinctes, mêlées à la couleur de l'organe pour rester dans son ton
   const PAL = ['#c0504d', '#3f7fbf', '#e0a030', '#4f9a6a', '#8a5fb5', '#d0703a', '#2f9aa0', '#b5487f', '#7a8f2e', '#5d6fd0'];
   const mix = 0.62 + 0.25 * Math.max(0, base.getHSL({}).l - 0.6) / 0.4;   // organes très clairs (os, dents) : couleurs plus franches
-  const strong = parts.map((_, i) => new THREE.Color(PAL[i % PAL.length]));
-  const cols = parts.map(([nom], i) => {
+  // couleurs fixées par la section (tissus : teintes de coloration histologique), toujours affichées
+  const fixe = parts.some((p) => p[5]);
+  const strong = parts.map((p, i) => (p[5] ? new THREE.Color(p[5]).offsetHSL(0, 0.1, 0.06) : new THREE.Color(PAL[i % PAL.length])));
+  const cols = parts.map(([nom, , , , , cf], i) => {
+    if (cf) return new THREE.Color(cf);
     if (/^Gencive/.test(nom)) return new THREE.Color('#d98585');
     const c = base.clone().lerp(strong[i], mix);
     return i >= PAL.length && (i / PAL.length) % 2 >= 1 ? c.offsetHSL(0, 0, -0.08) : c;
@@ -1156,12 +1159,13 @@ function setupParts(m, g, mat, parts, couleur) {
     return best;
   });
   const offs = boxes.map((b) => b.getCenter(new THREE.Vector3()));   // direction d'écartement des parties (depuis le centre de l'organe)
-  Object.assign(m.userData, { parts, partCols: cols, partStrong: strong, partBoxes: boxes, partAnchors: anchors, partOffs: offs, basePos: pos.array.slice(), sep: 0, sepTarget: 0, compo: false, hiPart: -1, focusPart: null });
+  Object.assign(m.userData, { parts, partCols: cols, partStrong: strong, partBoxes: boxes, partAnchors: anchors, partOffs: offs, basePos: pos.array.slice(), sep: 0, sepTarget: 0, compo: false, hiPart: -1, focusPart: null, fixe });
+  if (fixe) paintParts(m);
 }
 const _grey = new THREE.Color(0xd9dcdc);
 function paintParts(m) {
   const u = m.userData, attr = m.geometry.attributes.color, a = attr.array;
-  const white = !u.compo;
+  const white = !u.compo && !u.fixe;
   m.material.color.set(white ? ORG[u.id].couleur : 0xffffff);
   u.parts.forEach(([, v0, nv], i) => {
     let c = white ? null : u.partCols[i];

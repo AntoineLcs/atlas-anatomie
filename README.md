@@ -78,3 +78,6 @@ Le quiz retient sur l’appareil (localStorage `atlas-revision`) chaque réponse
 
 ## Oreille
 Section `oreille.js` / `data/oreille.json` (oreille droite). Les cours en parlent peu (os temporal CM 1, cartilage élastique du pavillon CM 2.1 et CM 5, trompe auditive CM 3 et CM 8) : les fiches complètent avec l’anatomie classique et le disent. `outils/oreille.py` cale sur l’os temporal BodyParts3D (ICP) les osselets, le tympan, la cochlée, le vestibule, la trompe auditive et le nerf VIII de Z-Anatomy, garde le pavillon droit de BodyParts3D (FMA52780, coupé au ras du crâne) et trace un conduit auditif externe schématique.
+
+## Tissus (histologie, CM 2.1 et CM 2.2)
+Section `tissus.js` / `data/tissus.json`, hors du corps entier (`horsCorps`). `outils/tissus.py` construit 23 blocs schématiques (épithéliums, glandes, muscles, neurone et nerf, conjonctifs, cartilages, os compact et spongieux) avec des couleurs proches d’une coloration HE ; chaque partie porte sa couleur (6e champ de `parts`), toujours affichée. Un coin des blocs est retiré (booléens manifold3d) pour montrer les noyaux et les chondroplastes, comme une coupe. Modèles pédagogiques, pas des scans.
