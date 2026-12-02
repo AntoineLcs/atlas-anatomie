@@ -108,10 +108,11 @@ export const ORGANES = {
       ['Bronches principales', 'Droite : courte (2,5 cm) et verticale. Gauche : longue (5 cm) et horizontale. L’angle entre les deux doit rester sous 90°.'],
       ['Segmentation', 'Bronche principale → lobaire → segmentaire → bronchiole terminale → bronchiole respiratoire → canal alvéolaire → sac alvéolaire → alvéoles.'],
       ['Constitution', 'Bronches : anneaux de cartilage incomplets, épithélium pseudostratifié cilié. Bronchioles : plus de cartilage, épithélium cubique, muscle lisse en spirale.'],
+      ['Segments', 'Poumon droit : 3 lobes, 10 segments (B1 à B10). Poumon gauche : 2 lobes, 9 segments (B1+2 apico-postérieur, B4-B5 = lingula). Chaque bronche segmentaire ventile un segment, unité chirurgicale du poumon.'],
       ['Commande', 'Sympathique (adrénaline) : bronchodilatation. Parasympathique et histamine : bronchoconstriction.'],
     ],
     retenir: 'La bronche droite est plus verticale : un corps étranger inhalé y tombe plus souvent.',
-    note: 'Le modèle inclut les bronches principales et leurs divisions dans les deux poumons.',
+    note: 'Bronches lobaires et segmentaires : modèle Z-Anatomy calé sur BodyParts3D. À gauche, B7 et B8 sont parfois réunies en un tronc basal antéro-médial.',
   },
   lobe_sup_d: {
     nom: 'Lobe supérieur droit', groupe: 'poumon', couleur: '#e7a3a5', role: 'Échanges gazeux',

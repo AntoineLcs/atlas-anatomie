@@ -20,6 +20,41 @@ OBJ = {  # slug -> nom de l'objet dans le FBX
  'thyroide': 'Thyroid gland', 'parathyr_sd': 'Superior parathyroid gland.r', 'parathyr_id': 'Inferior parathyroid gland.r',
  'parathyr_sg': 'Superior parathyroid gland.l', 'parathyr_ig': 'Inferior parathyroid gland.l',
  'adenohypophyse': 'Adenohypophysis', 'neurohypophyse': 'Neurohypophysis',
+ 'br_d_princ': 'Right main bronchus',
+ 'br_d_sup': 'Right superior lobar bronchus',
+ 'br_d_inter': 'Intermediate bronchus.r',
+ 'br_d_moy': 'Middle lobar bronchus.r',
+ 'br_d_inf': 'Right inferior lobar bronchus',
+ 'br_d_1': 'Apical segmental bronchus of right lung (BI)',
+ 'br_d_2': 'Posterior segmental bronchus of right lung (BII)',
+ 'br_d_3': 'Anterior segmental bronchus of right lung (BIII)',
+ 'br_d_4': 'Lateral segmental bronchus of right lung (BIV)',
+ 'br_d_5': 'Medial segmental bronchus of right lung (BV)',
+ 'br_d_6': 'Superior segmental bronchus of right lung (BVI)',
+ 'br_d_7': 'Medial basal segmental bronchus of right lung (BVII)',
+ 'br_d_8': 'Anterior basal segmental bronchus of right lung (BVIII)',
+ 'br_d_9': 'Lateral basal segmental bronchus of right lung (BIX)',
+ 'br_d_10': 'Posterior basal segmental bronchus of right lung (BX)',
+ 'br_g_princ': 'Left main bronchus',
+ 'br_g_sup': 'Left superior lobar bronchus',
+ 'br_g_inf': 'Left inferior lobar bronchus',
+ 'br_g_12': 'Apicoposterior segmental bronchus of left lung (BI+BII)',
+ 'br_g_3': 'Anterior segmental bronchus of left lung (BIII)',
+ 'br_g_4': 'Superior lingular segmental bronchus of left lung (BIV)',
+ 'br_g_5': 'Inferior lingular segmental bronchus of left lung (BV)',
+ 'br_g_6': 'Superior segmental bronchus of left lung (BVI)',
+ 'br_g_78': '(Anteromedial basal segmental bronchus of left lung)',
+ 'br_g_7': 'Medial basal segmental bronchus of left lung (BVII)',
+ 'br_g_8': 'Anterior basal segmental bronchus of left lung (BVIII)',
+ 'br_g_9': 'Lateral basal segmental bronchus of left lung (BIX)',
+ 'br_g_10': 'Posterior basal segmental bronchus of left lung (BX)',
+ 'rein_d': 'Kidney.r',
+ 'rein_g': 'Kidney.l',
+ 'bassinet_d': 'Renal pelvis.r',
+ 'bassinet_g': 'Renal pelvis.l',
+ 'sig_ao_g': 'Left coronary leaflet',
+ 'sig_ao_d': 'Right coronary leaflet',
+ 'sig_ao_nc': 'Non-coronary leaflet',
  'atrium_d': 'Right atrium', 'ventricule_d': 'Right ventricle', 'atrium_g': 'Left atrium', 'ventricule_g': 'Left ventricle',
 }
 REPERES = {  # pièce de l'atlas -> [(nom français, objet repère .j, slugs de la pièce)]
@@ -29,6 +64,8 @@ REPERES = {  # pièce de l'atlas -> [(nom français, objet repère .j, slugs de 
 PIECE = {'foie': [f'foie{i}' for i in range(1, 9)], 'coeur': ['atrium_d', 'ventricule_d', 'atrium_g', 'ventricule_g']}
 # La thyroïde de Z-Anatomy tombe à hauteur du cartilage thyroïde de BodyParts3D : on la descend sous lui (isthme sur les 2e-4e anneaux trachéaux)
 DECALE = {k: (0, 0, -23) for k in ['thyroide', 'parathyr_sd', 'parathyr_id', 'parathyr_sg', 'parathyr_ig']}
+# Reins (modèle à part dans Z-Anatomy) : recentrés sur les reins de BodyParts3D (centre des boîtes)
+DECALE.update({'rein_d': (-7.9, 18.0, 6.2), 'bassinet_d': (-7.9, 18.0, 6.2), 'rein_g': (-5.8, 6.6, 3.5), 'bassinet_g': (-5.8, 6.6, 3.5)})
 mesh = {}
 for f in ['VisceralSystem100.fbx', 'CardioVascular41.fbx']:
     for n, v, fa in load(f'{SRC}/{f}'): mesh.setdefault(n, (v, fa))

@@ -10,7 +10,7 @@ export const GROUPES = [
   { id: 'repere', nom: 'Repères' },
 ];
 
-export const ABSENTS = ['Valve aortique', 'Péricarde', 'Système de conduction', 'Capillaires et lymphatiques'];
+export const ABSENTS = ['Péricarde', 'Système de conduction', 'Capillaires et lymphatiques'];
 
 const PAROI_ART = 'Paroi en 3 tuniques : intima (endothélium), média (muscle lisse et fibres élastiques), adventice.';
 const VEINE = 'Veines : paroi mince à média fine, basse pression (0 à 15 mmHg), valvules anti-reflux, grand calibre. Elles servent de réservoir de sang.';
@@ -58,6 +58,16 @@ export const ORGANES = {
       ['Fonctionnement', 'S’ouvre à l’éjection ventriculaire, se ferme à la relaxation. La fermeture des valves sigmoïdes donne le 2e bruit (B2).'],
     ],
     retenir: 'Valves artérielles = sigmoïdes (3 replis semi-lunaires). Valves atrio-ventriculaires = cuspides.',
+  },
+  aortique: {
+    nom: 'Valve aortique', groupe: 'coeur', couleur: '#f3e6c8', role: 'Sortie du ventricule gauche',
+    accroche: 'Valve artérielle (sigmoïde) à 3 valvules semi-lunaires, à l’entrée de l’aorte.',
+    fiches: [
+      ['Position', 'Entre le ventricule gauche et l’aorte ascendante, en arrière et à droite de la valve pulmonaire.'],
+      ['3 valvules', 'Droite et gauche : derrière elles naissent les artères coronaires droite et gauche. Postérieure : non coronaire.'],
+      ['Fonctionnement', 'S’ouvre à l’éjection du ventricule gauche, se ferme à la relaxation et empêche le reflux vers le ventricule. Sa fermeture participe au 2e bruit (B2).'],
+    ],
+    retenir: 'Les coronaires naissent juste au-dessus de la valve aortique : le cœur se sert en premier.',
   },
   papillaires: {
     nom: 'Muscles papillaires', groupe: 'coeur', couleur: '#a5423f', role: 'Tiennent les valves',
@@ -230,7 +240,7 @@ export const ORGANES = {
 
 export const ECLATE = {
   coeur: [0, 0, 0.15],
-  tricuspide: [-0.15, -0.38, 0.45], mitrale: [0.08, -0.4, 0.45], pulmonaire: [-0.05, -0.33, 0.5], papillaires: [0.05, -0.62, 0.4],
+  tricuspide: [-0.15, -0.38, 0.45], mitrale: [0.08, -0.4, 0.45], pulmonaire: [-0.05, -0.33, 0.5], aortique: [0.25, -0.35, 0.5], papillaires: [0.05, -0.62, 0.4],
   coronaire_d: [-0.2, -0.85, 0.35], coronaire_g: [0.1, -0.85, 0.35], veines_coeur: [-0.05, -1.0, 0.4],
   aorte_asc: [0.42, 0.06, 0.05], crosse: [0.45, 0.14, 0.05], troncs_supra: [0.55, 0.24, 0], aorte_desc: [0.5, 0.02, 0.05],
   art_visc: [0.55, -0.12, 0.05], iliaques: [0.55, -0.24, 0.05],

@@ -1,5 +1,6 @@
 // Système endocrinien : résumé du cours CM 4 (glandes endocrines).
-// Thyroïde, parathyroïdes et hypophyse (adéno- et neurohypophyse) : modèles Z-Anatomy calés sur BodyParts3D.
+// Thyroïde, parathyroïdes, hypophyse (adéno- et neurohypophyse) et reins : modèles Z-Anatomy calés sur BodyParts3D.
+// Rein : lissiecowley (via Z-Anatomy), CC BY-NC 4.0.
 
 export const GROUPES = [
   { id: 'tete', nom: 'Dans la tête' },
@@ -138,10 +139,23 @@ export const ORGANES = {
     retenir: 'L’isthme de la thyroïde passe devant les premiers anneaux de la trachée.',
   },
   reins: {
-    nom: 'Reins et duodénum', groupe: 'repere', couleur: '#b06a5f', role: 'Repère', opacite: 0.22, toujours: true,
-    accroche: 'Les surrénales coiffent les reins, le duodénum encadre la tête du pancréas.',
-    fiches: [['Repère', 'Le rein sécrète aussi la rénine, point de départ de la régulation de l’aldostérone.']],
-    retenir: 'Surrénale = « au-dessus du rein ».',
+    nom: 'Reins', groupe: 'abdo', couleur: '#a8574e', role: 'Rénine et calcitriol',
+    accroche: 'Organe urinaire, mais aussi endocrine : il lance la cascade rénine → aldostérone et active la vitamine D.',
+    fiches: [
+      ['Situation', 'Rétropéritonéaux, de part et d’autre de la colonne (T12 à L3). Le droit est un peu plus bas, à cause du foie. La surrénale coiffe le pôle supérieur.'],
+      ['Rénine', 'Hémorragie ou baisse de pression → rénine (rein) → angiotensinogène (foie) → angiotensine I → angiotensine II (poumons) → aldostérone (surrénale).'],
+      ['Cible de l’aldostérone', 'Le rein réabsorbe Na⁺ puis l’eau par osmose (le volume sanguin remonte) et excrète K⁺ et H⁺.'],
+      ['Autres rôles', 'Réabsorption d’eau sous ADH (neurohypophyse). Calcitriol : forme active de la vitamine D, sous l’effet de la parathormone.'],
+      ['Bassinet', 'Le bassinet (pelvis rénal) collecte l’urine au hile et se prolonge par l’uretère.'],
+    ],
+    retenir: 'Surrénale = « au-dessus du rein ». Rein → rénine → … → aldostérone → le rein garde Na⁺ et eau.',
+    note: 'Modèle du rein : lissiecowley (via Z-Anatomy), licence CC BY-NC 4.0, utilisation non commerciale.',
+  },
+  duodenum: {
+    nom: 'Duodénum', groupe: 'repere', couleur: '#c98a6d', role: 'Repère', opacite: 0.22, toujours: true,
+    accroche: 'Le cadre duodénal (D1 à D4) encadre la tête du pancréas.',
+    fiches: [['Repère', 'Les conduits pancréatiques débouchent dans D2. Voir la section Digestif.']],
+    retenir: 'Duodénum en C autour de la tête du pancréas.',
   },
   squelette: {
     nom: 'Squelette', groupe: 'repere', couleur: '#e9e2d3', role: 'Repères osseux', opacite: 0.3,
@@ -155,6 +169,6 @@ export const ORGANES = {
 export const ECLATE = {
   hypothalamus: [-0.17, -0.07, 0.1], hypophyse: [0.17, -0.1, 0.12], epiphyse: [0.17, 0.04, 0],
   thyroide: [-0.32, 0.06, 0.12], parathyroides: [0.3, 0.1, 0.06], thymus: [0.34, -0.06, 0.1],
-  surrenale_d: [-0.34, 0.06, 0.05], surrenale_g: [0.34, 0.06, 0.05], pancreas: [0, -0.18, 0.25],
+  surrenale_d: [-0.34, 0.06, 0.05], surrenale_g: [0.34, 0.06, 0.05], pancreas: [0, -0.18, 0.25], reins: [0, 0.1, -0.2],
   testicules: [0, 0.07, 0.15],
 };
