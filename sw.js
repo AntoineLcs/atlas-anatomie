@@ -1,6 +1,6 @@
 // Service worker : l'application marche hors connexion une fois chaque section ouverte.
 // Change VERSION à chaque mise à jour du site pour que les téléphones récupèrent la nouvelle version.
-const VERSION = 'atlas-v19';
+const VERSION = 'atlas-v20';
 const SHELL = [
   './', 'index.html', 'app.js', 'pwa.js', 'systemes.js', 'organes.js', 'respiratoire.js', 'squelette.js',
   'coeur.js', 'endocrine.js', 'muscles.js', 'articulations.js', 'lymphatique.js', 'oreille.js', 'tissus.js', 'manifest.webmanifest',

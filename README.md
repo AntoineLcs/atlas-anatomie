@@ -81,3 +81,6 @@ Section `oreille.js` / `data/oreille.json` (oreille droite). Les cours en parlen
 
 ## Tissus (histologie, CM 2.1 et CM 2.2)
 Section `tissus.js` / `data/tissus.json`, hors du corps entier (`horsCorps`). `outils/tissus.py` construit 23 blocs schématiques (épithéliums, glandes, muscles, neurone et nerf, conjonctifs, cartilages, os compact et spongieux) avec des couleurs proches d’une coloration HE ; chaque partie porte sa couleur (6e champ de `parts`), toujours affichée. Un coin des blocs est retiré (booléens manifold3d) pour montrer les noyaux et les chondroplastes, comme une coupe. Modèles pédagogiques, pas des scans.
+
+## Examen blanc
+Bouton « Examen » (code « Examen blanc » dans `app.js`) : sections au choix, 10, 20 ou 40 questions, chrono d’une minute par question. Quatre types mélangés : extrait de fiche masqué, pièce allumée à nommer, partie allumée à légender, pièce à retrouver dans le modèle. Les pièges viennent d’abord du même groupe, et une pièce citée dans l’extrait n’est jamais proposée. Pendant l’épreuve, la liste, la fiche et les noms au survol sont masqués et rien n’est corrigé. Le bilan donne la note, le détail par section et chaque erreur avec son « À retenir » et un lien vers la fiche. Les résultats alimentent le suivi des révisions ; les 30 dernières notes sont gardées (localStorage `atlas-examens`).

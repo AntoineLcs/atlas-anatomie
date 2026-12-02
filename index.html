@@ -203,6 +203,45 @@ dd { margin: 0; font-size: 13.5px; line-height: 1.55; }
 .quiz .qchoices button.ok { border-color: var(--good); background: color-mix(in srgb, var(--good) 18%, var(--panel-solid)); }
 .quiz .qchoices button.ko { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 18%, var(--panel-solid)); }
 .quiz.qa .qbtns { justify-content: flex-end; }
+/* Examen blanc */
+.exam { position: fixed; z-index: 6; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(16px + env(safe-area-inset-top, 0px)); width: 420px; max-height: calc(100% - 120px); overflow: auto; padding: 18px 20px; box-sizing: border-box; font-size: 14px; }
+body.exam-on #list, body.exam-on #card, body.exam-on .dock, body.exam-on .secmenu, body.exam-on #quiz, body.exam-on .callouts, body.exam-on #tip { display: none !important; }
+body:has(#exam:not([hidden])) #card { display: none; }
+.exam h3 { font-family: var(--font-display); font-weight: 400; font-size: 28px; margin: 0; }
+.exhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.exnum { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+.exchrono { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; }
+.exchrono.urgent { color: var(--bad); }
+.exaide { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 4px 0 12px; }
+.exaide b { color: var(--ink); }
+.exlab { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 12px 0 6px; }
+.exlab .lreset { text-transform: none; letter-spacing: 0; }
+.exchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.exchip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel-solid); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.exchip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.exchip[aria-pressed="false"] .dot { opacity: .35; }
+.exbtns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
+.exbar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 2px 0 12px; }
+.exbar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.exq { font-size: 15px; line-height: 1.5; margin: 0 0 12px; }
+.exsub { font-size: 13px; color: var(--muted); }
+.exchoix { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.exam .qchoices button { font: inherit; font-size: 14px; text-align: left; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-solid); color: inherit; cursor: pointer; }
+.exam .qchoices button:hover { border-color: var(--accent); }
+.exam .qchoices button.pick { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.exnote { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 20px; margin: 8px 0 6px; }
+.exnote b { font-family: var(--font-display); font-weight: 400; font-size: 52px; line-height: 1; }
+.exnote span { font-size: 13px; color: var(--muted); }
+.exsecs { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
+.exsecs > span { display: inline-flex; align-items: center; gap: 6px; }
+.exerr { margin: 0; padding: 0 0 0 20px; display: grid; gap: 10px; }
+.exerr li { font-size: 13.5px; line-height: 1.45; }
+.exe2 { color: var(--bad); }
+.exe3 { color: var(--muted); }
+@media (max-width: 860px) {
+  .exam { top: auto; bottom: max(10px, env(safe-area-inset-bottom, 0px)); left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); width: auto; max-height: 58vh; padding: 14px; }
+  .exnote b { font-size: 40px; }
+}
 /* Suivi des révisions */
 .quiz { flex-wrap: wrap; }
 .quiz .qrev { order: 5; flex-basis: 100%; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -437,6 +476,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(-
 
 <div class="ecg glass" id="ecg" hidden></div>
 
+<div class="exam glass" id="exam" role="dialog" aria-label="Examen blanc" hidden></div>
 <div class="quiz glass" id="quiz" hidden>
   <div class="qfind"><div class="score" id="qscore">Quiz</div><span class="qlab">Trouve : <strong id="qtarget"></strong></span>
     <p class="qq" id="qq"></p></div>
@@ -462,6 +502,8 @@ input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(-
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M7 7c2 1 8 1 10 0M6 11c3 1.3 9 1.3 12 0M7 15c2 1 8 1 10 0"/></svg><span class="lbl">Repères</span></button>
   <button class="btn exp" id="bQuiz" type="button" title="Retrouver les organes">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01"/></svg><span class="lbl">Quiz</span></button>
+  <button class="btn" id="bExam" type="button" title="Examen blanc : questions mélangées, chrono, correction à la fin">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M8.5 12.5l2 2 4-4.5"/></svg><span class="lbl">Examen</span></button>
   <button class="btn" id="bBeat" type="button" title="Faire battre le cœur avec l’ECG" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 3 10 2-5h7"/></svg><span class="lbl">Battements</span></button>
   <button class="btn" id="bSexe" type="button" title="Passer au modèle féminin ou masculin" hidden>
