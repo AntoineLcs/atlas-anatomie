@@ -1,0 +1,828 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { SYSTEMES, ORDRE } from './systemes.js';
+
+let SYS = null, ORG = {}, SYS_ID = '';   // système affiché et ses organes
+// Vue « Corps entier » : calques par système (affiché ?, opacité) et coupe frontale
+const layers = {};
+const clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 10);
+let cutV = 0;
+
+const $ = (id) => document.getElementById(id);
+const host = $('scene');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- Rendu ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.9;
+renderer.localClippingEnabled = true;
+host.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 50);
+const HOME_CAM = new THREE.Vector3(0.3, 0.12, 3.9);
+const HOME_TARGET = new THREE.Vector3(0, 0, 0);
+camera.position.copy(HOME_CAM);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a6f66, 0.8));
+const key = new THREE.DirectionalLight(0xfff4ea, 2.2); key.position.set(2, 3, 4); scene.add(key);
+const rim = new THREE.DirectionalLight(0xbfe3ff, 1.4); rim.position.set(-3, 1, -3); scene.add(rim);
+
+// ---------- Interaction : écouteurs posés AVANT OrbitControls pour pouvoir le couper ----------
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+const organs = {};          // id -> mesh
+let pickables = [];
+let hovered = null, selected = null;
+let press = null;           // état du clic en cours
+let showReperes = false;
+
+function setNdc(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+}
+function pick(e) {
+  setNdc(e);
+  raycaster.setFromCamera(ndc, camera);
+  const hit = raycaster.intersectObjects(activePickables(), false)[0];
+  if (hit || !puzzle.on) return hit || null;
+  // Puzzle : les pièces fines ou en anneau (duodénum, appendice, conduit) se saisissent aussi près de leur centre
+  let best = null, bestD = Infinity;
+  for (const m of activePickables()) {
+    const c = toPx(m.position);
+    const edge = toPx(m.position.clone().add(new THREE.Vector3(m.userData.size * m.scale.x * 0.5, 0, 0)));
+    const d = Math.hypot(c.x - e.clientX, c.y - e.clientY);
+    if (d < Math.max(28, Math.abs(edge.x - c.x)) && d < bestD) { best = m; bestD = d; }
+  }
+  return best ? { object: best, point: best.position.clone() } : null;
+}
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  stopIntro();
+  const hit = pick(e);
+  press = { x: e.clientX, y: e.clientY, hit, dragging: false, id: e.pointerId };
+  if (hit && !hit.object.userData.repere && e.button === 0) {
+    controls.enabled = false;                       // on attrape l'organe, la vue ne tourne pas
+    const n = camera.getWorldDirection(new THREE.Vector3());
+    press.plane = new THREE.Plane().setFromNormalAndCoplanarPoint(n, hit.point);
+    press.grab = hit.point.clone().sub(hit.object.position);
+    renderer.domElement.setPointerCapture(e.pointerId);
+    if (puzzle.on) puzzle.lastGrab = hit.object;
+  }
+});
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (press && press.plane) {
+    if (!press.dragging && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 4) {
+      press.dragging = true; host.style.cursor = 'grabbing'; setTip(null);
+      const dm = press.hit.object; dm.renderOrder = 10; dm.material.depthTest = false;
+    }
+    if (press.dragging) {
+      setNdc(e); raycaster.setFromCamera(ndc, camera);
+      const p = new THREE.Vector3();
+      if (raycaster.ray.intersectPlane(press.plane, p)) {
+        const m = press.hit.object;
+        m.userData.drag.copy(p.sub(press.grab)).sub(basePosition(m));
+        m.userData.dragTarget.copy(m.userData.drag);
+        if (puzzle.on) puzzleDragUpdate(m);
+      }
+      return;
+    }
+  }
+  if (e.pointerType === 'mouse' && !press) hoverAt(e);
+});
+
+window.addEventListener('pointerup', (e) => {
+  if (!press) return;
+  const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y);
+  if (!press.dragging && moved < 5) {
+    const m = press.hit && !press.hit.object.userData.repere ? press.hit.object : null;
+    onOrganClick(m);
+  }
+  if (press.dragging) {
+    const dm = press.hit.object; dm.renderOrder = 0; dm.material.depthTest = true;
+    if (puzzle.on) puzzleDrop(dm);
+  }
+  if (press.plane && renderer.domElement.hasPointerCapture?.(press.id)) renderer.domElement.releasePointerCapture(press.id);
+  controls.enabled = true; host.style.cursor = '';
+  press = null;
+});
+renderer.domElement.addEventListener('pointerleave', () => { if (!press) { setHover(null); setTip(null); } });
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(HOME_TARGET);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minDistance = 1.0; controls.maxDistance = 8;
+controls.rotateSpeed = 0.8; controls.zoomSpeed = 0.9;
+controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 0.7;
+let focusTarget = null;
+controls.addEventListener('start', () => { focusTarget = null; stopIntro(); });
+
+function stopIntro() { controls.autoRotate = false; }
+
+// ---------- Chargement des maillages ----------
+function b64(str, Type) {
+  const bin = atob(str); const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return new Type(u8.buffer);
+}
+
+const cache = {};
+async function loadData(url) {
+  if (cache[url]) return cache[url];
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const total = +res.headers.get('content-length') || 2200000;
+  const reader = res.body.getReader(); const chunks = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    chunks.push(value); got += value.length;
+    $('loadbar').style.width = Math.min(100, (got / total) * 100) + '%';
+  }
+  return (cache[url] = JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer())));
+}
+
+const root = new THREE.Group(); scene.add(root);
+let SYS_CENTER = new THREE.Vector3();
+
+function buildMeshes(data) {
+  for (const [id, d] of Object.entries(data.meshes)) {
+    const info = ORG[id]; if (!info) continue;
+    const q = b64(d.pos, Int16Array);
+    const pos = new Float32Array(q.length), xf = d.xf;
+    if (xf) for (let i = 0; i < q.length; i++) { const a = i % 3; pos[i] = ((q[i] / 32767) * xf.s + xf.c[a] - xf.gc[a]) / xf.gs; }
+    else for (let i = 0; i < q.length; i++) pos[i] = q[i] / 32767;
+    const idx = d.i32 ? b64(d.idx, Uint32Array) : b64(d.idx, Uint16Array);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
+    g.computeBoundingBox();
+    const c = g.boundingBox.getCenter(new THREE.Vector3());
+    g.translate(-c.x, -c.y, -c.z);
+    g.computeVertexNormals(); g.computeBoundingSphere();
+
+    const repere = info.groupe === 'repere';
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: info.couleur,
+      roughness: repere ? 0.75 : 0.42,
+      clearcoat: repere ? 0 : 0.45, clearcoatRoughness: 0.35,
+      sheen: repere ? 0 : 0.35, sheenRoughness: 0.6, sheenColor: new THREE.Color(info.couleur).offsetHSL(0, 0, 0.2),
+      transparent: true, opacity: 1, side: id.endsWith('diaphragme') ? THREE.DoubleSide : THREE.FrontSide,
+      clippingPlanes: SYS.composite ? [clip] : null,
+      emissive: new THREE.Color(info.couleur), emissiveIntensity: 0,
+    });
+    const m = new THREE.Mesh(g, mat);
+    m.name = id;
+    const size = g.boundingBox.getSize(new THREE.Vector3());
+    m.userData = { id, repere, hidden: false, size: Math.max(size.x, size.y, size.z), placed: false, snapped: false, pzScale: 1, hintT: 0, slot: new THREE.Vector3(), home: c.clone(), drag: new THREE.Vector3(), dragTarget: new THREE.Vector3(), explode: new THREE.Vector3(), opacity: 1 };
+    if (repere) { m.renderOrder = 2; mat.depthWrite = false; m.visible = !!info.toujours; }
+    m.position.copy(c);
+    root.add(m); organs[id] = m;
+    if (!repere) {   // silhouette « fantôme » qui montre l'emplacement en mode puzzle
+      const gh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: GHOST, transparent: true, opacity: 0.1, depthWrite: false }));
+      gh.position.copy(c); gh.visible = false; gh.renderOrder = 1; gh.userData.isGhost = true;
+      root.add(gh); m.userData.ghost = gh;
+    }
+  }
+  pickables = Object.values(organs).filter((m) => !m.userData.repere);
+
+  // Centre du système (hors repères) et directions d'écartement
+  const box = new THREE.Box3();
+  pickables.forEach((m) => box.expandByPoint(m.userData.home));
+  SYS_CENTER = box.getCenter(new THREE.Vector3());
+  const custom = SYS.ECLATE;
+  for (const m of pickables) {
+    const c = custom[m.userData.id];
+    if (c) m.userData.explode.set(...c);
+    else m.userData.explode.copy(m.userData.home).sub(SYS_CENTER).multiplyScalar(1.2);
+  }
+}
+
+// ---------- Écartement ----------
+let explodeT = 0, explodeTarget = 0;
+function basePosition(m) {
+  return m.userData.home.clone().addScaledVector(m.userData.explode, explodeT);
+}
+function setExplode(v, fromSlider = false) {
+  explodeTarget = THREE.MathUtils.clamp(v, 0, 1);
+  if (!fromSlider) $('explode').value = Math.round(explodeTarget * 100);
+}
+$('explode').addEventListener('input', (e) => { stopIntro(); setExplode(e.target.value / 100, true); });
+$('bExplode').addEventListener('click', () => {
+  stopIntro(); setExplode(1);
+  if (SYS.camEclate) camAnim = { from: camera.position.clone(), to: new THREE.Vector3(...SYS.camEclate), t: 0 };   // couches avant/arrière : vue de trois quarts
+});
+$('bAssemble').addEventListener('click', () => {
+  stopIntro(); setExplode(0);
+  pickables.forEach((m) => m.userData.dragTarget.set(0, 0, 0));
+});
+
+// ---------- Survol, sélection ----------
+function hoverAt(e) {
+  const hit = pick(e);
+  const m = hit ? hit.object : null;
+  setHover(m);
+  setTip(m, e);
+}
+function setHover(m) {
+  if (hovered === m) return;
+  hovered = m;
+  host.style.cursor = m ? 'grab' : '';
+}
+const tip = $('tip');
+function setTip(m, e) {
+  if (!m) { tip.hidden = true; return; }
+  tip.textContent = ORG[m.userData.id].nom;
+  tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px';
+  tip.hidden = false;
+}
+
+function onOrganClick(m) {
+  if (puzzle.on) return;
+  if (quiz.on) { if (m) quizAnswer(m.userData.id); return; }
+  select(m ? m.userData.id : null);
+}
+
+function select(id, focus = true) {
+  selected = id ? organs[id] : null;
+  document.querySelectorAll('.item').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+  renderCard(id);
+  if (selected && focus) focusTarget = worldPos(selected);
+  if (!selected && focus) focusTarget = HOME_TARGET.clone();
+}
+function worldPos(m) { return m.position.clone(); }
+
+// ---------- Fiche ----------
+const card = $('card');
+const ICON = {
+  rotate: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+  grab: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5v-8a1.5 1.5 0 0 1 3 0V12M14 10.5a1.5 1.5 0 0 1 3 0V12M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.3 15a1.5 1.5 0 0 1 2.5-1.7L8 15"/></svg>',
+  click: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9l5 12 1.8-5.2L21 14 9 9z"/><path d="M7.2 2.2 8 5.1M5.1 8 2.2 7.2M14 4.1 12 6.2M6.2 12l-2.1 2"/></svg>',
+  split: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
+};
+ICON.layers = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>';
+ICON.cut = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>';
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function renderCard(id) {
+  if (!id) {
+    card.classList.add('welcome');
+    card.innerHTML = `
+      <div class="eyebrow">Mode d’emploi</div>
+      <h3>${SYS.titre}</h3>
+      <p class="lead">${SYS.composite ? 'Toutes les sections réunies dans un seul corps. Les muscles sont masqués au départ : active-les dans la liste.' : 'Chaque organe est une pièce que tu peux sortir du corps, comme un puzzle.'}</p>
+      <p class="lead mobile-only">Touche un organe pour lire sa fiche.</p>
+      <ul class="steps">${SYS.composite ? `
+        <li><span class="ic">${ICON.layers}</span><div><b>Calques</b><span>Affiche ou masque chaque système à gauche, règle sa transparence, ouvre-le pour masquer un organe.</span></div></li>
+        <li><span class="ic">${ICON.click}</span><div><b>Isoler</b><span>Clique sur un organe, puis « Isoler » pour ne voir que lui.</span></div></li>
+        <li><span class="ic">${ICON.cut}</span><div><b>Couper</b><span>Le curseur Coupe enlève l’avant du corps pour voir l’intérieur.</span></div></li>` : ''}
+        <li><span class="ic">${ICON.rotate}</span><div><b>Tourner</b><span>Glisse dans le vide. Molette ou pincer pour zoomer.</span></div></li>
+        <li><span class="ic">${ICON.split}</span><div><b>Écarter</b><span>Bouton Éclater, ou le curseur en bas.</span></div></li>
+        <li><span class="ic">${ICON.grab}</span><div><b>Déplacer</b><span>Attrape un organe et tire-le où tu veux.</span></div></li>
+        <li><span class="ic">${ICON.click}</span><div><b>Apprendre</b><span>Clique sur un organe pour voir sa fiche.</span></div></li>
+      </ul>
+      <p class="credit">Modèles 3D : BodyParts3D, © The Database Center for Life Science, licence <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.fr" target="_blank" rel="noopener">CC BY-SA 2.1 JP</a>, simplifiés pour le web. Textes : résumés des cours ${SYS.cours}.</p>`;
+    return;
+  }
+  const o = ORG[id];
+  const g = SYS.GROUPES.find((x) => x.id === o.groupe);
+  card.classList.remove('welcome');
+  card.innerHTML = `
+    <button class="close" type="button" aria-label="Fermer la fiche">×</button>
+    <div class="eyebrow"><span class="dot" style="background:${o.couleur}"></span>${esc(g.nom)}</div>
+    <h3>${esc(o.nom)}</h3>
+    <span class="role">${esc(o.role)}</span>
+    <p class="lead">${esc(o.accroche)}</p>
+    <dl>${o.fiches.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
+    <p class="key"><b>À retenir.</b> ${esc(o.retenir)}</p>
+    ${o.note ? `<p class="note">Note sur le modèle : ${esc(o.note)}</p>` : ''}
+    ${SYS.composite ? `<div class="row acts"><button class="btn ghost" type="button" data-act="isoler">Isoler</button><button class="btn ghost" type="button" data-act="masquer">Masquer</button><a class="btn ghost" href="#${o.sys}">Voir la section ${esc(SYSTEMES[o.sys].court)}</a></div>` : ''}`;
+  card.querySelector('.close').addEventListener('click', () => select(null));
+  card.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.act === 'isoler') isolate(id); else { setHidden(id, true); select(null); }
+  }));
+  card.scrollTop = 0;
+}
+
+// ---------- Liste ----------
+const EYE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.2-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function buildLayers() {
+  const nav = $('list');
+  nav.classList.add('layers');
+  nav.innerHTML = `
+    <div class="lhead">
+      <input type="search" id="lsearch" placeholder="Chercher un organe…" aria-label="Chercher un organe" autocomplete="off">
+      <label class="cut"><span>Coupe</span><input type="range" id="lcut" min="0" max="100" value="${Math.round(cutV * 100)}" aria-label="Couper le corps de l’avant vers l’arrière"></label>
+      <button class="lreset" type="button" id="lreset">Tout réafficher</button>
+    </div>` + SYS.GROUPES.map((g) => {
+    const L = layers[g.id];
+    const items = Object.entries(ORG).filter(([, o]) => o.groupe === g.id);
+    return `<section class="group sys" data-sys="${g.id}">
+      <div class="sysrow">
+        <button class="vis" type="button" data-sys="${g.id}" aria-pressed="${L.on}" title="Afficher ou masquer"><span class="dot" style="background:${g.couleur}"></span><span class="sname">${esc(g.nom)}</span></button>
+        <button class="open" type="button" data-sys="${g.id}" aria-expanded="false" aria-label="Voir les organes">${items.length} ›</button>
+      </div>
+      <input class="op" type="range" min="10" max="100" value="${Math.round(L.op * 100)}" data-sys="${g.id}" aria-label="Transparence : ${esc(g.nom)}">
+      <ul hidden>${items.map(([id, o]) => `<li class="irow"><button class="item" type="button" data-id="${id}" aria-pressed="false"><span class="dot" style="background:${o.couleur}"></span>${esc(o.nom)}</button><button class="eyeb" type="button" data-id="${id}" aria-label="Masquer ${esc(o.nom)}">${EYE}</button></li>`).join('')}</ul>
+    </section>`;
+  }).join('');
+  nav.querySelectorAll('.vis').forEach((b) => b.addEventListener('click', () => {
+    const L = layers[b.dataset.sys]; L.on = !L.on; b.setAttribute('aria-pressed', String(L.on));
+    if (!L.on && selected && ORG[selected.userData.id].sys === b.dataset.sys) select(null);
+  }));
+  nav.querySelectorAll('.open').forEach((b) => b.addEventListener('click', () => {
+    const ul = b.closest('.sys').querySelector('ul'); ul.hidden = !ul.hidden; b.setAttribute('aria-expanded', String(!ul.hidden));
+  }));
+  nav.querySelectorAll('.op').forEach((r) => r.addEventListener('input', () => { layers[r.dataset.sys].op = r.value / 100; }));
+  nav.querySelectorAll('.eyeb').forEach((b) => b.addEventListener('click', () => setHidden(b.dataset.id, !organs[b.dataset.id].userData.hidden)));
+  nav.querySelectorAll('.item').forEach((b) => b.addEventListener('click', () => {
+    stopIntro(); const id = b.dataset.id;
+    if (quiz.on) return;
+    if (organs[id].userData.hidden) setHidden(id, false);
+    const L = layers[ORG[id].sys]; if (!L.on) { L.on = true; refreshLayers(); }
+    select(selected && selected.userData.id === id ? null : id);
+  }));
+  $('lsearch').addEventListener('input', (e) => filterLayers(e.target.value));
+  $('lcut').addEventListener('input', (e) => setCut(e.target.value / 100));
+  $('lreset').addEventListener('click', resetLayers);
+  setCut(cutV); refreshLayers();
+}
+const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function filterLayers(q) {
+  q = norm(q.trim());
+  document.querySelectorAll('#list .sys').forEach((sec) => {
+    let n = 0;
+    sec.querySelectorAll('.irow').forEach((li) => {
+      const ok = !q || norm(li.textContent).includes(q); li.hidden = !ok; if (ok) n++;
+    });
+    const ul = sec.querySelector('ul');
+    if (q) { sec.hidden = n === 0; ul.hidden = n === 0; } else { sec.hidden = false; ul.hidden = sec.querySelector('.open').getAttribute('aria-expanded') !== 'true'; }
+  });
+}
+function refreshLayers() {
+  document.querySelectorAll('#list .vis').forEach((b) => b.setAttribute('aria-pressed', String(layers[b.dataset.sys].on)));
+  document.querySelectorAll('#list .op').forEach((r) => { r.value = Math.round(layers[r.dataset.sys].op * 100); });
+  document.querySelectorAll('#list .eyeb').forEach((b) => {
+    const h = organs[b.dataset.id].userData.hidden;
+    b.innerHTML = h ? EYE_OFF : EYE; b.classList.toggle('off', h);
+    b.previousElementSibling.classList.toggle('hidden-organ', h);
+  });
+}
+function setHidden(id, h) {
+  organs[id].userData.hidden = h;
+  if (h && selected === organs[id]) select(null);
+  refreshLayers();
+}
+function isolate(id) {
+  for (const m of pickables) m.userData.hidden = m !== organs[id];
+  for (const k of Object.keys(layers)) layers[k].on = true;
+  layers[ORG[id].sys].op = 1;
+  refreshLayers(); select(id);
+}
+function resetLayers() {
+  for (const m of pickables) m.userData.hidden = false;
+  for (const [k, L] of Object.entries(layers)) L.on = true;
+  setCut(0); $('lcut').value = 0;
+  refreshLayers();
+}
+function setCut(v) {
+  cutV = v;
+  clip.constant = v > 0 ? 0.3 - v * 0.6 : 10;   // le plan avance de l'avant (z +) vers l'arrière du corps
+  for (const m of pickables) m.material.side = v > 0 || m.userData.id.endsWith('diaphragme') ? THREE.DoubleSide : THREE.FrontSide;
+}
+
+function buildList() {
+  const nav = $('list');
+  nav.classList.remove('layers');
+  if (SYS.composite) return buildLayers();
+  nav.innerHTML = SYS.GROUPES.map((g, gi) => {
+    const items = Object.entries(ORG).filter(([, o]) => o.groupe === g.id);
+    const extra = gi === SYS.GROUPES.length - 2 ? `<p class="absent">Pas encore en 3D : <b>${SYS.ABSENTS.join(', ')}</b>.</p>` : '';
+    return `<section class="group"><h2>${g.nom}</h2><ul>${items.map(([id, o]) =>
+      `<li><button class="item" type="button" data-id="${id}" aria-pressed="false"><span class="dot" style="background:${o.couleur}"></span>${esc(o.nom)}</button></li>`).join('')}</ul>${extra}</section>`;
+  }).join('');
+  nav.querySelectorAll('.item').forEach((b) => b.addEventListener('click', () => {
+    stopIntro();
+    const id = b.dataset.id;
+    if (ORG[id].groupe === 'repere' && !showReperes) toggleReperes(true);
+    if (quiz.on || puzzle.on) return;  // pas de triche pendant le quiz ou le puzzle
+    select(selected && selected.userData.id === id ? null : id);
+  }));
+}
+
+// ---------- Repères ----------
+function toggleReperes(v = !showReperes) {
+  showReperes = v;
+  $('bRepere').classList.toggle('on', v);
+  $('bRepere').setAttribute('aria-pressed', String(v));
+  Object.values(organs).forEach((m) => { if (m.userData.repere) m.visible = v || !!ORG[m.userData.id].toujours; });
+}
+$('bRepere').addEventListener('click', () => { stopIntro(); toggleReperes(); });
+
+// ---------- Vue ----------
+$('bReset').addEventListener('click', () => {
+  stopIntro(); if (!puzzle.on) select(null, false);
+  camAnim = { from: camera.position.clone(), to: (puzzle.on ? PUZZLE_CAM : HOME_CAM).clone(), t: 0 };
+  focusTarget = HOME_TARGET.clone();
+});
+let camAnim = null;
+
+// ---------- Quiz ----------
+const quiz = { on: false, target: null, score: 0, tries: 0, pool: [] };
+function quizNext() {
+  if (!quiz.pool.length) quiz.pool = activePickables().map((m) => m.userData.id).sort(() => Math.random() - 0.5);
+  quiz.target = quiz.pool.pop();
+  $('qtarget').textContent = ORG[quiz.target].nom;
+  $('qscore').textContent = `Quiz · ${quiz.score} / ${quiz.tries}`;
+  $('quiz').classList.remove('good', 'bad');
+}
+function quizAnswer(id) {
+  quiz.tries++;
+  const ok = id === quiz.target;
+  if (ok) quiz.score++;
+  $('quiz').classList.toggle('good', ok); $('quiz').classList.toggle('bad', !ok);
+  $('qscore').textContent = ok ? `Bravo ! · ${quiz.score} / ${quiz.tries}` : `Non, ça c’est : ${ORG[id].nom} · ${quiz.score} / ${quiz.tries}`;
+  flash(organs[id], ok ? 0x2f8a4c : 0xb5473a);
+  if (ok) setTimeout(quizNext, 1100);
+}
+function setQuiz(v) {
+  quiz.on = v; $('quiz').hidden = !v; $('bQuiz').classList.toggle('on', v);
+  if (v) { select(null); quiz.score = 0; quiz.tries = 0; quiz.pool = []; quizNext(); }
+}
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !puzzle.on) { if (quiz.on) setQuiz(false); else select(null); } });
+$('bQuiz').addEventListener('click', () => { stopIntro(); setQuiz(!quiz.on); });
+$('qstop').addEventListener('click', () => setQuiz(false));
+$('qskip').addEventListener('click', () => { quiz.tries++; quizNext(); });
+const flashes = new Map();
+function flash(m, hex) { if (m) flashes.set(m, { color: new THREE.Color(hex), t: 1 }); }
+
+
+// ---------- Puzzle ----------
+const GHOST = new THREE.Color(0x6b8088), GHOST_NEAR = new THREE.Color(0x0d7480);
+const PUZZLE_CAM = new THREE.Vector3(0, 0, 3.9);
+const puzzle = { on: false, narrow: false, done: false, start: 0, end: 0, errors: 0, hints: 0, msg: '', cls: '', lastGrab: null, timer: null };
+function isShown(m) {
+  if (!SYS.composite) return true;
+  const L = layers[ORG[m.userData.id].sys];
+  return L.on && !m.userData.hidden;
+}
+function activePickables() { return puzzle.on ? pickables.filter((m) => !m.userData.placed) : pickables.filter(isShown); }
+const placedCount = () => pickables.filter((m) => m.userData.placed).length;
+
+function makeSlots(narrow, n) {
+  // Bac de pièces autour du corps ; s'agrandit quand il y a beaucoup de pièces (squelette : 33)
+  const out = [];
+  if (narrow) {
+    const xs = n > 16 ? [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75] : [-0.48, -0.16, 0.16, 0.48];
+    const half = Math.ceil(Math.ceil(n / xs.length) / 2), step = n > 16 ? 0.29 : 0.32;
+    for (let r = 0; r < half; r++) for (const sgn of [1, -1]) for (const x of xs) out.push(new THREE.Vector3(x, sgn * (1.18 + r * step), 0.15));
+    Object.assign(puzzle, { mw: 2 * Math.max(...xs) + 0.3, mh: 2 * (1.18 + (half - 1) * step) + 0.35, fit: step * 0.85 });
+  } else {
+    const xs = n > 16 ? [0.72, 1.08, 1.44] : [0.85, 1.25];
+    const rows = Math.ceil(n / (2 * xs.length)), step = Math.min(0.52, 1.7 / Math.max(1, rows - 1));
+    for (let r = 0; r < rows; r++) for (const x of xs) for (const sgn of [-1, 1]) out.push(new THREE.Vector3(sgn * x, 0.85 - r * step, 0.15));
+    Object.assign(puzzle, { mw: 2 * Math.max(...xs) + 0.35, mh: 2.25, fit: Math.min(0.3, step * 0.85) });
+  }
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
+function toPx(v) {
+  const p = v.clone().project(camera);
+  return { x: (p.x + 1) * host.clientWidth / 2, y: (1 - p.y) * host.clientHeight / 2 };
+}
+function screenDist(a, b) { const A = toPx(a), B = toPx(b); return Math.hypot(A.x - B.x, A.y - B.y); }
+function snapPx() {
+  // 0,07 unité de scène convertie en pixels, au moins 24 px pour rester confortable au doigt
+  return Math.max(24, screenDist(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.07, 0, 0)));
+}
+
+function startPuzzle() {
+  if (quiz.on) setQuiz(false);
+  select(null, false); stopIntro(); setExplode(0);
+  Object.assign(puzzle, { on: true, done: false, errors: 0, hints: 0, msg: '', cls: '', lastGrab: null, start: performance.now(), narrow: host.clientWidth <= 860 });
+  document.body.classList.add('puzzle-on'); $('bPuzzle').classList.add('on'); $('bPuzzle').setAttribute('aria-pressed', 'true');
+  const slots = makeSlots(puzzle.narrow, pickables.length);
+  const fit = puzzle.fit;
+  pickables.forEach((m, i) => {
+    const u = m.userData;
+    Object.assign(u, { placed: false, snapped: false, hintT: 0, pzScale: Math.min(SYS.pzMax ?? 1, fit / u.size) });
+    u.slot.copy(slots[i]); u.dragTarget.copy(u.slot).sub(u.home);
+    u.ghost.visible = true;
+  });
+  camAnim = { from: camera.position.clone(), to: PUZZLE_CAM.clone(), t: 0 };
+  focusTarget = HOME_TARGET.clone();
+  clearInterval(puzzle.timer); puzzle.timer = setInterval(updateTime, 1000);
+  renderPuzzleCard(); updateList();
+}
+function stopPuzzle() {
+  puzzle.on = false; clearInterval(puzzle.timer);
+  document.body.classList.remove('puzzle-on'); $('bPuzzle').classList.remove('on'); $('bPuzzle').setAttribute('aria-pressed', 'false');
+  pickables.forEach((m) => { const u = m.userData; u.placed = false; u.snapped = false; u.hintT = 0; u.dragTarget.set(0, 0, 0); u.ghost.visible = false; });
+  controls.autoRotate = false;
+  card.classList.remove('pz', 'finished'); renderCard(null); updateList();
+}
+$('bPuzzle').addEventListener('click', () => (puzzle.on ? stopPuzzle() : startPuzzle()));
+
+function puzzleDragUpdate(m) {
+  const u = m.userData;
+  const free = u.home.clone().add(u.drag);
+  u.near = screenDist(free, u.home);
+  u.snapped = u.near < snapPx();
+}
+function puzzleDrop(m) {
+  const u = m.userData;
+  const free = u.home.clone().add(u.drag);
+  const thr = snapPx();
+  if (screenDist(free, u.home) < thr) {
+    u.placed = true; u.snapped = false; u.hintT = 0;
+    u.drag.set(0, 0, 0); u.dragTarget.set(0, 0, 0);
+    u.ghost.visible = false;
+    flash(m, 0x2f8a4c);
+    setMsg(`${ORG[u.id].nom} : bien placé !`, 'good');
+    if (placedCount() === pickables.length) return finishPuzzle();
+  } else {
+    u.snapped = false;
+    const wrong = pickables.find((o) => o !== m && screenDist(free, o.userData.home) < thr * 0.8);
+    if (wrong) {
+      puzzle.errors++;
+      flash(m, 0xb5473a);
+      u.dragTarget.copy(u.slot).sub(u.home);
+      setMsg(`Pas ici : cette place est celle de « ${ORG[wrong.userData.id].nom} ». La pièce retourne sur le côté.`, 'bad');
+    } else {
+      u.dragTarget.copy(u.drag);        // posée librement, sans pénalité
+      setMsg('', '');
+    }
+  }
+  renderPuzzleCard(); updateList();
+}
+function giveHint() {
+  const left = pickables.filter((m) => !m.userData.placed);
+  if (!left.length) return;
+  const m = puzzle.lastGrab && !puzzle.lastGrab.userData.placed ? puzzle.lastGrab : left[Math.floor(Math.random() * left.length)];
+  puzzle.hints++;
+  m.userData.hintT = 3;
+  setMsg(`Indice : ${ORG[m.userData.id].nom} et sa place clignotent.`, '');
+  renderPuzzleCard();
+}
+function updateGhost(m, dt, grabbed) {
+  const u = m.userData, gm = u.ghost.material;
+  if (u.hintT > 0) u.hintT -= dt;
+  let target = 0.1, near = false;
+  if (grabbed && u.near !== undefined) {
+    const thr = snapPx();
+    if (u.near < thr * 2.5) { near = true; target = 0.18 + 0.27 * (1 - Math.min(1, u.near / (thr * 2.5))); }
+  }
+  if (u.hintT > 0) { near = true; target = 0.3 + 0.2 * Math.sin(performance.now() / 120); }
+  gm.color.lerp(near ? GHOST_NEAR : GHOST, 0.2);
+  gm.opacity += (target - gm.opacity) * 0.2;
+}
+function setMsg(t, cls) { puzzle.msg = t; puzzle.cls = cls; }
+function fmt(ms) { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+function updateTime() { const el = $('pzTime'); if (el && puzzle.on && !puzzle.done) el.textContent = fmt(performance.now() - puzzle.start); }
+function readBest() { try { return +localStorage.getItem(`atlas-${SYS_ID}-puzzle-best`) || 0; } catch { return 0; } }
+function writeBest(ms) { try { localStorage.setItem(`atlas-${SYS_ID}-puzzle-best`, String(ms)); } catch {} }
+
+function finishPuzzle() {
+  puzzle.done = true; puzzle.end = performance.now(); clearInterval(puzzle.timer);
+  const ms = puzzle.end - puzzle.start;
+  const pen = puzzle.errors + 2 * puzzle.hints;
+  puzzle.stars = pen === 0 ? 3 : pen <= 3 ? 2 : 1;
+  const best = readBest();
+  puzzle.record = !best || ms < best;
+  if (puzzle.record) writeBest(ms);
+  puzzle.best = puzzle.record ? ms : best;
+  pickables.forEach((m, i) => setTimeout(() => flash(m, 0x2f8a4c), i * 80));
+  controls.autoRotate = !reduceMotion;
+  renderPuzzleCard(); updateList();
+}
+
+function renderPuzzleCard() {
+  const n = placedCount(), N = pickables.length;
+  card.classList.remove('welcome'); card.classList.add('pz');
+  card.classList.toggle('finished', puzzle.done);
+  if (puzzle.done) {
+    const ms = puzzle.end - puzzle.start;
+    card.innerHTML = `
+      <div class="eyebrow">Mode puzzle</div>
+      <h3>Puzzle terminé !</h3>
+      <div class="stars" aria-label="${puzzle.stars} étoiles sur 3">${'★'.repeat(puzzle.stars)}<span>${'★'.repeat(3 - puzzle.stars)}</span></div>
+      <dl class="stats">
+        <div><dt>Temps</dt><dd>${fmt(ms)}</dd></div>
+        <div><dt>Erreurs</dt><dd>${puzzle.errors}</dd></div>
+        <div><dt>Indices</dt><dd>${puzzle.hints}</dd></div>
+      </dl>
+      <p class="best">${puzzle.record ? 'Nouveau record sur cet appareil.' : `Ton record : ${fmt(puzzle.best)}.`} Trois étoiles = aucune erreur et aucun indice.</p>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="pzRestart" type="button">Rejouer</button><button class="btn ghost" id="pzQuit" type="button">Retour à l’atlas</button></div>`;
+  } else {
+    card.innerHTML = `
+      <div class="eyebrow">Mode puzzle</div>
+      <h3>Remets chaque organe à sa place</h3>
+      <p class="pz-help">Attrape une pièce sur le côté et glisse-la sur sa silhouette grise. Elle s’aimante quand tu es assez près. Tu peux tourner la vue en glissant dans le vide.</p>
+      <div class="pz-head"><span class="pz-count"><b>${n}</b> / ${N} placés</span><span class="pz-count" id="pzTime">${fmt(performance.now() - puzzle.start)}</span></div>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${n}"><i style="width:${(n / N) * 100}%"></i></div>
+      <p class="feedback ${puzzle.cls}" aria-live="polite">${esc(puzzle.msg)}</p>
+      <dl class="stats">
+        <div><dt>Restants</dt><dd>${N - n}</dd></div>
+        <div><dt>Erreurs</dt><dd>${puzzle.errors}</dd></div>
+        <div><dt>Indices</dt><dd>${puzzle.hints}</dd></div>
+      </dl>
+      <div class="row"><button class="btn ghost" id="pzHint" type="button">Indice</button><button class="btn ghost" id="pzRestart" type="button">Recommencer</button><button class="btn ghost" id="pzQuit" type="button">Quitter</button></div>`;
+    $('pzHint').addEventListener('click', giveHint);
+  }
+  $('pzRestart').addEventListener('click', startPuzzle);
+  $('pzQuit').addEventListener('click', stopPuzzle);
+}
+function updateList() {
+  document.querySelectorAll('.item').forEach((b) => {
+    const m = organs[b.dataset.id];
+    b.classList.toggle('done', !!(puzzle.on && m && m.userData.placed));
+  });
+}
+
+// ---------- Boucle ----------
+function resize() {
+  const w = host.clientWidth, h = host.clientHeight;
+  renderer.setSize(w, h, false);
+  renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px';
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+// Cadre libre entre les panneaux : on y centre le modèle et on l'y fait tenir.
+const frame = { cx: 0, cy: 0, zoom: 1, init: false };
+function fitView(k) {
+  const W = host.clientWidth, H = host.clientHeight;
+  const narrow = W <= 860;
+  const rect = (id) => { const el = $(id); return el && !el.hidden ? el.getBoundingClientRect() : null; };
+  const list = rect('list'), cardR = rect('card'), dock = rect('dock'), top = document.querySelector('.top').getBoundingClientRect();
+  let l = 0, r = W, t = top.bottom + 8, b = dock ? dock.top - 8 : H;
+  if (narrow) {
+    if (list) t = list.bottom + 6;
+    if (cardR) b = Math.min(b, cardR.top - 6);
+  } else {
+    if (list) l = list.right + 8;
+    if (cardR) r = cardR.left - 8;
+    t = 20;
+  }
+  const fw = Math.max(80, r - l), fh = Math.max(80, b - t);
+  const unitsPerPx = 2.24 / H;
+  const cf = SYS ? SYS.cadre : { h: 2.1, w: 0.9, he: 0.75, we: 1.4 };
+  let mh = cf.h + cf.he * explodeT, mw = cf.w + cf.we * explodeT;
+  if (puzzle.on) { mh = puzzle.mh; mw = puzzle.mw; }
+  let zoom = Math.min(1.6, fw / (mw / unitsPerPx), fh / (mh / unitsPerPx));
+  // Organe choisi : on s'approche des petites pièces (cœur, valves…).
+  if (selected && !puzzle.on) zoom *= Math.min(SYS.zoomMax ?? 2.2, Math.max(1, 0.8 / (selected.userData.size * selected.scale.x)));
+  const cx = (l + r) / 2, cy = (t + b) / 2;
+  if (!frame.init) { Object.assign(frame, { cx, cy, zoom, init: true }); }
+  frame.cx += (cx - frame.cx) * k; frame.cy += (cy - frame.cy) * k; frame.zoom += (zoom - frame.zoom) * k;
+  camera.setViewOffset(W, H, W / 2 - frame.cx, H / 2 - frame.cy, W, H);
+  camera.zoom = frame.zoom;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock();
+function tick() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 7);
+  const prevT = explodeT;
+  explodeT += (explodeTarget - explodeT) * k;
+  if (Math.abs(explodeTarget - explodeT) < 1e-4) explodeT = explodeTarget;
+  // la planche éclatée descend plus bas qu'elle ne monte : on suit son centre
+  const dy = (SYS?.cadre.dy ?? 0) * (explodeT - prevT);
+  if (dy && !selected) { controls.target.y -= dy; camera.position.y -= dy; if (focusTarget) focusTarget.y -= dy; }
+
+  for (const m of Object.values(organs)) {
+    const u = m.userData;
+    if (!press || !press.dragging || press.hit.object !== m) u.drag.lerp(u.dragTarget, k);
+    if (u.repere) {
+      // les repères s'effacent quand on écarte les organes
+      m.material.opacity = (ORG[u.id].opacite ?? 0.4) * (1 - explodeT * 0.8);
+      continue;
+    }
+    const grabbed = press && press.dragging && press.hit.object === m;
+    m.position.copy(basePosition(m));
+    if (!(puzzle.on && u.snapped && grabbed)) m.position.add(u.drag);
+    const sc = !puzzle.on || u.placed || grabbed ? 1 : u.pzScale;
+    m.scale.setScalar(m.scale.x + (sc - m.scale.x) * k);
+    if (u.ghost) updateGhost(m, dt, grabbed);
+    const isSel = selected === m, isHov = hovered === m;
+    m.visible = isShown(m);
+    const base = (ORG[u.id].opacite ?? 1) * (SYS.composite ? layers[ORG[u.id].sys].op : 1);
+    const dim = selected ? (isSel ? 1 : Math.min(base, 0.22)) : base;
+    u.opacity += (dim - u.opacity) * k;
+    m.material.opacity = u.opacity;
+    m.material.depthWrite = u.opacity > 0.95;
+    let ei = isSel ? 0.22 : isHov ? 0.14 : 0;
+    if (u.hintT > 0) ei = Math.max(ei, 0.35 + 0.3 * Math.sin(performance.now() / 120));
+    const f = flashes.get(m);
+    if (f) {
+      m.material.emissive.copy(f.color); ei = Math.max(ei, 0.7 * f.t); f.t -= dt * 1.2;
+      if (f.t <= 0) { flashes.delete(m); m.material.emissive.set(ORG[u.id].couleur); }
+    }
+    m.material.emissiveIntensity += (ei - m.material.emissiveIntensity) * k;
+  }
+  if (selected) focusTarget = worldPos(selected);
+  if (focusTarget) {
+    controls.target.lerp(focusTarget, k * 0.6);
+    if (controls.target.distanceTo(focusTarget) < 1e-3 && !selected) focusTarget = null;
+  }
+  if (camAnim) {
+    camAnim.t = Math.min(1, camAnim.t + dt * 1.6);
+    const e = 1 - Math.pow(1 - camAnim.t, 3);
+    camera.position.lerpVectors(camAnim.from, camAnim.to, e);
+    if (camAnim.t >= 1) camAnim = null;
+  }
+  fitView(k);
+  controls.update(dt);
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+
+// ---------- Sections : un système à la fois ----------
+let ticking = false, loadingSys = null;
+function clearScene() {
+  for (const m of [...root.children]) {
+    root.remove(m);
+    m.material?.dispose();
+    if (!m.userData.isGhost) m.geometry?.dispose();
+  }
+  for (const k of Object.keys(organs)) delete organs[k];
+  pickables = []; hovered = null; selected = null; flashes.clear(); setTip(null);
+}
+function buildTabs() {
+  $('tabs').innerHTML = ORDRE.map((id) =>
+    `<button class="tab" type="button" role="tab" data-sys="${id}" aria-selected="false">${SYSTEMES[id].court}</button>`).join('') +
+    '<span class="tab soon" title="Le cours arrive bientôt">Peau · bientôt</span>';
+  $('tabs').querySelectorAll('[data-sys]').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.sys; }));
+}
+async function showSystem(id) {
+  if (!SYSTEMES[id]) id = ORDRE[0];
+  if (SYS === SYSTEMES[id] || loadingSys === id) return;
+  loadingSys = id;
+  if (puzzle.on) stopPuzzle();
+  if (quiz.on) setQuiz(false);
+  document.querySelectorAll('#tabs [data-sys]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sys === id)));
+  const tab = document.querySelector(`#tabs [data-sys="${id}"]`);
+  if (tab) tab.parentElement.scrollTo({ left: tab.offsetLeft - (tab.parentElement.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
+  const loader = $('loader'); loader.hidden = false; loader.style.opacity = 1; $('loadbar').style.width = '0%';
+  $('loadtxt').textContent = 'Chargement : ' + SYSTEMES[id].nom.toLowerCase() + '…';
+  try {
+    const data = SYSTEMES[id].composite ? await loadComposite(SYSTEMES[id]) : await loadData(SYSTEMES[id].data);
+    if (loadingSys !== id) return;
+    SYS = SYSTEMES[id]; ORG = SYS.ORGANES; SYS_ID = id;
+    document.body.classList.toggle('composite', !!SYS.composite);
+    clearScene();
+    buildMeshes(data);
+    $('subtitle').textContent = `${SYS.nom} · ${pickables.length} pièces anatomiques`;
+    buildList(); select(null, false); toggleReperes(false);
+    explodeT = reduceMotion ? 0 : 0.9; setExplode(0);
+    camera.position.copy(HOME_CAM); controls.target.copy(HOME_TARGET); focusTarget = null; camAnim = null;
+    controls.autoRotate = !reduceMotion;
+    loader.style.opacity = 0;
+    setTimeout(() => { if (loader.style.opacity === '0') loader.hidden = true; }, 500);
+    if (!ticking) { ticking = true; tick(); }
+  } catch (err) {
+    $('loadtxt').textContent = 'Impossible de charger les modèles 3D (' + err.message + '). Recharge la page.';
+  } finally { if (loadingSys === id) loadingSys = null; }
+}
+// Corps entier : tous les systèmes dans le repère du squelette (même échelle pour tous)
+async function loadComposite(C) {
+  const ids = ORDRE.filter((s) => !SYSTEMES[s].composite);
+  const all = {};
+  for (const [i, s] of ids.entries()) {
+    $('loadtxt').textContent = `Chargement du corps entier : ${SYSTEMES[s].nom.toLowerCase()} (${i + 1}/${ids.length})…`;
+    all[s] = await loadData(SYSTEMES[s].data);
+  }
+  if (C.ready) return C.data;
+  const G = all[C.repereGlobal];
+  const meshes = {};
+  C.GROUPES = []; C.ORGANES = {}; C.ECLATE = {}; C.ABSENTS = [];
+  for (const s of ids) {
+    const S = SYSTEMES[s], D = all[s];
+    C.GROUPES.push({ id: s, nom: S.nom, couleur: S.couleur });
+    if (!layers[s]) layers[s] = { on: !(C.masques || []).includes(s), op: 1 };
+    for (const [k, d] of Object.entries(D.meshes)) {
+      const o = S.ORGANES[k], key = `${s}.${k}`;
+      if (!o || o.groupe === 'repere' || (C.doublons || []).includes(key)) continue;
+      const { opacite, toujours, ...rest } = o;
+      C.ORGANES[key] = { ...rest, groupe: s, sys: s };
+      meshes[key] = { ...d, xf: { s: D.scale, c: D.center, gs: G.scale, gc: G.center } };
+      if (S.ECLATE[k]) C.ECLATE[key] = S.ECLATE[k].map((v) => v * D.scale / G.scale * 0.6);
+    }
+  }
+  C.ready = true; C.data = { meshes };
+  return C.data;
+}
+const route = () => showSystem((location.hash || '').slice(1));
+addEventListener('hashchange', route);
+buildTabs();
+route();
+window.atlasDebug = { organs, toPx, puzzle, showSystem, layers };   // aide aux tests automatisés

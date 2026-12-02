@@ -1,0 +1,161 @@
+// Système endocrinien : résumé du cours CM 4 (glandes endocrines).
+// Thyroïde et parathyroïdes : formes schématiques (absentes de BodyParts3D), placées autour de la trachée.
+
+export const GROUPES = [
+  { id: 'tete', nom: 'Dans la tête' },
+  { id: 'cou', nom: 'Cou et thorax' },
+  { id: 'abdo', nom: 'Abdomen' },
+  { id: 'gonades', nom: 'Gonades' },
+  { id: 'repere', nom: 'Repères' },
+];
+
+export const ABSENTS = ['Ovaires', 'Îlots de Langerhans (microscopiques)', 'Tissus endocrines diffus (eicosanoïdes)'];
+
+const SCHEMA = 'Forme schématique : la base 3D ne contient pas cette glande, sa place et sa taille sont approximatives.';
+
+export const ORGANES = {
+  hypothalamus: {
+    nom: 'Hypothalamus', groupe: 'tete', couleur: '#c98bb0', role: 'Chef d’orchestre',
+    accroche: 'Jonction entre le système nerveux et le système endocrinien : il commande l’hypophyse.',
+    fiches: [
+      ['Situation', 'Sous le thalamus, au-dessus de l’hypophyse, avec laquelle il forme une unité fonctionnelle.'],
+      ['Connexions', 'Système limbique, cortex, thalamus, systèmes ortho- et parasympathique.'],
+      ['9 hormones', 'GHRH / GHIH (somatocrinine) → hGH. TRH (thyréolibérine) → TSH. CRH (corticolibérine) → ACTH. PRH / PIH → prolactine. GnRH (gonadolibérine) → FSH et LH. Plus l’ADH (vasopressine) et l’ocytocine, stockées dans la neurohypophyse.'],
+      ['Voie', 'Ses hormones descendent par les axones puis par le système porte vers l’adénohypophyse.'],
+      ['ADH', 'Osmorécepteurs → ADH → réabsorption d’eau par le rein, vasoconstriction. Maintient le volume circulant. Sans ADH : diabète insipide (2 l → 20 l d’urine par jour).'],
+    ],
+    retenir: 'Rétro-inhibition : quand l’hormone finale est suffisante, l’hypothalamus et l’hypophyse freinent leur sécrétion.',
+  },
+  hypophyse: {
+    nom: 'Hypophyse', groupe: 'tete', couleur: '#d06d8f', role: 'Glande maîtresse',
+    accroche: 'Petite glande de 1 cm (un pois, 500 mg) qui commande la plupart des autres glandes.',
+    fiches: [
+      ['Situation', 'Dans la fosse de la selle turcique de l’os sphénoïde, sous l’hypothalamus.'],
+      ['3 zones', 'Neurohypophyse (axones venus de l’hypothalamus), pars intermedia (chez le fœtus), adénohypophyse (7 hormones).'],
+      ['Adénohypophyse', 'hGH (somatotrophine) : croissance, réparation, métabolisme. TSH : sécrétion de T3 et T4. FSH et LH : ovaires et testicules. PRL (prolactine) : glande mammaire. ACTH : cortisol de la surrénale. MSH : mélanocytes.'],
+      ['Hormone de croissance', 'GHRH → hGH → somatomédines (os, cartilage, muscles, foie) : synthèse des protéines, lipolyse, hausse de la glycémie (effet diabétogène).'],
+    ],
+    retenir: 'Les « stimulines » de l’adénohypophyse (TSH, ACTH, FSH, LH) font travailler d’autres glandes.',
+  },
+  epiphyse: {
+    nom: 'Épiphyse (glande pinéale)', groupe: 'tete', couleur: '#9c7fc4', role: 'Horloge biologique',
+    accroche: 'Petite glande en pomme de pin (0,1 à 0,2 g), suspendue au toit du 3e ventricule.',
+    fiches: [
+      ['Cellules', 'Pinéalocytes.'],
+      ['Hormone', 'Mélatonine, dérivée de la sérotonine, sécrétée dans l’obscurité.'],
+      ['Rôles', 'Règle l’horloge biologique, induit le sommeil, antioxydant contre les radicaux libres.'],
+    ],
+    retenir: 'Obscurité → mélatonine → sommeil.',
+  },
+  thyroide: {
+    nom: 'Glande thyroïde', groupe: 'cou', couleur: '#c8566a', role: 'Métabolisme de base',
+    accroche: 'Glande en papillon à l’avant du cou, autour de la trachée.',
+    fiches: [
+      ['Forme', '2 lobes latéraux reliés par un isthme (parfois un lobe pyramidal), 2 échancrures.'],
+      ['Rapports', 'Conduit laryngo-trachéal, muscles infra-hyoïdiens, gaine carotidienne. Capsule et gaine péri-thyroïdienne.'],
+      ['Vaisseaux', 'Artères et veines thyroïdiennes supérieures et inférieures.'],
+      ['Hormones', 'T3 et T4 : accélèrent le métabolisme basal, stimulent la pompe Na⁺/K⁺ (effet calorigène), l’utilisation du glucose et des acides gras, la synthèse des protéines, la lipolyse, et renforcent l’effet des catécholamines. Calcitonine : inhibe la résorption de l’os par les ostéoclastes.'],
+      ['Régulation', 'Froid → hypothalamus (TRH) → adénohypophyse (TSH) → captation d’iode et sécrétion de T3 et T4 → production d’ATP et de chaleur.'],
+    ],
+    retenir: 'Axe TRH → TSH → T3/T4, freiné par rétro-inhibition.',
+    note: SCHEMA,
+  },
+  parathyroides: {
+    nom: 'Glandes parathyroïdes', groupe: 'cou', couleur: '#e8a65a', role: 'Calcium et phosphore',
+    accroche: 'Petites glandes (habituellement 4) à l’arrière de la thyroïde.',
+    fiches: [
+      ['Situation', 'Région antérieure du cou, derrière les lobes de la thyroïde.'],
+      ['Hormone', 'Parathormone : régule le métabolisme phospho-calcique.'],
+      ['Couple', 'Elle travaille en face de la calcitonine thyroïdienne.'],
+    ],
+    retenir: 'Parathormone et calcitonine règlent le calcium sanguin en sens opposés.',
+    note: SCHEMA,
+  },
+  thymus: {
+    nom: 'Thymus', groupe: 'cou', couleur: '#b7a2b8', role: 'Immunité',
+    accroche: 'Glande de l’immunité, grosse chez l’enfant, qui s’atrophie progressivement (involution).',
+    fiches: [
+      ['Situation', 'Médiastin antéro-supérieur, autour de la trachée et des gros vaisseaux, entre les deux poumons.'],
+      ['Rapports', 'En avant le plastron sterno-costal, en arrière le péricarde, l’aorte et la veine cave supérieure.'],
+      ['Forme', '2 lobes asymétriques adossés, 2 cornes cervicales inconstantes, volume variable. Surface lobulée, grisâtre.'],
+      ['Hormones', 'Thymopoïétine (agit sur les cellules nourricières des prothymocytes) et thymuline, qui rend les lymphocytes T immunocompétents.'],
+    ],
+    retenir: 'Le thymus « éduque » les lymphocytes T.',
+  },
+  surrenale_d: {
+    nom: 'Glande surrénale droite', groupe: 'abdo', couleur: '#e2b44f', role: 'Glande vitale',
+    accroche: 'Glande triangulaire, jaunâtre et friable, posée sur le pôle supérieur du rein.',
+    fiches: [
+      ['Rapports', 'En arrière le diaphragme, en bas le rein. À droite : foie et veine cave inférieure.'],
+      ['Cortex', 'Zone glomérulée : minéralocorticoïdes (aldostérone : Na⁺, K⁺, pression et volume sanguin). Zone fasciculée : glucocorticoïdes (cortisol : glucose, rythme jour-nuit, résistance au stress). Zone réticulée : androgènes (DHA).'],
+      ['Médulla', 'Cellules chromaffines (ganglion sympathique modifié) : adrénaline et noradrénaline, qui intensifient les réactions au stress et à l’effort.'],
+      ['Vaisseaux', 'Artère phrénique inférieure, artère surrénale moyenne, artère rénale. Innervation par le plexus solaire.'],
+    ],
+    retenir: 'Cortex = stéroïdes (sel, sucre, sexe). Médulla = catécholamines.',
+  },
+  surrenale_g: {
+    nom: 'Glande surrénale gauche', groupe: 'abdo', couleur: '#e2b44f', role: 'Glande vitale',
+    accroche: 'Même structure que la droite, mais de forme plutôt semi-lunaire : les surrénales sont asymétriques.',
+    fiches: [
+      ['Rapports', 'En arrière le diaphragme, en bas le rein. À gauche : estomac et aorte.'],
+      ['Aldostérone', 'Hémorragie → rénine (rein) → angiotensine I → angiotensine II (poumons) → aldostérone → réabsorption de Na⁺ et d’eau → le volume sanguin remonte.'],
+      ['Androgènes', 'DHA : pilosité axillaire et pubienne, poussée de croissance de fin de puberté. Après la ménopause, seule source d’œstrogènes.'],
+    ],
+    retenir: 'Les surrénales sont des glandes endocrines vitales.',
+  },
+  pancreas: {
+    nom: 'Pancréas', groupe: 'abdo', couleur: '#e6a98a', role: 'Glande mixte',
+    accroche: 'Glande à la fois exocrine (suc digestif) et endocrine (insuline, glucagon).',
+    fiches: [
+      ['Situation', 'Épigastre et hypochondre gauche, encadré par le duodénum, devant la VCI et l’aorte, derrière l’estomac.'],
+      ['Forme', 'En virgule, rosé à jaunâtre, mou : tête, isthme, corps, queue.'],
+      ['Îlots de Langerhans', '1 à 2 millions. Cellules α (17 %) : glucagon, augmente la glycémie. Cellules β (70 %) : insuline, diminue la glycémie. Cellules δ (7 %) : somatostatine. Cellules PP : polypeptide pancréatique.'],
+      ['Exocrine', '1,2 à 1,5 l de suc par jour : bicarbonate et enzymes (amylase, trypsine, lipase…), versé dans D2 par les conduits de Wirsung et de Santorini.'],
+      ['Diabète', 'Type 1 : manque d’insuline. Type 2 : résistance à l’insuline.'],
+    ],
+    retenir: 'Insuline et glucagon sont antagonistes : l’une baisse la glycémie, l’autre la monte.',
+  },
+  testicules: {
+    nom: 'Gonades (testicules)', groupe: 'gonades', couleur: '#d9a7b5', role: 'Hormones sexuelles',
+    accroche: 'Les gonades produisent les gamètes et des hormones stéroïdes. Seuls les testicules existent dans la base 3D.',
+    fiches: [
+      ['Testicules', 'Spermatozoïdes. Testostérone et inhibine : production du sperme, caractères sexuels secondaires (voix, barbe).'],
+      ['Ovaires', 'Ovocytes. Œstrogènes (œstradiol, œstrone), progestérone, inhibine (freine la FSH), relaxine (grossesse).'],
+      ['Rôles des ovaires', 'Seins et hanches à la puberté, cycle menstruel avec FSH et LH, maintien de la grossesse, préparation à la lactation.'],
+      ['Commande', 'GnRH (hypothalamus) → FSH et LH (adénohypophyse) → gonades.'],
+    ],
+    retenir: 'FSH et LH de l’hypophyse pilotent les gonades.',
+  },
+  encephale: {
+    nom: 'Encéphale (partiel)', groupe: 'repere', couleur: '#e3cfc8', role: 'Repère', opacite: 0.3, toujours: true,
+    accroche: 'Thalamus, tronc cérébral, cervelet et corps calleux, pour situer les glandes de la tête.',
+    fiches: [['Repère', 'L’hypothalamus est sous le thalamus, l’épiphyse en arrière, au toit du 3e ventricule.']],
+    retenir: 'Les hémisphères cérébraux ne sont pas affichés.',
+  },
+  voies_air: {
+    nom: 'Larynx et trachée', groupe: 'repere', couleur: '#9fbfd3', role: 'Repère', opacite: 0.35, toujours: true,
+    accroche: 'Le cartilage thyroïde et la trachée, autour desquels se moule la thyroïde.',
+    fiches: [['Repère', 'Voir la section Respiratoire.']],
+    retenir: 'L’isthme de la thyroïde passe devant les premiers anneaux de la trachée.',
+  },
+  reins: {
+    nom: 'Reins et duodénum', groupe: 'repere', couleur: '#b06a5f', role: 'Repère', opacite: 0.22, toujours: true,
+    accroche: 'Les surrénales coiffent les reins, le duodénum encadre la tête du pancréas.',
+    fiches: [['Repère', 'Le rein sécrète aussi la rénine, point de départ de la régulation de l’aldostérone.']],
+    retenir: 'Surrénale = « au-dessus du rein ».',
+  },
+  squelette: {
+    nom: 'Squelette', groupe: 'repere', couleur: '#e9e2d3', role: 'Repères osseux', opacite: 0.3,
+    accroche: 'Crâne, colonne, cage thoracique et bassin.',
+    fiches: [['Repère', 'L’hypophyse est logée dans la selle turcique de l’os sphénoïde.']],
+    retenir: 'Voir la section Squelette pour le détail des os.',
+  },
+};
+
+// Vue éclatée : chaque glande s'écarte sur le côté de sa région.
+export const ECLATE = {
+  hypothalamus: [-0.17, -0.07, 0.1], hypophyse: [0.17, -0.1, 0.12], epiphyse: [0.17, 0.04, 0],
+  thyroide: [-0.32, 0.06, 0.12], parathyroides: [0.3, 0.1, 0.06], thymus: [0.34, -0.06, 0.1],
+  surrenale_d: [-0.34, 0.06, 0.05], surrenale_g: [0.34, 0.06, 0.05], pancreas: [0, -0.18, 0.25],
+  testicules: [0, 0.07, 0.15],
+};

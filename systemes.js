@@ -1,0 +1,66 @@
+// Sections de l'atlas : un système à la fois, pour ne pas tout afficher d'un coup.
+import * as digestif from './organes.js';
+import * as respiratoire from './respiratoire.js';
+import * as squelette from './squelette.js';
+import * as coeur from './coeur.js';
+import * as endocrine from './endocrine.js';
+import * as muscles from './muscles.js';
+
+export const SYSTEMES = {
+  digestif: {
+    couleur: '#c98a5a',
+    court: 'Digestif', nom: 'Appareil digestif', data: 'data/digestif.json', cours: 'CM 8 et CM 10',
+    titre: 'Explore le tube digestif',
+    cadre: { h: 2.1, w: 0.9, he: 0.75, we: 1.4 },
+    ...digestif,
+  },
+  respiratoire: {
+    couleur: '#d98c95',
+    court: 'Respiratoire', nom: 'Appareil respiratoire', data: 'data/respiratoire.json', cours: 'CM 3 et CM 2.2',
+    titre: 'Explore les voies respiratoires',
+    cadre: { h: 2.0, w: 1.0, he: 1.9, we: 2.0, dy: 0.8 },
+    ...respiratoire,
+  },
+  squelette: {
+    couleur: '#d8cdb6',
+    court: 'Squelette', nom: 'Squelette', data: 'data/squelette.json', cours: 'CM 1 et CM 5',
+    titre: 'Explore le squelette',
+    cadre: { h: 2.05, w: 0.85, he: 0.85, we: 1.45, dy: 0.08 },
+    ...squelette,
+  },
+  coeur: {
+    couleur: '#b9524e',
+    court: 'Cœur', nom: 'Cœur et vaisseaux', data: 'data/coeur.json', cours: 'CM 7 et CM 9',
+    titre: 'Explore le cœur et les vaisseaux',
+    cadre: { h: 2.05, w: 0.9, he: 0.4, we: 2.3, dy: 0 },
+    ...coeur,
+  },
+  endocrine: {
+    couleur: '#d06d8f',
+    court: 'Endocrine', nom: 'Système endocrinien', data: 'data/endocrine.json', cours: 'CM 4',
+    titre: 'Explore les glandes endocrines',
+    cadre: { h: 2.05, w: 0.7, he: 0.1, we: 0.75, dy: 0 },
+    zoomMax: 4, pzMax: 3,   // glandes minuscules : on zoome plus fort et on les grossit dans le bac du puzzle
+    ...endocrine,
+  },
+  muscles: {
+    couleur: '#a8413f',
+    court: 'Muscles', nom: 'Muscles', data: 'data/muscles.json', cours: 'CM 6',
+    titre: 'Explore les muscles',
+    cadre: { h: 2.05, w: 0.85, he: 0.15, we: 0.5, dy: 0 },
+    camEclate: [2.7, 0.35, 2.8],   // couches avant et arrière : on les voit mieux de trois quarts
+    ...muscles,
+  },
+  // Corps entier : réunit toutes les sections dans le repère du squelette. Calques par système, voir app.js (loadComposite).
+  corps: {
+    court: 'Corps entier', nom: 'Corps entier', composite: true, cours: 'CM 1 à CM 10',
+    titre: 'Explore le corps entier',
+    cadre: { h: 2.05, w: 0.85, he: 0.3, we: 0.7, dy: 0 },
+    zoomMax: 5,
+    repereGlobal: 'squelette',
+    masques: ['muscles'],    // affichés à la demande, sinon ils cachent tout
+    doublons: ['endocrine.pancreas', 'respiratoire.art_pulm', 'respiratoire.veines_pulm', 'muscles.diaphragme'],
+    GROUPES: [], ORGANES: {}, ABSENTS: [], ECLATE: {},
+  },
+};
+export const ORDRE = ['corps', 'digestif', 'respiratoire', 'squelette', 'coeur', 'endocrine', 'muscles'];
