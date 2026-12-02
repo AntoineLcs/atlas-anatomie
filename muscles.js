@@ -125,14 +125,8 @@ export const ORGANES = {
   },
 };
 
-// Vue éclatée : muscles de la face avant vers l'observateur, ceux du dos vers l'arrière ; tourne la vue pour voir les couches.
-export const ECLATE = {
-  temporal: [0, 0.03, -0.1], masseter: [0, 0, 0.18], frontal: [0, 0.05, 0.22], scm: [0, 0, 0.2],
-  grand_pectoral: [0, 0.02, 0.35], dentele: [0, 0, 0.18], droit_abdo: [0, 0, 0.4], oblique_ext: [0, 0, 0.28], diaphragme: [0, 0, 0.12],
-  trapeze: [0, 0.05, -0.35], grand_dorsal: [0, 0, -0.32], rhomboides: [0, 0, -0.18], coiffe: [0, 0, -0.22], erecteurs: [0, 0, -0.1],
-  deltoide: [0, 0.04, 0.22], biceps: [0, 0, 0.3], brachial: [0, 0, 0.14], triceps: [0, 0, -0.28],
-  brachio_radial: [0, 0, 0.2], flechisseurs_ab: [0, 0, 0.32], extenseurs_ab: [0, 0, -0.28],
-  grand_fessier: [0, 0, -0.38], moyen_fessier: [0, 0, -0.2], ilio_psoas: [0, 0, 0.12], tfl: [0, 0, 0.22],
-  quadriceps: [0, 0, 0.36], sartorius: [0, 0, 0.5], adducteurs: [0, 0, 0.16], ischio: [0, 0, -0.32],
-  triceps_sural: [0, 0, -0.32], loge_ant: [0, 0, 0.3], fibulaires: [0, 0, 0.1],
-};
+// Vue éclatée : deux colonnes, muscles superficiels à gauche, muscles profonds à droite.
+const PROFONDS = ['temporal', 'dentele', 'diaphragme', 'rhomboides', 'coiffe', 'erecteurs', 'brachial', 'moyen_fessier', 'ilio_psoas'];
+export const COLONNES = [{ nom: 'Muscles superficiels', x: -0.62 }, { nom: 'Muscles profonds', x: 0.62 }];
+export const ECLATE = Object.fromEntries(Object.keys(ORGANES).filter((k) => k !== 'squelette')
+  .map((k) => [k, [PROFONDS.includes(k) ? 0.62 : -0.62, 0, 0]]));

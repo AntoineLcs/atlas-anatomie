@@ -47,15 +47,14 @@ export const SYSTEMES = {
     couleur: '#a8413f',
     court: 'Muscles', nom: 'Muscles', data: 'data/muscles.json', cours: 'CM 6',
     titre: 'Explore les muscles',
-    cadre: { h: 2.05, w: 0.85, he: 0.15, we: 0.5, dy: 0 },
-    camEclate: [2.7, 0.35, 2.8],   // couches avant et arrière : on les voit mieux de trois quarts
+    cadre: { h: 2.05, w: 0.85, he: 0.4, we: 1.45, dy: 0 },
     ...muscles,
   },
   // Corps entier : réunit toutes les sections dans le repère du squelette. Calques par système, voir app.js (loadComposite).
   corps: {
     court: 'Corps entier', nom: 'Corps entier', composite: true, cours: 'CM 1 à CM 10',
     titre: 'Explore le corps entier',
-    cadre: { h: 2.05, w: 0.85, he: 0.3, we: 0.7, dy: 0 },
+    cadre: { h: 2.05, w: 0.85, he: 0.55, we: 0.7, dy: 0 },
     zoomMax: 5,
     repereGlobal: 'squelette',
     masques: ['muscles'],    // affichés à la demande, sinon ils cachent tout

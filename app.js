@@ -202,7 +202,9 @@ function buildMeshes(data) {
     const c = custom[m.userData.id];
     if (c) m.userData.explode.set(...c);
     else m.userData.explode.copy(m.userData.home).sub(SYS_CENTER).multiplyScalar(1.2);
+    m.userData.explodeGoal = m.userData.explode.clone();
   }
+  layoutColumns(true);
 }
 
 // ---------- Écartement ----------
@@ -213,7 +215,11 @@ function basePosition(m) {
 function setExplode(v, fromSlider = false) {
   explodeTarget = THREE.MathUtils.clamp(v, 0, 1);
   if (!fromSlider) $('explode').value = Math.round(explodeTarget * 100);
+  paintRange($('explode'));
 }
+// Remplissage des curseurs (Chrome, Safari) : la partie gauche en couleur
+function paintRange(r) { r.style.setProperty('--fill', ((r.value - r.min) / (r.max - r.min)) * 100 + '%'); }
+document.addEventListener('input', (e) => { if (e.target.type === 'range') paintRange(e.target); });
 $('explode').addEventListener('input', (e) => { stopIntro(); setExplode(e.target.value / 100, true); });
 $('bExplode').addEventListener('click', () => {
   stopIntro(); setExplode(1);
@@ -311,6 +317,47 @@ function renderCard(id) {
   card.scrollTop = 0;
 }
 
+// ---------- Vue éclatée en colonnes ----------
+// Corps entier : chaque système visible dans sa colonne. Muscles : couches superficielle et profonde côte à côte.
+const COL_W = { squelette: 0.72, muscles: 0.74, respiratoire: 0.38, coeur: 0.34, digestif: 0.34, endocrine: 0.22 };
+const COL_ORDRE = ['squelette', 'respiratoire', 'coeur', 'digestif', 'endocrine', 'muscles'];
+let columns = [];
+function layoutColumns(snap = false) {
+  if (!SYS) return;
+  if (SYS.composite) {
+    const vis = COL_ORDRE.filter((s) => layers[s] && layers[s].on);
+    const gap = 0.14, total = vis.reduce((a, s) => a + COL_W[s], 0) + gap * Math.max(0, vis.length - 1);
+    let x = -total / 2; const pos = {};
+    for (const s of vis) { pos[s] = x + COL_W[s] / 2; x += COL_W[s] + gap; }
+    for (const m of pickables) {
+      const s = ORG[m.userData.id].sys;
+      m.userData.explodeGoal.set(pos[s] ?? 0, 0, 0);
+      if (snap) m.userData.explode.copy(m.userData.explodeGoal);
+    }
+    SYS.cadre.we = Math.max(0.2, total - SYS.cadre.w + 0.35);
+    columns = vis.map((s) => ({ nom: SYSTEMES[s].court, couleur: SYSTEMES[s].couleur, x: pos[s], test: (m) => ORG[m.userData.id].sys === s }));
+  } else if (SYS.COLONNES) {
+    columns = SYS.COLONNES.map((c) => ({ ...c, test: (m) => Math.abs(m.userData.explodeGoal.x - c.x) < 1e-3 }));
+  } else columns = [];
+  $('collabels').innerHTML = columns.map((c) => `<span class="collabel">${c.couleur ? `<span class="dot" style="background:${c.couleur}"></span>` : ''}${esc(c.nom)}</span>`).join('');
+}
+const _v = new THREE.Vector3();
+function drawColumnLabels() {
+  const els = $('collabels').children;
+  const show = explodeT > 0.05 && !puzzle.on;
+  for (let i = 0; i < columns.length; i++) {
+    const c = columns[i], el = els[i]; if (!el) continue;
+    if (!show) { el.style.opacity = 0; continue; }
+    // au-dessus de la pièce la plus haute de la colonne
+    let top = -Infinity, cx = 0, n = 0;
+    for (const m of pickables) if (m.visible && c.test(m)) { top = Math.max(top, m.position.y + m.userData.size * 0.5); cx += m.userData.explode.x * explodeT; n++; }
+    if (!n) { el.style.opacity = 0; continue; }
+    const p = toPx(_v.set(cx / n, top + 0.05, 0));
+    el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+    el.style.opacity = Math.min(1, (explodeT - 0.05) * 2);
+  }
+}
+
 // ---------- Liste ----------
 const EYE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.2-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
@@ -335,7 +382,7 @@ function buildLayers() {
     </section>`;
   }).join('');
   nav.querySelectorAll('.vis').forEach((b) => b.addEventListener('click', () => {
-    const L = layers[b.dataset.sys]; L.on = !L.on; b.setAttribute('aria-pressed', String(L.on));
+    const L = layers[b.dataset.sys]; L.on = !L.on; b.setAttribute('aria-pressed', String(L.on)); layoutColumns();
     if (!L.on && selected && ORG[selected.userData.id].sys === b.dataset.sys) select(null);
   }));
   nav.querySelectorAll('.open').forEach((b) => b.addEventListener('click', () => {
@@ -347,13 +394,14 @@ function buildLayers() {
     stopIntro(); const id = b.dataset.id;
     if (quiz.on) return;
     if (organs[id].userData.hidden) setHidden(id, false);
-    const L = layers[ORG[id].sys]; if (!L.on) { L.on = true; refreshLayers(); }
+    const L = layers[ORG[id].sys]; if (!L.on) { L.on = true; refreshLayers(); layoutColumns(); }
     select(selected && selected.userData.id === id ? null : id);
   }));
   $('lsearch').addEventListener('input', (e) => filterLayers(e.target.value));
   $('lcut').addEventListener('input', (e) => setCut(e.target.value / 100));
   $('lreset').addEventListener('click', resetLayers);
   setCut(cutV); refreshLayers();
+  nav.querySelectorAll('input[type=range]').forEach(paintRange);
 }
 const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function filterLayers(q) {
@@ -368,6 +416,7 @@ function filterLayers(q) {
   });
 }
 function refreshLayers() {
+  document.querySelectorAll('#list .op').forEach((r) => requestAnimationFrame(() => paintRange(r)));
   document.querySelectorAll('#list .vis').forEach((b) => b.setAttribute('aria-pressed', String(layers[b.dataset.sys].on)));
   document.querySelectorAll('#list .op').forEach((r) => { r.value = Math.round(layers[r.dataset.sys].op * 100); });
   document.querySelectorAll('#list .eyeb').forEach((b) => {
@@ -385,13 +434,13 @@ function isolate(id) {
   for (const m of pickables) m.userData.hidden = m !== organs[id];
   for (const k of Object.keys(layers)) layers[k].on = true;
   layers[ORG[id].sys].op = 1;
-  refreshLayers(); select(id);
+  refreshLayers(); layoutColumns(); select(id);
 }
 function resetLayers() {
   for (const m of pickables) m.userData.hidden = false;
   for (const [k, L] of Object.entries(layers)) L.on = true;
-  setCut(0); $('lcut').value = 0;
-  refreshLayers();
+  setCut(0); $('lcut').value = 0; paintRange($('lcut'));
+  refreshLayers(); layoutColumns();
 }
 function setCut(v) {
   cutV = v;
@@ -669,12 +718,13 @@ function fitView(k) {
   } else {
     if (list) l = list.right + 8;
     if (cardR) r = cardR.left - 8;
-    t = 20;
+    t = 20 + (top.bottom - 12) * explodeT;   // vue éclatée : on garde la place des étiquettes sous l'en-tête
   }
   const fw = Math.max(80, r - l), fh = Math.max(80, b - t);
   const unitsPerPx = 2.24 / H;
   const cf = SYS ? SYS.cadre : { h: 2.1, w: 0.9, he: 0.75, we: 1.4 };
   let mh = cf.h + cf.he * explodeT, mw = cf.w + cf.we * explodeT;
+  if (narrow) mw *= 1 + 0.15 * explodeT;
   if (puzzle.on) { mh = puzzle.mh; mw = puzzle.mw; }
   let zoom = Math.min(1.6, fw / (mw / unitsPerPx), fh / (mh / unitsPerPx));
   // Organe choisi : on s'approche des petites pièces (cœur, valves…).
@@ -708,6 +758,7 @@ function tick() {
       continue;
     }
     const grabbed = press && press.dragging && press.hit.object === m;
+    if (u.explodeGoal) u.explode.lerp(u.explodeGoal, k);
     m.position.copy(basePosition(m));
     if (!(puzzle.on && u.snapped && grabbed)) m.position.add(u.drag);
     const sc = !puzzle.on || u.placed || grabbed ? 1 : u.pzScale;
@@ -742,6 +793,7 @@ function tick() {
   }
   fitView(k);
   controls.update(dt);
+  drawColumnLabels();
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
 }
@@ -799,14 +851,15 @@ async function loadComposite(C) {
   const all = {};
   for (const [i, s] of ids.entries()) {
     $('loadtxt').textContent = `Chargement du corps entier : ${SYSTEMES[s].nom.toLowerCase()} (${i + 1}/${ids.length})…`;
-    all[s] = await loadData(SYSTEMES[s].data);
+    try { all[s] = await loadData(SYSTEMES[s].data); } catch (e) { console.warn('Section non chargée :', s, e); }   // une section en panne n'empêche pas le reste
   }
   if (C.ready) return C.data;
-  const G = all[C.repereGlobal];
+  const G = all[C.repereGlobal] || Object.values(all)[0];
   const meshes = {};
   C.GROUPES = []; C.ORGANES = {}; C.ECLATE = {}; C.ABSENTS = [];
   for (const s of ids) {
     const S = SYSTEMES[s], D = all[s];
+    if (!D) continue;
     C.GROUPES.push({ id: s, nom: S.nom, couleur: S.couleur });
     if (!layers[s]) layers[s] = { on: !(C.masques || []).includes(s), op: 1 };
     for (const [k, d] of Object.entries(D.meshes)) {

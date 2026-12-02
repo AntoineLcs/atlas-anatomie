@@ -1,0 +1,45 @@
+"""Construit le site autonome (GitHub Pages, PWA) à partir des sources de l'artifact.
+Usage : python3 build_site.py <dossier_source_site> <dossier_sortie>
+Ajoute doctype, manifeste, icônes, three.js local, bouton Installer et aide iPhone autour de index.html."""
+import sys, re, shutil, os
+SRC, OUT = sys.argv[1], sys.argv[2]
+s = open(f'{SRC}/index.html').read()
+def R(o, n):
+    global s
+    assert s.count(o) == 1, o[:60]; s = s.replace(o, n)
+R('<title>Atlas anatomique 3D</title>', '''<title>Atlas anatomique 3D</title>
+<meta name="description" content="Anatomie humaine en 3D : explore, sépare les organes, quiz et puzzle.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d7480">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atlas 3D">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">''')
+R('"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",', '"three": "./vendor/three/three.module.min.js",')
+R('"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"', '"three/addons/controls/": "./vendor/three/addons/",\n  "three/addons/environments/": "./vendor/three/addons/"')
+R('<script type="module" src="app.js"></script>', '<script type="module" src="app.js"></script>\n<script src="pwa.js" defer></script>')
+R('  <button class="btn" id="bReset" type="button" title="Recentrer la vue">', '''  <button class="btn" id="bInstall" type="button" title="Installer l’application sur cet appareil" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="lbl">Installer</span></button>
+  <button class="btn" id="bReset" type="button" title="Recentrer la vue">''')
+R('<div class="tip" id="tip" hidden></div>', '''<div class="tip" id="tip" hidden></div>
+
+<div class="install glass" id="installHelp" hidden role="dialog" aria-label="Installer l’application">
+  <button class="close" id="installClose" type="button" aria-label="Fermer">×</button>
+  <b>Installer sur iPhone ou iPad</b>
+  <ol><li>Ouvre ce site dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (carré avec une flèche vers le haut).</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li></ol>
+  <p>L’atlas s’ouvre ensuite comme une application, même sans connexion pour les sections déjà ouvertes.</p>
+</div>''')
+R('@media (prefers-reduced-motion: reduce)', '''.install { position: fixed; z-index: 7; left: 0; right: 0; margin: 0 auto; width: min(360px, calc(100% - 32px)); box-sizing: border-box; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); padding: 16px 18px; font-size: 14px; line-height: 1.5; }
+.install ol { margin: 8px 0; padding-left: 20px; }
+.install p { margin: 0; font-size: 12.5px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce)''')
+i = s.index('<div id="scene"')
+html = '<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' + s[:i].rstrip() + '\n</head>\n<body>\n' + s[i:].rstrip() + '\n</body>\n</html>\n'
+open(f'{OUT}/index.html', 'w').write(html)
+for f in os.listdir(SRC):
+    if f.endswith('.js'): shutil.copy(f'{SRC}/{f}', f'{OUT}/{f}')
+os.makedirs(f'{OUT}/data', exist_ok=True)
+for f in os.listdir(f'{SRC}/data'): shutil.copy(f'{SRC}/data/{f}', f'{OUT}/data/{f}')
+print('ok')
