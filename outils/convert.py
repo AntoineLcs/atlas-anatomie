@@ -9,6 +9,11 @@ for l in open(os.path.join(os.path.dirname(SRC.rstrip('/')), 'parts_list_e.txt')
     if len(a) == 2: NOMS[a[0].strip('"')] = a[1]
 # Pièces tirées de Z-Anatomy (CC BY-SA 4.0), extraites et calées par zanatomy.py : identifiant ZA<slug> -> nom français
 ZNOMS = {
+ 'ZAmenisque_med_d': 'Ménisque médial', 'ZAmenisque_lat_d': 'Ménisque latéral', 'ZAmenisque_med_g': 'Ménisque médial', 'ZAmenisque_lat_g': 'Ménisque latéral',
+ 'ZAlca_d': 'Ligament croisé antérieur (LCA)', 'ZAlcp_d': 'Ligament croisé postérieur (LCP)', 'ZAlca_g': 'Ligament croisé antérieur (LCA)', 'ZAlcp_g': 'Ligament croisé postérieur (LCP)',
+ 'ZAlcm_sup_d': 'Ligament collatéral tibial (superficiel)', 'ZAlcm_prof_d': 'Ligament collatéral tibial (profond)', 'ZAlcl_d': 'Ligament collatéral fibulaire',
+ 'ZAlcm_sup_g': 'Ligament collatéral tibial (superficiel)', 'ZAlcm_prof_g': 'Ligament collatéral tibial (profond)', 'ZAlcl_g': 'Ligament collatéral fibulaire',
+ 'SYNpalais_max': 'Processus palatins des maxillaires', 'SYNpalais_pal': 'Lames horizontales des os palatins', 'FMA59815nsn': 'Lèvres',
  'ZAfoie1': 'Segment I (lobe caudé)', 'ZAfoie2': 'Segment II (lobe gauche)', 'ZAfoie3': 'Segment III (lobe gauche)',
  'ZAfoie4': 'Segment IV (avec le lobe carré)', 'ZAfoie5': 'Segment V (lobe droit)', 'ZAfoie6': 'Segment VI (lobe droit)',
  'ZAfoie7': 'Segment VII (lobe droit)', 'ZAfoie8': 'Segment VIII (lobe droit)',
@@ -74,7 +79,7 @@ RIBS = ['7857','7882','7909','7957','8066','8175','7987','8012','8039','8148','8
 SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
  'digestif': {
   'bouche':(['59763','59764']+DENTS,9000),
-  'langue':(['ZAlangue'],2500), 'palais':(['ZAvoile','ZAluette'],3000), 'salivaires':(ZSAL,7000),
+  'langue':(['ZAlangue'],2500), 'palais':(['ZAvoile','ZAluette'],3000), 'levres':(['59815nsn'],3000), 'palais_osseux':(['SYNpalais_max','SYNpalais_pal'],4000), 'salivaires':(ZSAL,7000),
   'pharynx':(ZPHAR,5000), 'voies_biliaires':(['ZAvoie_biliaire'],2000),
   'oesophage':(['7131'],6000), 'estomac':(['7148'],9000), 'duodenum':(['7206'],9000),
   'jejunum':(['7207'],14000), 'ileon':(['7208'],14000), 'colon':(['14543nsn'],22000),
@@ -101,6 +106,8 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'coxal_d':(['16586'],3000),
   'femur_d':(['24474'],3000),
   'patella_d':(['24486'],3000),
+  'menisques_d':(['ZAmenisque_med_d','ZAmenisque_lat_d'],1500),
+  'ligaments_d':(['ZAlca_d','ZAlcp_d','ZAlcm_sup_d','ZAlcm_prof_d','ZAlcl_d'],3000),
   'tibia_d':(['24477'],3000),
   'fibula_d':(['24480'],3000),
   'pied_d':(['230986', '24482', '24497', '24500', '24507', '24509', '24511', '24513', '24515', '24521', '24523', '24525', '24528', '32634', '32636', '32638', '32640', '32642', '32644', '32646', '32650', '32652', '32654', '32656', '32658', '43253'],7000),
@@ -114,6 +121,8 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'coxal_g':(['16587'],3000),
   'femur_g':(['24475'],3000),
   'patella_g':(['24487'],3000),
+  'menisques_g':(['ZAmenisque_med_g','ZAmenisque_lat_g'],1500),
+  'ligaments_g':(['ZAlca_g','ZAlcp_g','ZAlcm_sup_g','ZAlcm_prof_g','ZAlcl_g'],3000),
   'tibia_g':(['24478'],3000),
   'fibula_g':(['24481'],3000),
   'pied_g':(['230988', '24483', '24498', '24501', '24508', '24510', '24512', '24514', '24516', '24522', '24524', '24526', '24529', '32635', '32637', '32639', '32641', '32643', '32645', '32647', '32651', '32653', '32655', '32657', '32659', '43254'],7000),
@@ -217,6 +226,7 @@ ZONES = {
  'colon': (_colon, ['Caecum', 'Côlon ascendant', 'Côlon transverse', 'Côlon descendant', 'Côlon sigmoïde']),
  'pancreas': (_pancreas, ['Tête', 'Isthme', 'Corps', 'Queue']),
  'rectum': (_rectum, ['Ampoule rectale', 'Canal anal']),
+ 'sacrum': (lambda c: (c[:, 2] < 822).astype(int), ['Sacrum', 'Coccyx']),   # le « sacrum » de BodyParts3D inclut le coccyx (sous z = 822 mm)
  'humerus_d': (_long, OS_LONG),
  'humerus_g': (_long, OS_LONG),
  'radius_d': (_long, OS_LONG),

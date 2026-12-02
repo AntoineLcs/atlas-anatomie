@@ -8,7 +8,7 @@ export const GROUPES = [
   { id: 'repere', nom: 'Repères' },
 ];
 
-export const ABSENTS = ['Lèvres', 'Palais osseux', 'Glandes salivaires accessoires'];
+export const ABSENTS = ['Glandes salivaires accessoires'];
 
 export const ORGANES = {
   bouche: {
@@ -22,7 +22,7 @@ export const ORGANES = {
       ['Langue', 'Pyramide triangulaire sur le plancher oral, divisée par le V lingual (1/3 postérieur fixe, 2/3 antérieurs mobiles). 4 muscles extrinsèques (position) et 4 intrinsèques (forme).'],
     ],
     retenir: 'La digestion commence dans la bouche : mastication (dents) et salive.',
-    note: 'cette pièce montre les dents et les gencives ; la langue, le palais et les glandes salivaires sont des pièces à part.',
+    note: 'cette pièce montre les dents et les gencives ; lèvres, langue, palais et glandes salivaires sont des pièces à part.',
   },
   langue: {
     nom: 'Langue', groupe: 'tube', couleur: '#d9747a', role: 'Goût, mastication, déglutition',
@@ -36,6 +36,27 @@ export const ORGANES = {
     retenir: 'Muscles extrinsèques = position de la langue ; muscles intrinsèques = sa forme.',
     note: 'Modèle Z-Anatomy (CC BY-SA 4.0), calé sur BodyParts3D.',
   },
+  levres: {
+    nom: 'Lèvres', groupe: 'tube', couleur: '#d47c7c', role: 'Ferment la bouche',
+    accroche: 'Paroi antérieure de la bouche : lèvre supérieure et lèvre inférieure bordent la fente orale.',
+    fiches: [
+      ['Situation', 'Paroi antérieure de la cavité orale, devant les arcades dentaires. Les joues forment les parois latérales.'],
+      ['Fente orale', 'Orifice antérieur de la bouche, entre les deux lèvres. L’isthme du gosier est l’orifice postérieur.'],
+      ['Rôle', 'Fermer la bouche, retenir les aliments pendant la mastication, participer à la parole.'],
+    ],
+    retenir: 'Parois de la bouche : lèvres en avant, joues sur les côtés, palais en haut, langue et plancher en bas.',
+  },
+  palais_osseux: {
+    nom: 'Palais osseux (palais dur)', groupe: 'tube', couleur: '#e8dcc2', role: 'Toit osseux de la bouche',
+    accroche: 'Partie antérieure, rigide, du palais : lame osseuse qui sépare la bouche des fosses nasales.',
+    fiches: [
+      ['Situation', 'Paroi supérieure de la bouche, en avant du voile du palais. Au-dessus : plancher des fosses nasales.'],
+      ['Constitution', 'En avant, les processus palatins des 2 maxillaires (2/3 antérieurs). En arrière, les lames horizontales des 2 os palatins (1/3 postérieur). Couvert de muqueuse.'],
+      ['Rôle', 'Surface rigide contre laquelle la langue écrase les aliments et pousse le bol alimentaire.'],
+    ],
+    retenir: 'Palais = palais osseux (dur) en avant + voile (mou) et luette en arrière.',
+    note: 'Découpé dans les maxillaires et palatins de BodyParts3D : la limite avec l’os alvéolaire est approximative.',
+  },
   palais: {
     nom: 'Voile du palais et luette', groupe: 'tube', couleur: '#e3a0a0', role: 'Ferme les choanes',
     accroche: 'Partie postérieure, molle, du palais : paroi supérieure de la bouche entre fosses nasales et cavité orale.',
@@ -45,7 +66,7 @@ export const ORGANES = {
       ['Constitution', 'Muqueuse (glandes salivaires accessoires), 5 muscles. Artères et veines palatines. Innervation : 3 nerfs palatins (trijumeau).'],
     ],
     retenir: 'Le voile ferme les choanes pendant la phonation et la déglutition.',
-    note: 'Le palais osseux (maxillaires, palatins) n’est pas modélisé ici. Modèle Z-Anatomy (CC BY-SA 4.0), calé sur BodyParts3D.',
+    note: 'Le palais osseux est une pièce à part. Modèle Z-Anatomy (CC BY-SA 4.0), calé sur BodyParts3D.',
   },
   salivaires: {
     nom: 'Glandes salivaires', groupe: 'annexe', couleur: '#e0b36a', role: 'Salivation',
@@ -268,7 +289,7 @@ export const ORGANES = {
 };
 
 export const ECLATE = {   // vue éclatée : chaque pièce rejoint sa place dans une planche lisible de face
-  langue: [-0.21, 0.27, 0.1], palais: [-0.4, 0.31, 0.1], pharynx: [0.2, 0.3, 0], salivaires: [0.45, 0.32, 0], voies_biliaires: [-0.82, 0.16, 0],
+  langue: [-0.21, 0.27, 0.1], palais: [-0.4, 0.31, 0.1], levres: [-0.05, 0.22, 0.35], palais_osseux: [-0.3, 0.42, 0.15], pharynx: [0.2, 0.3, 0], salivaires: [0.45, 0.32, 0], voies_biliaires: [-0.82, 0.16, 0],
   bouche: [0.0, 0.286, 0.076],
   oesophage: [-0.009, 0.238, 0.034], foie: [-0.51, 0.297, 0.0], estomac: [0.357, 0.264, 0.0], rate: [0.629, 0.187, 0.0],
   vesicule: [-0.672, 0.009, 0.0], duodenum: [-0.416, 0.043, 0.0], pancreas: [0.195, 0.111, 0.0], wirsung: [0.247, -0.102, 0.145],

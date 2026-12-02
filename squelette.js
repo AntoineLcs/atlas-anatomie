@@ -1,5 +1,5 @@
 // Squelette : résumé du cours CM 1 (ostéologie) et du genou du CM 5 (arthrologie).
-// Les os sont regroupés par région : 33 pièces au lieu de 206 os.
+// Les os sont regroupés par région : 33 pièces au lieu de 206 os, plus ménisques et ligaments du genou (Z-Anatomy).
 
 export const GROUPES = [
   { id: 'tete', nom: 'Tête osseuse' },
@@ -11,13 +11,13 @@ export const GROUPES = [
   { id: 'mig', nom: 'Membre inférieur gauche' },
 ];
 
-export const ABSENTS = ['Coccyx', 'Ménisques et ligaments du genou', 'Osselets de l’oreille'];
+export const ABSENTS = ['Osselets de l’oreille', 'Capsule et ligaments des autres articulations'];
 
 const OS_LONG = 'Os long : une dimension plus grande que les deux autres. Épiphyses (surface articulaire en cartilage), métaphyses (cartilage de croissance), diaphyse en os compact autour de la cavité médullaire, le tout entouré du périoste.';
 const COMPACT = 'Os compact (cortical) : 80 % de la masse du squelette, densité 1,85 g/cm³, renouvelé à 2,5 % par an. Os spongieux (trabéculaire) : 20 % de la masse, 0,3 g/cm³, renouvelé à 10-50 % par an.';
 const GENOU = 'Genou : 2 articulations, fémoro-tibiale (2 condyles) et fémoro-patellaire (trochlée), mono-axiale. 2 ménisques, capsule lâche, 2 ligaments collatéraux et 2 ligaments croisés (LCA antéro-latéral et horizontal, LCP postéro-médial et vertical) qui empêchent le tiroir du tibia.';
 
-const IVOIRE = { tete: '#eadcc2', rachis: '#e2cfae', thorax: '#efe4cf', ms: '#e7dcc6', mi: '#e0d2b8' };
+const IVOIRE = { tete: '#eadcc2', rachis: '#e2cfae', thorax: '#efe4cf', ms: '#e7dcc6', mi: '#e0d2b8', menisque: '#8fb8c9', ligament: '#c9a35f' };
 
 export const ORGANES = {
   crane: {
@@ -72,14 +72,15 @@ export const ORGANES = {
     retenir: 'Plus on descend, plus les vertèbres sont grosses : elles portent plus de poids.',
   },
   sacrum: {
-    nom: 'Sacrum', groupe: 'rachis', couleur: '#d9c6a2', role: 'Relie la colonne au bassin',
-    accroche: 'Os triangulaire fait de 5 vertèbres soudées, coincé entre les deux os coxaux.',
+    nom: 'Sacrum et coccyx', groupe: 'rachis', couleur: '#d9c6a2', role: 'Relie la colonne au bassin',
+    accroche: 'Os triangulaire fait de 5 vertèbres soudées, coincé entre les deux os coxaux, prolongé en bas par le coccyx.',
     fiches: [
       ['Constitution', '5 vertèbres sacrées soudées. Le coccyx (4-5 vertèbres) le prolonge en bas.'],
+      ['Coccyx', '4 à 5 petites vertèbres coccygiennes soudées : vestige de la queue. Il donne attache au muscle coccygien et au releveur de l’anus.'],
       ['Rapports', 'Le rectum est posé devant lui.'],
     ],
     retenir: 'Sacrum et os coxaux forment ensemble le bassin.',
-    note: 'Le coccyx n’existe pas dans la base 3D utilisée.',
+    note: 'Dans BodyParts3D, sacrum et coccyx forment un seul maillage : la limite entre les deux est placée à l’apex du sacrum.',
   },
   sternum: {
     nom: 'Sternum', groupe: 'thorax', couleur: IVOIRE.thorax, role: 'Ferme le thorax en avant',
@@ -134,6 +135,12 @@ const PAIRES = {
   tibia: ['Tibia', 'mi', 'Porte le poids de la jambe', 'Os long médial de la jambe, sous la peau du tibia.',
     [['Région', 'Jambe, avec la fibula.'], ['Structure', OS_LONG], ['Genou', GENOU]],
     'Le tibia porte le poids, la fibula stabilise la cheville.'],
+  menisques: ['Ménisques', 'menisque', 'Amortissent le genou', '2 fibrocartilages en croissant posés sur le plateau tibial.',
+    [['Forme', 'Ménisque médial en C ouvert, ménisque latéral en O presque fermé. Ils rendent les condyles fémoraux et le plateau tibial plus concordants.'], ['Rôle', 'Amortissent les chocs et répartissent la pression dans l’articulation fémoro-tibiale.'], ['Genou', GENOU]],
+    'Médial = C, latéral = O.'],
+  ligaments: ['Ligaments du genou', 'ligament', 'Stabilisent le genou', '2 ligaments croisés au centre, 2 ligaments collatéraux sur les côtés.',
+    [['Croisés', 'LCA : antéro-latéral et horizontal, il empêche le tibia de partir en avant (tiroir antérieur). LCP : postéro-médial et vertical, il empêche le tiroir postérieur.'], ['Collatéraux', 'Collatéral tibial (médial, avec une partie superficielle et une profonde) et collatéral fibulaire (latéral) : ils empêchent le genou de bâiller sur les côtés.'], ['Genou', GENOU]],
+    'LCA = Antérieur, s’insère en Avant sur le tibia.'],
   fibula: ['Fibula (péroné)', 'mi', 'Stabilise la cheville', 'Os long et fin, latéral, de la jambe.',
     [['Région', 'Jambe, avec le tibia.'], ['Rôle', 'Les articulations tibio-fibulaires rendent le squelette de la jambe solidaire et stabilisent la cheville.']],
     'Ancien nom : péroné.'],
@@ -145,9 +152,9 @@ const ORDRE_MS = ['clavicule', 'scapula', 'humerus', 'radius', 'ulna', 'main'];
 for (const [cote, nomCote, s] of [['d', 'droit', -1], ['g', 'gauche', 1]]) {
   if (cote === 'g') ORGANES.cotes_g = { ...ORGANES.cotes_d, nom: 'Côtes gauches', couleur: '#e8dcc2', accroche: '12 côtes gauches avec leurs cartilages costaux.' };
   for (const [id, [nom, reg, role, accroche, fiches, retenir]] of Object.entries(PAIRES)) {
-    const fem = ['clavicule', 'scapula', 'ulna', 'main', 'patella', 'fibula'].includes(id);
+    const fem = ['clavicule', 'scapula', 'ulna', 'main', 'patella', 'fibula'].includes(id), pl = ['menisques', 'ligaments'].includes(id);
     ORGANES[`${id}_${cote}`] = {
-      nom: `${nom} ${fem ? (cote === 'd' ? 'droite' : 'gauche') : nomCote}`,
+      nom: pl ? `${nom} (${nomCote})` : `${nom} ${fem ? (cote === 'd' ? 'droite' : 'gauche') : nomCote}`,
       groupe: (ORDRE_MS.includes(id) ? 'ms' : 'mi') + cote, couleur: IVOIRE[reg], role, accroche, fiches, retenir,
     };
   }
@@ -156,7 +163,7 @@ for (const [cote, nomCote, s] of [['d', 'droit', -1], ['g', 'gauche', 1]]) {
 const COTE = {
   clavicule: [0.42, 0.12, 0.1], scapula: [0.5, 0, -0.15], humerus: [0.6, 0.02, 0], radius: [0.74, -0.08, 0.05],
   ulna: [0.6, -0.1, 0], main: [0.66, -0.2, 0.05], cotes: [0.3, 0, 0], coxal: [0.25, 0, 0], femur: [0.25, -0.08, 0],
-  patella: [0.25, -0.15, 0.2], tibia: [0.25, -0.22, 0], fibula: [0.38, -0.22, 0], pied: [0.25, -0.32, 0.05],
+  patella: [0.25, -0.15, 0.2], menisques: [0.12, -0.15, 0.35], ligaments: [0.4, -0.15, 0.3], tibia: [0.25, -0.22, 0], fibula: [0.38, -0.22, 0], pied: [0.25, -0.32, 0.05],
 };
 export const ECLATE = {
   crane: [0, 0.3, 0], mandibule: [0, 0.18, 0.15], cervical: [0, 0.12, 0], thoracique: [0, 0.02, -0.1],

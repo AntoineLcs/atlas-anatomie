@@ -55,6 +55,10 @@ OBJ = {  # slug -> nom de l'objet dans le FBX
  'sig_ao_g': 'Left coronary leaflet',
  'sig_ao_d': 'Right coronary leaflet',
  'sig_ao_nc': 'Non-coronary leaflet',
+ 'menisque_med_d': 'Medial meniscus.r', 'menisque_lat_d': 'Lateral meniscus.r', 'menisque_med_g': 'Medial meniscus.l', 'menisque_lat_g': 'Lateral meniscus.l',
+ 'lca_d': 'Anterior cruciate ligament.r', 'lcp_d': 'Posterior cruciate ligament.r', 'lca_g': 'Anterior cruciate ligament.l', 'lcp_g': 'Posterior cruciate ligament.l',
+ 'lcm_sup_d': 'Superficial part of tibial collateral ligament.r', 'lcm_prof_d': 'Deep part of tibial collateral ligament.r', 'lcl_d': 'Fibular collateral ligament.r',
+ 'lcm_sup_g': 'Superficial part of tibial collateral ligament.l', 'lcm_prof_g': 'Deep part of tibial collateral ligament.l', 'lcl_g': 'Fibular collateral ligament.l',
  'atrium_d': 'Right atrium', 'ventricule_d': 'Right ventricle', 'atrium_g': 'Left atrium', 'ventricule_g': 'Left ventricle',
 }
 REPERES = {  # pièce de l'atlas -> [(nom français, objet repère .j, slugs de la pièce)]
@@ -66,8 +70,12 @@ PIECE = {'foie': [f'foie{i}' for i in range(1, 9)], 'coeur': ['atrium_d', 'ventr
 DECALE = {k: (0, 0, -23) for k in ['thyroide', 'parathyr_sd', 'parathyr_id', 'parathyr_sg', 'parathyr_ig']}
 # Reins (modèle à part dans Z-Anatomy) : recentrés sur les reins de BodyParts3D (centre des boîtes)
 DECALE.update({'rein_d': (-7.9, 18.0, 6.2), 'bassinet_d': (-7.9, 18.0, 6.2), 'rein_g': (-5.8, 6.6, 3.5), 'bassinet_g': (-5.8, 6.6, 3.5)})
+# Genou (Joints100.fbx) : translation ICP des fémur, tibia et patella Z-Anatomy sur ceux de BodyParts3D (écart médian 0,5 à 0,8 mm)
+GENOU_D, GENOU_G = (-2.07, 0.78, 9.0), (0.17, 0.74, 8.91)
+for k in OBJ:
+    if k.startswith(('menisque', 'lc')): DECALE[k] = GENOU_D if k.endswith('_d') else GENOU_G
 mesh = {}
-for f in ['VisceralSystem100.fbx', 'CardioVascular41.fbx']:
+for f in ['VisceralSystem100.fbx', 'CardioVascular41.fbx', 'Joints100.fbx']:
     for n, v, fa in load(f'{SRC}/{f}'): mesh.setdefault(n, (v, fa))
 X = lambda v: np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1) * S + T
 for slug, n in OBJ.items():
