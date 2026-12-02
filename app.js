@@ -362,7 +362,7 @@ function renderCard(id) {
         <li><span class="ic">${ICON.grab}</span><div><b>Déplacer</b><span>${tactile ? 'Attrape un organe et tire-le où tu veux.' : 'Clic gauche sur un organe et tire-le où tu veux. Le clic gauche ne fait jamais tourner la vue.'}</span></div></li>
         <li><span class="ic">${ICON.click}</span><div><b>Apprendre</b><span>Clique sur un organe pour voir sa fiche.</span></div></li>
       </ul>
-      <p class="credit">Modèles 3D : BodyParts3D, © The Database Center for Life Science, licence <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.fr" target="_blank" rel="noopener">CC BY-SA 2.1 JP</a>, et <a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a>, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a> (segments du foie, cavités du cœur, langue, palais, pharynx, glandes salivaires, voies biliaires, thyroïde, hypophyse, bronches segmentaires, valve aortique, ménisques, capsules et ligaments des articulations, nœuds lymphatiques, osselets, tympan, oreille interne), et rein par lissiecowley via Z-Anatomy, licence <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" target="_blank" rel="noopener">CC BY-NC 4.0</a>, simplifiés pour le web. Textes : ${SYS_ID === 'oreille' ? 'cours CM 1, CM 2.1, CM 3, CM 5 et CM 8, complétés par l’anatomie classique' : 'résumés des cours ' + SYS.cours}.</p>`;
+      <p class="credit">Modèles 3D : BodyParts3D, © The Database Center for Life Science, licence <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.fr" target="_blank" rel="noopener">CC BY-SA 2.1 JP</a>, et <a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a>, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a> (segments du foie, cavités du cœur, langue, palais, pharynx, glandes salivaires, voies biliaires, thyroïde, hypophyse, bronches segmentaires, valve aortique, ménisques, capsules et ligaments des articulations, nœuds lymphatiques, osselets, tympan, oreille interne), et rein par lissiecowley via Z-Anatomy, licence <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" target="_blank" rel="noopener">CC BY-NC 4.0</a>, simplifiés pour le web. Textes : ${SYS_ID === 'oreille' ? 'cours CM 1, CM 2.1, CM 3, CM 5 et CM 8, complétés par l’anatomie classique' : 'résumés des cours ' + SYS.cours}. Atlas créé par Antoine L. · <a href="#g-contact" data-guide="g-contact">Contact</a>.</p>`;
     return;
   }
   const o = ORG[id];
@@ -1691,3 +1691,18 @@ $('guide').querySelectorAll('.gnav a').forEach((l) => l.addEventListener('click'
   const b = $('guide').querySelector('.gbody'); b.scrollTop = c.offsetTop - b.offsetTop;
 }));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('guideFond').hidden) { e.stopImmediatePropagation(); setGuide(false); } }, true);
+
+// Contact : l'adresse est assemblée au clic pour que les robots ne la lisent pas dans la page.
+$('mailBtn').addEventListener('click', (e) => {
+  const u = ['enio', 'tna'].join('').split('').reverse().join('') + ['sacul'].join('').split('').reverse().join('') + (2000 + 5);
+  const d = String.fromCharCode(103, 109, 97, 105, 108) + '.' + 'moc'.split('').reverse().join('');
+  const adr = u + '\u0040' + d, a = document.createElement('a');
+  a.href = 'mai' + 'lto:' + adr; a.textContent = adr;
+  e.currentTarget.replaceWith(a);
+});
+document.addEventListener('click', (e) => {
+  const l = e.target.closest('[data-guide]'); if (!l) return;
+  e.preventDefault(); setGuide(true);
+  const c = $(l.dataset.guide), b = $('guide').querySelector('.gbody');
+  requestAnimationFrame(() => { b.scrollTop = c.offsetTop - b.offsetTop; });
+});

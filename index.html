@@ -473,6 +473,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(-
 .gbody dt:first-child, .gbody dt:first-child + dd { border-top: 0; }
 .gbody dt { font-weight: 600; font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--ink); }
 .gbody dd { margin: 0; color: var(--muted); }
+.gbody dd a { color: var(--accent); }
 @media (max-width: 600px) {
   .guide-fond { padding: 0; }
   .guide { max-height: 100%; height: 100%; border-radius: 0; }
@@ -542,7 +543,7 @@ dl div:nth-child(even) { background: var(--tint); }
     <button class="btn" id="guideX" type="button">Fermer</button>
   </div>
   <nav class="gnav" aria-label="Parties du guide">
-    <a href="#g-explorer">Explorer</a><a href="#g-manipuler">Manipuler</a><a href="#g-tester">Se tester</a><a href="#g-pratique">Pratique</a>
+    <a href="#g-explorer">Explorer</a><a href="#g-manipuler">Manipuler</a><a href="#g-tester">Se tester</a><a href="#g-pratique">Pratique</a><a href="#g-contact">Contact</a>
   </nav>
   <div class="gbody">
     <section id="g-explorer">
@@ -587,6 +588,15 @@ dl div:nth-child(even) { background: var(--tint); }
         <dt>Téléphone</dt><dd>Touche un organe pour sa fiche. Dans Corps entier, le bouton « Réglages » ouvre la recherche, la coupe et les calques.</dd>
         <dt>Progression</dt><dd>Révisions, examens et préférences sont gardés sur l’appareil et dans ce navigateur : ils ne passent pas d’un téléphone à un ordinateur.</dd>
         <dt>Thème sombre</dt><dd>Il suit automatiquement le réglage de l’appareil.</dd>
+      </dl>
+    </section>
+    <section id="g-contact">
+      <h3><span>5</span>Contact</h3>
+      <dl>
+        <dt>Auteur</dt><dd>Atlas créé par Antoine L., gratuit et sans publicité.</dd>
+        <dt>E-mail</dt><dd><button class="lreset" type="button" id="mailBtn">Afficher l’adresse</button></dd>
+        <dt>Signaler une erreur</dt><dd>Une faute dans une fiche, un organe mal placé ? <a href="https://github.com/AntoineLcs/atlas-anatomie/issues/new" target="_blank" rel="noopener">Laisse un message sur GitHub</a> (compte GitHub gratuit nécessaire) ou écris par e-mail.</dd>
+        <dt>Profils</dt><dd><a href="https://github.com/AntoineLcs" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/antoine-lucas-974582389/" target="_blank" rel="noopener">LinkedIn</a></dd>
       </dl>
     </section>
   </div>

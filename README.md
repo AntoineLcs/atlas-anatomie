@@ -99,3 +99,7 @@ Le bouton « Guide » (point d'interrogation, à côté du titre) ouvre la liste
 Guide (atlas-v25) : les parties alternent deux teintes proches et chaque fonctionnalité est séparée par un trait léger.
 
 Menus (atlas-v26) : même style que le Guide partout (variable CSS `--tint`). Les groupes de la liste des organes, les sections du menu, les blocs de la fiche, le mode d'emploi et les erreurs de l'examen alternent deux teintes proches, avec un trait léger entre chaque ligne.
+
+## Contact (atlas-v27)
+
+Partie 5 « Contact » du Guide, également accessible par le lien « Contact » dans les crédits de la fiche : auteur Antoine L., lien GitHub « Signaler une erreur » (issues du dépôt), GitHub et LinkedIn. L'adresse e-mail n'apparaît nulle part en clair dans le code : elle est assemblée en JavaScript au clic sur « Afficher l'adresse », pour que les robots ne la récupèrent pas.
