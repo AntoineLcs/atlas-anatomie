@@ -95,3 +95,5 @@ La boussole G/D, H/B, A/P est maintenant en haut à droite, à gauche de la fich
 ## Guide des fonctionnalités (atlas-v24)
 
 Le bouton « Guide » (point d'interrogation, à côté du titre) ouvre la liste de toutes les fonctionnalités, en quatre parties : Explorer, Manipuler, Se tester, Pratique. Le texte est dans index.html (bloc `#guideFond`) : à mettre à jour à chaque nouvelle fonctionnalité.
+
+Guide (atlas-v25) : les parties alternent deux teintes proches et chaque fonctionnalité est séparée par un trait léger.
