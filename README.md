@@ -60,3 +60,6 @@ Ce ne sont pas des scans d'une vraie femme. Un vrai bassin féminin scanné exis
 
 ## Articulations (CM 5)
 Section `articulations.js` / `data/articulations.json` : capsules, ligaments, disques, bourrelets et ménisques de Z-Anatomy (`Joints100.fbx`, CC BY-SA 4.0), membres du côté droit. `outils/articulations.py` cale chaque région (ATM, rachis, bassin, épaule, coude, poignet, hanche, genou, jambe, cheville) par translation ICP des os Z-Anatomy voisins sur ceux de BodyParts3D (écart médian 0,3 à 2,3 mm) et écrit `ZAart_*.stl`.
+
+## Système lymphatique (CM 9)
+Section `lymphatique.js` / `data/lymphatique.json`. `outils/lymphatique.py` regroupe les nœuds de Z-Anatomy (`LymphoidOrgans100.fbx`) par région (`ZAlym_*.stl`) et trace de façon schématique le conduit thoracique (citerne du chyle à L1-L2 jusqu'à l'angle veineux gauche) et le conduit lymphatique droit (`SYNconduit_*.stl`), en écartant automatiquement la courbe de l'aorte, de l'œsophage et des vertèbres.

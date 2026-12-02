@@ -9,6 +9,11 @@ for l in open(os.path.join(os.path.dirname(SRC.rstrip('/')), 'parts_list_e.txt')
     if len(a) == 2: NOMS[a[0].strip('"')] = a[1]
 # Pièces tirées de Z-Anatomy (CC BY-SA 4.0), extraites et calées par zanatomy.py : identifiant ZA<slug> -> nom français
 ZNOMS = {
+ 'ZAlym_tete': 'Nœuds de la tête', 'ZAlym_cou': 'Nœuds cervicaux', 'ZAlym_tonsilles': 'Tonsilles palatines',
+ 'ZAlym_axillaires': 'Nœuds axillaires', 'ZAlym_ms': 'Nœuds du coude (cubitaux)', 'ZAlym_thorax': 'Nœuds du médiastin et de la paroi', 'ZAlym_poumons': 'Nœuds intrapulmonaires',
+ 'ZAlym_abdo_aorte': 'Nœuds lombaux (autour de l’aorte et de la VCI)', 'ZAlym_abdo_visc': 'Nœuds des viscères (cœliaques, mésentériques)',
+ 'ZAlym_bassin': 'Nœuds iliaques et pelviens', 'ZAlym_inguinaux': 'Nœuds inguinaux', 'ZAlym_mi': 'Nœuds poplités et de la jambe',
+ 'SYNconduit_thoracique': 'Conduit thoracique et citerne du chyle', 'SYNconduit_droit': 'Conduit lymphatique droit',
  'ZAart_atm_capsule': 'Capsule articulaire', 'ZAart_atm_disque': 'Disque articulaire', 'ZAart_atm_ligs': 'Ligaments (latéral, sphéno- et stylo-mandibulaire)',
  'ZAart_disques_c': 'Disques cervicaux', 'ZAart_disques_t': 'Disques thoraciques', 'ZAart_disques_l': 'Disques lombaux',
  'ZAart_noyaux_c': 'Noyaux pulpeux cervicaux', 'ZAart_noyaux_t': 'Noyaux pulpeux thoraciques', 'ZAart_noyaux_l': 'Noyaux pulpeux lombaux',
@@ -236,6 +241,17 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'genou':(['ZAart_g_capsule','ZAart_g_menisques','ZAart_g_croises','ZAart_g_lct','ZAart_g_lcf','ZAart_g_poplites'],6000),
   'tibiofib':(['ZAart_tf_sup','ZAart_membrane_j','ZAart_tf_inf'],3000),
   'cheville':(['ZAart_deltoide','ZAart_lig_lat','ZAart_plantaires'],4000),
+ },
+ 'lymphatique': {  # système lymphatique (CM 9) : nœuds Z-Anatomy et conduits schématiques de outils/lymphatique.py
+  'tete_cou':(['ZAlym_tete','ZAlym_cou','ZAlym_tonsilles'],5000),
+  'axillaires':(['ZAlym_axillaires','ZAlym_ms'],4000),
+  'thorax':(['ZAlym_thorax','ZAlym_poumons'],5000),
+  'abdomen':(['ZAlym_abdo_aorte','ZAlym_abdo_visc'],6000),
+  'bassin':(['ZAlym_bassin'],5000),
+  'inguinaux':(['ZAlym_inguinaux','ZAlym_mi'],3000),
+  'conduits':(['SYNconduit_thoracique','SYNconduit_droit'],4000),
+  'rate':(['7196'],5000), 'thymus':(['71194','71195'],6000),
+  'vaisseaux':(['3736','3768','3784','4720','4751','4761','4754','4762','4755','4763','10951'],6000),
  },
 }
 # Pièces d'un seul tenant découpées en zones qui suivent le cours (BodyParts3D n'a pas ces sous-parties).
