@@ -450,6 +450,34 @@ input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(-
 .install ol { margin: 8px 0; padding-left: 20px; }
 .install p { margin: 0; font-size: 12.5px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Guide */
+.guidebtn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; font: 500 13px var(--font-ui); color: var(--ink); cursor: pointer; align-self: flex-start; }
+.guidebtn svg { width: 17px; height: 17px; }
+.guidebtn:hover { color: var(--accent); }
+.guide-fond { position: fixed; inset: 0; z-index: 20; background: rgba(5, 12, 15, 0.38); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.guide-fond[hidden] { display: none; }
+.guide { width: min(760px, 100%); max-height: min(86vh, 900px); display: flex; flex-direction: column; padding: 0; overflow: hidden; background: var(--panel-solid); }
+.ghead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px 8px; }
+.ghead h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 1.05; }
+.gnav { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 22px 12px; border-bottom: 1px solid var(--line); }
+.gnav a { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 13px; }
+.gnav a:hover { border-color: var(--accent); color: var(--accent); }
+.gbody { overflow: auto; padding: 8px 22px 22px; scroll-behavior: smooth; }
+.gbody section { padding-top: 10px; }
+.gbody h3 { display: flex; align-items: center; gap: 10px; margin: 10px 0 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--accent); }
+.gbody h3 span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); font-size: 12px; letter-spacing: 0; }
+.gbody dl { display: grid; grid-template-columns: 170px 1fr; gap: 10px 18px; margin: 0 0 8px; font-size: 14px; line-height: 1.5; }
+.gbody dt { font-weight: 600; font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.gbody dd { margin: 0; color: var(--muted); }
+@media (max-width: 600px) {
+  .guide-fond { padding: 0; }
+  .guide { max-height: 100%; height: 100%; border-radius: 0; }
+  .ghead { padding-top: calc(16px + env(safe-area-inset-top, 0px)); }
+  .gbody dl { grid-template-columns: 1fr; gap: 2px; }
+  .gbody dd { margin-bottom: 10px; }
+  .guidebtn .flbl2 { display: none; }
+  .guidebtn { width: 38px; padding: 0; justify-content: center; }
+}
 </style>
 </head>
 <body>
@@ -467,11 +495,70 @@ input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(-
     <nav class="tabs glass" id="tabs" aria-label="Sections de l’atlas" hidden></nav>
   </div>
   <div class="brand"><h1>Atlas <em>anatomique</em></h1><p id="subtitle">Chargement…</p></div>
+  <button class="guidebtn glass" id="bGuide" type="button" title="Toutes les fonctionnalités de l’atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span class="flbl2">Guide</span></button>
 </header>
 
 <nav class="list glass" id="list" aria-label="Organes"></nav>
 
 <aside class="card glass welcome" id="card" aria-live="polite"></aside>
+
+<div class="guide-fond" id="guideFond" hidden>
+<div class="guide glass" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitre">
+  <div class="ghead">
+    <h2 id="guideTitre">Guide de l’atlas</h2>
+    <button class="btn" id="guideX" type="button">Fermer</button>
+  </div>
+  <nav class="gnav" aria-label="Parties du guide">
+    <a href="#g-explorer">Explorer</a><a href="#g-manipuler">Manipuler</a><a href="#g-tester">Se tester</a><a href="#g-pratique">Pratique</a>
+  </nav>
+  <div class="gbody">
+    <section id="g-explorer">
+      <h3><span>1</span>Explorer</h3>
+      <dl>
+        <dt>Sections</dt><dd>Le menu en haut à gauche change de section : Corps entier, Tissus, Digestif, Respiratoire, Squelette, Articulations, Cœur et vaisseaux, Lymphatique, Endocrine, Oreille, Muscles. Le pourcentage à côté de chaque nom indique ce qui est déjà maîtrisé.</dd>
+        <dt>Liste des organes</dt><dd>À gauche, rangée par groupes. Clique un nom pour zoomer dessus et ouvrir sa fiche. Survole un organe dans la vue 3D pour voir son nom.</dd>
+        <dt>Fiche</dt><dd>À droite : le résumé du cours (CM) pour l’organe choisi. Sans organe choisi, elle montre le mode d’emploi de la section.</dd>
+        <dt>Composition</dt><dd>Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une, avec des flèches qui les nomment. « Écarter les parties » les sépare.</dd>
+        <dt>Repères</dt><dd>Affiche le squelette et le diaphragme en transparence pour situer les organes.</dd>
+        <dt>Homme / Femme</dt><dd>Dans les sections concernées, passe au modèle féminin (bassin, organes génitaux) ou masculin.</dd>
+        <dt>Battements</dt><dd>Dans Cœur et vaisseaux, le cœur bat en rythme avec un tracé ECG.</dd>
+        <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : affiche-le, masque-le, règle sa transparence. Tu peux aussi chercher un organe, cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
+      </dl>
+    </section>
+    <section id="g-manipuler">
+      <h3><span>2</span>Manipuler</h3>
+      <dl>
+        <dt>Déplacer un organe</dt><dd>Ordinateur : clic gauche sur l’organe et tire-le. Téléphone : attrape-le avec le doigt.</dd>
+        <dt>Tourner la vue</dt><dd>Ordinateur : bouton du milieu (molette enfoncée) ou Alt + clic gauche. Téléphone : glisse dans le vide.</dd>
+        <dt>Boussole</dt><dd>En haut à droite sur ordinateur. Glisse-la pour tourner, clique une lettre pour te placer de ce côté : A avant, P arrière, G gauche, D droite, H haut, B bas.</dd>
+        <dt>Faire glisser et zoomer</dt><dd>Clic droit ou Maj + bouton du milieu fait glisser la vue. La molette zoome là où est le curseur. Sur téléphone, pince avec deux doigts.</dd>
+        <dt>Éclater, Écarter, Assembler</dt><dd>Éclater sépare tous les organes, le curseur Écarter règle l’écart, Assembler remet tout en place. Dans Corps entier, les systèmes se rangent d’abord en colonnes.</dd>
+        <dt>Recentrer</dt><dd>Remet la vue de face, bien cadrée.</dd>
+        <dt>Panneaux</dt><dd>Les petites flèches replient la liste, la fiche, le titre et la barre du bas pour laisser plus de place au modèle.</dd>
+      </dl>
+    </section>
+    <section id="g-tester">
+      <h3><span>3</span>Se tester</h3>
+      <dl>
+        <dt>Quiz · Retrouver</dt><dd>Un nom s’affiche, clique le bon organe dans le modèle. Les noms sont cachés pendant le quiz.</dd>
+        <dt>Quiz · Questions</dt><dd>Bouton « Questions » dans le quiz : un extrait de fiche avec le nom caché, et 4 réponses au choix.</dd>
+        <dt>Suivi des révisions</dt><dd>Le quiz retient tes réponses : les organes ratés reviennent plus souvent, ceux qui sont réussis plusieurs fois sont « maîtrisés ». La barre du quiz et le pourcentage du menu montrent ta progression. « Effacer » repart de zéro pour la section.</dd>
+        <dt>Puzzle</dt><dd>Les pièces sont posées sur le côté : glisse chacune sur sa silhouette grise, elle s’aimante quand tu es assez près.</dd>
+        <dt>Examen blanc</dt><dd>Bouton Examen : choisis les sections et 10, 20 ou 40 questions, avec ou sans chrono (1 min par question). Questions mélangées (extraits de fiches, pièce à nommer, partie à légender, organe à retrouver), aucune correction avant la fin, puis une note et le détail des erreurs. Tes 5 derniers examens sont affichés.</dd>
+      </dl>
+    </section>
+    <section id="g-pratique">
+      <h3><span>4</span>Pratique</h3>
+      <dl>
+        <dt>Hors ligne</dt><dd>Depuis le site, ajoute l’atlas à l’écran d’accueil (menu Partager ou menu du navigateur, puis « Sur l’écran d’accueil » ou « Installer ») : il marche ensuite sans internet.</dd>
+        <dt>Téléphone</dt><dd>Touche un organe pour sa fiche. Dans Corps entier, le bouton « Réglages » ouvre la recherche, la coupe et les calques.</dd>
+        <dt>Progression</dt><dd>Révisions, examens et préférences sont gardés sur l’appareil et dans ce navigateur : ils ne passent pas d’un téléphone à un ordinateur.</dd>
+        <dt>Thème sombre</dt><dd>Il suit automatiquement le réglage de l’appareil.</dd>
+      </dl>
+    </section>
+  </div>
+</div>
+</div>
 
 <div class="tip" id="tip" hidden></div>
 

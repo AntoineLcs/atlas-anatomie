@@ -876,7 +876,7 @@ function renderPuzzleCard() {
     card.innerHTML = `
       <div class="eyebrow">Mode puzzle</div>
       <h3>Remets chaque organe à sa place</h3>
-      <p class="pz-help">Attrape une pièce sur le côté et glisse-la sur sa silhouette grise. Elle s’aimante quand tu es assez près. Tu peux tourner la vue en glissant dans le vide.</p>
+      <p class="pz-help">Attrape une pièce sur le côté et glisse-la sur sa silhouette grise. Elle s’aimante quand tu es assez près. ${tactile ? 'Tu peux tourner la vue en glissant dans le vide.' : 'Tourne la vue avec le bouton du milieu ou la boussole.'}</p>
       <div class="pz-head"><span class="pz-count"><b>${n}</b> / ${N} placés</span><span class="pz-count" id="pzTime">${fmt(performance.now() - puzzle.start)}</span></div>
       <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${n}"><i style="width:${(n / N) * 100}%"></i></div>
       <p class="feedback ${puzzle.cls}" aria-live="polite">${esc(puzzle.msg)}</p>
@@ -1677,3 +1677,17 @@ addEventListener('hashchange', route);
 buildTabs(); paintRev();
 route();
 window.atlasDebug = { organs, toPx, puzzle, showSystem, layers };   // aide aux tests automatisés
+
+// ---------- Guide des fonctionnalités ----------
+function setGuide(on) {
+  $('guideFond').hidden = !on;
+  if (on) { $('guide').querySelector('.gbody').scrollTop = 0; $('guideX').focus(); }
+}
+$('bGuide').addEventListener('click', () => setGuide(true));
+$('guideX').addEventListener('click', () => setGuide(false));
+$('guideFond').addEventListener('click', (e) => { if (e.target === $('guideFond')) setGuide(false); });
+$('guide').querySelectorAll('.gnav a').forEach((l) => l.addEventListener('click', (e) => {
+  e.preventDefault(); const c = $('guide').querySelector(l.getAttribute('href'));
+  const b = $('guide').querySelector('.gbody'); b.scrollTop = c.offsetTop - b.offsetTop;
+}));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('guideFond').hidden) { e.stopImmediatePropagation(); setGuide(false); } }, true);

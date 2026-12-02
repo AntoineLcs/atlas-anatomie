@@ -91,3 +91,7 @@ Le clic gauche ne sert qu’à attraper les organes. Bouton du milieu : tourner 
 ## Boussole en haut à droite (atlas-v23)
 
 La boussole G/D, H/B, A/P est maintenant en haut à droite, à gauche de la fiche. Quand on replie la fiche, elle glisse dans le coin, sous le bouton « Fiche ». Pendant un examen blanc, elle reste à gauche du panneau.
+
+## Guide des fonctionnalités (atlas-v24)
+
+Le bouton « Guide » (point d'interrogation, à côté du titre) ouvre la liste de toutes les fonctionnalités, en quatre parties : Explorer, Manipuler, Se tester, Pratique. Le texte est dans index.html (bloc `#guideFond`) : à mettre à jour à chaque nouvelle fonctionnalité.
