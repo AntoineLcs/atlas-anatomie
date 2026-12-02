@@ -40,7 +40,7 @@ export const SYSTEMES = {
   },
   coeur: {
     couleur: '#b9524e',
-    court: 'Cœur', nom: 'Cœur et vaisseaux', data: 'data/coeur.json', cours: 'CM 7 et CM 9',
+    court: 'Cœur', nom: 'Cœur et vaisseaux', battement: true, data: 'data/coeur.json', cours: 'CM 7 et CM 9',
     titre: 'Explore le cœur et les vaisseaux',
     cadre: { h: 2.05, w: 0.9, he: 0.4, we: 2.3, dy: 0 },
     ...coeur,

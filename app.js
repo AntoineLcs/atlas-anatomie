@@ -40,6 +40,7 @@ const raycaster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 const organs = {};          // id -> mesh
 let pickables = [];
+const beat = { on: false, t: 0 };   // cœur qui bat : voir « Cœur qui bat » plus bas
 let hovered = null, selected = null;
 let press = null;           // état du clic en cours
 let showReperes = false;
@@ -801,6 +802,7 @@ function fitView(k) {
     if (cardR) r = cardR.left - 8;
     t = 20 + (top.bottom - 12) * explodeT;   // vue éclatée : on garde la place des étiquettes sous l'en-tête
   }
+  if (beat.on) t = Math.max(t, $('ecg').getBoundingClientRect().bottom + 8);   // cœur qui bat : sous le tracé ECG
   const fw = Math.max(80, r - l), fh = Math.max(80, b - t);
   Object.assign(frame, { l, r, t, b });
   const unitsPerPx = 2.24 / H;
@@ -816,6 +818,7 @@ function fitView(k) {
     // mais on laisse la place des étiquettes fléchées de chaque côté
     if (u.parts && showArrows && u.focusPart == null && !narrow) zoom = Math.max(Math.min(1.6, fw / (mw / unitsPerPx)), Math.min(zoom, Math.max(140, fw - 480) / ((u.half.x * 2 * selected.scale.x) / unitsPerPx)));
   }
+  if (beat.on && !selected && organs.coeur) zoom *= Math.min(3.2, Math.max(1, 0.9 / organs.coeur.userData.size));   // cœur qui bat : on s'approche du cœur
   const cx = (l + r) / 2, cy = (t + b) / 2;
   if (!frame.init) { Object.assign(frame, { cx, cy, zoom, init: true }); }
   frame.cx += (cx - frame.cx) * k; frame.cy += (cy - frame.cy) * k; frame.zoom += (zoom - frame.zoom) * k;
@@ -854,7 +857,7 @@ function tick() {
     if (u.ghost) updateGhost(m, dt, grabbed);
     const isSel = selected === m, isHov = hovered === m;
     m.visible = isShown(m);
-    const base = (ORG[u.id].opacite ?? 1) * (SYS.composite ? layers[ORG[u.id].sys].op : 1);
+    const base = (ORG[u.id].opacite ?? 1) * (SYS.composite ? layers[ORG[u.id].sys].op : 1) * (beat.on && u.id === 'coeur' ? 0.35 : 1);
     const dim = selected ? (isSel ? 1 : Math.min(base, 0.22)) : base;
     u.opacity += (dim - u.opacity) * k;
     m.material.opacity = u.opacity;
@@ -866,8 +869,10 @@ function tick() {
       m.material.emissive.copy(f.color); ei = Math.max(ei, 0.7 * f.t); f.t -= dt * 1.2;
       if (f.t <= 0) { flashes.delete(m); m.material.emissive.set(ORG[u.id].couleur); }
     }
+    if (beat.on && VALVES[u.id]) { const open = valveOpen(u.id); const c = open ? '#2fae55' : '#c8362e'; m.material.color.set(c); m.material.emissive.set(c); ei = Math.max(ei, 0.35); }
     m.material.emissiveIntensity += (ei - m.material.emissiveIntensity) * k;
   }
+  if (beat.on) stepBeat(dt);
   if (selected && followSel) focusTarget = worldPos(selected);
   updateCompositions();
   if (focusTarget) {
@@ -929,6 +934,8 @@ async function showSystem(id) {
     clearScene();
     buildMeshes(data);
     $('subtitle').textContent = `${SYS.nom} · ${pickables.length} pièces anatomiques`;
+    if (beat.on) setBeat(false);
+    $('bBeat').hidden = !SYS.battement;
     buildList(); paintSexe(); select(null, false); toggleReperes(false); paintFold('list');
     explodeT = reduceMotion ? 0 : 0.9; setExplode(0);
     camera.position.copy(HOME_CAM); controls.target.copy(HOME_TARGET); focusTarget = null; camAnim = null;
@@ -1055,6 +1062,69 @@ function paintParts(m) {
 }
 // Zoom fort (caméra proche) : l'organe survolé montre sa composition, même sans le choisir
 const COMPO_DIST = 1.7;
+// ---------- Cœur qui bat : cycle cardiaque et ECG (CM 7) ----------
+// Un cycle de 0,8 s (75 battements par minute), joué 2 fois plus lentement. Les cavités se contractent, les valves s'allument
+// en vert quand elles sont ouvertes et en rouge quand elles sont fermées, un curseur suit l'ECG.
+const CYCLE = 0.8, LENT = 2;
+const PHASES = [
+  [0, 0.10, 'Systole atriale', 'Les atriums se contractent et finissent de remplir les ventricules. Sur l’ECG : onde P (dépolarisation des atriums).'],
+  [0.10, 0.15, 'Contraction isovolumique', 'Les ventricules se contractent, les valves atrio-ventriculaires se ferment : 1er bruit (B1). Toutes les valves sont fermées. Sur l’ECG : complexe QRS.'],
+  [0.15, 0.40, 'Éjection ventriculaire', 'Les valves sigmoïdes s’ouvrent : le sang part dans l’aorte et le tronc pulmonaire. Sur l’ECG : segment ST puis onde T (repolarisation).'],
+  [0.40, 0.48, 'Relaxation isovolumique', 'Les ventricules se relâchent, les valves sigmoïdes se ferment : 2e bruit (B2). Toutes les valves sont fermées.'],
+  [0.48, 0.80, 'Remplissage ventriculaire', 'Diastole : les valves atrio-ventriculaires s’ouvrent et le sang passe des atriums aux ventricules.'],
+];
+const VALVES = { tricuspide: 'av', mitrale: 'av', pulmonaire: 'sig', aortique: 'sig' };
+const phaseT = () => (beat.t / LENT) % CYCLE;
+function valveOpen(id) { const p = phaseT(); return VALVES[id] === 'av' ? (p < 0.10 || p >= 0.48) : (p >= 0.15 && p < 0.40); }
+function ecg(x) {   // tracé schématique d'un cycle, x en secondes
+  const g = (c, w, a) => a * Math.exp(-(((x - c) / w) ** 2));
+  return g(0.05, 0.022, 0.13) + g(0.118, 0.006, -0.1) + g(0.13, 0.008, 1) + g(0.143, 0.007, -0.25) + g(0.31, 0.04, 0.28);
+}
+function buildEcg() {
+  const W = 400, H = 70, pts = [];
+  for (let i = 0; i <= 400; i++) { const x = (i / 400) * CYCLE; pts.push(`${(i / 400 * W).toFixed(1)},${(H * 0.72 - ecg(x) * H * 0.6).toFixed(1)}`); }
+  const bands = PHASES.map(([a, b], i) => `<rect x="${a / CYCLE * W}" y="0" width="${(b - a) / CYCLE * W}" height="${H}" class="band b${i}"/>`).join('');
+  $('ecg').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${bands}<polyline points="${pts.join(' ')}"/><line id="ecgCur" x1="0" x2="0" y1="0" y2="${H}"/></svg>
+    <div class="ecgtxt"><strong id="ecgPh"></strong><span id="ecgSnd"></span><p id="ecgTx"></p><small>Ralenti 2 fois · vert : valve ouverte, rouge : fermée</small></div>`;
+}
+let lastPh = -1;
+function stepBeat(dt) {
+  beat.t += dt;
+  const p = phaseT(), m = organs.coeur;
+  $('ecgCur')?.setAttribute('x1', p / CYCLE * 400); $('ecgCur')?.setAttribute('x2', p / CYCLE * 400);
+  const ph = PHASES.findIndex(([a, b]) => p >= a && p < b);
+  if (ph !== lastPh) {
+    lastPh = ph; $('ecgPh').textContent = PHASES[ph][2]; $('ecgTx').textContent = PHASES[ph][3];
+    $('ecgSnd').textContent = ph === 1 ? 'B1 « boum »' : ph === 3 ? 'B2 « ta »' : '';
+  }
+  if (!m || !m.userData.parts) return;
+  const u = m.userData, arr = m.geometry.attributes.position.array, base = u.basePos;
+  const sAtr = p < 0.10 ? 1 - 0.07 * Math.sin(Math.PI * p / 0.10) : 1;
+  const sVen = p >= 0.10 && p < 0.45 ? 1 - 0.09 * Math.sin(Math.PI * Math.min(1, (p - 0.10) / 0.32)) : 1;
+  u.parts.forEach(([nom, v0, nv], i) => {
+    const s = /^Atrium/.test(nom) ? sAtr : sVen, c = u.partBoxes[i].getCenter(_bc);
+    for (let j = v0; j < v0 + nv; j++) for (let a = 0; a < 3; a++) arr[j * 3 + a] = c.getComponent(a) + (base[j * 3 + a] - c.getComponent(a)) * s;
+  });
+  m.geometry.attributes.position.needsUpdate = true;
+}
+const _bc = new THREE.Vector3();
+function setBeat(v) {
+  beat.on = v; beat.t = 0; lastPh = -1;
+  $('bBeat').classList.toggle('on', v); $('bBeat').setAttribute('aria-pressed', String(v));
+  $('ecg').hidden = !v;
+  if (v) {
+    buildEcg(); setExplode(0); select(null, false); if (organs.coeur) focusTarget = worldPos(organs.coeur);
+    const m = organs.coeur; if (m?.userData.parts) { m.userData.sepTarget = 0; m.userData.sep = 0; }
+  } else {
+    const m = organs.coeur;
+    if (m?.userData.parts) { m.geometry.attributes.position.array.set(m.userData.basePos); m.geometry.attributes.position.needsUpdate = true; }
+    for (const id of Object.keys(VALVES)) if (organs[id]) { organs[id].material.emissive.set(ORG[id].couleur); organs[id].material.color.set(ORG[id].couleur); }
+    if (!selected) focusTarget = HOME_TARGET.clone();
+  }
+}
+$('bBeat').addEventListener('click', () => { stopIntro(); if (puzzle.on || quiz.on) return; setBeat(!beat.on); });
+for (const b of ['bPuzzle', 'bQuiz']) $(b).addEventListener('click', () => { if (beat.on) setBeat(false); }, true);
+
 function updateCompositions() {
   const near = !puzzle.on && camera.position.distanceTo(controls.target) < COMPO_DIST && frame.zoom > 0;
   for (const m of pickables) {

@@ -63,3 +63,6 @@ Section `articulations.js` / `data/articulations.json` : capsules, ligaments, di
 
 ## Système lymphatique (CM 9)
 Section `lymphatique.js` / `data/lymphatique.json`. `outils/lymphatique.py` regroupe les nœuds de Z-Anatomy (`LymphoidOrgans100.fbx`) par région (`ZAlym_*.stl`) et trace de façon schématique le conduit thoracique (citerne du chyle à L1-L2 jusqu'à l'angle veineux gauche) et le conduit lymphatique droit (`SYNconduit_*.stl`), en écartant automatiquement la courbe de l'aorte, de l'œsophage et des vertèbres.
+
+## Cœur qui bat (CM 7)
+Bouton « Battements » de la section Cœur (`battement: true` dans `systemes.js`, code « Cœur qui bat » dans `app.js`) : cycle de 0,8 s joué 2 fois plus lentement, atriums puis ventricules qui se contractent, valves vertes (ouvertes) ou rouges (fermées), tracé ECG schématique avec les 5 phases du cycle et les bruits B1 et B2.
