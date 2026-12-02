@@ -484,6 +484,33 @@ input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(-
   .guidebtn .flbl2 { display: none; }
   .guidebtn { width: 38px; padding: 0; justify-content: center; }
 }
+/* Teintes alternées et séparations légères dans tous les menus */
+:root { --tint: color-mix(in srgb, var(--accent) 6%, var(--panel-solid)); }
+.tabs .tab + .tab { border-top: 1px solid var(--line); border-radius: 0; }
+.tabs .tab:first-child { border-radius: 9px 9px 0 0; } .tabs .tab:last-child { border-radius: 0 0 9px 9px; }
+.tabs .tab:nth-child(even):not([aria-selected="true"]) { background: var(--tint); }
+.tabs .tab:nth-child(even):not([aria-selected="true"]):hover, .tabs .tab:hover { background: var(--accent-soft); }
+.tabs .tab.soon:hover { background: none; }
+dl div { padding: 9px 10px; margin: 0 -10px; border-radius: 0; }
+dl div:nth-child(even) { background: var(--tint); }
+.card dl { gap: 0; }
+.steps { gap: 0; }
+.steps li { padding: 10px 8px; margin: 0 -8px; }
+.steps li + li { border-top: 1px solid var(--line); }
+.steps li:nth-child(even) { background: var(--tint); }
+.exerr { gap: 0; }
+.exerr li { padding: 8px 6px; }
+.exerr li + li { border-top: 1px solid var(--line); }
+.exerr li:nth-child(even) { background: var(--tint); }
+@media (min-width: 861px) {
+  .list { gap: 6px; }
+  .list .group { padding: 6px 4px; border-radius: 10px; }
+  .list .group + .group { border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; }
+  .list .group:nth-of-type(even) { background: var(--tint); }
+  .list .group li + li { border-top: 1px solid var(--line); }
+  .list .group ul { gap: 0; }
+  .list .item { border-radius: 7px; }
+}
 </style>
 </head>
 <body>

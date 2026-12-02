@@ -97,3 +97,5 @@ La boussole G/D, H/B, A/P est maintenant en haut à droite, à gauche de la fich
 Le bouton « Guide » (point d'interrogation, à côté du titre) ouvre la liste de toutes les fonctionnalités, en quatre parties : Explorer, Manipuler, Se tester, Pratique. Le texte est dans index.html (bloc `#guideFond`) : à mettre à jour à chaque nouvelle fonctionnalité.
 
 Guide (atlas-v25) : les parties alternent deux teintes proches et chaque fonctionnalité est séparée par un trait léger.
+
+Menus (atlas-v26) : même style que le Guide partout (variable CSS `--tint`). Les groupes de la liste des organes, les sections du menu, les blocs de la fiche, le mode d'emploi et les erreurs de l'examen alternent deux teintes proches, avec un trait léger entre chaque ligne.
