@@ -87,3 +87,7 @@ Bouton « Examen » (code « Examen blanc » dans `app.js`) : sections au choix,
 
 ## Navigation à la souris (façon Blender)
 Le clic gauche ne sert qu’à attraper les organes. Bouton du milieu : tourner ; Maj + milieu ou clic droit : déplacer la vue ; molette : zoom ; Alt + clic gauche : tourner (souris sans bouton du milieu). Une boussole (G/D, H/B, A/P) près de la fiche tourne la vue quand on glisse dessus et place la caméra face à un côté quand on clique une lettre. Au doigt, rien ne change (un doigt dans le vide tourne la vue).
+
+## Boussole en haut à droite (atlas-v23)
+
+La boussole G/D, H/B, A/P est maintenant en haut à droite, à gauche de la fiche. Quand on replie la fiche, elle glisse dans le coin, sous le bouton « Fiche ». Pendant un examen blanc, elle reste à gauche du panneau.
