@@ -14,6 +14,9 @@ ZNOMS = {
  'ZAlym_abdo_aorte': 'Nœuds lombaux (autour de l’aorte et de la VCI)', 'ZAlym_abdo_visc': 'Nœuds des viscères (cœliaques, mésentériques)',
  'ZAlym_bassin': 'Nœuds iliaques et pelviens', 'ZAlym_inguinaux': 'Nœuds inguinaux', 'ZAlym_mi': 'Nœuds poplités et de la jambe',
  'SYNconduit_thoracique': 'Conduit thoracique et citerne du chyle', 'SYNconduit_droit': 'Conduit lymphatique droit',
+ 'SYNpavillon_d': 'Pavillon', 'SYNconduit_auditif': 'Conduit auditif externe', 'ZAor_tympan': 'Membrane du tympan',
+ 'ZAor_marteau': 'Marteau', 'ZAor_enclume': 'Enclume', 'ZAor_etrier': 'Étrier', 'ZAor_cochlee': 'Cochlée', 'ZAor_vestibule': 'Vestibule et canaux semi-circulaires',
+ 'ZAor_trompe': 'Trompe auditive', 'ZAor_nerf8': 'Nerf vestibulo-cochléaire (VIII)', 'ZAor_cochleaire': 'Nerf cochléaire', 'ZAor_vestibulaire': 'Nerf vestibulaire',
  'ZAart_atm_capsule': 'Capsule articulaire', 'ZAart_atm_disque': 'Disque articulaire', 'ZAart_atm_ligs': 'Ligaments (latéral, sphéno- et stylo-mandibulaire)',
  'ZAart_disques_c': 'Disques cervicaux', 'ZAart_disques_t': 'Disques thoraciques', 'ZAart_disques_l': 'Disques lombaux',
  'ZAart_noyaux_c': 'Noyaux pulpeux cervicaux', 'ZAart_noyaux_t': 'Noyaux pulpeux thoraciques', 'ZAart_noyaux_l': 'Noyaux pulpeux lombaux',
@@ -252,6 +255,13 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'conduits':(['SYNconduit_thoracique','SYNconduit_droit'],4000),
   'rate':(['7196'],5000), 'thymus':(['71194','71195'],6000),
   'vaisseaux':(['3736','3768','3784','4720','4751','4761','4754','4762','4755','4763','10951'],6000),
+ },
+ 'oreille': {  # oreille droite : Z-Anatomy et BodyParts3D calés par outils/oreille.py
+  'pavillon':(['SYNpavillon_d'],7000), 'conduit':(['SYNconduit_auditif'],1600), 'tympan':(['ZAor_tympan'],1600),
+  'marteau':(['ZAor_marteau'],2500), 'enclume':(['ZAor_enclume'],2000), 'etrier':(['ZAor_etrier'],2500),
+  'cochlee':(['ZAor_cochlee'],4000), 'vestibule':(['ZAor_vestibule'],6000), 'trompe':(['ZAor_trompe'],1800),
+  'nerf':(['ZAor_nerf8','ZAor_cochleaire','ZAor_vestibulaire'],4000),
+  'temporal':(['52738'],9000),
  },
 }
 # Pièces d'un seul tenant découpées en zones qui suivent le cours (BodyParts3D n'a pas ces sous-parties).

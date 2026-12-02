@@ -75,3 +75,6 @@ Sur petit écran, le bouton « Réglages » en tête de la rangée de calques ou
 
 ## Suivi des révisions
 Le quiz retient sur l’appareil (localStorage `atlas-revision`) chaque réponse par pièce, en boîtes de 0 à 4 : bonne réponse = boîte suivante, erreur ou « Passer » = boîte 0. Les pièces des petites boîtes reviennent plus souvent ; à partir de la boîte 3 une pièce est maîtrisée. Le panneau du quiz montre la progression de la section (avec « Effacer »), la liste marque les pièces maîtrisées ou à revoir, et le menu des sections affiche le pourcentage maîtrisé.
+
+## Oreille
+Section `oreille.js` / `data/oreille.json` (oreille droite). Les cours en parlent peu (os temporal CM 1, cartilage élastique du pavillon CM 2.1 et CM 5, trompe auditive CM 3 et CM 8) : les fiches complètent avec l’anatomie classique et le disent. `outils/oreille.py` cale sur l’os temporal BodyParts3D (ICP) les osselets, le tympan, la cochlée, le vestibule, la trompe auditive et le nerf VIII de Z-Anatomy, garde le pavillon droit de BodyParts3D (FMA52780, coupé au ras du crâne) et trace un conduit auditif externe schématique.

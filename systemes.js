@@ -7,6 +7,7 @@ import * as endocrine from './endocrine.js';
 import * as muscles from './muscles.js';
 import * as articulations from './articulations.js';
 import * as lymphatique from './lymphatique.js';
+import * as oreille from './oreille.js';
 
 export const SYSTEMES = {
   digestif: {
@@ -53,6 +54,14 @@ export const SYSTEMES = {
     zoomMax: 4,
     ...lymphatique,
   },
+  oreille: {
+    couleur: '#c77d6a',
+    court: 'Oreille', nom: 'Oreille', data: 'data/oreille.json', cours: 'CM 1 + hors cours',
+    titre: 'Explore l’oreille',
+    cadre: { h: 2.05, w: 0.9, he: 0.6, we: 1.4, dy: 0 },
+    zoomMax: 4, pzMax: 3,   // osselets minuscules
+    ...oreille,
+  },
   endocrine: {
     couleur: '#d06d8f',
     court: 'Endocrine', nom: 'Système endocrinien', data: 'data/endocrine.json', cours: 'CM 4',
@@ -75,9 +84,9 @@ export const SYSTEMES = {
     cadre: { h: 2.05, w: 0.85, he: 0.55, we: 0.7, dy: 0 },
     zoomMax: 5,
     repereGlobal: 'squelette',
-    masques: ['muscles', 'articulations', 'lymphatique'],    // affichés à la demande, sinon ils cachent tout
+    masques: ['muscles', 'articulations', 'lymphatique', 'oreille'],    // affichés à la demande, sinon ils cachent tout
     doublons: ['respiratoire.bouche', 'respiratoire.pharynx', 'endocrine.pancreas', 'endocrine.duodenum', 'respiratoire.art_pulm', 'respiratoire.veines_pulm', 'muscles.diaphragme', 'lymphatique.rate', 'lymphatique.thymus'],
     GROUPES: [], ORGANES: {}, ABSENTS: [], ECLATE: {},
   },
 };
-export const ORDRE = ['corps', 'digestif', 'respiratoire', 'squelette', 'articulations', 'coeur', 'lymphatique', 'endocrine', 'muscles'];
+export const ORDRE = ['corps', 'digestif', 'respiratoire', 'squelette', 'articulations', 'coeur', 'lymphatique', 'endocrine', 'oreille', 'muscles'];
