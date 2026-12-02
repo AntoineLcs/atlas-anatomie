@@ -50,4 +50,4 @@ modèles modifiés sous la même licence.
 - `../app-anatomie-site.zip` : le site prêt à déposer (sans `outils/`).
 
 
-Autres découpes : le coccyx est séparé du « sacrum » de BodyParts3D (qui l’inclut) sous l’apex du sacrum (zone `sacrum` de `convert.py`). Le palais osseux est extrait des maxillaires et palatins par `outils/palais.py` (fichiers `SYNpalais_*.stl`). Les lèvres sont le maillage BodyParts3D « labial part of mouth ». Les ovaires n’existent ni dans BodyParts3D ni dans Z-Anatomy.
+Autres découpes : le coccyx est séparé du « sacrum » de BodyParts3D (qui l’inclut) sous l’apex du sacrum (zone `sacrum` de `convert.py`). Le palais osseux est extrait des maxillaires et palatins par `outils/palais.py` (fichiers `SYNpalais_*.stl`). Les lèvres sont le maillage BodyParts3D « labial part of mouth ». Les ovaires n’existent ni dans BodyParts3D ni dans Z-Anatomy : `outils/synth_ovaires.py` dessine deux amandes schématiques (3,5 x 2 x 1 cm) dans la fossette ovarique (`SYNovaire_*.stl`).

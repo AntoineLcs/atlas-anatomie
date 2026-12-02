@@ -1,5 +1,6 @@
 // Système endocrinien : résumé du cours CM 4 (glandes endocrines).
 // Thyroïde, parathyroïdes, hypophyse (adéno- et neurohypophyse) et reins : modèles Z-Anatomy calés sur BodyParts3D.
+// Ovaires : forme schématique (outils/synth_ovaires.py).
 // Rein : lissiecowley (via Z-Anatomy), CC BY-NC 4.0.
 
 export const GROUPES = [
@@ -10,7 +11,7 @@ export const GROUPES = [
   { id: 'repere', nom: 'Repères' },
 ];
 
-export const ABSENTS = ['Ovaires', 'Îlots de Langerhans (microscopiques)', 'Tissus endocrines diffus (eicosanoïdes)'];
+export const ABSENTS = ['Îlots de Langerhans (microscopiques)', 'Tissus endocrines diffus (eicosanoïdes)'];
 
 
 export const ORGANES = {
@@ -116,15 +117,25 @@ export const ORGANES = {
     retenir: 'Insuline et glucagon sont antagonistes : l’une baisse la glycémie, l’autre la monte.',
   },
   testicules: {
-    nom: 'Gonades (testicules)', groupe: 'gonades', couleur: '#d9a7b5', role: 'Hormones sexuelles',
-    accroche: 'Les gonades produisent les gamètes et des hormones stéroïdes. Seuls les testicules existent dans la base 3D.',
+    nom: 'Testicules', groupe: 'gonades', couleur: '#d9a7b5', role: 'Hormones sexuelles',
+    accroche: 'Gonades masculines : elles produisent les spermatozoïdes et la testostérone.',
     fiches: [
       ['Testicules', 'Spermatozoïdes. Testostérone et inhibine : production du sperme, caractères sexuels secondaires (voix, barbe).'],
-      ['Ovaires', 'Ovocytes. Œstrogènes (œstradiol, œstrone), progestérone, inhibine (freine la FSH), relaxine (grossesse).'],
-      ['Rôles des ovaires', 'Seins et hanches à la puberté, cycle menstruel avec FSH et LH, maintien de la grossesse, préparation à la lactation.'],
       ['Commande', 'GnRH (hypothalamus) → FSH et LH (adénohypophyse) → gonades.'],
     ],
     retenir: 'FSH et LH de l’hypophyse pilotent les gonades.',
+  },
+  ovaires: {
+    nom: 'Ovaires', groupe: 'gonades', couleur: '#e0a3c0', role: 'Hormones sexuelles',
+    accroche: 'Gonades féminines : 2 petites amandes dans le petit bassin, qui produisent les ovocytes et les hormones sexuelles.',
+    fiches: [
+      ['Situation', 'Dans le petit bassin, contre la paroi latérale (fossette ovarique), sous la bifurcation de l’artère iliaque commune. Environ 3 à 4 cm de long.'],
+      ['Hormones', 'Œstrogènes (œstradiol, œstrone), progestérone, inhibine (freine la FSH), relaxine (grossesse).'],
+      ['Rôles', 'Seins et hanches à la puberté, cycle menstruel avec FSH et LH, maintien de la grossesse, préparation à la lactation.'],
+      ['Commande', 'GnRH (hypothalamus) → FSH et LH (adénohypophyse) → ovaires.'],
+    ],
+    retenir: 'Ovaires : ovocytes + œstrogènes et progestérone, pilotés par FSH et LH.',
+    note: 'Forme schématique : le modèle 3D de base est masculin et n’a pas d’ovaires. Ils sont dessinés à leur place habituelle, sans utérus ni trompes.',
   },
   encephale: {
     nom: 'Encéphale (partiel)', groupe: 'repere', couleur: '#e3cfc8', role: 'Repère', opacite: 0.3, toujours: true,
@@ -170,5 +181,5 @@ export const ECLATE = {
   hypothalamus: [-0.17, -0.07, 0.1], hypophyse: [0.17, -0.1, 0.12], epiphyse: [0.17, 0.04, 0],
   thyroide: [-0.32, 0.06, 0.12], parathyroides: [0.3, 0.1, 0.06], thymus: [0.34, -0.06, 0.1],
   surrenale_d: [-0.34, 0.06, 0.05], surrenale_g: [0.34, 0.06, 0.05], pancreas: [0, -0.18, 0.25], reins: [0, 0.1, -0.2],
-  testicules: [0, 0.07, 0.15],
+  testicules: [0, 0.07, 0.15], ovaires: [0, 0.12, 0.25],
 };

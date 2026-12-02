@@ -9,6 +9,7 @@ for l in open(os.path.join(os.path.dirname(SRC.rstrip('/')), 'parts_list_e.txt')
     if len(a) == 2: NOMS[a[0].strip('"')] = a[1]
 # Pièces tirées de Z-Anatomy (CC BY-SA 4.0), extraites et calées par zanatomy.py : identifiant ZA<slug> -> nom français
 ZNOMS = {
+ 'SYNovaire_d': 'Ovaire droit', 'SYNovaire_g': 'Ovaire gauche',
  'ZAmenisque_med_d': 'Ménisque médial', 'ZAmenisque_lat_d': 'Ménisque latéral', 'ZAmenisque_med_g': 'Ménisque médial', 'ZAmenisque_lat_g': 'Ménisque latéral',
  'ZAlca_d': 'Ligament croisé antérieur (LCA)', 'ZAlcp_d': 'Ligament croisé postérieur (LCP)', 'ZAlca_g': 'Ligament croisé antérieur (LCA)', 'ZAlcp_g': 'Ligament croisé postérieur (LCP)',
  'ZAlcm_sup_d': 'Ligament collatéral tibial (superficiel)', 'ZAlcm_prof_d': 'Ligament collatéral tibial (profond)', 'ZAlcl_d': 'Ligament collatéral fibulaire',
@@ -146,7 +147,7 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'hypothalamus':(['62008nsn'],3000), 'hypophyse':(['ZAadenohypophyse','ZAneurohypophyse'],2500), 'epiphyse':(['62033'],1500),
   'thyroide':(['ZAthyroide'],5000), 'parathyroides':(['ZAparathyr_sd','ZAparathyr_id','ZAparathyr_sg','ZAparathyr_ig'],2000),
   'thymus':(['71194','71195'],9000), 'surrenale_d':(['15629'],3500), 'surrenale_g':(['15630'],3500),
-  'pancreas':(['7198nsn'],8000), 'testicules':(['7211','7212'],1500),
+  'pancreas':(['7198nsn'],8000), 'testicules':(['7211','7212'],1500), 'ovaires':(['SYNovaire_d','SYNovaire_g'],2400),
   'encephale':(['258714','258716','61993nsn','67943','62004','67944','86464'],9000),
   'voies_air':(['55099','7394'],5000), 'reins':(['ZArein_d','ZArein_g','ZAbassinet_d','ZAbassinet_g'],8000), 'duodenum':(['7206'],4000),
   'squelette':(['52734','52735','52736','52738','52739','52740','52788','52789','52748','12519','12520','12521','12522','12523','12524','12525','16202','16586','16587','7486','7487','7488','10037','10059','10081','13072','13073','13074','13075','13076']+RIBS,2400),
