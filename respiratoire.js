@@ -15,6 +15,19 @@ export const ABSENTS = ['Pharynx', 'Cartilages cricoïde et aryténoïdes', 'Pl�
 const SURFACTANT = 'Les pneumocytes de type 2 (60 % des cellules) sécrètent le surfactant, qui abaisse la tension superficielle et empêche l’alvéole de se collaber. Les pneumocytes de type 1 (40 % des cellules, 95 % de la surface) assurent les échanges gazeux.';
 
 export const ORGANES = {
+  bouche: {
+    nom: 'Bouche (dents et gencives)', groupe: 'haut', couleur: '#efe6d2', role: 'Voie d’air accessoire',
+    accroche: 'Cavité orale au 1/3 inférieur de la face : les 2 arcades dentaires (28 dents définitives) et leurs gencives.',
+    fiches: [
+      ['Situation', '1/3 inférieur de la face, sous les cavités nasales, au-dessus de la région hyoïdienne, devant l’oropharynx.'],
+      ['Forme', 'Orifice antérieur : fente orale. Orifice postérieur : isthme du gosier. Parois : lèvres (avant), joues (côtés), palais dur et voile (haut), langue et plancher (bas).'],
+      ['Constitution', 'Les arcades dentaires séparent le vestibule oral (devant) de la cavité orale proprement dite (derrière). Par demi-arcade : 2 incisives, 1 canine, 2 prémolaires, 2 molaires (dents de sagesse non modélisées).'],
+      ['Palais', 'Paroi supérieure de la bouche, entre fosses nasales et cavité orale. Palais osseux en avant, voile et luette en arrière : le voile ferme les choanes pendant la déglutition et la phonation.'],
+      ['Langue', 'Pyramide triangulaire sur le plancher oral, divisée par le V lingual (1/3 postérieur fixe, 2/3 antérieurs mobiles). 4 muscles extrinsèques (position) et 4 intrinsèques (forme).'],
+    ],
+    retenir: 'On respire normalement par le nez ; la bouche prend le relais à l’effort ou quand le nez est bouché.',
+    note: 'seules les dents et les gencives existent dans BodyParts3D. Langue, lèvres, palais et glandes salivaires n’y sont pas.',
+  },
   nez: {
     nom: 'Nez', groupe: 'haut', couleur: '#e9c9b4', role: 'Filtre et réchauffe l’air',
     accroche: 'Pyramide à base triangulaire au centre de la face, soutenue par un squelette d’os et de cartilages.',
@@ -210,7 +223,7 @@ export const ORGANES = {
 };
 
 export const ECLATE = {   // vue éclatée : planche lisible de face (poumons sur les côtés, vaisseaux en bas)
-  nez: [-0.3, 0.12, 0.05], cavites: [0.3, 0.12, 0.1], hyoide: [-0.32, 0.02, 0.1], larynx: [0.32, 0.05, 0.1],
+  bouche: [0, 0.22, 0.1], nez: [-0.3, 0.12, 0.05], cavites: [0.3, 0.12, 0.1], hyoide: [-0.32, 0.02, 0.1], larynx: [0.32, 0.05, 0.1],
   trachee: [0, 0.1, 0.15], bronches: [0, 0.02, 0.35],
   lobe_sup_d: [-0.78, 0.31, 0], lobe_moy: [-1.07, 0, 0.1], lobe_inf_d: [-0.77, -0.33, -0.05],
   lobe_sup_g: [0.77, 0.34, 0], lobe_inf_g: [0.74, -0.35, -0.05],

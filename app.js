@@ -119,11 +119,12 @@ renderer.domElement.addEventListener('pointerleave', () => { if (!press) { setHo
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(HOME_TARGET);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
-controls.minDistance = 1.0; controls.maxDistance = 8;
+controls.minDistance = 0.3; controls.maxDistance = 8;
+controls.zoomToCursor = true;   // la molette / le pincement zoome là où se trouve le curseur
 controls.rotateSpeed = 0.8; controls.zoomSpeed = 0.9;
 controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 0.7;
-let focusTarget = null;
-controls.addEventListener('start', () => { focusTarget = null; stopIntro(); });
+let focusTarget = null, followSel = false;   // followSel : la vue suit l'organe choisi jusqu'à ce qu'on tourne ou zoome soi-même
+controls.addEventListener('start', () => { focusTarget = null; followSel = false; stopIntro(); });
 
 function stopIntro() { controls.autoRotate = false; }
 
@@ -180,8 +181,10 @@ function buildMeshes(data) {
     });
     const m = new THREE.Mesh(g, mat);
     m.name = id;
+    // composition utile seulement si les sous-parties ne sont pas juste « côté droit / côté gauche » d'un même muscle
+    if (d.parts && !repere && new Set(d.parts.map(([n]) => n.replace(/ · côté \w+$/, ''))).size > 1) setupParts(m, g, mat, d.parts, info.couleur);
     const size = g.boundingBox.getSize(new THREE.Vector3());
-    m.userData = { id, repere, hidden: false, size: Math.max(size.x, size.y, size.z), placed: false, snapped: false, pzScale: 1, hintT: 0, slot: new THREE.Vector3(), home: c.clone(), drag: new THREE.Vector3(), dragTarget: new THREE.Vector3(), explode: new THREE.Vector3(), half: size.clone().multiplyScalar(0.5), opacity: 1 };
+    m.userData = { ...m.userData, id, repere, hidden: false, size: Math.max(size.x, size.y, size.z), placed: false, snapped: false, pzScale: 1, hintT: 0, slot: new THREE.Vector3(), home: c.clone(), drag: new THREE.Vector3(), dragTarget: new THREE.Vector3(), explode: new THREE.Vector3(), half: size.clone().multiplyScalar(0.5), opacity: 1 };
     if (repere) { m.renderOrder = 2; mat.depthWrite = false; m.visible = !!info.toujours; }
     m.position.copy(c);
     root.add(m); organs[id] = m;
@@ -251,18 +254,21 @@ $('bAssemble').addEventListener('click', () => {
 function hoverAt(e) {
   const hit = pick(e);
   const m = hit ? hit.object : null;
+  const pi = m ? partAt(m, hit.faceIndex) : -1;
   setHover(m);
-  setTip(m, e);
+  if (m) setHiPart(m, pi);
+  setTip(m, e, pi);
 }
 function setHover(m) {
   if (hovered === m) return;
+  if (hovered) setHiPart(hovered, -1);
   hovered = m;
   host.style.cursor = m ? 'grab' : '';
 }
 const tip = $('tip');
-function setTip(m, e) {
+function setTip(m, e, pi = -1) {
   if (!m) { tip.hidden = true; return; }
-  tip.textContent = ORG[m.userData.id].nom;
+  tip.innerHTML = esc(ORG[m.userData.id].nom) + (pi >= 0 ? `<small>${esc(m.userData.parts[pi][0])}</small>` : '');
   tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px';
   tip.hidden = false;
 }
@@ -274,13 +280,20 @@ function onOrganClick(m) {
 }
 
 function select(id, focus = true) {
+  if (selected && selected.userData.focusPart != null) { selected.userData.focusPart = null; if (selected.userData.compo) paintParts(selected); }
   selected = id ? organs[id] : null;
   document.querySelectorAll('.item').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
   renderCard(id);
+  followSel = !!(selected && focus);
   if (selected && focus) focusTarget = worldPos(selected);
   if (!selected && focus) focusTarget = HOME_TARGET.clone();
 }
-function worldPos(m) { return m.position.clone(); }
+// centre de l'organe, ou de la sous-partie choisie dans sa composition
+function worldPos(m) {
+  const u = m.userData;
+  if (u.focusPart != null && u.partBoxes) return u.partBoxes[u.focusPart].getCenter(new THREE.Vector3()).multiplyScalar(m.scale.x).add(m.position);
+  return m.position.clone();
+}
 
 // ---------- Fiche ----------
 const card = $('card');
@@ -306,7 +319,8 @@ function renderCard(id) {
         <li><span class="ic">${ICON.layers}</span><div><b>Calques</b><span>Affiche ou masque chaque système à gauche, règle sa transparence, ouvre-le pour masquer un organe.</span></div></li>
         <li><span class="ic">${ICON.click}</span><div><b>Isoler</b><span>Clique sur un organe, puis « Isoler » pour ne voir que lui.</span></div></li>
         <li><span class="ic">${ICON.cut}</span><div><b>Couper</b><span>Le curseur Coupe enlève l’avant du corps pour voir l’intérieur.</span></div></li>` : ''}
-        <li><span class="ic">${ICON.rotate}</span><div><b>Tourner</b><span>Glisse dans le vide. Molette ou pincer pour zoomer.</span></div></li>
+        <li><span class="ic">${ICON.rotate}</span><div><b>Tourner</b><span>Glisse dans le vide. La molette zoome là où est le curseur.</span></div></li>
+        <li><span class="ic">${ICON.layers}</span><div><b>Composition</b><span>Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une.</span></div></li>
         <li><span class="ic">${ICON.split}</span><div><b>Écarter</b><span>Bouton Éclater, ou le curseur en bas.</span></div></li>
         <li><span class="ic">${ICON.grab}</span><div><b>Déplacer</b><span>Attrape un organe et tire-le où tu veux.</span></div></li>
         <li><span class="ic">${ICON.click}</span><div><b>Apprendre</b><span>Clique sur un organe pour voir sa fiche.</span></div></li>
@@ -323,11 +337,13 @@ function renderCard(id) {
     <h3>${esc(o.nom)}</h3>
     <span class="role">${esc(o.role)}</span>
     <p class="lead">${esc(o.accroche)}</p>
+    ${compoHTML(id)}
     <dl>${o.fiches.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
     <p class="key"><b>À retenir.</b> ${esc(o.retenir)}</p>
     ${o.note ? `<p class="note">Note sur le modèle : ${esc(o.note)}</p>` : ''}
     ${SYS.composite ? `<div class="row acts"><button class="btn ghost" type="button" data-act="isoler">Isoler</button><button class="btn ghost" type="button" data-act="masquer">Masquer</button><a class="btn ghost" href="#${o.sys}">Voir la section ${esc(SYSTEMES[o.sys].court)}</a></div>` : ''}`;
   card.querySelector('.close').addEventListener('click', () => select(null));
+  bindCompo(id);
   card.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.act === 'isoler') isolate(id); else { setHidden(id, true); select(null); }
   }));
@@ -745,8 +761,8 @@ const frame = { cx: 0, cy: 0, zoom: 1, init: false };
 function fitView(k) {
   const W = host.clientWidth, H = host.clientHeight;
   const narrow = W <= 860;
-  const rect = (id) => { const el = $(id); return el && !el.hidden ? el.getBoundingClientRect() : null; };
-  const list = rect('list'), cardR = rect('card'), dock = rect('dock'), top = document.querySelector('.top').getBoundingClientRect();
+  const rect = (id) => { const el = $(id); return el && !el.hidden && !el.classList.contains('folded') ? el.getBoundingClientRect() : null; };
+  const list = rect('list'), cardR = rect('card'), dock = rect('dock'), top = $('top').getBoundingClientRect();
   let l = 0, r = W, t = top.bottom + 8, b = dock ? dock.top - 8 : H;
   if (narrow) {
     if (list) t = list.bottom + 6;
@@ -764,7 +780,10 @@ function fitView(k) {
   if (puzzle.on) { mh = puzzle.mh; mw = puzzle.mw; }
   let zoom = Math.min(1.6, fw / (mw / unitsPerPx), fh / (mh / unitsPerPx));
   // Organe choisi : on s'approche des petites pièces (cœur, valves…).
-  if (selected && !puzzle.on) zoom *= Math.min(SYS.zoomMax ?? 2.2, Math.max(1, 0.8 / (selected.userData.size * selected.scale.x)));
+  if (selected && !puzzle.on) {
+    const u = selected.userData, sz = u.focusPart != null && u.partBoxes ? u.partBoxes[u.focusPart].getSize(new THREE.Vector3()).length() * 0.8 : u.size;
+    zoom *= Math.min(u.focusPart != null ? 4 : (SYS.zoomMax ?? 2.2), Math.max(1, 0.8 / (sz * selected.scale.x)));
+  }
   const cx = (l + r) / 2, cy = (t + b) / 2;
   if (!frame.init) { Object.assign(frame, { cx, cy, zoom, init: true }); }
   frame.cx += (cx - frame.cx) * k; frame.cy += (cy - frame.cy) * k; frame.zoom += (zoom - frame.zoom) * k;
@@ -817,7 +836,8 @@ function tick() {
     }
     m.material.emissiveIntensity += (ei - m.material.emissiveIntensity) * k;
   }
-  if (selected) focusTarget = worldPos(selected);
+  if (selected && followSel) focusTarget = worldPos(selected);
+  updateCompositions();
   if (focusTarget) {
     controls.target.lerp(focusTarget, k * 0.6);
     if (controls.target.distanceTo(focusTarget) < 1e-3 && !selected) focusTarget = null;
@@ -846,12 +866,18 @@ function clearScene() {
   for (const k of Object.keys(organs)) delete organs[k];
   pickables = []; hovered = null; selected = null; flashes.clear(); setTip(null);
 }
+// Menu déroulant des sections, tout à gauche : il ne recouvre la scène que lorsqu'on l'ouvre
+const SEC_COUL = (id) => SYSTEMES[id].couleur || 'conic-gradient(#c98a5a 0 25%, #d98c95 0 50%, #b9524e 0 75%, #d8cdb6 0)';
 function buildTabs() {
   $('tabs').innerHTML = ORDRE.map((id) =>
-    `<button class="tab" type="button" role="tab" data-sys="${id}" aria-selected="false">${SYSTEMES[id].court}</button>`).join('') +
-    '<span class="tab soon" title="Le cours arrive bientôt">Peau · bientôt</span>';
-  $('tabs').querySelectorAll('[data-sys]').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.sys; }));
+    `<button class="tab" type="button" data-sys="${id}" aria-selected="false"><span class="dot" style="background:${SEC_COUL(id)}"></span>${SYSTEMES[id].court}<small>${SYSTEMES[id].cours}</small></button>`).join('') +
+    '<span class="tab soon" title="Le cours arrive bientôt"><span class="dot" style="background:#e2b9a0"></span>Peau<small>bientôt</small></span>';
+  $('tabs').querySelectorAll('[data-sys]').forEach((b) => b.addEventListener('click', () => { setMenu(false); location.hash = b.dataset.sys; }));
 }
+function setMenu(v) { $('tabs').hidden = !v; $('secBtn').setAttribute('aria-expanded', String(v)); }
+$('secBtn').addEventListener('click', (e) => { e.stopPropagation(); setMenu($('tabs').hidden); });
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.secmenu')) setMenu(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 async function showSystem(id) {
   if (!SYSTEMES[id]) id = ORDRE[0];
   if (SYS === SYSTEMES[id] || loadingSys === id) return;
@@ -859,8 +885,7 @@ async function showSystem(id) {
   if (puzzle.on) stopPuzzle();
   if (quiz.on) setQuiz(false);
   document.querySelectorAll('#tabs [data-sys]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sys === id)));
-  const tab = document.querySelector(`#tabs [data-sys="${id}"]`);
-  if (tab) tab.parentElement.scrollTo({ left: tab.offsetLeft - (tab.parentElement.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
+  $('secName').textContent = SYSTEMES[id].court; $('secDot').style.background = SEC_COUL(id);
   const loader = $('loader'); loader.hidden = false; loader.style.opacity = 1; $('loadbar').style.width = '0%';
   $('loadtxt').textContent = 'Chargement : ' + SYSTEMES[id].nom.toLowerCase() + '…';
   try {
@@ -871,7 +896,7 @@ async function showSystem(id) {
     clearScene();
     buildMeshes(data);
     $('subtitle').textContent = `${SYS.nom} · ${pickables.length} pièces anatomiques`;
-    buildList(); select(null, false); toggleReperes(false);
+    buildList(); select(null, false); toggleReperes(false); paintFold('list');
     explodeT = reduceMotion ? 0 : 0.9; setExplode(0);
     camera.position.copy(HOME_CAM); controls.target.copy(HOME_TARGET); focusTarget = null; camAnim = null;
     controls.autoRotate = !reduceMotion;
@@ -911,6 +936,120 @@ async function loadComposite(C) {
   C.ready = true; C.data = { meshes };
   return C.data;
 }
+// ---------- Panneaux repliables ----------
+const ARROW = { l: 'm15 18-6-6 6-6', r: 'm9 18 6-6-6-6', d: 'm6 9 6 6 6-6', u: 'm18 15-6-6-6 6' };
+const FOLDS = {
+  list: { open: 'l', closed: 'r', label: () => (SYS?.composite ? 'Calques' : 'Organes') },
+  card: { open: 'r', closed: 'l', label: () => 'Fiche' },
+  dock: { open: 'd', closed: 'u', label: () => 'Commandes' },
+  brand: { open: 'l', closed: 'r', label: () => '' },
+};
+let foldState = {};
+try { foldState = JSON.parse(localStorage.getItem('atlas-panneaux') || '{}'); } catch { foldState = {}; }
+const foldEl = (k) => (k === 'brand' ? document.querySelector('.brand') : $(k));
+function foldBtn(k) { return k === 'brand' ? document.querySelector('.tfold') : foldEl(k).querySelector(':scope > .fold'); }
+function ensureFold(k) {
+  if (foldBtn(k)) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'fold' + (k === 'brand' ? ' tfold' : '');
+  b.addEventListener('click', (e) => { e.stopPropagation(); setFold(k, !foldState[k]); });
+  if (k === 'brand') $('top').append(b); else if (k === 'dock') foldEl(k).append(b); else foldEl(k).prepend(b);
+  paintFold(k);
+}
+function paintFold(k) {
+  const b = foldBtn(k); if (!b) return;
+  const f = FOLDS[k], on = !!foldState[k], lbl = f.label();
+  foldEl(k).classList.toggle('folded', on);
+  b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ARROW[on ? f.closed : f.open]}"/></svg>${lbl ? `<span class="flbl">${lbl}</span>` : ''}`;
+  const t = (on ? 'Afficher ' : 'Ranger ') + (lbl ? (k === 'card' ? 'la fiche' : k === 'dock' ? 'les commandes' : 'la liste') : 'le titre');
+  b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-expanded', String(!on));
+}
+function setFold(k, v) {
+  foldState[k] = v; paintFold(k);
+  try { localStorage.setItem('atlas-panneaux', JSON.stringify(foldState)); } catch { /* stockage indisponible */ }
+}
+for (const k of Object.keys(FOLDS)) {
+  ensureFold(k);
+  if (k === 'list' || k === 'card') new MutationObserver(() => ensureFold(k)).observe(foldEl(k), { childList: true });   // la liste et la fiche sont redessinées souvent
+}
+
+// ---------- Composition des organes ----------
+// Les pièces faites de plusieurs maillages BodyParts3D (côtes, vertèbres, chefs musculaires, dents…) gardent la liste de leurs sous-parties.
+// On les colore une par une quand l'organe est choisi ou quand on zoome de près.
+function setupParts(m, g, mat, parts, couleur) {
+  const n = g.attributes.position.count;
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+  mat.vertexColors = true;
+  const base = new THREE.Color(couleur), pos = g.attributes.position;
+  // teintes douces bien distinctes, mêlées à la couleur de l'organe pour rester dans son ton
+  const PAL = ['#c0504d', '#3f7fbf', '#e0a030', '#4f9a6a', '#8a5fb5', '#d0703a', '#2f9aa0', '#b5487f', '#7a8f2e', '#5d6fd0'];
+  const mix = 0.62 + 0.25 * Math.max(0, base.getHSL({}).l - 0.6) / 0.4;   // organes très clairs (os, dents) : couleurs plus franches
+  const strong = parts.map((_, i) => new THREE.Color(PAL[i % PAL.length]));
+  const cols = parts.map(([nom], i) => {
+    if (/^Gencive/.test(nom)) return new THREE.Color('#d98585');
+    const c = base.clone().lerp(strong[i], mix);
+    return i >= PAL.length && (i / PAL.length) % 2 >= 1 ? c.offsetHSL(0, 0, -0.08) : c;
+  });
+  const boxes = parts.map(([, v0, nv]) => {
+    const b = new THREE.Box3(), p = new THREE.Vector3();
+    for (let i = v0; i < v0 + nv; i++) b.expandByPoint(p.fromBufferAttribute(pos, i));
+    return b;
+  });
+  Object.assign(m.userData, { parts, partCols: cols, partStrong: strong, partBoxes: boxes, compo: false, hiPart: -1, focusPart: null });
+}
+const _grey = new THREE.Color(0xd9dcdc);
+function paintParts(m) {
+  const u = m.userData, attr = m.geometry.attributes.color, a = attr.array;
+  const white = !u.compo;
+  m.material.color.set(white ? ORG[u.id].couleur : 0xffffff);
+  u.parts.forEach(([, v0, nv], i) => {
+    let c = white ? null : u.partCols[i];
+    const hi = !white && (i === u.hiPart || i === u.focusPart);
+    if (!white && u.focusPart != null && !hi) c = c.clone().lerp(_grey, 0.7);   // une partie choisie : les autres s'effacent
+    if (!white && i === u.focusPart) c = u.partStrong[i];
+    const lit = hi && i !== u.focusPart;   // partie survolée : éclaircie
+    const r = white ? 1 : lit ? Math.min(1, c.r * 1.25 + 0.12) : c.r, gg = white ? 1 : lit ? Math.min(1, c.g * 1.25 + 0.12) : c.g, b = white ? 1 : lit ? Math.min(1, c.b * 1.25 + 0.12) : c.b;
+    for (let j = v0; j < v0 + nv; j++) { a[j * 3] = r; a[j * 3 + 1] = gg; a[j * 3 + 2] = b; }
+  });
+  attr.needsUpdate = true;
+}
+// Zoom fort (caméra proche) : l'organe survolé montre sa composition, même sans le choisir
+const COMPO_DIST = 1.7;
+function updateCompositions() {
+  const near = !puzzle.on && camera.position.distanceTo(controls.target) < COMPO_DIST && frame.zoom > 0;
+  for (const m of pickables) {
+    const u = m.userData; if (!u.parts) continue;
+    const on = !puzzle.on && !quiz.on && (selected === m || (near && !selected && hovered === m));
+    if (on !== u.compo) { u.compo = on; if (!on) { u.hiPart = -1; } paintParts(m); }
+  }
+}
+function partAt(m, faceIndex) {
+  const P = m.userData.parts; if (!P || faceIndex == null) return -1;
+  return P.findIndex(([, , , f0, nf]) => faceIndex >= f0 && faceIndex < f0 + nf);
+}
+function setHiPart(m, i) {
+  if (!m || !m.userData.parts || m.userData.hiPart === i) return;
+  m.userData.hiPart = i; if (m.userData.compo) paintParts(m);
+}
+function compoHTML(id) {
+  const m = organs[id], P = m?.userData.parts; if (!P) return '';
+  return `<div class="compo"><dt>Composition · ${P.length} parties</dt><p class="chint">Survole l’organe ou une partie pour la repérer ; clique une partie pour zoomer dessus.</p>
+    <ul>${P.map(([nom], i) => `<li><button type="button" class="part" data-i="${i}" aria-pressed="${m.userData.focusPart === i}"><span class="dot" style="background:#${m.userData.partCols[i].getHexString()}"></span>${esc(nom)}</button></li>`).join('')}</ul></div>`;
+}
+function bindCompo(id) {
+  const m = organs[id]; if (!m?.userData.parts) return;
+  card.querySelectorAll('.part').forEach((b) => {
+    const i = +b.dataset.i;
+    b.addEventListener('pointerenter', () => setHiPart(m, i));
+    b.addEventListener('pointerleave', () => setHiPart(m, -1));
+    b.addEventListener('click', () => {
+      m.userData.focusPart = m.userData.focusPart === i ? null : i;
+      card.querySelectorAll('.part').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.i === m.userData.focusPart)));
+      followSel = true; focusTarget = worldPos(m); paintParts(m);
+    });
+  });
+}
+
 const route = () => showSystem((location.hash || '').slice(1));
 addEventListener('hashchange', route);
 buildTabs();

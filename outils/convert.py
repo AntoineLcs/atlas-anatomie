@@ -1,11 +1,19 @@
 """Convertit des STL BodyParts3D en un JSON compact (positions int16 + indices), un fichier par système.
 Usage : python3 convert.py <dossier_stl> <systeme> <sortie.json>"""
-import sys, json, base64, numpy as np, trimesh, fast_simplification as fs
+import sys, os, json, base64, numpy as np, trimesh, fast_simplification as fs
+from noms_fr import fr
 SRC, SYS, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+NOMS = {}  # identifiant -> nom anglais (parts_list_e.txt), pour la composition des pièces
+for l in open(os.path.join(os.path.dirname(SRC.rstrip('/')), 'parts_list_e.txt'), encoding='utf-8', errors='ignore'):
+    a = l.rstrip('\n').split('\t')
+    if len(a) == 2: NOMS[a[0].strip('"')] = a[1]
+DENTS = ['55680','55681','55682','55683','55798','55799','55688','55689','55690','55691','55697','55698','55699','55700',
+         '57140','57141','57142','57143','55686','55687','55692','55693','55694','55695','55703','55704','55705','55706']
 RIBS = ['7857','7882','7909','7957','8066','8175','7987','8012','8039','8148','8093','8202',
         '8229','8256','8283','8310','8364','8391','8445','8472','8531','8532','8533','8534']
 SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
  'digestif': {
+  'bouche':(['59763','59764']+DENTS,9000),
   'oesophage':(['7131'],6000), 'estomac':(['7148'],9000), 'duodenum':(['7206'],9000),
   'jejunum':(['7207'],14000), 'ileon':(['7208'],14000), 'colon':(['14543nsn'],22000),
   'appendice':(['14542'],700), 'rectum':(['14544'],8000), 'anus':(['21930'],3600),
@@ -108,6 +116,7 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'squelette':(['52734','52735','52736','52738','52739','52740','52788','52789','52748','12519','12520','12521','12522','12523','12524','12525','16202','16586','16587','7486','7487','7488','10037','10059','10081','13072','13073','13074','13075','13076','13322','13323','13395','13396','23130','23131','23464','23465','23467','23468','24474','24475','24486','24487','24477','24478','24480','24481']+RIBS,2400),
  },
  'respiratoire': {
+  'bouche':(['59763','59764']+DENTS,6000),
   'nez':(['71704','53647','53648'],4000), 'cavites':(['9710','54737','54738'],2500),
   'hyoide':(['52749'],2500), 'larynx':(['55099'],7000), 'trachee':(['7394'],8000),
   'bronches':(['7409'],22000), 'lobe_sup_d':(['7333'],10000), 'lobe_moy':(['7383'],8000),
@@ -118,6 +127,15 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'squelette':(['7486','7487','7488','12521','12522','12523','12524','12525','10037','10059','10081','13072']+RIBS,1800),
  },
 }
+# Pièces d'un seul tenant découpées en zones schématiques (pas de sous-parties dans BodyParts3D).
+# Foie : le ligament falciforme sépare grossièrement lobe droit et lobe gauche près de la ligne médiane (X patient = -5 mm).
+ZONES = {'foie': (0, -5.0, ['Lobe droit (zone approximative)', 'Lobe gauche (zone approximative)'])}
+def split(v, f, axis, cut):
+    c = v[f].mean(1)[:, axis]; out = []
+    for sel in (c < cut, c >= cut):
+        ff = f[sel]; u, inv = np.unique(ff.ravel(), return_inverse=True)
+        out.append((v[u], inv.reshape(-1, 3)))
+    return out
 def load(fid, target):
     name = fid if fid.startswith(('BP', 'SYN')) else 'FMA' + fid
     m = trimesh.load(f'{SRC}/{name}.stl'); m.merge_vertices()
@@ -125,12 +143,19 @@ def load(fid, target):
     if target and len(f) > target:
         v, f = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_reduction=1 - target/len(f))
     return np.asarray(v, np.float64), np.asarray(f, np.int64)
-meshes = {}
+meshes = {}; parts = {}
 for k, (ids, t) in SYSTEMES[SYS].items():
-    vs, fs_ = [], []; off = 0
+    vs, fs_ = [], []; off = 0; nf = 0; pr = []
     per = max(300, t // len(ids)) if len(ids) > 3 else t
     for i in ids:
-        v, f = load(i, per); vs.append(v); fs_.append(f + off); off += len(v)
+        v, f = load(i, per)
+        key = i if i.startswith(('BP', 'SYN')) else 'FMA' + i
+        en = NOMS.get(key, '')
+        pieces = list(zip(ZONES[k][2], split(v, f, *ZONES[k][:2]))) if k in ZONES else [((fr(en) or en or key), (v, f))]
+        for nom, (v, f) in pieces:
+            vs.append(v); fs_.append(f + off)
+            pr.append([nom, off, len(v), nf, len(f)]); off += len(v); nf += len(f)
+    if len(pr) > 1 and k != 'squelette': parts[k] = pr
     v = np.concatenate(vs); f = np.concatenate(fs_)
     v = np.stack([v[:,0], v[:,2], -v[:,1]], 1)   # patient (X gauche, -Y avant, Z haut) -> three (x, y haut, z vers l'observateur)
     meshes[k] = (v, f); print(k, len(v), len(f), file=sys.stderr)
@@ -142,4 +167,5 @@ for k, (v, f) in meshes.items():
     q = np.round((v - center) / scale * 32767).clip(-32767, 32767).astype('<i2')
     idx = f.astype('<u2' if len(v) < 65536 else '<u4')
     out['meshes'][k] = {'pos': base64.b64encode(q.tobytes()).decode(), 'idx': base64.b64encode(idx.tobytes()).decode(), 'i32': len(v) >= 65536}
+    if k in parts: out['meshes'][k]['parts'] = parts[k]  # [nom, 1er sommet, nb sommets, 1re face, nb faces]
 json.dump(out, open(OUT, 'w'), separators=(',', ':'))

@@ -69,26 +69,56 @@ button { font: inherit; color: inherit; }
   box-shadow: var(--shadow); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
 }
 
-/* En-tête */
+/* En-tête : menu déroulant des sections tout à gauche, titre à côté (repliable) */
 .top {
   position: fixed; top: calc(14px + env(safe-area-inset-top, 0px));
-  left: max(16px, env(safe-area-inset-left, 0px)); z-index: 5;
-  display: flex; flex-direction: column; gap: 2px; pointer-events: none;
+  left: max(16px, env(safe-area-inset-left, 0px)); z-index: 7;
+  display: flex; align-items: flex-start; gap: 12px; pointer-events: none;
 }
-.tabs { pointer-events: auto; display: flex; gap: 4px; margin-top: 10px; padding: 4px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); width: max-content; max-width: calc(100vw - 32px); }
-.tab { border: 0; background: none; padding: 7px 13px; border-radius: 9px; font-size: 13.5px; font-weight: 500; cursor: pointer; color: var(--muted); white-space: nowrap; }
-.tab:hover { color: var(--ink); background: var(--accent-soft); }
+.top > * { pointer-events: auto; }
+.secmenu { position: relative; }
+.secbtn { display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 12px 0 11px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; border-radius: 12px; }
+.secbtn:hover { border-color: var(--accent); }
+.secbtn svg { width: 18px; height: 18px; flex: none; }
+.secbtn .chev { width: 15px; height: 15px; color: var(--muted); transition: transform .2s; }
+.secbtn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.secbtn .dot { width: 10px; height: 10px; }
+.tabs { position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px; padding: 6px; display: flex; flex-direction: column; gap: 2px; z-index: 8; }
+.tab { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 9px 11px; border-radius: 9px; font-size: 14px; font-weight: 500; cursor: pointer; color: var(--ink); white-space: nowrap; text-align: left; }
+.tab:hover { background: var(--accent-soft); }
 .tab[aria-selected="true"] { background: var(--accent); color: var(--panel-solid); }
-.tab.soon { cursor: default; font-weight: 400; font-size: 12.5px; opacity: .7; }
-.tab.soon:hover { background: none; color: var(--muted); }
-.top h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1; letter-spacing: -0.01em; }
+.tab .dot { width: 10px; height: 10px; }
+.tab small { margin-left: auto; padding-left: 14px; font-size: 11.5px; opacity: .7; font-weight: 400; }
+.tab.soon { cursor: default; color: var(--muted); }
+.tab.soon:hover { background: none; }
+.brand { display: flex; flex-direction: column; gap: 3px; padding-top: 2px; pointer-events: none; }
+.top h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1; letter-spacing: -0.01em; }
 .top h1 em { color: var(--accent); }
 .top p { margin: 0; font-size: 12px; color: var(--muted); letter-spacing: 0.02em; }
 
+/* Panneaux repliables : une flèche les range sur le bord, la même les remet */
+.fold { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer; color: var(--muted); border-radius: 8px; height: 28px; min-width: 28px; padding: 0 6px; font-size: 12.5px; font-weight: 600; justify-content: center; }
+.fold:hover { background: var(--accent-soft); color: var(--ink); }
+.fold svg { width: 16px; height: 16px; transition: transform .2s; }
+.fold .flbl { display: none; }
+.folded > :not(.fold) { display: none !important; }
+.folded .fold { color: var(--ink); height: 34px; padding: 0 10px; }
+.folded .fold .flbl { display: inline; }
+.list > .fold { position: absolute; top: 8px; right: 8px; z-index: 1; }
+.list.folded { width: auto; padding: 4px; overflow: visible; }
+.list.folded > .fold { position: static; }
+.card > .fold { position: absolute; top: 12px; right: 44px; width: 30px; height: 30px; border-radius: 50%; }
+.card.folded { width: auto; padding: 4px; overflow: visible; }
+.card.folded > .fold { position: static; width: auto; border-radius: 8px; }
+.dock > .fold { height: 38px; }
+.dock.folded { padding: 4px; }
+.brand.folded { display: none; }
+.top .fold.tfold { align-self: center; background: var(--panel); border: 1px solid var(--line); height: 30px; }
+
 /* Liste des organes */
 .list {
-  position: fixed; z-index: 4; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(126px + env(safe-area-inset-top, 0px));
-  width: 236px; max-height: calc(100% - 230px); overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px;
+  position: fixed; z-index: 4; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(76px + env(safe-area-inset-top, 0px));
+  width: 236px; max-height: calc(100% - 180px); overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px;
 }
 .group h2 { margin: 4px 8px 4px; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); }
 .group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
@@ -167,16 +197,18 @@ dd { margin: 0; font-size: 13.5px; line-height: 1.55; }
 .mobile-only { display: none; }
 
 @media (max-width: 860px) {
-  .top h1 { font-size: 24px; }
+  .top h1 { font-size: 22px; }
   .top p { display: none; }
   .top h1 em { display: none; }
-  .top { flex-direction: row; align-items: center; gap: 10px; right: max(16px, env(safe-area-inset-right, 0px)); }
-  .tabs { margin-top: 0; margin-left: auto; padding: 3px; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab { padding: 6px 10px; font-size: 13px; }
-  .tab.soon { display: none; }
+  .top { align-items: center; gap: 10px; }
+  .brand { padding-top: 0; }
+  .secbtn { height: 38px; font-size: 13.5px; }
+  .list.folded { left: auto; right: max(10px, env(safe-area-inset-right, 0px)); top: calc(14px + env(safe-area-inset-top, 0px)); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .list > .fold { position: sticky; left: 0; top: 0; z-index: 2; flex: none; background: var(--panel-solid); border: 1px solid var(--line); height: 32px; align-self: center; box-shadow: 6px 0 10px -4px var(--bg); }
+  .card > .fold { top: 10px; right: 42px; }
+  .card.folded { left: auto; }
   .list {
-    top: calc(52px + env(safe-area-inset-top, 0px)); left: 0; right: 0; width: auto; max-height: none;
+    top: calc(60px + env(safe-area-inset-top, 0px)); left: 0; right: 0; width: auto; max-height: none;
     flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 4px max(16px, env(safe-area-inset-left, 0px));
     background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 0;
     scrollbar-width: none;
@@ -239,7 +271,7 @@ body.puzzle-on .dock .exp { display: none; }
 
 /* Corps entier : calques */
 body.composite #bPuzzle, body.composite #bRepere { display: none; }
-.lhead { display: grid; gap: 8px; padding: 2px 2px 6px; border-bottom: 1px solid var(--line); }
+.lhead { display: grid; gap: 8px; padding: 2px 32px 6px 2px; border-bottom: 1px solid var(--line); }
 .lhead input[type=search] { width: 100%; box-sizing: border-box; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel-solid); color: var(--ink); font: inherit; font-size: 13.5px; }
 .cut { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); padding: 0 4px; }
 .cut input { flex: 1; accent-color: var(--accent); }
@@ -281,6 +313,15 @@ input[type=range]::-moz-range-progress { height: 4px; border-radius: 4px; backgr
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--panel-solid); border: 2px solid var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
 input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--panel-solid); border: 2px solid var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
 input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Composition d'un organe (sous-parties) */
+.compo { border-top: 1px solid var(--line); padding-top: 9px; margin: 0 0 12px; }
+.compo .chint { margin: 0 0 8px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.compo ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; max-height: 190px; overflow: auto; }
+.part { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel-solid); cursor: pointer; font-size: 12px; text-align: left; }
+.part .dot { width: 9px; height: 9px; }
+.part:hover { border-color: var(--accent); }
+.part[aria-pressed="true"] { background: var(--accent); color: var(--panel-solid); border-color: var(--accent); }
+.tip small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 1px; }
 /* Étiquettes des colonnes de la vue éclatée */
 .collabels { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
 .collabel { position: absolute; transform: translate(-50%, -100%); padding: 3px 10px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); font-size: 12px; font-weight: 600; white-space: nowrap; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -296,10 +337,16 @@ input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(-
 
 <div class="loader" id="loader"><div><span id="loadtxt">Chargement des organes…</span><div class="bar"><i id="loadbar"></i></div></div></div>
 
-<header class="top">
-  <h1>Atlas <em>anatomique</em></h1>
-  <p id="subtitle">Chargement…</p>
-  <nav class="tabs" id="tabs" role="tablist" aria-label="Systèmes"></nav>
+<header class="top" id="top">
+  <div class="secmenu">
+    <button class="secbtn glass" id="secBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="tabs">
+      <svg class="burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="dot" id="secDot"></span><span id="secName">Sections</span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <nav class="tabs glass" id="tabs" aria-label="Sections de l’atlas" hidden></nav>
+  </div>
+  <div class="brand"><h1>Atlas <em>anatomique</em></h1><p id="subtitle">Chargement…</p></div>
 </header>
 
 <nav class="list glass" id="list" aria-label="Organes"></nav>

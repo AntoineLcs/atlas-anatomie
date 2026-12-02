@@ -8,9 +8,22 @@ export const GROUPES = [
   { id: 'repere', nom: 'Repères' },
 ];
 
-export const ABSENTS = ['Cavité orale et langue', 'Pharynx', 'Glandes salivaires', 'Voies biliaires'];
+export const ABSENTS = ['Langue, lèvres et palais', 'Pharynx', 'Glandes salivaires', 'Voies biliaires'];
 
 export const ORGANES = {
+  bouche: {
+    nom: 'Bouche (dents et gencives)', groupe: 'tube', couleur: '#efe6d2', role: 'Entrée du tube digestif : mastication, goût',
+    accroche: 'Cavité orale au 1/3 inférieur de la face : les 2 arcades dentaires (28 dents définitives) et leurs gencives.',
+    fiches: [
+      ['Situation', '1/3 inférieur de la face, sous les cavités nasales, au-dessus de la région hyoïdienne, devant l’oropharynx.'],
+      ['Forme', 'Orifice antérieur : fente orale. Orifice postérieur : isthme du gosier. Parois : lèvres (avant), joues (côtés), palais dur et voile (haut), langue et plancher (bas).'],
+      ['Constitution', 'Les arcades dentaires séparent le vestibule oral (devant) de la cavité orale proprement dite (derrière). Par demi-arcade : 2 incisives, 1 canine, 2 prémolaires, 2 molaires (dents de sagesse non modélisées).'],
+      ['Palais', 'Paroi supérieure de la bouche, entre fosses nasales et cavité orale. Palais osseux en avant, voile et luette en arrière : le voile ferme les choanes pendant la déglutition et la phonation.'],
+      ['Langue', 'Pyramide triangulaire sur le plancher oral, divisée par le V lingual (1/3 postérieur fixe, 2/3 antérieurs mobiles). 4 muscles extrinsèques (position) et 4 intrinsèques (forme).'],
+    ],
+    retenir: 'La digestion commence dans la bouche : mastication (dents) et salive.',
+    note: 'seules les dents et les gencives existent dans BodyParts3D. Langue, lèvres, palais et glandes salivaires n’y sont pas.',
+  },
   oesophage: {
     nom: 'Œsophage', groupe: 'tube', couleur: '#d98b84', role: 'Conduction',
     accroche: 'Long tube en S de 25 cm qui conduit le bol alimentaire du pharynx à l’estomac.',
@@ -194,8 +207,9 @@ export const ORGANES = {
 };
 
 export const ECLATE = {   // vue éclatée : chaque pièce rejoint sa place dans une planche lisible de face
-  oesophage: [-0.01, 0.28, 0.04], foie: [-0.6, 0.35, 0], estomac: [0.42, 0.31, 0], rate: [0.74, 0.22, 0],
-  vesicule: [-0.79, 0.01, 0], duodenum: [-0.49, 0.05, 0], pancreas: [0.23, 0.13, 0], wirsung: [0.29, -0.12, 0.17],
-  colon: [0, -0.09, -0.17], jejunum: [-0.75, -0.26, 0.17], ileon: [0.74, -0.13, 0.18], appendice: [-0.32, -0.43, 0.11],
-  rectum: [0, -0.25, 0.04], anus: [0, -0.43, 0.07],
+  bouche: [0, 0.3, 0.08],
+  oesophage: [-0.009, 0.25, 0.036], foie: [-0.535, 0.312, 0.0], estomac: [0.375, 0.277, 0.0], rate: [0.66, 0.196, 0.0],
+  vesicule: [-0.705, 0.009, 0.0], duodenum: [-0.437, 0.045, 0.0], pancreas: [0.205, 0.116, 0.0], wirsung: [0.259, -0.107, 0.152],
+  colon: [0.0, -0.08, -0.152], jejunum: [-0.669, -0.232, 0.152], ileon: [0.66, -0.116, 0.161], appendice: [-0.286, -0.384, 0.098],
+  rectum: [0.0, -0.223, 0.036], anus: [0.0, -0.384, 0.062],
 };
