@@ -66,3 +66,9 @@ Section `lymphatique.js` / `data/lymphatique.json`. `outils/lymphatique.py` regr
 
 ## Cœur qui bat (CM 7)
 Bouton « Battements » de la section Cœur (`battement: true` dans `systemes.js`, code « Cœur qui bat » dans `app.js`) : cycle de 0,8 s joué 2 fois plus lentement, atriums puis ventricules qui se contractent, valves vertes (ouvertes) ou rouges (fermées), tracé ECG schématique avec les 5 phases du cycle et les bruits B1 et B2.
+
+## Quiz sur les fiches
+Le bouton Quiz propose deux modes : « Retrouver » (cliquer la pièce nommée dans le modèle) et « Questions » (un extrait de fiche dont le nom est masqué, 4 réponses au choix). Les textes communs à plusieurs pièces sont exclus des questions.
+
+## Réglages du corps entier sur téléphone
+Sur petit écran, le bouton « Réglages » en tête de la rangée de calques ouvre un panneau avec la recherche, le curseur Coupe et la transparence de chaque système.

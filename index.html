@@ -190,6 +190,18 @@ dd { margin: 0; font-size: 13.5px; line-height: 1.55; }
 .quiz .score { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; }
 .quiz.good { border-color: var(--good); }
 .quiz.bad { border-color: var(--bad); }
+.quiz .qbtns { display: flex; gap: 4px; }
+.quiz .qq, .quiz .qchoices { display: none; }
+.quiz.qa { flex-direction: column; align-items: stretch; gap: 10px; width: min(560px, calc(100% - 620px)); min-width: 340px; padding: 14px 16px; top: calc(78px + env(safe-area-inset-top, 0px)); }
+.quiz.qa .qlab { display: none; }
+.quiz.qa .qq { display: block; margin: 4px 0 0; font-size: 14.5px; line-height: 1.45; }
+.quiz.qa .qq b { font-weight: 600; }
+.quiz.qa .qchoices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.quiz .qchoices button { font: inherit; font-size: 13.5px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-solid); color: inherit; cursor: pointer; }
+.quiz .qchoices button:hover { border-color: var(--accent); }
+.quiz .qchoices button.ok { border-color: var(--good); background: color-mix(in srgb, var(--good) 18%, var(--panel-solid)); }
+.quiz .qchoices button.ko { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 18%, var(--panel-solid)); }
+.quiz.qa .qbtns { justify-content: flex-end; }
 .loader { position: fixed; inset: 0; display: grid; place-items: center; z-index: 10; pointer-events: none; transition: opacity .5s; }
 .loader div { display: grid; gap: 10px; justify-items: center; font-size: 13px; color: var(--muted); }
 .bar { width: 180px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
@@ -231,6 +243,8 @@ dd { margin: 0; font-size: 13.5px; line-height: 1.55; }
   .dock { gap: 2px; flex-wrap: nowrap; }
   .quiz { left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); transform: none; justify-content: space-between; }
   .quiz strong { font-size: 20px; }
+  .quiz.qa { width: auto; min-width: 0; top: calc(64px + env(safe-area-inset-top, 0px)); max-height: 60vh; overflow: auto; }
+  .quiz.qa .qchoices { grid-template-columns: 1fr; }
   .slider span { display: none; }
   .btn .lbl { display: none; }
   .btn { padding: 0 11px; }
@@ -310,6 +324,7 @@ body.composite #bPuzzle, body.composite #bRepere { display: none; }
 .eyeb:hover { background: var(--accent-soft); color: var(--ink); }
 .eyeb.off { color: var(--bad); }
 .acts { margin-top: 14px; }
+.lset { display: none; }
 a.btn { text-decoration: none; color: inherit; }
 @media (max-width: 860px) {
   .list.layers .lhead, .list.layers .op, .list.layers .open, .list.layers ul { display: none; }
@@ -317,6 +332,19 @@ a.btn { text-decoration: none; color: inherit; }
   .list.layers .sysrow { flex: none; }
   .vis { white-space: nowrap; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; font-size: 13px; }
   .acts .btn { height: 34px; padding: 0 11px; font-size: 13px; }
+  .list.layers .lset { display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; border: 1px solid var(--accent); color: var(--accent); background: var(--panel-solid); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .list.layers.reglages {
+    flex-direction: column; overflow-x: hidden; overflow-y: auto; max-height: 58vh; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px));
+    padding: 10px 12px; gap: 6px; z-index: 7; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+  }
+  .list.layers.reglages .lset { align-self: flex-start; }
+  .list.layers.reglages .lhead { display: grid; padding-right: 2px; }
+  .list.layers.reglages .sys { display: block; }
+  .list.layers.reglages .op { display: block; height: 28px; }
+  .list.layers.reglages .open { display: inline-block; }
+  .list.layers.reglages ul:not([hidden]) { display: block; }
+  .list.layers.reglages .vis { white-space: normal; background: none; border: 0; padding: 7px 8px; font-size: 14px; }
+  .list.layers.reglages > .fold { display: none; }
 }
 
 /* Curseurs : même dessin sur tous les navigateurs */
@@ -397,9 +425,14 @@ input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(-
 <div class="ecg glass" id="ecg" hidden></div>
 
 <div class="quiz glass" id="quiz" hidden>
-  <div><div class="score" id="qscore">Quiz</div>Trouve : <strong id="qtarget"></strong></div>
-  <button class="btn" id="qskip" type="button">Passer</button>
-  <button class="btn" id="qstop" type="button">Arrêter</button>
+  <div class="qfind"><div class="score" id="qscore">Quiz</div><span class="qlab">Trouve : <strong id="qtarget"></strong></span>
+    <p class="qq" id="qq"></p></div>
+  <div class="qchoices" id="qchoices"></div>
+  <div class="qbtns">
+    <button class="btn" id="qmode" type="button" title="Changer de type de quiz">Questions</button>
+    <button class="btn" id="qskip" type="button">Passer</button>
+    <button class="btn" id="qstop" type="button">Arrêter</button>
+  </div>
 </div>
 
 <div class="dock glass" id="dock" role="toolbar" aria-label="Commandes">

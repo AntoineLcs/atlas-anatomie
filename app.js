@@ -304,7 +304,7 @@ function setTip(m, e, pi = -1) {
 
 function onOrganClick(m) {
   if (puzzle.on) return;
-  if (quiz.on) { if (m) quizAnswer(m.userData.id); return; }
+  if (quiz.on) { if (m && quiz.mode === 'trouver') quizAnswer(m.userData.id); return; }
   select(m ? m.userData.id : null);
 }
 
@@ -334,6 +334,7 @@ const ICON = {
   split: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
 };
 ICON.layers = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>';
+ICON.reglages = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
 ICON.cut = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>';
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -446,7 +447,9 @@ const EYE_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" str
 function buildLayers() {
   const nav = $('list');
   nav.classList.add('layers');
+  nav.classList.remove('reglages');
   nav.innerHTML = `
+    <button class="lset" type="button" id="lset" aria-expanded="false">${ICON.reglages}<span>Réglages</span></button>
     <div class="lhead">
       <input type="search" id="lsearch" placeholder="Chercher un organe…" aria-label="Chercher un organe" autocomplete="off">
       <label class="cut"><span>Coupe</span><input type="range" id="lcut" min="0" max="100" value="${Math.round(cutV * 100)}" aria-label="Couper le corps de l’avant vers l’arrière"></label>
@@ -482,6 +485,11 @@ function buildLayers() {
   $('lsearch').addEventListener('input', (e) => filterLayers(e.target.value));
   $('lcut').addEventListener('input', (e) => setCut(e.target.value / 100));
   $('lreset').addEventListener('click', resetLayers);
+  $('lset').addEventListener('click', () => {
+    const on = nav.classList.toggle('reglages'); $('lset').setAttribute('aria-expanded', String(on));
+    $('lset').querySelector('span').textContent = on ? 'Fermer' : 'Réglages';
+    nav.scrollTo(0, 0);
+  });
   setCut(cutV); refreshLayers();
   nav.querySelectorAll('input[type=range]').forEach(paintRange);
 }
@@ -567,7 +575,50 @@ $('bReset').addEventListener('click', () => {
 let camAnim = null;
 
 // ---------- Quiz ----------
-const quiz = { on: false, target: null, score: 0, tries: 0, pool: [] };
+const quiz = { on: false, target: null, score: 0, tries: 0, pool: [], mode: 'trouver', wait: false };
+// Quiz « Questions » : un extrait de fiche (ou le « à retenir ») dont le nom est masqué, 4 propositions
+function masque(txt, nom) {
+  const mots = nom.replace(/[()]/g, ' ').split(/[\s'’-]+/).filter((w) => w.length >= 4 && !/^(droit|droite|gauche|glande|glandes|articulation|ligaments?|partie|nœuds?)$/i.test(w));
+  let t = esc(txt);
+  for (const w of mots) t = t.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').slice(0, Math.max(4, w.length - 2)) + '\\p{L}*', 'giu'), '<b>…</b>');
+  return t;
+}
+function questionNext() {
+  const ids = activePickables().map((m) => m.userData.id).filter((id) => ORG[id].fiches?.length);
+  if (ids.length < 2) { $('qq').textContent = 'Pas assez de pièces pour ce quiz ici.'; return; }
+  if (!quiz.pool.length) quiz.pool = ids.slice().sort(() => Math.random() - 0.5);
+  const id = quiz.pool.pop(), o = ORG[id];
+  const vus = new Map();   // textes communs à plusieurs pièces (ex. structure d'une synoviale) : pas de question dessus
+  for (const x of ids) for (const [, t] of ORG[x].fiches) vus.set(t, (vus.get(t) || 0) + 1);
+  let items = [...o.fiches.map(([t, x]) => [t, x]), ['À retenir', o.retenir]].filter(([, x]) => x && (vus.get(x) || 0) < 2);
+  if (!items.length) items = [['À retenir', o.retenir]];
+  const [titre, txt] = items[Math.floor(Math.random() * items.length)];
+  const autres = ids.filter((x) => x !== id && ORG[x].nom !== o.nom).sort(() => Math.random() - 0.5).slice(0, 3);
+  const choix = [id, ...autres].sort(() => Math.random() - 0.5);
+  quiz.target = id; quiz.wait = false;
+  $('qscore').textContent = `Questions · ${quiz.score} / ${quiz.tries}`;
+  $('qq').innerHTML = `<b>${esc(titre)}.</b> ${masque(txt, o.nom)}<br><span class="score">De quelle pièce parle-t-on ?</span>`;
+  $('qchoices').innerHTML = choix.map((c) => `<button type="button" data-id="${c}">${esc(ORG[c].nom)}</button>`).join('');
+  $('qchoices').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => questionAnswer(b)));
+  $('quiz').classList.remove('good', 'bad');
+}
+function questionAnswer(b) {
+  if (quiz.wait) return; quiz.wait = true;
+  const ok = b.dataset.id === quiz.target; quiz.tries++; if (ok) quiz.score++;
+  $('qchoices').querySelectorAll('button').forEach((x) => { if (x.dataset.id === quiz.target) x.classList.add('ok'); else if (x === b) x.classList.add('ko'); });
+  $('quiz').classList.toggle('good', ok); $('quiz').classList.toggle('bad', !ok);
+  $('qscore').textContent = (ok ? 'Bravo ! · ' : `Non : c’était ${ORG[quiz.target].nom} · `) + `${quiz.score} / ${quiz.tries}`;
+  flash(organs[quiz.target], 0x2f8a4c); focusTarget = worldPos(organs[quiz.target]);
+  setTimeout(questionNext, ok ? 1400 : 2600);
+}
+function quizMode(m) {
+  quiz.mode = m; quiz.pool = []; quiz.score = 0; quiz.tries = 0;
+  $('quiz').classList.toggle('qa', m === 'questions');
+  $('qmode').textContent = m === 'questions' ? 'Retrouver' : 'Questions';
+  $('qmode').title = m === 'questions' ? 'Quiz : retrouver l’organe dans le modèle' : 'Quiz : questions sur les fiches du cours';
+  if (m === 'questions') questionNext(); else quizNext();
+}
+$('qmode').addEventListener('click', () => quizMode(quiz.mode === 'questions' ? 'trouver' : 'questions'));
 function quizNext() {
   if (!quiz.pool.length) quiz.pool = activePickables().map((m) => m.userData.id).sort(() => Math.random() - 0.5);
   quiz.target = quiz.pool.pop();
@@ -586,12 +637,12 @@ function quizAnswer(id) {
 }
 function setQuiz(v) {
   quiz.on = v; $('quiz').hidden = !v; $('bQuiz').classList.toggle('on', v);
-  if (v) { select(null); quiz.score = 0; quiz.tries = 0; quiz.pool = []; quizNext(); }
+  if (v) { select(null); quizMode(quiz.mode); }
 }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !puzzle.on) { if (quiz.on) setQuiz(false); else select(null); } });
 $('bQuiz').addEventListener('click', () => { stopIntro(); setQuiz(!quiz.on); });
 $('qstop').addEventListener('click', () => setQuiz(false));
-$('qskip').addEventListener('click', () => { quiz.tries++; quizNext(); });
+$('qskip').addEventListener('click', () => { quiz.tries++; if (quiz.mode === 'questions') questionNext(); else quizNext(); });
 const flashes = new Map();
 function flash(m, hex) { if (m) flashes.set(m, { color: new THREE.Color(hex), t: 1 }); }
 
