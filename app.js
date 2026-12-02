@@ -574,8 +574,67 @@ $('bReset').addEventListener('click', () => {
 });
 let camAnim = null;
 
+// ---------- Suivi des révisions (répétition espacée, sur cet appareil) ----------
+// Chaque pièce a une boîte de 0 à 4 : bonne réponse = boîte suivante, erreur = retour en boîte 0.
+// Le quiz tire plus souvent les pièces des petites boîtes ; boîte 3 ou plus = maîtrisée.
+const REV_KEY = 'atlas-revision';
+let REV = {};
+try { REV = JSON.parse(localStorage.getItem(REV_KEY) || '{}') || {}; } catch { REV = {}; }
+const saveRev = () => { try { localStorage.setItem(REV_KEY, JSON.stringify(REV)); } catch { /* stockage indisponible */ } };
+const revKey = (id) => (SYS.composite ? id : `${SYS_ID}.${id}`);
+const MAITRISE = 3, POIDS = [9, 5, 2.5, 1, 0.5], POIDS_NEUF = 6;
+function revNote(id, ok) {
+  const k = revKey(id), r = REV[k] || (REV[k] = { b: 0, n: 0, ok: 0 });
+  r.n++; if (ok) r.ok++;
+  r.b = ok ? Math.min(4, r.b + 1) : 0; r.t = Date.now();
+  saveRev(); paintRev();
+}
+// Tirage pondéré : jamais deux fois de suite la même pièce
+function revPick(ids) {
+  const cand = ids.length > 1 ? ids.filter((id) => id !== quiz.last) : ids;
+  const w = cand.map((id) => { const r = REV[revKey(id)]; return r ? POIDS[r.b] : POIDS_NEUF; });
+  let x = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < cand.length; i++) { x -= w[i]; if (x <= 0) return (quiz.last = cand[i]); }
+  return (quiz.last = cand[cand.length - 1]);
+}
+const revEtat = (k) => { const r = REV[k]; return !r ? '' : r.b >= MAITRISE ? 'ok' : r.b === 0 ? 'ko' : 'mid'; };
+// Pièces qui comptent pour la progression d'une section (sans repères, selon le modèle homme/femme)
+function revPieces(sec) {
+  const S = SYSTEMES[sec];
+  if (S.composite) return ORDRE.filter((x) => x !== sec && !SYSTEMES[x].composite).flatMap((x) => revPieces(x).filter((k) => !(S.doublons || []).includes(k)));
+  return Object.entries(S.ORGANES).filter(([, o]) => o.groupe !== 'repere' && pourSexe(o)).map(([k]) => `${sec}.${k}`);
+}
+function revStats(sec) {
+  const ks = revPieces(sec);
+  let ok = 0, ko = 0, vu = 0;
+  for (const k of ks) { const e = revEtat(k); if (e) vu++; if (e === 'ok') ok++; if (e === 'ko') ko++; }
+  return { n: ks.length, ok, ko, vu };
+}
+function paintRev() {
+  // Menu des sections : part de pièces maîtrisées
+  document.querySelectorAll('#tabs [data-sys]').forEach((b) => {
+    const st = revStats(b.dataset.sys), el = b.querySelector('.rv');
+    el.hidden = !st.vu; el.textContent = st.vu ? `${Math.round((100 * st.ok) / st.n)} %` : '';
+    el.title = `${st.ok} pièces maîtrisées sur ${st.n}`;
+  });
+  if (!SYS) return;
+  // Liste : pastille maîtrisée / à revoir
+  document.querySelectorAll('#list .item[data-id]').forEach((b) => { b.dataset.rv = revEtat(revKey(b.dataset.id)); });
+  // Panneau du quiz : barre de progression de la section
+  const st = revStats(SYS_ID);
+  $('qprog').style.width = `${st.n ? (100 * st.ok) / st.n : 0}%`;
+  $('qprogtxt').innerHTML = `<b>${st.ok}</b> / ${st.n} maîtrisées${st.ko ? ` · <span class="rvko">${st.ko} à revoir</span>` : ''}`;
+}
+$('qreset').addEventListener('click', () => {
+  const b = $('qreset');
+  if (!b.dataset.sur) { b.dataset.sur = '1'; b.textContent = 'Sûr ? Effacer'; setTimeout(() => { delete b.dataset.sur; b.textContent = 'Effacer'; }, 3000); return; }
+  delete b.dataset.sur; b.textContent = 'Effacer';
+  const ks = new Set(revPieces(SYS_ID)); for (const k of Object.keys(REV)) if (ks.has(k)) delete REV[k];
+  saveRev(); paintRev();
+});
+
 // ---------- Quiz ----------
-const quiz = { on: false, target: null, score: 0, tries: 0, pool: [], mode: 'trouver', wait: false };
+const quiz = { on: false, target: null, score: 0, tries: 0, mode: 'trouver', wait: false, last: null, first: true };
 // Quiz « Questions » : un extrait de fiche (ou le « à retenir ») dont le nom est masqué, 4 propositions
 function masque(txt, nom) {
   const mots = nom.replace(/[()]/g, ' ').split(/[\s'’-]+/).filter((w) => w.length >= 4 && !/^(droit|droite|gauche|glande|glandes|articulation|ligaments?|partie|nœuds?)$/i.test(w));
@@ -586,8 +645,7 @@ function masque(txt, nom) {
 function questionNext() {
   const ids = activePickables().map((m) => m.userData.id).filter((id) => ORG[id].fiches?.length);
   if (ids.length < 2) { $('qq').textContent = 'Pas assez de pièces pour ce quiz ici.'; return; }
-  if (!quiz.pool.length) quiz.pool = ids.slice().sort(() => Math.random() - 0.5);
-  const id = quiz.pool.pop(), o = ORG[id];
+  const id = revPick(ids), o = ORG[id];
   const vus = new Map();   // textes communs à plusieurs pièces (ex. structure d'une synoviale) : pas de question dessus
   for (const x of ids) for (const [, t] of ORG[x].fiches) vus.set(t, (vus.get(t) || 0) + 1);
   let items = [...o.fiches.map(([t, x]) => [t, x]), ['À retenir', o.retenir]].filter(([, x]) => x && (vus.get(x) || 0) < 2);
@@ -605,6 +663,7 @@ function questionNext() {
 function questionAnswer(b) {
   if (quiz.wait) return; quiz.wait = true;
   const ok = b.dataset.id === quiz.target; quiz.tries++; if (ok) quiz.score++;
+  revNote(quiz.target, ok);
   $('qchoices').querySelectorAll('button').forEach((x) => { if (x.dataset.id === quiz.target) x.classList.add('ok'); else if (x === b) x.classList.add('ko'); });
   $('quiz').classList.toggle('good', ok); $('quiz').classList.toggle('bad', !ok);
   $('qscore').textContent = (ok ? 'Bravo ! · ' : `Non : c’était ${ORG[quiz.target].nom} · `) + `${quiz.score} / ${quiz.tries}`;
@@ -612,7 +671,7 @@ function questionAnswer(b) {
   setTimeout(questionNext, ok ? 1400 : 2600);
 }
 function quizMode(m) {
-  quiz.mode = m; quiz.pool = []; quiz.score = 0; quiz.tries = 0;
+  quiz.mode = m; quiz.score = 0; quiz.tries = 0; quiz.last = null;
   $('quiz').classList.toggle('qa', m === 'questions');
   $('qmode').textContent = m === 'questions' ? 'Retrouver' : 'Questions';
   $('qmode').title = m === 'questions' ? 'Quiz : retrouver l’organe dans le modèle' : 'Quiz : questions sur les fiches du cours';
@@ -620,8 +679,7 @@ function quizMode(m) {
 }
 $('qmode').addEventListener('click', () => quizMode(quiz.mode === 'questions' ? 'trouver' : 'questions'));
 function quizNext() {
-  if (!quiz.pool.length) quiz.pool = activePickables().map((m) => m.userData.id).sort(() => Math.random() - 0.5);
-  quiz.target = quiz.pool.pop();
+  quiz.target = revPick(activePickables().map((m) => m.userData.id)); quiz.first = true;
   $('qtarget').textContent = ORG[quiz.target].nom;
   $('qscore').textContent = `Quiz · ${quiz.score} / ${quiz.tries}`;
   $('quiz').classList.remove('good', 'bad');
@@ -630,6 +688,7 @@ function quizAnswer(id) {
   quiz.tries++;
   const ok = id === quiz.target;
   if (ok) quiz.score++;
+  if (quiz.first) { quiz.first = false; revNote(quiz.target, ok); }   // seule la première tentative compte
   $('quiz').classList.toggle('good', ok); $('quiz').classList.toggle('bad', !ok);
   $('qscore').textContent = ok ? `Bravo ! · ${quiz.score} / ${quiz.tries}` : `Non, ça c’est : ${ORG[id].nom} · ${quiz.score} / ${quiz.tries}`;
   flash(organs[id], ok ? 0x2f8a4c : 0xb5473a);
@@ -637,12 +696,16 @@ function quizAnswer(id) {
 }
 function setQuiz(v) {
   quiz.on = v; $('quiz').hidden = !v; $('bQuiz').classList.toggle('on', v);
-  if (v) { select(null); quizMode(quiz.mode); }
+  document.body.classList.toggle('quiz-on', v);
+  if (v) { select(null); paintRev(); quizMode(quiz.mode); }
 }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !puzzle.on) { if (quiz.on) setQuiz(false); else select(null); } });
 $('bQuiz').addEventListener('click', () => { stopIntro(); setQuiz(!quiz.on); });
 $('qstop').addEventListener('click', () => setQuiz(false));
-$('qskip').addEventListener('click', () => { quiz.tries++; if (quiz.mode === 'questions') questionNext(); else quizNext(); });
+$('qskip').addEventListener('click', () => {
+  quiz.tries++;
+  if (quiz.mode === 'questions' ? !quiz.wait : quiz.first) revNote(quiz.target, false);   // passer = pas su
+  if (quiz.mode === 'questions') questionNext(); else quizNext(); });
 const flashes = new Map();
 function flash(m, hex) { if (m) flashes.set(m, { color: new THREE.Color(hex), t: 1 }); }
 
@@ -959,7 +1022,7 @@ function clearScene() {
 const SEC_COUL = (id) => SYSTEMES[id].couleur || 'conic-gradient(#c98a5a 0 25%, #d98c95 0 50%, #b9524e 0 75%, #d8cdb6 0)';
 function buildTabs() {
   $('tabs').innerHTML = ORDRE.map((id) =>
-    `<button class="tab" type="button" data-sys="${id}" aria-selected="false"><span class="dot" style="background:${SEC_COUL(id)}"></span>${SYSTEMES[id].court}<small>${SYSTEMES[id].cours}</small></button>`).join('') +
+    `<button class="tab" type="button" data-sys="${id}" aria-selected="false"><span class="dot" style="background:${SEC_COUL(id)}"></span>${SYSTEMES[id].court}<span class="rv" hidden></span><small>${SYSTEMES[id].cours}</small></button>`).join('') +
     '<span class="tab soon" title="Le cours arrive bientôt"><span class="dot" style="background:#e2b9a0"></span>Peau<small>bientôt</small></span>';
   $('tabs').querySelectorAll('[data-sys]').forEach((b) => b.addEventListener('click', () => { setMenu(false); location.hash = b.dataset.sys; }));
 }
@@ -987,7 +1050,7 @@ async function showSystem(id) {
     $('subtitle').textContent = `${SYS.nom} · ${pickables.length} pièces anatomiques`;
     if (beat.on) setBeat(false);
     $('bBeat').hidden = !SYS.battement;
-    buildList(); paintSexe(); select(null, false); toggleReperes(false); paintFold('list');
+    buildList(); paintSexe(); paintRev(); select(null, false); toggleReperes(false); paintFold('list');
     explodeT = reduceMotion ? 0 : 0.9; setExplode(0);
     camera.position.copy(HOME_CAM); controls.target.copy(HOME_TARGET); focusTarget = null; camAnim = null;
     controls.autoRotate = !reduceMotion;
@@ -1312,6 +1375,6 @@ function drawCallouts() {
 
 const route = () => showSystem((location.hash || '').slice(1));
 addEventListener('hashchange', route);
-buildTabs();
+buildTabs(); paintRev();
 route();
 window.atlasDebug = { organs, toPx, puzzle, showSystem, layers };   // aide aux tests automatisés

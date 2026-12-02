@@ -72,3 +72,6 @@ Le bouton Quiz propose deux modes : « Retrouver » (cliquer la pièce nommée d
 
 ## Réglages du corps entier sur téléphone
 Sur petit écran, le bouton « Réglages » en tête de la rangée de calques ouvre un panneau avec la recherche, le curseur Coupe et la transparence de chaque système.
+
+## Suivi des révisions
+Le quiz retient sur l’appareil (localStorage `atlas-revision`) chaque réponse par pièce, en boîtes de 0 à 4 : bonne réponse = boîte suivante, erreur ou « Passer » = boîte 0. Les pièces des petites boîtes reviennent plus souvent ; à partir de la boîte 3 une pièce est maîtrisée. Le panneau du quiz montre la progression de la section (avec « Effacer »), la liste marque les pièces maîtrisées ou à revoir, et le menu des sections affiche le pourcentage maîtrisé.
