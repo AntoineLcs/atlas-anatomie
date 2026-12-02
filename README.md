@@ -84,3 +84,6 @@ Section `tissus.js` / `data/tissus.json`, hors du corps entier (`horsCorps`). `o
 
 ## Examen blanc
 Bouton « Examen » (code « Examen blanc » dans `app.js`) : sections au choix, 10, 20 ou 40 questions, chrono d’une minute par question. Quatre types mélangés : extrait de fiche masqué, pièce allumée à nommer, partie allumée à légender, pièce à retrouver dans le modèle. Les pièges viennent d’abord du même groupe, et une pièce citée dans l’extrait n’est jamais proposée. Pendant l’épreuve, la liste, la fiche et les noms au survol sont masqués et rien n’est corrigé. Le bilan donne la note, le détail par section et chaque erreur avec son « À retenir » et un lien vers la fiche. Les résultats alimentent le suivi des révisions ; les 30 dernières notes sont gardées (localStorage `atlas-examens`).
+
+## Navigation à la souris (façon Blender)
+Le clic gauche ne sert qu’à attraper les organes. Bouton du milieu : tourner ; Maj + milieu ou clic droit : déplacer la vue ; molette : zoom ; Alt + clic gauche : tourner (souris sans bouton du milieu). Une boussole (G/D, H/B, A/P) près de la fiche tourne la vue quand on glisse dessus et place la caméra face à un côté quand on clique une lettre. Au doigt, rien ne change (un doigt dans le vide tourne la vue).

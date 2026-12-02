@@ -12,6 +12,7 @@ let cutV = 0;
 const $ = (id) => document.getElementById(id);
 const host = $('scene');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tactile = matchMedia('(pointer: coarse)').matches;
 
 // ---------- Rendu ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -67,7 +68,10 @@ function pick(e) {
 
 renderer.domElement.addEventListener('pointerdown', (e) => {
   stopIntro();
-  const hit = pick(e);
+  // Souris façon Blender : le clic gauche ne sert qu'à attraper les organes ; on tourne avec le bouton du milieu
+  // (ou Alt + clic gauche, ou la boussole), on se déplace avec Maj + milieu ou le clic droit. Au doigt, rien ne change.
+  if (e.pointerType === 'mouse') controls.mouseButtons.LEFT = e.altKey ? THREE.MOUSE.ROTATE : -1;
+  const hit = e.pointerType === 'mouse' && e.altKey ? null : pick(e);
   press = { x: e.clientX, y: e.clientY, hit, dragging: false, id: e.pointerId };
   if (hit && !hit.object.userData.repere && e.button === 0) {
     controls.enabled = false;                       // on attrape l'organe, la vue ne tourne pas
@@ -124,6 +128,7 @@ controls.minDistance = 0.3; controls.maxDistance = 8;
 controls.zoomToCursor = true;   // la molette / le pincement zoome là où se trouve le curseur
 controls.rotateSpeed = 0.8; controls.zoomSpeed = 0.9;
 controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 0.7;
+controls.mouseButtons = { LEFT: -1, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN };   // Maj + milieu : déplacer la vue (comme Blender)
 let focusTarget = null, followSel = false;   // followSel : la vue suit l'organe choisi jusqu'à ce qu'on tourne ou zoome soi-même
 controls.addEventListener('start', () => { focusTarget = null; followSel = false; stopIntro(); });
 
@@ -351,10 +356,10 @@ function renderCard(id) {
         <li><span class="ic">${ICON.layers}</span><div><b>Calques</b><span>Affiche ou masque chaque système à gauche, règle sa transparence, ouvre-le pour masquer un organe.</span></div></li>
         <li><span class="ic">${ICON.click}</span><div><b>Isoler</b><span>Clique sur un organe, puis « Isoler » pour ne voir que lui.</span></div></li>
         <li><span class="ic">${ICON.cut}</span><div><b>Couper</b><span>Le curseur Coupe enlève l’avant du corps pour voir l’intérieur.</span></div></li>` : ''}
-        <li><span class="ic">${ICON.rotate}</span><div><b>Tourner</b><span>Glisse dans le vide. La molette zoome là où est le curseur.</span></div></li>
+        <li><span class="ic">${ICON.rotate}</span><div><b>Tourner</b><span>${tactile ? 'Glisse dans le vide. Pince pour zoomer.' : 'Bouton du milieu (molette enfoncée), Alt + clic gauche, ou glisse sur la boussole G/D, H/B, A/P (clique une lettre pour te placer de ce côté). Maj + milieu ou clic droit déplace la vue ; la molette zoome là où est le curseur.'}</span></div></li>
         <li><span class="ic">${ICON.layers}</span><div><b>Composition</b><span>Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une.</span></div></li>
         <li><span class="ic">${ICON.split}</span><div><b>Écarter</b><span>Bouton Éclater, ou le curseur en bas.</span></div></li>
-        <li><span class="ic">${ICON.grab}</span><div><b>Déplacer</b><span>Attrape un organe et tire-le où tu veux.</span></div></li>
+        <li><span class="ic">${ICON.grab}</span><div><b>Déplacer</b><span>${tactile ? 'Attrape un organe et tire-le où tu veux.' : 'Clic gauche sur un organe et tire-le où tu veux. Le clic gauche ne fait jamais tourner la vue.'}</span></div></li>
         <li><span class="ic">${ICON.click}</span><div><b>Apprendre</b><span>Clique sur un organe pour voir sa fiche.</span></div></li>
       </ul>
       <p class="credit">Modèles 3D : BodyParts3D, © The Database Center for Life Science, licence <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.fr" target="_blank" rel="noopener">CC BY-SA 2.1 JP</a>, et <a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a>, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a> (segments du foie, cavités du cœur, langue, palais, pharynx, glandes salivaires, voies biliaires, thyroïde, hypophyse, bronches segmentaires, valve aortique, ménisques, capsules et ligaments des articulations, nœuds lymphatiques, osselets, tympan, oreille interne), et rein par lissiecowley via Z-Anatomy, licence <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" target="_blank" rel="noopener">CC BY-NC 4.0</a>, simplifiés pour le web. Textes : ${SYS_ID === 'oreille' ? 'cours CM 1, CM 2.1, CM 3, CM 5 et CM 8, complétés par l’anatomie classique' : 'résumés des cours ' + SYS.cours}.</p>`;
@@ -946,6 +951,7 @@ addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05);
+  if (typeof GZ !== 'undefined') drawGizmo();
   const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 7);
   const prevT = explodeT;
   explodeT += (explodeTarget - explodeT) * k;
@@ -1377,6 +1383,65 @@ function drawCallouts() {
     });
   }
 }
+
+// ---------- Boussole de navigation (comme le gizmo de Blender) ----------
+// Les 3 axes du corps vus depuis la caméra : G/D (gauche/droite du patient), H/B (haut/bas), A/P (avant/arrière).
+// Glisser dessus fait tourner la vue ; cliquer une boule place la caméra face à ce côté.
+const GZ = { el: $('gizmo'), ctx: null, size: 104, hover: null, drag: null, balls: [] };
+GZ.ctx = GZ.el.getContext('2d');
+const GZ_AXES = [
+  { v: new THREE.Vector3(1, 0, 0), t: 'G', nom: 'Vue de gauche', c: '#d0504a' }, { v: new THREE.Vector3(-1, 0, 0), t: 'D', nom: 'Vue de droite', c: '#d0504a' },
+  { v: new THREE.Vector3(0, 1, 0), t: 'H', nom: 'Vue du dessus', c: '#5c9a3c' }, { v: new THREE.Vector3(0, -1, 0), t: 'B', nom: 'Vue du dessous', c: '#5c9a3c' },
+  { v: new THREE.Vector3(0, 0, 1), t: 'A', nom: 'Vue de face (avant)', c: '#3f7fbf' }, { v: new THREE.Vector3(0, 0, -1), t: 'P', nom: 'Vue de dos (arrière)', c: '#3f7fbf' },
+];
+function drawGizmo() {
+  const { el, ctx, size } = GZ, dpr = Math.min(2, devicePixelRatio || 1);
+  if (el.width !== size * dpr) { el.width = el.height = size * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, size, size);
+  const c = size / 2, R = size * 0.34, qi = camera.quaternion.clone().invert();
+  if (GZ.hover || GZ.drag) { ctx.fillStyle = 'rgba(127,127,127,.16)'; ctx.beginPath(); ctx.arc(c, c, size / 2 - 1, 0, 7); ctx.fill(); }
+  GZ.balls = GZ_AXES.map((a, i) => { const p = a.v.clone().applyQuaternion(qi); return { ...a, i, x: c + p.x * R, y: c - p.y * R, z: p.z, pos: i % 2 === 0 }; }).sort((a, b) => a.z - b.z);
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  for (const b of GZ.balls) {
+    if (b.pos) { ctx.strokeStyle = b.c; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(c, c); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    const r = b.pos ? 9 : 7.5, hi = GZ.hover === b.t;
+    ctx.beginPath(); ctx.arc(b.x, b.y, r + (hi ? 1.5 : 0), 0, 7);
+    if (b.pos) { ctx.fillStyle = b.c; ctx.fill(); } else { ctx.fillStyle = dark ? 'rgba(20,24,26,.85)' : 'rgba(255,255,255,.85)'; ctx.fill(); ctx.strokeStyle = b.c; ctx.lineWidth = 1.6; ctx.stroke(); }
+    if (hi) { ctx.strokeStyle = dark ? '#fff' : '#222'; ctx.lineWidth = 1.2; ctx.stroke(); }
+    ctx.fillStyle = b.pos ? '#fff' : b.c; ctx.font = `600 ${b.pos ? 10.5 : 9.5}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(b.t, b.x, b.y + 0.5);
+  }
+}
+function gizmoBall(e) {
+  const r = GZ.el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  for (const b of [...GZ.balls].reverse()) if (Math.hypot(b.x - x, b.y - y) < 11) return b;
+  return null;
+}
+GZ.el.addEventListener('pointermove', (e) => {
+  if (GZ.drag) {
+    const dx = e.clientX - GZ.drag.x, dy = e.clientY - GZ.drag.y; GZ.drag.x = e.clientX; GZ.drag.y = e.clientY;
+    if (Math.hypot(e.clientX - GZ.drag.x0, e.clientY - GZ.drag.y0) > 3) GZ.drag.moved = true;
+    const off = camera.position.clone().sub(controls.target), sph = new THREE.Spherical().setFromVector3(off);
+    sph.theta -= dx * 0.012; sph.phi = Math.min(Math.PI - 0.01, Math.max(0.01, sph.phi - dy * 0.012));
+    camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sph)); camera.lookAt(controls.target);
+    return;
+  }
+  const b = gizmoBall(e); GZ.hover = b ? b.t : 'fond'; GZ.el.title = b ? b.nom : 'Glisse pour tourner la vue';
+});
+GZ.el.addEventListener('pointerleave', () => { if (!GZ.drag) GZ.hover = null; });
+GZ.el.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); stopIntro(); focusTarget = null; followSel = false; camAnim = null;
+  GZ.drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false, ball: gizmoBall(e) };
+  GZ.el.setPointerCapture(e.pointerId);
+});
+GZ.el.addEventListener('pointerup', (e) => {
+  const d = GZ.drag; GZ.drag = null; if (!d) return;
+  if (!d.moved && d.ball) {   // clic sur une boule : la caméra vient en face de ce côté
+    const dist = camera.position.distanceTo(controls.target), v = d.ball.v.clone();
+    if (Math.abs(v.y) > 0.5) v.z = 0.002;   // dessus / dessous : un soupçon d'inclinaison pour garder le haut de l'écran
+    camAnim = { from: camera.position.clone(), to: controls.target.clone().add(v.normalize().multiplyScalar(dist)), t: 0 };
+  }
+});
 
 // ---------- Examen blanc ----------
 // Questions mélangées sur les sections choisies, chrono, aucune correction pendant l'épreuve, bilan à la fin.

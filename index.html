@@ -207,6 +207,10 @@ dd { margin: 0; font-size: 13.5px; line-height: 1.55; }
 body.quiz-on #list { display: none !important; }
 .quiz { top: calc(78px + env(safe-area-inset-top, 0px)); width: min(560px, calc(100% - 620px)); min-width: 340px; box-sizing: border-box; justify-content: space-between; }
 @media (max-width: 860px) { .quiz { width: auto; min-width: 0; top: calc(64px + env(safe-area-inset-top, 0px)); } }
+/* Boussole de navigation */
+.gizmo { position: fixed; z-index: 5; width: 104px; height: 104px; right: calc(392px + env(safe-area-inset-right, 0px)); bottom: calc(92px + env(safe-area-inset-bottom, 0px)); cursor: grab; touch-action: none; }
+.gizmo:active { cursor: grabbing; }
+@media (pointer: coarse), (max-width: 860px) { .gizmo { display: none; } }
 /* Examen blanc */
 .exam { position: fixed; z-index: 6; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(16px + env(safe-area-inset-top, 0px)); width: 420px; max-height: calc(100% - 120px); overflow: auto; padding: 18px 20px; box-sizing: border-box; font-size: 14px; }
 body.exam-on #list, body.exam-on #card, body.exam-on .dock, body.exam-on .secmenu, body.exam-on #quiz, body.exam-on .callouts, body.exam-on #tip { display: none !important; }
@@ -480,6 +484,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(-
 
 <div class="ecg glass" id="ecg" hidden></div>
 
+<canvas class="gizmo" id="gizmo" width="104" height="104" aria-label="Boussole : glisse pour tourner la vue, clique un côté pour t’y placer"></canvas>
 <div class="exam glass" id="exam" role="dialog" aria-label="Examen blanc" hidden></div>
 <div class="quiz glass" id="quiz" hidden>
   <div class="qfind"><div class="score" id="qscore">Quiz</div><span class="qlab">Trouve : <strong id="qtarget"></strong></span>
