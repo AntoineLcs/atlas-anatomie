@@ -16,7 +16,15 @@ R('<title>Atlas anatomique 3D</title>', '''<title>Atlas anatomique 3D</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Atlas 3D">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">''')
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Atlas anatomique 3D">
+<meta property="og:description" content="Anatomie humaine en 3D d’après les cours : fiches, quiz, puzzle et examen blanc. Gratuit.">
+<meta property="og:url" content="https://antoinelcs.github.io/atlas-anatomie/">
+<meta property="og:image" content="https://antoinelcs.github.io/atlas-anatomie/icons/apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">''')
 R('"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",', '"three": "./vendor/three/three.module.min.js",')
 R('"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"', '"three/addons/controls/": "./vendor/three/addons/",\n  "three/addons/environments/": "./vendor/three/addons/"')
 R('<script type="module" src="app.js"></script>', '<script type="module" src="app.js"></script>\n<script src="pwa.js" defer></script>')

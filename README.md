@@ -107,3 +107,7 @@ Partie 5 « Contact » du Guide, également accessible par le lien « Contact »
 ## Sources et licences dans le Guide (atlas-v28)
 
 Les crédits détaillés (BodyParts3D, Z-Anatomy, rein CC BY-NC, modèles propres, textes, Three.js) sont dans la partie 6 du Guide. La fiche n'affiche plus qu'une ligne courte avec un lien « Sources et licences », ce que les licences Creative Commons autorisent (attribution par un lien vers une page qui contient les informations).
+
+## Aperçu du lien (atlas-v29)
+
+Balises Open Graph ajoutées par build_site.py : quand on partage le lien (WhatsApp, Messenger, Teams, e-mail), un aperçu s'affiche avec le titre, une description et l'image icons/apercu.jpg (capture du Corps entier, 1200×630).
