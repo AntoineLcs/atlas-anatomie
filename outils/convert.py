@@ -17,6 +17,21 @@ ZNOMS = {
  'SYNrein_d_capsule': 'Capsule fibreuse', 'SYNrein_d_cortex': 'Cortex rénal', 'SYNrein_d_colonnes': 'Colonnes rénales',
  'SYNrein_d_pyramides': 'Pyramides rénales (médulla)', 'SYNrein_d_papilles': 'Papilles rénales', 'SYNrein_d_calices_min': 'Calices mineurs',
  'SYNrein_d_calices_maj': 'Calices majeurs', 'SYNrein_d_bassinet': 'Bassinet (pelvis rénal)', 'SYNrein_d_graisse': 'Graisse du sinus rénal',
+ 'SYNneph_glomerule': 'Glomérule',
+ 'SYNneph_capsule': 'Capsule glomérulaire (de Bowman)',
+ 'SYNneph_art_aff': 'Artériole glomérulaire afférente',
+ 'SYNneph_art_eff': 'Artériole glomérulaire efférente',
+ 'SYNneph_art_int': 'Artère interlobulaire',
+ 'SYNneph_capillaires': 'Capillaires péritubulaires',
+ 'SYNneph_tcp': 'Tubule contourné proximal',
+ 'SYNneph_anse_desc': 'Anse de Henlé : partie descendante',
+ 'SYNneph_anse_asc': 'Anse de Henlé : partie ascendante',
+ 'SYNneph_tcd': 'Tubule contourné distal',
+ 'SYNneph_collecteur': 'Tubule rénal collecteur',
+ 'SYNneph_papillaire': 'Conduit papillaire',
+ 'SYNneph_fond_cortex': 'Cortex rénal',
+ 'SYNneph_fond_medulla': 'Médulla (pyramide rénale)',
+ 'SYNneph_fond_lien': 'Origine : jonction cortex-médulla du rein',
  'SYNuretere_d': 'Uretère droit', 'FMA3784': 'Aorte descendante (thoracique et abdominale)', 'FMA10951': 'Veine cave inférieure',
  'FMA15629': 'Glande surrénale droite', 'FMA15630': 'Glande surrénale gauche', 'FMA16202': 'Sacrum', 'FMA16586': 'Os coxal droit', 'FMA16587': 'Os coxal gauche', 'SYNuretre_f': 'Urètre féminin',
  'SYNpavillon_d': 'Pavillon', 'SYNconduit_auditif': 'Conduit auditif externe', 'ZAor_tympan': 'Membrane du tympan',
@@ -263,6 +278,7 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
  },
  'urinaire': {  # appareil urinaire (CM 11) ; rein droit en coupe frontale et urètre féminin : outils/urinaire.py
   'rein_d':(['SYNrein_d_capsule','SYNrein_d_cortex','SYNrein_d_colonnes','SYNrein_d_pyramides','SYNrein_d_papilles','SYNrein_d_calices_min','SYNrein_d_calices_maj','SYNrein_d_bassinet','SYNrein_d_graisse'],90000),
+  'nephron':(['SYNneph_glomerule','SYNneph_capsule','SYNneph_art_aff','SYNneph_art_eff','SYNneph_art_int','SYNneph_capillaires','SYNneph_tcp','SYNneph_anse_desc','SYNneph_anse_asc','SYNneph_tcd','SYNneph_collecteur','SYNneph_papillaire'],30000), 'neph_cortex':(['SYNneph_fond_cortex','SYNneph_fond_lien'],400), 'neph_medulla':(['SYNneph_fond_medulla'],200),
   'rein_g':(['7205'],7000), 'uretere_d':(['SYNuretere_d'],1500), 'uretere_g':(['15572'],1500),
   'vessie':(['15900'],4000), 'uretre':(['19667'],1200), 'uretre_f':(['SYNuretre_f'],600),
   'arteres_renales':(['14752','14753'],2400), 'veines_renales':(['14335','14336'],1800),
@@ -374,7 +390,7 @@ def load(fid, target):
         v, f = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_reduction=1 - target/len(f))
     return np.asarray(v, np.float64), np.asarray(f, np.int64)
 # Couleurs fixes (6e champ de parts) : la coupe du rein garde les teintes du schéma du cours
-COULEURS_PARTIES = {'rein_d': {'Capsule fibreuse': '#eadbd2', 'Cortex rénal': '#c25a4f', 'Colonnes rénales': '#cf6b5d', 'Pyramides rénales (médulla)': '#8c2f3b',
+COULEURS_PARTIES = {'nephron': {'Glomérule': '#c0353a', 'Capsule glomérulaire (de Bowman)': '#f0dca0', 'Artériole glomérulaire afférente': '#d6453f', 'Artériole glomérulaire efférente': '#a8323a', 'Artère interlobulaire': '#d6453f', 'Capillaires péritubulaires': '#b94c6a', 'Tubule contourné proximal': '#e3a34a', 'Anse de Henlé : partie descendante': '#e9c77a', 'Anse de Henlé : partie ascendante': '#d9b15c', 'Tubule contourné distal': '#8fb36a', 'Tubule rénal collecteur': '#6f9cc4', 'Conduit papillaire': '#5584b3'}, 'rein_d': {'Capsule fibreuse': '#eadbd2', 'Cortex rénal': '#c25a4f', 'Colonnes rénales': '#cf6b5d', 'Pyramides rénales (médulla)': '#8c2f3b',
   'Papilles rénales': '#b44a5c', 'Calices mineurs': '#f1e6d2', 'Calices majeurs': '#ead6b5', 'Bassinet (pelvis rénal)': '#e2c79f', 'Graisse du sinus rénal': '#efcd5e'}}
 meshes = {}; parts = {}; marks = {}
 for k, (ids, t) in SYSTEMES[SYS].items():

@@ -8,7 +8,7 @@ export const GROUPES = [
   { id: 'repere', nom: 'Repères' },
 ];
 
-export const ABSENTS = ['Néphrons (microscopiques, décrits dans la fiche du rein droit)', 'Sphincters de l’urètre', 'Plancher pelvien'];
+export const ABSENTS = ['Sphincters de l’urètre', 'Plancher pelvien'];
 
 const C = { rein: '#a9483f', voie: '#d8b25f', vessie: '#d49a5c', uretre: '#d9876a' };
 
@@ -37,6 +37,32 @@ export const ORGANES = {
     ],
     retenir: 'Cortex = néphrons qui filtrent ; pyramides = tubules qui concentrent ; calices et bassinet = recueillent l’urine.',
     note: 'Structures internes dessinées pour l’atlas d’après la coupe du cours (le rein de BodyParts3D est plein) : proportions approximatives.',
+  },
+  nephron: {
+    nom: 'Néphron (agrandi)', groupe: 'reins', couleur: '#e3a34a', role: 'Unité qui fabrique l’urine',
+    accroche: 'Agrandi environ 500 fois : dans le rein, il est à cheval entre le cortex (corpuscule, tubules contournés) et la pyramide (anse de Henlé, tube collecteur). Environ 1 million par rein.',
+    fiches: [
+      ['Où il se trouve', 'Corpuscule rénal et tubules contournés dans le cortex ; anse de Henlé et tube collecteur dans la médulla (pyramide), jusqu’à la papille. Néphrons corticaux (80 à 85 %) : corpuscule haut dans le cortex, anse courte. Néphrons juxtamédullaires : corpuscule près de la médulla, anse longue qui plonge dans la pyramide.'],
+      ['Circulation du liquide', 'Capsule glomérulaire → tubule contourné proximal → partie descendante de l’anse → partie ascendante de l’anse → tubule contourné distal → tubule rénal collecteur → conduit papillaire → calice mineur.'],
+      ['Corpuscule rénal', 'Glomérule (pelote de capillaires) entre l’artériole afférente qui entre et l’artériole efférente qui sort, dans la capsule glomérulaire de Bowman (feuillet pariétal et feuillet viscéral de podocytes, chambre glomérulaire entre les deux). Cellules mésangiales, cellules juxtaglomérulaires (rénine), macula densa du tubule distal.'],
+      ['Filtration', 'Trois filtres : endothélium (pores de 70 à 100 nm), membrane basale (retient les protéines), fentes entre les pédicelles des podocytes (6 à 7 nm). Pression nette de filtration 10 mmHg, débit 105 à 125 mL/min. L’albumine (7,1 nm) passe à moins de 1 %.'],
+      ['Le long du tubule', 'Tubule contourné proximal : réabsorption obligatoire (90 % de l’eau, avec Na⁺, Cl⁻, glucose, acides aminés). Anse : gradient osmotique, contre-courant (descendante perméable à l’eau, ascendante imperméable). Tubule distal (peu de villosités) et collecteur : cellules principales (récepteurs ADH et aldostérone) et intercalaires (pH) ; réabsorption facultative de l’eau sous ADH ; sécrétion de H⁺, K⁺, ammonium, créatinine.'],
+      ['Urine diluée ou concentrée', 'Sans ADH, le tubule collecteur reste imperméable à l’eau : urine diluée. Avec ADH, l’eau sort vers la médulla très concentrée : urine concentrée.'],
+    ],
+    retenir: 'Filtrer (glomérule) → réabsorber (proximal) → concentrer (anse) → ajuster (distal et collecteur, ADH et aldostérone).',
+    note: 'Schéma dessiné pour l’atlas, pas à l’échelle. Le fond rappelle où se trouve le néphron dans le rein.',
+  },
+  neph_cortex: {
+    nom: 'Fond du néphron : cortex', groupe: 'repere', couleur: '#f1c3b6', role: 'Repère', opacite: 0.55, toujours: true,
+    accroche: 'Haut du fond : le cortex, où se trouvent le corpuscule et les tubules contournés. Le petit trait relie le schéma à la jonction cortex-médulla du rein droit.',
+    fiches: [['Repère', 'Dans le cortex : corpuscules rénaux, tubules contournés proximal et distal.']],
+    retenir: 'Cortex = filtrer.',
+  },
+  neph_medulla: {
+    nom: 'Fond du néphron : médulla', groupe: 'repere', couleur: '#b8606a', role: 'Repère', opacite: 0.35, toujours: true,
+    accroche: 'Bas du fond : une pyramide de la médulla, où descendent l’anse de Henlé et le tube collecteur jusqu’à la papille.',
+    fiches: [['Repère', 'Dans la médulla : anses de Henlé, tubes collecteurs, conduits papillaires.']],
+    retenir: 'Médulla = concentrer.',
   },
   rein_g: {
     nom: 'Rein gauche', groupe: 'reins', couleur: '#b5574c', role: 'Filtre le sang',
@@ -128,6 +154,6 @@ export const ORGANES = {
 ORGANES.squelette_f = { ...ORGANES.squelette, sexe: 'f', fiches: [...ORGANES.squelette.fiches, ['Bassin', 'Bassin féminin, plus large et plus évasé.']] };
 
 export const ECLATE = {
-  rein_d: [-0.35, 0.05, 0.15], rein_g: [0.35, 0.05, 0], uretere_d: [-0.18, -0.05, 0.05], uretere_g: [0.18, -0.05, 0],
+  rein_d: [-0.35, 0.05, 0.15], nephron: [-0.55, 0, 0.1], rein_g: [0.35, 0.05, 0], uretere_d: [-0.18, -0.05, 0.05], uretere_g: [0.18, -0.05, 0],
   vessie: [0, -0.18, 0.15], uretre: [0, -0.32, 0.2], uretre_f: [0, -0.32, 0.2], arteres_renales: [0, 0.1, 0.3], veines_renales: [0, 0.02, 0.35],
 };

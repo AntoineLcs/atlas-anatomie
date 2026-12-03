@@ -132,3 +132,8 @@ Nouvelle section « Urinaire » (urinaire.js, data/urinaire.json). Elle remplace
 - **Zones** dans convert.py : vessie (corps et dôme / base, avec des flèches sur les ostiums des uretères, l'ostium interne de l'urètre et le détrusor) et urètre masculin (parties prostatique, membranacée et spongieuse).
 - **Corps entier :** l'appareil urinaire est un calque, et endocrine.reins passe en doublon.
 - Reconstruire : `python3 outils/urinaire.py <stl>`, puis `python3 outils/convert.py <stl> urinaire data/urinaire.json`.
+
+**Néphron agrandi (2026-12-03).** Il est posé à côté du rein droit en coupe : glomérule, capsule de Bowman, artérioles afférente et efférente, artère interlobulaire, capillaires péritubulaires, tubules proximal et distal, deux branches de l'anse de Henlé, tube collecteur et conduit papillaire.
+- Deux panneaux en repère (cortex en haut, médulla en bas) et un petit trait montrent où il se trouve dans le rein.
+- Tubes balayés le long de splines (outils/nephron.py), couleurs fixes dans COULEURS_PARTIES.
+- Exclu du Corps entier (doublon `urinaire.nephron`), car il est hors échelle.
