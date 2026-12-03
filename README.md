@@ -103,3 +103,7 @@ Menus (atlas-v26) : même style que le Guide partout (variable CSS `--tint`). Le
 ## Contact (atlas-v27)
 
 Partie 5 « Contact » du Guide, également accessible par le lien « Contact » dans les crédits de la fiche : auteur Antoine L., lien GitHub « Signaler une erreur » (issues du dépôt), GitHub et LinkedIn. L'adresse e-mail n'apparaît nulle part en clair dans le code : elle est assemblée en JavaScript au clic sur « Afficher l'adresse », pour que les robots ne la récupèrent pas.
+
+## Sources et licences dans le Guide (atlas-v28)
+
+Les crédits détaillés (BodyParts3D, Z-Anatomy, rein CC BY-NC, modèles propres, textes, Three.js) sont dans la partie 6 du Guide. La fiche n'affiche plus qu'une ligne courte avec un lien « Sources et licences », ce que les licences Creative Commons autorisent (attribution par un lien vers une page qui contient les informations).
