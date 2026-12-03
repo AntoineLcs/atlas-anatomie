@@ -174,7 +174,8 @@ dd { margin: 0; font-size: 13.5px; line-height: 1.55; }
   display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border: 0; border-radius: 10px;
   background: transparent; cursor: pointer; font-size: 13.5px; font-weight: 500; white-space: nowrap;
 }
-.btn:hover { background: var(--accent-soft); }
+.btn:hover:not(:disabled) { background: var(--accent-soft); }
+.btn:disabled { opacity: .35; cursor: default; }
 .btn.on { background: var(--accent); color: var(--panel-solid); }
 .btn svg { width: 17px; height: 17px; }
 .sep { width: 1px; height: 24px; background: var(--line); }
@@ -315,8 +316,10 @@ body:has(#exam:not([hidden])) #card { display: none; }
   .btn { padding: 0 11px; }
 }
 @media (max-width: 420px) {
-  .btn { padding: 0 8px; }
-  .slider input { width: 64px; }
+  .btn { padding: 0 6px; }
+  .slider { display: none; }   /* Éclater et Assembler suffisent : la barre tient sur la largeur du téléphone */
+  .dock { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }   /* très petit écran : la barre défile au lieu d'être coupée */
+  .dock::-webkit-scrollbar { display: none; }
 }
 
 /* Cœur qui bat : ECG */
@@ -567,7 +570,7 @@ dl div:nth-child(even) { background: var(--tint); }
         <dt>Boussole</dt><dd>En haut à droite sur ordinateur. Glisse-la pour tourner, clique une lettre pour te placer de ce côté : A avant, P arrière, G gauche, D droite, H haut, B bas.</dd>
         <dt>Faire glisser et zoomer</dt><dd>Clic droit ou Maj + bouton du milieu fait glisser la vue. La molette zoome là où est le curseur. Sur téléphone, pince avec deux doigts.</dd>
         <dt>Éclater, Écarter, Assembler</dt><dd>Éclater sépare tous les organes, le curseur Écarter règle l’écart, Assembler remet tout en place. Dans Corps entier, les systèmes se rangent d’abord en colonnes.</dd>
-        <dt>Annuler</dt><dd>Un organe bougé par erreur ? Le bouton Annuler (flèche retour, à gauche de la barre du bas) le remet où il était, un déplacement à la fois. Sur ordinateur, Ctrl + Z (Cmd + Z sur Mac) fait pareil. Marche aussi dans le puzzle et après Assembler.</dd>
+        <dt>Annuler</dt><dd>Un organe bougé par erreur ? Le bouton Annuler (flèche retour, tout à gauche de la barre du bas, grisé tant qu’il n’y a rien à annuler) le remet où il était, un déplacement à la fois. Sur ordinateur, Ctrl + Z (Cmd + Z sur Mac) fait pareil. Marche aussi dans le puzzle et après Assembler.</dd>
         <dt>Recentrer</dt><dd>Remet la vue de face, bien cadrée.</dd>
         <dt>Panneaux</dt><dd>Les petites flèches replient la liste, la fiche, le titre et la barre du bas pour laisser plus de place au modèle.</dd>
       </dl>
@@ -635,7 +638,7 @@ dl div:nth-child(even) { background: var(--tint); }
 </div>
 
 <div class="dock glass" id="dock" role="toolbar" aria-label="Commandes">
-  <button class="btn" id="bUndo" type="button" title="Annuler le dernier déplacement (Ctrl+Z)" hidden>
+  <button class="btn" id="bUndo" type="button" title="Annuler le dernier déplacement (Ctrl+Z)" disabled>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="lbl">Annuler</span></button>
   <button class="btn exp" id="bAssemble" type="button" title="Remettre les organes en place">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg><span class="lbl">Assembler</span></button>
@@ -666,7 +669,7 @@ dl div:nth-child(even) { background: var(--tint); }
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=2026120302"></script>
 <script src="pwa.js" defer></script>
 </body>
 </html>

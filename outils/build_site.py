@@ -25,7 +25,7 @@ R('<title>Atlas anatomique 3D</title>', '''<title>Atlas anatomique 3D</title>
 <meta name="twitter:card" content="summary_large_image">''')
 R('"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",', '"three": "./vendor/three/three.module.min.js",')
 R('"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"', '"three/addons/controls/": "./vendor/three/addons/",\n  "three/addons/environments/": "./vendor/three/addons/"')
-R('<script type="module" src="app.js"></script>', '<script type="module" src="app.js"></script>\n<script src="pwa.js" defer></script>')
+s, n = re.subn(r'(<script type="module" src="app\.js(\?v=[^"]*)?"></script>)', r'\1\n<script src="pwa.js" defer></script>', s); assert n == 1   # ?v= : force les navigateurs à recharger app.js
 if INSTALLABLE:
     R('  <button class="btn" id="bReset" type="button" title="Recentrer la vue">', '''  <button class="btn" id="bInstall" type="button" title="Installer l’application sur cet appareil" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="lbl">Installer</span></button>
