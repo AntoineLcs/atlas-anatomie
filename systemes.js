@@ -10,6 +10,7 @@ import * as lymphatique from './lymphatique.js';
 import * as oreille from './oreille.js';
 import * as tissus from './tissus.js';
 import * as urinaire from './urinaire.js';
+import * as reproducteur from './reproducteur.js';
 
 export const SYSTEMES = {
   digestif: {
@@ -72,6 +73,14 @@ export const SYSTEMES = {
     zoomMax: 4,
     ...urinaire,
   },
+  reproducteur: {
+    couleur: '#d98fa8',
+    court: 'Reproducteur', nom: 'Appareil reproducteur', data: 'data/reproducteur.json', cours: 'CM 11',
+    titre: 'Explore l’appareil reproducteur',
+    cadre: { h: 1.2, w: 2.1, he: 0.4, we: 0.6, dy: 0 },
+    zoomMax: 5, pzMax: 3,   // petites pièces (glandes bulbo-urétrales, follicules)
+    ...reproducteur,
+  },
   endocrine: {
     couleur: '#d06d8f',
     court: 'Endocrine', nom: 'Système endocrinien', data: 'data/endocrine.json', cours: 'CM 4',
@@ -103,8 +112,8 @@ export const SYSTEMES = {
     zoomMax: 5,
     repereGlobal: 'squelette',
     masques: ['muscles', 'articulations', 'lymphatique', 'oreille'],    // affichés à la demande, sinon ils cachent tout
-    doublons: ['respiratoire.bouche', 'respiratoire.pharynx', 'endocrine.pancreas', 'endocrine.duodenum', 'endocrine.reins', 'urinaire.nephron', 'respiratoire.art_pulm', 'respiratoire.veines_pulm', 'muscles.diaphragme', 'lymphatique.rate', 'lymphatique.thymus'],
+    doublons: ['respiratoire.bouche', 'respiratoire.pharynx', 'endocrine.pancreas', 'endocrine.duodenum', 'endocrine.reins', 'urinaire.nephron', 'endocrine.testicules', 'endocrine.ovaires', 'endocrine.genital_f', 'reproducteur.uretre', 'reproducteur.coupe_testicule', 'reproducteur.spermatozoide', 'reproducteur.coupe_uterus', 'reproducteur.lig_large', 'respiratoire.art_pulm', 'respiratoire.veines_pulm', 'muscles.diaphragme', 'lymphatique.rate', 'lymphatique.thymus'],
     GROUPES: [], ORGANES: {}, ABSENTS: [], ECLATE: {},
   },
 };
-export const ORDRE = ['corps', 'tissus', 'digestif', 'respiratoire', 'squelette', 'articulations', 'coeur', 'lymphatique', 'endocrine', 'urinaire', 'oreille', 'muscles'];
+export const ORDRE = ['corps', 'tissus', 'digestif', 'respiratoire', 'squelette', 'articulations', 'coeur', 'lymphatique', 'endocrine', 'urinaire', 'reproducteur', 'oreille', 'muscles'];

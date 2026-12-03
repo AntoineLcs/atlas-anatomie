@@ -137,3 +137,11 @@ Nouvelle section « Urinaire » (urinaire.js, data/urinaire.json). Elle remplace
 - Deux panneaux en repère (cortex en haut, médulla en bas) et un petit trait montrent où il se trouve dans le rein.
 - Tubes balayés le long de splines (outils/nephron.py), couleurs fixes dans COULEURS_PARTIES.
 - Exclu du Corps entier (doublon `urinaire.nephron`), car il est hors échelle.
+
+## Appareil reproducteur (CM 11, décembre 2026)
+- Nouvelle section « Reproducteur » (remplace l'onglet « bientôt ») : `reproducteur.js`, `data/reproducteur.json`.
+- Homme (BodyParts3D) : testicules, épididymes, conduits déférents, vésicules séminales, prostate, urètre (3 parties), corps caverneux, corps spongieux, gland. Dessinés pour l'atlas : scrotum translucide, glandes bulbo-urétrales, conduits éjaculateurs.
+- Femme (formes schématiques) : ovaires, trompes, utérus, col, vagin.
+- Coupes agrandies posées à côté du bassin : testicule et épididyme (2 fois), spermatozoïde (environ 1000 fois), coupe frontale de l'utérus, des trompes et de l'ovaire avec les stades des follicules et les ligaments.
+- Modèles : `outils/reproducteur.py <dossier_stl>` puis `outils/convert.py <dossier_stl> reproducteur data/reproducteur.json`.
+- Corps entier : les testicules, ovaires et organes génitaux de la section Endocrine y sont remplacés par ceux de cette section ; les coupes agrandies n'y figurent pas.
