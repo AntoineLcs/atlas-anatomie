@@ -88,6 +88,7 @@ renderer.domElement.addEventListener('pointermove', (e) => {
     if (!press.dragging && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 4) {
       press.dragging = true; host.style.cursor = 'grabbing'; setTip(null);
       const dm = press.hit.object; dm.renderOrder = 10; dm.material.depthTest = false;
+      pushUndo([dm]);
     }
     if (press.dragging) {
       setNdc(e); raycaster.setFromCamera(ndc, camera);
@@ -281,6 +282,7 @@ $('bExplode').addEventListener('click', () => {
 });
 $('bAssemble').addEventListener('click', () => {
   stopIntro(); setExplode(0);
+  pushUndo(pickables.filter((m) => m.userData.dragTarget.lengthSq() > 1e-10));
   pickables.forEach((m) => m.userData.dragTarget.set(0, 0, 0));
 });
 
@@ -756,6 +758,7 @@ function snapPx() {
 }
 
 function startPuzzle() {
+  clearUndo();
   if (quiz.on) setQuiz(false);
   select(null, false); stopIntro(); setExplode(0);
   Object.assign(puzzle, { on: true, done: false, errors: 0, hints: 0, msg: '', cls: '', lastGrab: null, start: performance.now(), narrow: host.clientWidth <= 860 });
@@ -774,6 +777,7 @@ function startPuzzle() {
   renderPuzzleCard(); updateList();
 }
 function stopPuzzle() {
+  clearUndo();
   puzzle.on = false; clearInterval(puzzle.timer);
   document.body.classList.remove('puzzle-on'); $('bPuzzle').classList.remove('on'); $('bPuzzle').setAttribute('aria-pressed', 'false');
   pickables.forEach((m) => { const u = m.userData; u.placed = false; u.snapped = false; u.hintT = 0; u.dragTarget.set(0, 0, 0); u.ghost.visible = false; });
@@ -781,6 +785,41 @@ function stopPuzzle() {
   card.classList.remove('pz', 'finished'); renderCard(null); updateList();
 }
 $('bPuzzle').addEventListener('click', () => (puzzle.on ? stopPuzzle() : startPuzzle()));
+
+// ---------- Annuler un déplacement ----------
+// Chaque prise d'organe (ou « Assembler ») mémorise où étaient les pièces avant ; Annuler les y renvoie, une étape à la fois.
+const undoStack = [];
+function pushUndo(ms) {
+  if (!ms.length) return;
+  undoStack.push(ms.map((m) => ({ m, target: m.userData.dragTarget.clone(), placed: m.userData.placed })));
+  if (undoStack.length > 60) undoStack.shift();
+  updateUndo();
+}
+function clearUndo() { undoStack.length = 0; updateUndo(); }
+function updateUndo() { $('bUndo').hidden = !undoStack.length; }
+function undo() {
+  const step = undoStack.pop();
+  if (!step) return;
+  stopIntro();
+  for (const { m, target, placed } of step) {
+    if (!m.parent) continue;                       // section changée entre-temps
+    const u = m.userData;
+    u.dragTarget.copy(target);
+    if (puzzle.on && !puzzle.done && u.placed !== placed) {
+      u.placed = placed; u.snapped = false; u.ghost.visible = !placed;
+      if (!placed) u.drag.set(0, 0, 0);            // la pièce repart de sa place vers où elle était
+    }
+  }
+  if (puzzle.on) { setMsg('Déplacement annulé.', ''); renderPuzzleCard(); }
+  updateList(); updateUndo();
+}
+$('bUndo').addEventListener('click', undo);
+addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z' && !e.target.closest('input, textarea, [contenteditable]')) {
+    if (!undoStack.length || exam.on) return;
+    e.preventDefault(); undo();
+  }
+});
 
 function puzzleDragUpdate(m) {
   const u = m.userData;
@@ -843,6 +882,7 @@ function writeBest(ms) { try { localStorage.setItem(`atlas-${SYS_ID}-puzzle-best
 
 function finishPuzzle() {
   puzzle.done = true; puzzle.end = performance.now(); clearInterval(puzzle.timer);
+  clearUndo();
   const ms = puzzle.end - puzzle.start;
   const pen = puzzle.errors + 2 * puzzle.hints;
   puzzle.stars = pen === 0 ? 3 : pen <= 3 ? 2 : 1;
@@ -1024,6 +1064,7 @@ function clearScene() {
   }
   for (const k of Object.keys(organs)) delete organs[k];
   pickables = []; hovered = null; selected = null; flashes.clear(); setTip(null);
+  clearUndo();
 }
 // Menu déroulant des sections, tout à gauche : il ne recouvre la scène que lorsqu'on l'ouvre
 const SEC_COUL = (id) => SYSTEMES[id].couleur || 'conic-gradient(#c98a5a 0 25%, #d98c95 0 50%, #b9524e 0 75%, #d8cdb6 0)';
