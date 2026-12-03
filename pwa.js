@@ -1,17 +1,5 @@
-// Application installable : service worker + bouton « Installer » (Android, ordinateur) ou aide pour iPhone.
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+// Site non installable pour le moment : retire le service worker et les caches laissés par une ancienne installation.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
 }
-const btn = document.getElementById('bInstall');
-const help = document.getElementById('installHelp');
-const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-let deferred = null;
-addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; if (!standalone) btn.hidden = false; });
-addEventListener('appinstalled', () => { btn.hidden = true; deferred = null; });
-if (ios && !standalone) btn.hidden = false;
-btn?.addEventListener('click', async () => {
-  if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; btn.hidden = true; return; }
-  help.hidden = !help.hidden;
-});
-document.getElementById('installClose')?.addEventListener('click', () => { help.hidden = true; });
+if ('caches' in self) caches.keys().then((ks) => ks.forEach((k) => caches.delete(k))).catch(() => {});

@@ -5,14 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Atlas anatomique 3D</title>
 <meta name="description" content="Anatomie humaine en 3D : explore, sépare les organes, quiz et puzzle.">
-<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d7480">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Atlas 3D">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Atlas anatomique 3D">
 <meta property="og:description" content="Anatomie humaine en 3D d’après les cours : fiches, quiz, puzzle et examen blanc. Gratuit.">
@@ -454,9 +449,6 @@ input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(-
 .collabels { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
 .collabel { position: absolute; transform: translate(-50%, -100%); padding: 3px 10px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); font-size: 12px; font-weight: 600; white-space: nowrap; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .collabel .dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; vertical-align: 0; }
-.install { position: fixed; z-index: 7; left: 0; right: 0; margin: 0 auto; width: min(360px, calc(100% - 32px)); box-sizing: border-box; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); padding: 16px 18px; font-size: 14px; line-height: 1.5; }
-.install ol { margin: 8px 0; padding-left: 20px; }
-.install p { margin: 0; font-size: 12.5px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* Guide */
 .guidebtn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; font: 500 13px var(--font-ui); color: var(--ink); cursor: pointer; align-self: flex-start; }
@@ -592,7 +584,6 @@ dl div:nth-child(even) { background: var(--tint); }
     <section id="g-pratique">
       <h3><span>4</span>Pratique</h3>
       <dl>
-        <dt>Hors ligne</dt><dd>Depuis le site, ajoute l’atlas à l’écran d’accueil (menu Partager ou menu du navigateur, puis « Sur l’écran d’accueil » ou « Installer ») : il marche ensuite sans internet.</dd>
         <dt>Téléphone</dt><dd>Touche un organe pour sa fiche. Dans Corps entier, le bouton « Réglages » ouvre la recherche, la coupe et les calques.</dd>
         <dt>Progression</dt><dd>Révisions, examens et préférences sont gardés sur l’appareil et dans ce navigateur : ils ne passent pas d’un téléphone à un ordinateur.</dd>
         <dt>Thème sombre</dt><dd>Il suit automatiquement le réglage de l’appareil.</dd>
@@ -623,13 +614,6 @@ dl div:nth-child(even) { background: var(--tint); }
 </div>
 
 <div class="tip" id="tip" hidden></div>
-
-<div class="install glass" id="installHelp" hidden role="dialog" aria-label="Installer l’application">
-  <button class="close" id="installClose" type="button" aria-label="Fermer">×</button>
-  <b>Installer sur iPhone ou iPad</b>
-  <ol><li>Ouvre ce site dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (carré avec une flèche vers le haut).</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li></ol>
-  <p>L’atlas s’ouvre ensuite comme une application, même sans connexion pour les sections déjà ouvertes.</p>
-</div>
 <div class="collabels" id="collabels" aria-hidden="true"></div>
 <div class="callouts" id="callouts" hidden><svg width="100%" height="100%"></svg><div class="clabels"></div></div>
 
@@ -668,8 +652,6 @@ dl div:nth-child(even) { background: var(--tint); }
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 3 10 2-5h7"/></svg><span class="lbl">Battements</span></button>
   <button class="btn" id="bSexe" type="button" title="Passer au modèle féminin ou masculin" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g id="icF"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></g><g id="icH" hidden><circle cx="10" cy="14" r="5"/><path d="M13.5 10.5 20 4M15 4h5v5"/></g></svg><span class="lbl" id="lSexe">Femme</span></button>
-  <button class="btn" id="bInstall" type="button" title="Installer l’application sur cet appareil" hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="lbl">Installer</span></button>
   <button class="btn" id="bReset" type="button" title="Recentrer la vue">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><span class="lbl">Recentrer</span></button>
 </div>
