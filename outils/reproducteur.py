@@ -203,3 +203,43 @@ gl = Grille((-112, 4, -30), (112, 9, 50), 0.5); x, z = gl.X[..., 0], gl.X[..., 2
 top = np.interp(np.abs(x), [20, 34, 46, 60, 75, 88, 97], [40, 43, 45, 49, 48, 41, 30])
 gl.L[(np.abs(x) > 18) & (np.abs(x) < 100) & (z > -22 + (np.abs(x) - 18) * 0.15) & (z < top - 1) & (np.abs(gl.X[..., 1] - 6.5) < 0.8)] = 1
 sortir('fem_l_large', gl.surface(1, 2500, 0.5), F0, EF)
+
+# ---------------------------------------------------------------- compléments du cours (diapos 37, 46, 47)
+def ell_axes(g, c, A, N, r):
+    """Ellipsoïde orienté : r = (demi-axe selon A, selon x, selon N), A et N perpendiculaires à x."""
+    d = g.X - np.array(c, np.float32)
+    a, x, b = d @ np.array(A, np.float32), d[..., 0], d @ np.array(N, np.float32)
+    return (a / r[0]) ** 2 + (x / r[1]) ** 2 + (b / r[2]) ** 2 <= 1
+def unit(v): v = np.asarray(v, float); return v / np.linalg.norm(v)
+# Vulve : de la commissure antérieure (sous la symphyse) à la commissure postérieure (devant l'anus)
+CA, CP = np.array([0, -142.0, 778]), np.array([0, -84.0, 764]); A = unit(CP - CA); N = unit(np.cross([1, 0, 0], A))
+if N[2] > 0: N = -N                                  # N pointe vers le bas (vers l'extérieur)
+V = (CA + CP) / 2
+g = Grille((-30, -170, 745), (30, -70, 825), 0.5)
+g.L[ell_axes(g, (0, -149, 790), [0, 0, 1], [0, -1, 0], (11, 20, 6))] = 1                         # mont du pubis
+for s in (-1, 1):
+    g.L[ell_axes(g, V + [s * 11, 0, 0] - N * 2, A, N, (33, 6.5, 7.5))] = 2                          # grandes lèvres
+    g.L[ell_axes(g, V + [s * 4.6, 0, 0] - A * 4 + N * 1, A, N, (21, 1.7, 6))] = 3                   # petites lèvres
+g.L[g.boule(CA + A * 9 + N * 0.5, 3.2) | g.seg(CA + A * 9, (0, -131, 786), 2.4)] = 4             # clitoris : gland et corps
+for lab, nom in ((1, 'vulve_mont'), (2, 'vulve_grandes'), (3, 'vulve_petites'), (4, 'vulve_clitoris')):
+    sortir(nom, g.surface(lab, 3000 if lab < 4 else 1200, 0.8), (0, 0, 0))
+print('vulve V', V.round(1), 'N', N.round(2), file=sys.stderr)
+# Ligaments du col : utérosacraux (autour du rectum vers le sacrum) et paracervix (vers la paroi du bassin)
+us = [tube(lisse([(s * 9, -78, 836), (s * 19, -62, 842), (s * 24, -44, 852), (s * 19, -31, 862)]), 2.2) for s in (-1, 1)]
+pc = [tube(lisse([(s * 11, -86, 834), (s * 28, -84, 832), (s * 46, -80, 831)]), np.linspace(2.6, 1.8, 21)) for s in (-1, 1)]
+sortir('lig_uterosacraux', trimesh.util.concatenate(us), (0, 0, 0)); sortir('lig_paracervix', trimesh.util.concatenate(pc), (0, 0, 0))
+# Homme : prépuce (manchon autour de la base du gland), diaphragme urogénital, ligament suspenseur du pénis
+gl = trimesh.load(f'{SRC}/FMA18247.stl'); v = gl.vertices; m0 = v.mean(0); u = np.linalg.svd(v - m0)[2][0]
+if u[2] < 0: u = -u                                  # u monte vers la base du gland (côté du corps du pénis)
+t = (v - m0) @ u; rad = np.linalg.norm((v - m0) - t[:, None] * u, axis=1)
+ts = np.linspace(-2, 22, 25); rs = np.array([np.percentile(rad[np.abs(t - k) < 2.5], 95) if (np.abs(t - k) < 2.5).sum() > 5 else np.nan for k in ts])
+rs = np.where(np.isnan(rs), np.nanmax(rs), rs); rs = np.maximum(rs, np.nanmax(rs) * 0.85)
+axe = m0 + ts[:, None] * u
+ext = tube(axe, rs + 2.4, 24); intr = tube(axe - u * 0.01, rs + 1.1, 24)
+prep = trimesh.boolean.difference([ext, intr], engine='manifold')
+sortir('prepuce', prep, (0, 0, 0)); print('gland axe', u.round(2), 'r', np.round(rs, 1), file=sys.stderr)
+g = Grille((-34, -132, 752), (34, -70, 770), 0.5); x, y, z = g.X[..., 0], g.X[..., 1], g.X[..., 2]
+larg = np.interp(y, [-128, -115, -100, -80, -72], [6, 18, 26, 30, 30])           # triangle entre les branches ischio-pubiennes
+g.L[(np.abs(x) < larg) & (y > -128) & (y < -74) & (np.abs(z - (761 + (y + 100) * 0.05)) < 1.6)] = 1
+sortir('diaphragme_ug', g.surface(1, 2000, 0.6), (0, 0, 0))
+sortir('lig_susp_penis', tube(lisse([(0, -136, 803), (0, -146, 796), (0, -154, 789), (0, -158, 784)]), np.linspace(2.0, 3.2, 31)), (0, 0, 0))

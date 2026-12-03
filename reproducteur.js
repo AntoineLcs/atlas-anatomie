@@ -10,7 +10,7 @@ export const GROUPES = [
   { id: 'repere', nom: 'Repères' },
 ];
 
-export const ABSENTS = ['Vulve (grandes et petites lèvres, clitoris)', 'Glandes mammaires', 'Prépuce', 'Muscles du périnée', 'Ligaments utérosacraux'];
+export const ABSENTS = ['Glandes mammaires (pas dans le cours)', 'Muscles du périnée autres que le diaphragme urogénital'];
 
 const C = { gonade: '#d98b7a', voie: '#7b96bd', glande: '#c98fa0', erectile: '#c9727c', fem: '#d58a9a' };
 
@@ -105,6 +105,7 @@ export const ORGANES = {
     fiches: [
       ['Leur liquide', 'Riche en prostaglandines (font contracter les muscles lisses des voies génitales), en fructose (énergie des spermatozoïdes) et en protéines de coagulation. Environ 60 % de l’éjaculat.'],
       ['Alcalin', 'Le liquide est alcalin : il neutralise l’acidité de l’urètre (urine) et du vagin.'],
+      ['Cul-de-sac recto-vésical', 'Le péritoine descend entre la vessie et le rectum, juste au-dessus des vésicules séminales : c’est le point le plus bas de la cavité péritonéale chez l’homme.'],
     ],
     retenir: 'Vésicules séminales = 60 %, fructose, prostaglandines, alcalin.',
   },
@@ -119,7 +120,7 @@ export const ORGANES = {
   },
   bulbo: {
     nom: 'Glandes bulbo-urétrales', groupe: 'glandes', sexe: 'h', couleur: '#d6a9b6', role: 'Préparent l’urètre',
-    accroche: 'Deux petites glandes de la taille d’un pois, sous la prostate, de chaque côté de l’urètre membranacé.',
+    accroche: 'Deux petites glandes de la taille d’un pois, sous la prostate, de chaque côté de l’urètre membranacé, dans le diaphragme urogénital.',
     fiches: [['Rôle', 'Avant l’éjaculation, elles libèrent un mucus qui lubrifie et neutralise les traces d’urine acide dans l’urètre.']],
     retenir: 'Bulbo-urétrales = mucus avant l’éjaculation.',
     note: 'Formes dessinées pour l’atlas (absentes de BodyParts3D).',
@@ -137,6 +138,7 @@ export const ORGANES = {
     accroche: 'Cylindre sous les corps caverneux : il contient l’urètre spongieux et se termine par le gland.',
     fiches: [
       ['Rôle', 'Tissu érectile qui reste plus souple pendant l’érection : l’urètre reste ouvert pour l’éjaculation.'],
+      ['Bulbe du pénis', 'Sa partie arrière élargie, fixée sous le diaphragme urogénital : l’urètre y entre.'],
       ['Éjaculation', 'Triple réflexe : le sphincter interne de la vessie se ferme (sympathique) ; les muscles lisses des voies génitales et de l’urètre se contractent (parasympathique) ; les muscles striés du périnée se contractent en rythme (somatique).'],
     ],
     retenir: 'Éjaculation : sympathique, parasympathique et somatique.',
@@ -144,8 +146,32 @@ export const ORGANES = {
   gland: {
     nom: 'Gland', groupe: 'externes', sexe: 'h', couleur: '#e0a0a0', role: 'Extrémité du pénis',
     accroche: 'Renflement du corps spongieux au bout du pénis ; l’urètre s’ouvre à son sommet (ostium externe). Le prépuce le recouvre.',
-    fiches: [['Prépuce', 'Repli de peau qui couvre le gland (non représenté).']],
-    retenir: 'Gland = bout du corps spongieux.',
+    fiches: [
+      ['Repères', 'Couronne du gland : son rebord, à la jonction avec le corps du pénis. Ostium externe de l’urètre : l’orifice au sommet du gland.'],
+      ['Prépuce', 'Repli de peau qui recouvre le gland (pièce translucide à part).'],
+    ],
+    retenir: 'Gland = bout du corps spongieux ; l’urètre s’ouvre à son sommet.',
+  },
+  prepuce: {
+    nom: 'Prépuce', groupe: 'externes', sexe: 'h', couleur: '#e8b7a8', role: 'Protège le gland', opacite: 0.45,
+    accroche: 'Repli de peau mobile qui recouvre le gland ; il glisse vers l’arrière pendant l’érection.',
+    fiches: [['Rôle', 'Il protège la muqueuse du gland. Le retirer chirurgicalement s’appelle la circoncision.']],
+    retenir: 'Prépuce = repli de peau sur le gland.',
+    note: 'Manchon translucide dessiné pour l’atlas (absent de BodyParts3D).',
+  },
+  lig_susp: {
+    nom: 'Ligament suspenseur du pénis', groupe: 'externes', sexe: 'h', couleur: '#c9b48f', role: 'Attache le pénis à la symphyse',
+    accroche: 'Bande fibreuse qui descend du devant de la symphyse pubienne jusqu’au dos du pénis.',
+    fiches: [['Rôle', 'Il tient la racine du pénis contre le bassin.']],
+    retenir: 'Suspenseur : de la symphyse pubienne au pénis.',
+    note: 'Dessiné pour l’atlas (absent de BodyParts3D).',
+  },
+  diaphragme: {
+    nom: 'Diaphragme urogénital', groupe: 'glandes', sexe: 'h', couleur: '#c08a8a', role: 'Plancher musculaire du périnée', opacite: 0.45,
+    accroche: 'Lame musculaire tendue entre les deux branches ischio-pubiennes, sous la prostate. L’urètre membranacé la traverse ; les glandes bulbo-urétrales y sont logées.',
+    fiches: [['Rôle', 'Il soutient les organes du petit bassin et forme le sphincter externe de l’urètre, sous contrôle volontaire. Ses muscles striés participent à l’éjaculation.']],
+    retenir: 'Diaphragme urogénital = sphincter externe, traversé par l’urètre membranacé.',
+    note: 'Lame schématique dessinée pour l’atlas (absente de BodyParts3D).',
   },
   // ------------------------------------------------------------------ femme
   ovaires: {
@@ -168,10 +194,28 @@ export const ORGANES = {
       ['Paroi de l’utérus', 'Endomètre (muqueuse, se renouvelle à chaque cycle), myomètre (muscle épais), périmétrium (séreuse).'],
       ['Régions de l’utérus', 'Fundus (au-dessus des trompes), corps, isthme, col. La cavité utérine se continue par le canal du col, de l’ostium interne à l’ostium externe, qui s’ouvre dans le vagin. Autour du col, le fornix du vagin.'],
       ['Trompe utérine', 'Environ 10 cm : isthme (contre l’utérus), ampoule (lieu habituel de la fécondation), infundibulum en entonnoir bordé de franges qui captent l’ovocyte.'],
-      ['Ligaments', 'Ligament large (repli de péritoine, translucide ici), ligament rond (vers le canal inguinal), ligament propre de l’ovaire, ligament suspenseur de l’ovaire. Ligaments utérosacraux en arrière (non représentés).'],
+      ['Ligaments', 'Ligament large (repli de péritoine, translucide ici), ligament rond (vers le canal inguinal), ligament propre de l’ovaire, ligament suspenseur de l’ovaire. Mésovarium : repli du ligament large qui tient l’ovaire. Ligaments utérosacraux et paracervix : voir « Ligaments du col ».'],
     ],
     retenir: 'Primordial → primaire → secondaire → mûr → ovulation → corps jaune → corps blanc.',
     note: 'Schéma dessiné pour l’atlas d’après les figures du cours, échelle environ 0,7. Les follicules sont agrandis pour être visibles.',
+  },
+  lig_col: {
+    nom: 'Ligaments du col (utérosacraux et paracervix)', groupe: 'voies', sexe: 'f', couleur: '#b9a78f', role: 'Tiennent le col de l’utérus',
+    accroche: 'Les ligaments utérosacraux partent du col vers l’arrière, contournent le rectum et s’attachent au sacrum ; le paracervix (ligament cervical transverse) part du col vers la paroi latérale du bassin.',
+    fiches: [['Rôle', 'Ils fixent le col et l’empêchent de descendre : ce sont les principaux moyens de soutien de l’utérus, avec le plancher pelvien. Le ligament rond et le ligament large le maintiennent moins solidement.']],
+    retenir: 'Utérosacraux vers le sacrum, paracervix vers les côtés.',
+    note: 'Bandes schématiques dessinées pour l’atlas.',
+  },
+  vulve: {
+    nom: 'Vulve', groupe: 'externes', sexe: 'f', couleur: '#e0a59c', role: 'Organes génitaux externes',
+    accroche: 'Du mont du pubis, devant la symphyse, jusqu’en avant de l’anus. Entre les petites lèvres, le vestibule reçoit l’ostium externe de l’urètre (en avant) et l’ostium du vagin (en arrière).',
+    fiches: [
+      ['Parties', 'Mont du pubis (coussin de graisse devant la symphyse), grandes lèvres (replis de peau et de graisse), petites lèvres (replis fins sans poils), clitoris (tissu érectile, à l’avant), vestibule avec l’ostium externe de l’urètre et l’ostium du vagin.'],
+      ['Clitoris', 'Tissu érectile comme les corps caverneux de l’homme : même réflexe parasympathique, avec monoxyde d’azote.'],
+      ['Urètre court', 'L’urètre féminin (3 à 4 cm) s’ouvre juste devant le vagin : les infections urinaires sont plus fréquentes chez la femme.'],
+    ],
+    retenir: 'D’avant en arrière : clitoris, ostium de l’urètre, ostium du vagin.',
+    note: 'Formes schématiques dessinées pour l’atlas (BodyParts3D est un modèle masculin).',
   },
   lig_large: {
     nom: 'Ligament large', groupe: 'gonades', sexe: 'f', couleur: '#e8d6c8', role: 'Repli de péritoine qui tient l’utérus', opacite: 0.35,
@@ -196,6 +240,7 @@ export const ORGANES = {
     fiches: [
       ['Régions et paroi', 'Fundus, corps, isthme, col. Paroi : endomètre, myomètre, périmétrium. Voir la coupe agrandie.'],
       ['Cycle de l’endomètre', 'Phase menstruelle (jours 1 à 5, l’endomètre se détache) → phase proliférative ou préovulatoire (les œstrogènes le reconstruisent) → ovulation vers le jour 14 (pic de LH) → phase sécrétoire ou postovulatoire (la progestérone le prépare à l’implantation). Sans fécondation, le corps jaune régresse, la progestérone chute : nouvelles règles.'],
+      ['Culs-de-sac', 'Le péritoine se replie devant l’utérus (cul-de-sac vésico-utérin, entre utérus et vessie) et derrière (cul-de-sac recto-utérin, ou de Douglas, entre utérus et rectum, point le plus bas de la cavité péritonéale).'],
       ['Endométriose', 'Du tissu d’endomètre se développe hors de l’utérus (ovaires, trompes, péritoine) et saigne à chaque cycle : douleurs, parfois infertilité. Environ 1 femme sur 10.'],
     ],
     retenir: 'Menstruelle → proliférative (œstrogènes) → ovulation J14 (LH) → sécrétoire (progestérone).',
@@ -247,5 +292,5 @@ export const ECLATE = {
   ejaculateurs: [0, 0.02, -0.15], prostate: [0, -0.04, -0.05], bulbo: [0, -0.1, -0.1], uretre: [0, -0.14, 0.1], caverneux: [0, -0.05, 0.4],
   spongieux: [0, -0.12, 0.45], gland: [0, -0.15, 0.55], coupe_testicule: [-0.25, 0, 0.1], spermatozoide: [-0.25, -0.1, 0.1],
   ovaires: [0, 0.02, -0.2], trompes: [0, 0.12, -0.05], uterus: [0, 0.18, 0.2], col: [0, 0.02, 0.15], vagin: [0, -0.18, 0.1],
-  coupe_uterus: [-0.25, 0.05, 0.1], lig_large: [-0.25, 0.05, 0],
+  coupe_uterus: [-0.25, 0.05, 0.1], vulve: [0, -0.25, 0.25], lig_col: [0, 0.05, -0.25], prepuce: [0, -0.2, 0.65], diaphragme: [0, -0.12, -0.2], lig_susp: [0, 0.05, 0.35], lig_large: [-0.25, 0.05, 0],
 };

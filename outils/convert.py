@@ -9,6 +9,9 @@ for l in open(os.path.join(os.path.dirname(SRC.rstrip('/')), 'parts_list_e.txt')
     if len(a) == 2: NOMS[a[0].strip('"')] = a[1]
 # Pièces tirées de Z-Anatomy (CC BY-SA 4.0), extraites et calées par zanatomy.py : identifiant ZA<slug> -> nom français
 ZNOMS = {
+ 'SYNvulve_mont': 'Mont du pubis', 'SYNvulve_grandes': 'Grandes lèvres', 'SYNvulve_petites': 'Petites lèvres', 'SYNvulve_clitoris': 'Clitoris',
+ 'SYNlig_uterosacraux': 'Ligaments utérosacraux', 'SYNlig_paracervix': 'Paracervix (ligaments cervicaux transverses)', 'SYNprepuce': 'Prépuce',
+ 'SYNdiaphragme_ug': 'Diaphragme urogénital', 'SYNlig_susp_penis': 'Ligament suspenseur du pénis',
  'SYNscrotum': 'Scrotum',
  'SYNbulbo': 'Glandes bulbo-urétrales',
  'SYNejac': 'Conduits éjaculateurs',
@@ -348,6 +351,8 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'coupe_testicule':(['SYNtest_vaginale','SYNtest_albuginee','SYNtest_septums','SYNtest_lobules','SYNtest_rete','SYNtest_tubes','SYNtest_efferents','SYNtest_epi_tete','SYNtest_epi_corps','SYNtest_epi_queue','SYNtest_deferent'],180000), 'spermatozoide':(['SYNspz_tete','SYNspz_acrosome','SYNspz_inter','SYNspz_flagelle'],8000),
   'ovaires':(['SYNovaire_d','SYNovaire_g'],2400), 'trompes':(['SYNtrompe_d','SYNtrompe_g'],3000), 'uterus':(['SYNuterus'],3000),
   'col':(['SYNcol'],1200), 'vagin':(['SYNvagin'],1500),
+  'vulve':(['SYNvulve_mont','SYNvulve_grandes','SYNvulve_petites','SYNvulve_clitoris'],12000), 'lig_col':(['SYNlig_uterosacraux','SYNlig_paracervix'],2000),
+  'prepuce':(['SYNprepuce'],2500), 'diaphragme':(['SYNdiaphragme_ug'],1500), 'lig_susp':(['SYNlig_susp_penis'],800),
   'coupe_uterus':(['SYNfem_perimetrium','SYNfem_myometre','SYNfem_endometre','SYNfem_col','SYNfem_vagin','SYNfem_t_isthme','SYNfem_t_ampoule','SYNfem_t_infundibulum','SYNfem_t_franges','SYNfem_ov_cortex','SYNfem_ov_medulla','SYNfem_f_primordial','SYNfem_f_primaire','SYNfem_f_secondaire','SYNfem_f_mur','SYNfem_antrum','SYNfem_ovocyte','SYNfem_ovulation','SYNfem_corps_hemo','SYNfem_corps_jaune','SYNfem_corps_blanc','SYNfem_ov_surface','SYNfem_l_propre','SYNfem_l_rond','SYNfem_l_suspenseur'],150000), 'lig_large':(['SYNfem_l_large'],1500),
   'vessie':(['15900'],2500), 'rectum':(['14544'],3000), 'squelette':(['13074','13075','13076','16202','16586','16587'],12000), 'squelette_f':(['13074','13075','13076','16202','16586','16587'],12000),
  },
@@ -381,6 +386,9 @@ def _long(c):   # os long (CM 1) : position le long du grand axe, de l'extrémit
     return np.digitize(t, [0.12, 0.22, 0.78, 0.88])
 OS_LONG = ['Épiphyse proximale', 'Métaphyse proximale', 'Diaphyse (corps)', 'Métaphyse distale', 'Épiphyse distale']
 ZONES = {
+ 'spongieux': (lambda c: (c[:, 1] < -122).astype(int), ['Bulbe du pénis', 'Corps spongieux du pénis']),
+ 'uterus': (lambda c: (((c - [0, -103, 862]) @ np.array([0, -35, 55]) / np.hypot(35, 55)) < 16).astype(int), ['Fundus (fond)', 'Corps de l’utérus']),
+ 'gland': (lambda c: (((c - [-0.9, -186.3, 721.8]) @ np.array([-0.01, -0.53, 0.85])) > 11).astype(int), ['Gland du pénis', 'Couronne du gland']),
  'oesophage': (_oeso, ['Segment cervical', 'Segment thoracique', 'Segments diaphragmatique et abdominal']),
  'estomac': (_estomac, ['Fundus', 'Corps', 'Antre (partie pylorique)']),
  'duodenum': (_duod, ['D1 · bulbe (partie supérieure)', 'D2 · partie descendante', 'D3 · partie horizontale', 'D4 · partie ascendante']),
@@ -417,7 +425,11 @@ def _pt(v, sel, key): w = v[sel]; return w[key(w)]
 MARKS = {
  'coupe_uterus': lambda v: [(n, np.array([-214.0, -100.0, 862.0]) + 0.72 * np.array(p)) for n, p in (
      ('Fundus (fond)', [0, 1, 47]), ('Corps de l’utérus', [-17, 0, 26]), ('Cavité utérine', [0, 1.5, 28]), ('Isthme', [-11, 0, 2]),
-     ('Ostium interne du col', [0, 1, 3.5]), ('Ostium externe du col', [0, 1, -34]), ('Fornix du vagin', [-12, 2, -25]))],
+     ('Ostium interne du col', [0, 1, 3.5]), ('Ostium externe du col', [0, 1, -34]), ('Fornix du vagin', [-12, 2, -25]), ('Mésovarium', [-56, 6, 17]))],
+ 'gland': lambda v: [('Ostium externe de l’urètre', v[np.argmin(v[:, 2])])],
+ 'vulve': lambda v: [('Ostium externe de l’urètre', np.array([0, -121, 768.5])), ('Ostium du vagin', np.array([0, -106, 765.5]))],
+ 'uterus': lambda v: [('Cul-de-sac vésico-utérin', np.array([0, -112, 842.0])), ('Cul-de-sac recto-utérin', np.array([0, -66, 838.0]))],
+ 'vesicules': lambda v: [('Cul-de-sac recto-vésical', np.array([0, -56, 818.0]))],
  'estomac': lambda v: [('Cardia', v[np.argmin(np.linalg.norm(v - [7, -104, 1166], axis=1))]),
                        ('Pylore', _pt(v, v[:, 2] < 1100, lambda w: np.argmin(w[:, 0]))),
                        ('Grande courbure', _pt(v, (v[:, 2] > 1095) & (v[:, 2] < 1125), lambda w: np.argmax(w[:, 0]))),
@@ -457,7 +469,8 @@ def load(fid, target):
         v, f = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_reduction=1 - target/len(f))
     return np.asarray(v, np.float64), np.asarray(f, np.int64)
 # Couleurs fixes (6e champ de parts) : la coupe du rein garde les teintes du schéma du cours
-COULEURS_PARTIES = {'coupe_testicule': {'Vaginale (tunique)': '#efe3e6', 'Albuginée (tunique)': '#f4f1ea', 'Septums (cloisons)': '#e6ddd0', 'Lobules du testicule': '#e7b9a4', 'Rete testis (dans le médiastinum)': '#d99a62',
+COULEURS_PARTIES = {'vulve': {'Mont du pubis': '#e9c3a8', 'Grandes lèvres': '#d9a08e', 'Petites lèvres': '#d97d86', 'Clitoris': '#b9475c'}, 'lig_col': {'Ligaments utérosacraux': '#b9a78f', 'Paracervix (ligaments cervicaux transverses)': '#a89070'},
+ 'coupe_testicule': {'Vaginale (tunique)': '#efe3e6', 'Albuginée (tunique)': '#f4f1ea', 'Septums (cloisons)': '#e6ddd0', 'Lobules du testicule': '#e7b9a4', 'Rete testis (dans le médiastinum)': '#d99a62',
   'Tubules séminifères contournés': '#c9686a', 'Canalicules efférents': '#c48a3d', 'Tête de l’épididyme': '#8fa8c8', 'Corps de l’épididyme': '#7b96bd', 'Queue de l’épididyme': '#6884b0', 'Conduit déférent': '#4f6f9e'},
  'spermatozoide': {'Tête (noyau)': '#6c7fb3', 'Acrosome': '#e6c25a', 'Pièce intermédiaire (mitochondries)': '#d1784e', 'Flagelle (queue)': '#9aa7c4'},
  'coupe_uterus': {'Périmétrium (séreuse)': '#f3dccf', 'Myomètre (muscle)': '#c76c74', 'Endomètre (muqueuse)': '#e9a3a6', 'Col de l’utérus et canal cervical': '#d9a0b4', 'Vagin': '#d58a9a',
