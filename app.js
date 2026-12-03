@@ -796,7 +796,7 @@ function pushUndo(ms) {
   updateUndo();
 }
 function clearUndo() { undoStack.length = 0; updateUndo(); }
-function updateUndo() { $('bUndo').hidden = !undoStack.length; }
+function updateUndo() { $('bUndo').disabled = !undoStack.length; }
 function undo() {
   const step = undoStack.pop();
   if (!step) return;
