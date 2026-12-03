@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Atlas anatomique 3D</title>
 <meta name="description" content="Anatomie humaine en 3D : explore, sépare les organes, quiz et puzzle.">
 <meta name="theme-color" content="#0d7480">
@@ -175,6 +176,7 @@ dd { margin: 0; font-size: 13.5px; line-height: 1.55; }
   background: transparent; cursor: pointer; font-size: 13.5px; font-weight: 500; white-space: nowrap;
 }
 .btn:hover:not(:disabled) { background: var(--accent-soft); }
+.devtag { font: 600 11px/1 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #fff; background: #c0602f; border-radius: 6px; padding: 4px 6px; margin-left: 8px; vertical-align: middle; }
 .btn:disabled { opacity: .35; cursor: default; }
 .btn.on { background: var(--accent); color: var(--panel-solid); }
 .btn svg { width: 17px; height: 17px; }
@@ -531,7 +533,7 @@ dl div:nth-child(even) { background: var(--tint); }
     </button>
     <nav class="tabs glass" id="tabs" aria-label="Sections de l’atlas" hidden></nav>
   </div>
-  <div class="brand"><h1>Atlas <em>anatomique</em></h1><p id="subtitle">Chargement…</p></div>
+  <div class="brand"><h1>Atlas <em>anatomique</em><span class="devtag" id="devTag" hidden>développement</span></h1><p id="subtitle">Chargement…</p></div>
   <button class="guidebtn glass" id="bGuide" type="button" title="Toutes les fonctionnalités de l’atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span class="flbl2">Guide</span></button>
 </header>
 
@@ -552,7 +554,7 @@ dl div:nth-child(even) { background: var(--tint); }
     <section id="g-explorer">
       <h3><span>1</span>Explorer</h3>
       <dl>
-        <dt>Sections</dt><dd>Le menu en haut à gauche change de section : Corps entier, Tissus, Digestif, Respiratoire, Squelette, Articulations, Cœur et vaisseaux, Lymphatique, Endocrine, Urinaire, Reproducteur, Oreille, Muscles. Le pourcentage à côté de chaque nom indique ce qui est déjà maîtrisé.</dd>
+        <dt>Sections</dt><dd>Le menu en haut à gauche change de section : Corps entier, Tissus, Digestif, Respiratoire, Squelette, Articulations, Cœur et vaisseaux, Lymphatique, Endocrine, Oreille, Muscles. Urinaire et Reproducteur arrivent bientôt. Le pourcentage à côté de chaque nom indique ce qui est déjà maîtrisé.</dd>
         <dt>Liste des organes</dt><dd>À gauche, rangée par groupes. Clique un nom pour zoomer dessus et ouvrir sa fiche. Survole un organe dans la vue 3D pour voir son nom.</dd>
         <dt>Fiche</dt><dd>À droite : le résumé du cours (CM) pour l’organe choisi. Sans organe choisi, elle montre le mode d’emploi de la section.</dd>
         <dt>Composition</dt><dd>Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une, avec des flèches qui les nomment. « Écarter les parties » les sépare.</dd>
@@ -669,7 +671,9 @@ dl div:nth-child(even) { background: var(--tint); }
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026120302"></script>
+<script type="module" src="app.js?v=2026120401"></script>
 <script src="pwa.js" defer></script>
+
+</body></html>
 </body>
 </html>

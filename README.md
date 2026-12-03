@@ -146,3 +146,8 @@ Nouvelle section « Urinaire » (urinaire.js, data/urinaire.json). Elle remplace
 - Modèles : `outils/reproducteur.py <dossier_stl>` puis `outils/convert.py <dossier_stl> reproducteur data/reproducteur.json`.
 - Corps entier : les testicules, ovaires et organes génitaux de la section Endocrine y sont remplacés par ceux de cette section ; les coupes agrandies n'y figurent pas.
 - Compléments (même jour, « tout ce qu'il y a dans le cours ») : vulve (mont du pubis, grandes et petites lèvres, clitoris, ostiums fléchés), ligaments utérosacraux et paracervix, culs-de-sac vésico-utérin, recto-utérin et recto-vésical, mésovarium, fundus ; prépuce, couronne du gland, ostium externe, bulbe du pénis, diaphragme urogénital, ligament suspenseur du pénis. Tout est dessiné dans `outils/reproducteur.py`.
+
+## Version de développement (4 décembre 2026)
+- Urinaire et Reproducteur sont en cours de vérification : sur le site normal, ils apparaissent dans le menu en « bientôt ».
+- Version de développement, avec tout : ajouter `?dev` à l'adresse, par exemple https://antoinelcs.github.io/atlas-anatomie/?dev (une étiquette « Développement » s'affiche à côté du titre).
+- Pour publier une section vérifiée : la retirer de `EN_DEV` dans `systemes.js`.

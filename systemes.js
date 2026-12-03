@@ -116,4 +116,14 @@ export const SYSTEMES = {
     GROUPES: [], ORGANES: {}, ABSENTS: [], ECLATE: {},
   },
 };
-export const ORDRE = ['corps', 'tissus', 'digestif', 'respiratoire', 'squelette', 'articulations', 'coeur', 'lymphatique', 'endocrine', 'urinaire', 'reproducteur', 'oreille', 'muscles'];
+const TOUTES = ['corps', 'tissus', 'digestif', 'respiratoire', 'squelette', 'articulations', 'coeur', 'lymphatique', 'endocrine', 'urinaire', 'reproducteur', 'oreille', 'muscles'];
+// Sections en cours de vérification : affichées seulement dans la version de développement (adresse avec ?dev).
+// Ailleurs, elles restent dans le menu en « bientôt ». Pour en publier une, retire-la de EN_DEV.
+const EN_DEV = ['urinaire', 'reproducteur'];
+export const DEV = (() => { try { return new URLSearchParams(location.search).has('dev'); } catch { return false; } })();
+export const BIENTOT = (DEV ? [] : EN_DEV).map((id) => ({ id, court: SYSTEMES[id].court, cours: SYSTEMES[id].cours, couleur: SYSTEMES[id].couleur }));
+for (const { id } of BIENTOT) delete SYSTEMES[id];
+export const ORDRE = TOUTES.filter((id) => SYSTEMES[id]);
+// Corps entier : on ne cache que les pièces dont le remplaçant est bien affiché
+const REMPLACE_PAR = { 'endocrine.testicules': 'reproducteur', 'endocrine.ovaires': 'reproducteur', 'endocrine.genital_f': 'reproducteur' };
+SYSTEMES.corps.doublons = SYSTEMES.corps.doublons.filter((d) => SYSTEMES[d.split('.')[0]] && (!REMPLACE_PAR[d] || SYSTEMES[REMPLACE_PAR[d]]));

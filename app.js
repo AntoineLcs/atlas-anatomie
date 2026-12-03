@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { SYSTEMES, ORDRE } from './systemes.js';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120401';
 
 let SYS = null, ORG = {}, SYS_ID = '';   // système affiché et ses organes
 // Vue « Corps entier » : calques par système (affiché ?, opacité) et coupe frontale
@@ -1068,9 +1068,11 @@ function clearScene() {
 }
 // Menu déroulant des sections, tout à gauche : il ne recouvre la scène que lorsqu'on l'ouvre
 const SEC_COUL = (id) => SYSTEMES[id].couleur || 'conic-gradient(#c98a5a 0 25%, #d98c95 0 50%, #b9524e 0 75%, #d8cdb6 0)';
+if (DEV) $('devTag').hidden = false;   // version de développement : sections en cours de vérification visibles
 function buildTabs() {
   $('tabs').innerHTML = ORDRE.map((id) =>
     `<button class="tab" type="button" data-sys="${id}" aria-selected="false"><span class="dot" style="background:${SEC_COUL(id)}"></span>${SYSTEMES[id].court}<span class="rv" hidden></span><small>${SYSTEMES[id].cours}</small></button>`).join('') +
+    BIENTOT.map((s) => `<span class="tab soon" title="Section en cours de vérification"><span class="dot" style="background:${s.couleur}"></span>${s.court}<small>${s.cours} · bientôt</small></span>`).join('') +
     '<span class="tab soon" title="Le cours arrive bientôt"><span class="dot" style="background:#e2b9a0"></span>Peau<small>bientôt</small></span>';
   $('tabs').querySelectorAll('[data-sys]').forEach((b) => b.addEventListener('click', () => { setMenu(false); location.hash = b.dataset.sys; }));
 }
