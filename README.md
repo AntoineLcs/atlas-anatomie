@@ -118,3 +118,5 @@ Balises Open Graph ajoutées par build_site.py : quand on partage le lien (Whats
 - `sw.js` est maintenant un service worker de retrait (outils/sw-desinstalle.js). Les appareils qui avaient déjà installé l'atlas le récupèrent, vident leurs caches et se désinscrivent. `pwa.js` (outils/pwa-desinstalle.js) fait de même à chaque visite.
 - L'icône déjà posée sur un écran d'accueil reste, mais elle ouvre simplement le site en ligne.
 - **Pour revenir en arrière :** lancer `python3 outils/build_site.py <site> <sortie> --installable`. Le script remet alors outils/sw-pwa.js et outils/pwa-installable.js. Il faut aussi changer leur VERSION dans outils/sw-pwa.js (actuellement atlas-v29) et remettre la ligne « Hors ligne » dans la partie Pratique du Guide (index.html).
+
+Menu des sections (2026-12-03) : entrée « Urinaire · CM 11 · bientôt » ajoutée à côté de « Peau · bientôt ». Le cours CM 11 est dans les fichiers du projet.
