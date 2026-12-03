@@ -14,6 +14,11 @@ ZNOMS = {
  'ZAlym_abdo_aorte': 'Nœuds lombaux (autour de l’aorte et de la VCI)', 'ZAlym_abdo_visc': 'Nœuds des viscères (cœliaques, mésentériques)',
  'ZAlym_bassin': 'Nœuds iliaques et pelviens', 'ZAlym_inguinaux': 'Nœuds inguinaux', 'ZAlym_mi': 'Nœuds poplités et de la jambe',
  'SYNconduit_thoracique': 'Conduit thoracique et citerne du chyle', 'SYNconduit_droit': 'Conduit lymphatique droit',
+ 'SYNrein_d_capsule': 'Capsule fibreuse', 'SYNrein_d_cortex': 'Cortex rénal', 'SYNrein_d_colonnes': 'Colonnes rénales',
+ 'SYNrein_d_pyramides': 'Pyramides rénales (médulla)', 'SYNrein_d_papilles': 'Papilles rénales', 'SYNrein_d_calices_min': 'Calices mineurs',
+ 'SYNrein_d_calices_maj': 'Calices majeurs', 'SYNrein_d_bassinet': 'Bassinet (pelvis rénal)', 'SYNrein_d_graisse': 'Graisse du sinus rénal',
+ 'SYNuretere_d': 'Uretère droit', 'FMA3784': 'Aorte descendante (thoracique et abdominale)', 'FMA10951': 'Veine cave inférieure',
+ 'FMA15629': 'Glande surrénale droite', 'FMA15630': 'Glande surrénale gauche', 'FMA16202': 'Sacrum', 'FMA16586': 'Os coxal droit', 'FMA16587': 'Os coxal gauche', 'SYNuretre_f': 'Urètre féminin',
  'SYNpavillon_d': 'Pavillon', 'SYNconduit_auditif': 'Conduit auditif externe', 'ZAor_tympan': 'Membrane du tympan',
  'ZAor_marteau': 'Marteau', 'ZAor_enclume': 'Enclume', 'ZAor_etrier': 'Étrier', 'ZAor_cochlee': 'Cochlée', 'ZAor_vestibule': 'Vestibule et canaux semi-circulaires',
  'ZAor_trompe': 'Trompe auditive', 'ZAor_nerf8': 'Nerf vestibulo-cochléaire (VIII)', 'ZAor_cochleaire': 'Nerf cochléaire', 'ZAor_vestibulaire': 'Nerf vestibulaire',
@@ -256,6 +261,16 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'rate':(['7196'],5000), 'thymus':(['71194','71195'],6000),
   'vaisseaux':(['3736','3768','3784','4720','4751','4761','4754','4762','4755','4763','10951'],6000),
  },
+ 'urinaire': {  # appareil urinaire (CM 11) ; rein droit en coupe frontale et urètre féminin : outils/urinaire.py
+  'rein_d':(['SYNrein_d_capsule','SYNrein_d_cortex','SYNrein_d_colonnes','SYNrein_d_pyramides','SYNrein_d_papilles','SYNrein_d_calices_min','SYNrein_d_calices_maj','SYNrein_d_bassinet','SYNrein_d_graisse'],90000),
+  'rein_g':(['7205'],7000), 'uretere_d':(['SYNuretere_d'],1500), 'uretere_g':(['15572'],1500),
+  'vessie':(['15900'],4000), 'uretre':(['19667'],1200), 'uretre_f':(['SYNuretre_f'],600),
+  'arteres_renales':(['14752','14753'],2400), 'veines_renales':(['14335','14336'],1800),
+  'gros_vaisseaux':(['3784','10951','14765','14766','21387','21388'],5000),
+  'surrenales':(['15629','15630'],3000), 'prostate':(['9600'],1500),
+  'squelette':(['10037','10059','10081','13072','13073','13074','13075','13076','16202','16586','16587','8445','8472','8531','8532','8533','8534'],2000),
+  'squelette_f':(['10037','10059','10081','13072','13073','13074','13075','13076','16202','16586','16587','8445','8472','8531','8532','8533','8534'],2000),
+ },
  'oreille': {  # oreille droite : Z-Anatomy et BodyParts3D calés par outils/oreille.py
   'pavillon':(['SYNpavillon_d'],7000), 'conduit':(['SYNconduit_auditif'],1600), 'tympan':(['ZAor_tympan'],1600),
   'marteau':(['ZAor_marteau'],2500), 'enclume':(['ZAor_enclume'],2000), 'etrier':(['ZAor_etrier'],2500),
@@ -294,6 +309,8 @@ ZONES = {
  'rectum': (_rectum, ['Ampoule rectale', 'Canal anal']),
  'sacrum': (lambda c: (c[:, 2] < 822).astype(int), ['Sacrum', 'Coccyx']),
  'sacrum_f': (lambda c: (c[:, 2] < 831).astype(int), ['Sacrum', 'Coccyx']),   # le « sacrum » de BodyParts3D inclut le coccyx (sous z = 822 mm)
+ 'vessie': (lambda c: (c[:, 2] < 807).astype(int), ['Corps et dôme (muscle détrusor)', 'Base : trigone et col']),
+ 'uretre': (lambda c: np.where(c[:, 2] >= 770, 0, np.where((c[:, 2] > 748) & (c[:, 1] > -105), 1, 2)), ['Partie prostatique', 'Partie membranacée', 'Partie spongieuse']),
  'humerus_d': (_long, OS_LONG),
  'humerus_g': (_long, OS_LONG),
  'radius_d': (_long, OS_LONG),
@@ -324,6 +341,9 @@ MARKS = {
                        ('Petite courbure', _pt(v, (v[:, 0] > 20) & (v[:, 0] < 45) & (v[:, 2] > 1105), lambda w: np.argmin(w[:, 2])))],
  'duodenum': lambda v: [('Angle de Treitz', _pt(v, v[:, 0] > 5, lambda w: np.argmax(w[:, 2]))),
                         ('Ampoule de Vater (D2)', _pt(v, (v[:, 0] < -38) & (abs(v[:, 2] - 1048) < 6), lambda w: np.argmax(w[:, 0])))],
+ 'vessie': lambda v: [(n, v[np.argmin(np.linalg.norm(v - p, axis=1))]) for n, p in (
+     ('Ostium de l’uretère droit', [-18, -59.9, 813]), ('Ostium de l’uretère gauche', [15.8, -55.5, 814.6]),
+     ('Ostium interne de l’urètre (col)', [-0.5, -87.1, 810.7]), ('Muscle détrusor (dôme)', [0, -100, 845]))],
  'colon': lambda v: [('Angle colique droit', _pt(v, v[:, 0] < -60, lambda w: np.argmax(w[:, 2]))),
                      ('Angle colique gauche', _pt(v, v[:, 0] > 55, lambda w: np.argmax(w[:, 2])))],
 }
@@ -353,6 +373,9 @@ def load(fid, target):
     if target and len(f) > target:
         v, f = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_reduction=1 - target/len(f))
     return np.asarray(v, np.float64), np.asarray(f, np.int64)
+# Couleurs fixes (6e champ de parts) : la coupe du rein garde les teintes du schéma du cours
+COULEURS_PARTIES = {'rein_d': {'Capsule fibreuse': '#eadbd2', 'Cortex rénal': '#c25a4f', 'Colonnes rénales': '#cf6b5d', 'Pyramides rénales (médulla)': '#8c2f3b',
+  'Papilles rénales': '#b44a5c', 'Calices mineurs': '#f1e6d2', 'Calices majeurs': '#ead6b5', 'Bassinet (pelvis rénal)': '#e2c79f', 'Graisse du sinus rénal': '#efcd5e'}}
 meshes = {}; parts = {}; marks = {}
 for k, (ids, t) in SYSTEMES[SYS].items():
     vs, fs_ = [], []; off = 0; nf = 0; pr = []
@@ -381,6 +404,7 @@ for k, (v, f) in meshes.items():
     idx = f.astype('<u2' if len(v) < 65536 else '<u4')
     out['meshes'][k] = {'pos': base64.b64encode(q.tobytes()).decode(), 'idx': base64.b64encode(idx.tobytes()).decode(), 'i32': len(v) >= 65536}
     if k in parts: out['meshes'][k]['parts'] = parts[k]
+    if k in COULEURS_PARTIES: out['meshes'][k]['parts'] = [p + [COULEURS_PARTIES[k].get(p[0])] if COULEURS_PARTIES[k].get(p[0]) else p for p in parts[k]]
     if k in ZONES and k in parts: out['meshes'][k]['zones'] = True   # découpage approximatif (pas dans BodyParts3D)
     if k in marks:   # repères : même passage de coordonnées que les sommets, puis normalisés comme eux
         out['meshes'][k]['marks'] = [[n, [round(float(x), 4) for x in (np.array([p[0], p[2], -p[1]]) - center) / scale]] for n, p in marks[k]]  # [nom, 1er sommet, nb sommets, 1re face, nb faces]

@@ -122,3 +122,13 @@ Balises Open Graph ajoutées par build_site.py : quand on partage le lien (Whats
 Menu des sections (2026-12-03) : entrée « Urinaire · CM 11 · bientôt » ajoutée à côté de « Peau · bientôt ». Le cours CM 11 est dans les fichiers du projet.
 
 Menu (2026-12-03) : entrée « Reproducteur · CM 11 · bientôt » ajoutée. Antoine a choisi deux onglets distincts pour le CM 11 (Urinaire et Reproducteur).
+
+## Appareil urinaire (CM 11, 2026-12-03)
+
+Nouvelle section « Urinaire » (urinaire.js, data/urinaire.json). Elle remplace l'entrée « bientôt » du menu ; « Reproducteur · CM 11 · bientôt » reste.
+- **Pièces :** rein droit en coupe frontale, rein gauche, deux uretères, vessie, urètre masculin (bouton Homme) ou féminin (bouton Femme), artères et veines rénales.
+- **Repères :** aorte, veine cave inférieure et vaisseaux iliaques ; surrénales ; prostate (homme) ; squelette de T10 au bassin.
+- **Rein droit en coupe** (outils/urinaire.py) : BodyParts3D n'a qu'un rein plein. On le remplit en voxels de 0,6 mm avec 9 structures posées d'après la coupe du cours : capsule fibreuse, cortex, colonnes, pyramides, papilles, calices mineurs et majeurs, bassinet, graisse du sinus. On garde ensuite la moitié postérieure, et les couleurs fixes viennent de COULEURS_PARTIES dans convert.py. Le script écrit aussi SYNuretere_d (l'uretère droit de BodyParts3D, sans la partie qu'il fait passer dans le sinus) et SYNuretre_f.
+- **Zones** dans convert.py : vessie (corps et dôme / base, avec des flèches sur les ostiums des uretères, l'ostium interne de l'urètre et le détrusor) et urètre masculin (parties prostatique, membranacée et spongieuse).
+- **Corps entier :** l'appareil urinaire est un calque, et endocrine.reins passe en doublon.
+- Reconstruire : `python3 outils/urinaire.py <stl>`, puis `python3 outils/convert.py <stl> urinaire data/urinaire.json`.

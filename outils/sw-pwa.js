@@ -1,14 +1,14 @@
 // Service worker : l'application marche hors connexion une fois chaque section ouverte.
 // Change VERSION à chaque mise à jour du site pour que les téléphones récupèrent la nouvelle version.
-const VERSION = 'atlas-v29';
+const VERSION = 'atlas-v30';
 const SHELL = [
   './', 'index.html', 'app.js', 'pwa.js', 'systemes.js', 'organes.js', 'respiratoire.js', 'squelette.js',
-  'coeur.js', 'endocrine.js', 'muscles.js', 'articulations.js', 'lymphatique.js', 'oreille.js', 'tissus.js', 'manifest.webmanifest',
+  'coeur.js', 'endocrine.js', 'muscles.js', 'articulations.js', 'lymphatique.js', 'oreille.js', 'tissus.js', 'urinaire.js', 'manifest.webmanifest',
   'vendor/three/three.module.min.js', 'vendor/three/addons/OrbitControls.js', 'vendor/three/addons/RoomEnvironment.js',
   'icons/icon-192.png', 'icons/favicon-32.png',
 ];
 // Modèles 3D : téléchargés en arrière-plan après l'installation, pour que tout marche hors connexion
-const DATA = ['tissus', 'digestif', 'respiratoire', 'squelette', 'articulations', 'coeur', 'lymphatique', 'endocrine', 'oreille', 'muscles'].map((s) => `data/${s}.json`);
+const DATA = ['tissus', 'digestif', 'respiratoire', 'squelette', 'articulations', 'coeur', 'lymphatique', 'endocrine', 'urinaire', 'oreille', 'muscles'].map((s) => `data/${s}.json`);
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))   // jamais la copie du cache HTTP (GitHub la garde 10 min).then(() => self.skipWaiting()));
 });

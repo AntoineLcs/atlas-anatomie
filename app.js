@@ -1030,7 +1030,6 @@ const SEC_COUL = (id) => SYSTEMES[id].couleur || 'conic-gradient(#c98a5a 0 25%, 
 function buildTabs() {
   $('tabs').innerHTML = ORDRE.map((id) =>
     `<button class="tab" type="button" data-sys="${id}" aria-selected="false"><span class="dot" style="background:${SEC_COUL(id)}"></span>${SYSTEMES[id].court}<span class="rv" hidden></span><small>${SYSTEMES[id].cours}</small></button>`).join('') +
-    '<span class="tab soon" title="Section en préparation (cours CM 11 reçu)"><span class="dot" style="background:#e3c56c"></span>Urinaire<small>CM 11 · bientôt</small></span>' +
     '<span class="tab soon" title="Section en préparation (cours CM 11 reçu)"><span class="dot" style="background:#d98fa8"></span>Reproducteur<small>CM 11 · bientôt</small></span>' +
     '<span class="tab soon" title="Le cours arrive bientôt"><span class="dot" style="background:#e2b9a0"></span>Peau<small>bientôt</small></span>';
   $('tabs').querySelectorAll('[data-sys]').forEach((b) => b.addEventListener('click', () => { setMenu(false); location.hash = b.dataset.sys; }));
