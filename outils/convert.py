@@ -443,8 +443,8 @@ MARKS = {
      ('Ostium de l’uretère droit', [-18, -59.9, 813]), ('Ostium de l’uretère gauche', [15.8, -55.5, 814.6]),
      ('Ostium interne de l’urètre (col)', [-0.5, -87.1, 810.7]), ('Muscle détrusor (dôme)', [0, -100, 845]))],
  'vessie_f': lambda v: [(n, v[np.argmin(np.linalg.norm(v - p, axis=1))]) for n, p in (   # vessie féminine : outils/bassin_feminin.py
-     ('Ostium de l’uretère droit', [-18, -66.4, 813]), ('Ostium de l’uretère gauche', [15.8, -69.0, 814.6]),
-     ('Ostium interne de l’urètre (col)', [0, -104.4, 792]), ('Muscle détrusor (dôme)', [0, -105, 845]))],
+     ('Ostium de l’uretère droit', [-15.8, -88.0, 812.2]), ('Ostium de l’uretère gauche', [16.0, -88.0, 812.2]),
+     ('Ostium interne de l’urètre (col)', [0, -105.1, 786]), ('Muscle détrusor (dôme)', [0, -105, 845]))],
  'colon': lambda v: [('Angle colique droit', _pt(v, v[:, 0] < -60, lambda w: np.argmax(w[:, 2]))),
                      ('Angle colique gauche', _pt(v, v[:, 0] > 55, lambda w: np.argmax(w[:, 2])))],
 }

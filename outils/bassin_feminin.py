@@ -87,33 +87,70 @@ def unit(v): v = np.asarray(v, float); return v / np.linalg.norm(v)
 
 vide()
 # ---------------------------------------------------------------- vessie féminine
-# BodyParts3D n'a qu'une vessie d'homme, plaquée contre le rectum. Chez la femme, le vagin et le col passent entre les deux :
-# on ramène la paroi postérieure vers l'avant au milieu (|x| petit), en laissant les angles postéro-latéraux, où entrent
-# les uretères, presque en place (la vessie s'appuie sur le col et la paroi antérieure du vagin).
-K, LX, Y0 = 0.62, 16.0, -112.0
-def vessie_f(p):
-    p = np.array(p, float); x, y = p[..., 0], p[..., 1]
-    p[..., 1] = y - K * np.exp(-(x / LX) ** 4) * np.clip(y - Y0, 0, None)   # profil plat au milieu (largeur du vagin et du col)
-    return p
-ves = lire_stl('FMA15900'); V = np.array([v.co[:] for v in ves.data.vertices])
-for v, c in zip(ves.data.vertices, vessie_f(V)): v.co = c
+# BodyParts3D n'a qu'une vessie d'homme : vue d'en haut elle est triangulaire, pointue vers l'avant (apex), et plaquée
+# contre le rectum. Chez la femme, la vessie (vide ou peu remplie) est arrondie, plus large que haute, aplatie en haut là
+# où l'utérus antéversé repose sur elle, sa base posée sur la paroi antérieure du vagin et du col, et elle reste derrière
+# le pubis. On la modèle donc directement : superellipsoïde, puis contraintes douces (smin / smax) contre les voisins.
+def smin(a,b,k=2.5): return -k*np.logaddexp(-a/k,-b/k)
+def smax(a,b,k=2.5): return k*np.logaddexp(a/k,b/k)
+def ss(e0,e1,x): t=np.clip((x-e0)/(e1-e0),0,1); return t*t*(3-2*t)
+C=np.array([0,-107.0,814.0]); A=np.array([31.,21.,27.])
+# face postérieure du pubis (y du premier os rencontré vers l'avant depuis le petit bassin), par |x| (lignes) et z (colonnes)
+PZ=np.arange(778,830,4.0); PX=np.arange(0,37,6.0)
+PG=np.array([[-170,-170,-108,-112,-117,-120,-123,-126,-131,-138,-170,-170,-170],
+ [-170,-170,-108,-112,-117,-120,-123,-126,-131,-138,-170,-170,-170],
+ [-170,-170,-111,-113,-116,-119,-122,-126,-131,-138,-170,-170,-170],
+ [-105,-103,-105,-108,-112,-116,-120,-124,-130,-138,-170,-170,-170],
+ [-109,-96,-100,-105,-110,-113,-117,-121,-126,-138,-170,-170,-170],
+ [-105,-106,-95,-108,-113,-116,-116,-117,-121,-130,-170,-170,-170],
+ [-97,-100,-98,-170,-170,-170,-123,-118,-117,-119,-170,-170,-170]],float)
+def pubis(x, z):   # interpolation bilinéaire dans PG
+    u = np.clip(np.abs(x), 0, 36) / 6.0; v = (np.clip(z, 778, 826) - 778) / 4.0
+    i = np.minimum(u.astype(int), len(PX) - 2); j = np.minimum(v.astype(int), len(PZ) - 2); fu = u - i; fv = v - j
+    return (PG[i, j] * (1 - fu) * (1 - fv) + PG[i + 1, j] * fu * (1 - fv) + PG[i, j + 1] * (1 - fu) * fv + PG[i + 1, j + 1] * fu * fv)
+def forme(S):
+    s=S.copy()
+    # superellipsoïde légèrement « carrée » vue d'en haut (p=2.4), arrondie de profil
+    p=2.4; r=(np.abs(s[:,0])**p+np.abs(s[:,1])**p)**(1/p); rr=np.hypot(s[:,0],s[:,1])
+    f=np.where(r>1e-9, rr/np.maximum(r,1e-9),1)
+    s[:,0]*=f; s[:,1]*=f
+    P=C+s*A
+    x,y,z=P.T
+    # dôme un peu plus large en arrière qu'en avant (base sur le vagin), avant plus étroit en bas
+    # paroi postérieure : contre la face antérieure du vagin / col (2 mm de marge), un peu plus en arrière sur les côtés
+    vf=np.interp(z,[784,790,802,814,820,826,832,838,846],[-92,-89.9,-84.7,-79.8,-77.5,-80,-84,-88,-88])
+    Yb=vf-2.0+5.0*ss(13,24,np.abs(x))
+    y=smin(y,Yb,2.0)
+    # dessus : sous le corps de l'utérus (antéversé, couché sur le dôme)
+    ut=np.interp(y,[-130,-122,-114,-106,-98,-90,-80],[862,853.2,847.4,843.7,840.8,837.6,837])+ (np.abs(x)/15)**2*5
+    z=smin(z,ut-1.5,2.0)
+    # avant : derrière le pubis (face postérieure)
+    y=smax(y,pubis(x,z)+3.0,2.0)
+    # col : petit entonnoir vers l'urètre
+    d2=(x/7)**2+((y+104)/7)**2
+    z=z-2.5*np.exp(-d2)*ss(0,1,(800-z)/8)
+    return np.stack([x,y,z],1)
+bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5, radius=1.0)
+S = np.array([v.co[:] for v in bm.verts]); P = forme(S)
+for v, c in zip(bm.verts, P): v.co = Vector(c)
+me = bpy.data.meshes.new('vessie_f'); bm.to_mesh(me); bm.free()
+ves = bpy.data.objects.new('vessie_f', me); bpy.context.collection.objects.link(ves)
 exporter([ves], 'vessie_f')
-for nom, p in (('ostium uretère droit', [-18, -59.9, 813]), ('ostium uretère gauche', [15.8, -55.5, 814.6]), ('col', [0, -92, 788])):
-    print('repère vessie_f', nom, vessie_f(p).round(1))
-# Uretères féminins : chez la femme, ils longent le col et le haut du vagin puis s'avancent vers la vessie.
-# On garde l'uretère de l'atlas jusqu'à z 824 (là où il quitte la paroi du bassin) et on le prolonge jusqu'au nouvel ostium.
+print('vessie_f boîte', P.min(0).round(1), P.max(0).round(1))
+def sur_vessie(p): return P[np.argmin(np.linalg.norm(P - np.asarray(p, float), axis=1))]
+# Ostiums des uretères : angles postéro-latéraux de la base (trigone), sur la paroi qui repose sur le vagin
+OST = {-1: sur_vessie([-17, -80, 811]), 1: sur_vessie([17, -80, 811])}
+NECK = P[np.argmin(P[:, 2])]          # col de la vessie : bas de l'entonnoir, au-dessus de l'urètre
+for nom, p in (('ostium uretère droit', OST[-1]), ('ostium uretère gauche', OST[1]), ('col', NECK)):
+    print('repère vessie_f', nom, p.round(1))
+# Uretères féminins : ils passent à côté du col et du haut du vagin (à 1,5 cm environ) puis s'avancent vers la vessie.
+# On garde l'uretère de l'atlas jusqu'à z 824 (là où il quitte la paroi du bassin) et on le prolonge jusqu'à l'ostium.
 for fid, nom, s, haut in (('SYNuretere_d', 'uretere_d_f', -1, (-27.0, -57.1, 825.6)), ('FMA15572', 'uretere_g_f', 1, (27.1, -53.5, 826.3))):
     vide(); u = lire_stl(fid); bm = bmesh.new(); bm.from_mesh(u.data)
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z < 824.5], context='FACES'); bm.to_mesh(u.data); bm.free()
-    ost = vessie_f([-18, -59.9, 813] if s < 0 else [15.8, -55.5, 814.6])
-    h = np.array(haut); fin = ost + np.array([-s * 1.5, -3, -0.5])   # finit dans la paroi de la vessie
-    t = tube('ext', [h + [0, 0, 2], h + [s * -2, -5, -4], (h + fin) / 2 + [s * 3, 0, -2], fin], rx=[2.4, 2.4, 2.2, 2.0], lisse=1, sec=14)
+    ost = OST[s]; h = np.array(haut); fin = ost + np.array([-s * 1.5, -3, -0.5])   # finit dans la paroi de la vessie
+    t = tube('ext', [h + [0, 0, 2], h + [s * 1, -6, -4], (h + fin) / 2 + [s * 3, 0, -1], fin], rx=[2.4, 2.4, 2.2, 2.0], lisse=1, sec=14)
     exporter([u, t], nom); print(nom, 'ostium', ost.round(1))
-vide(); ves = lire_stl('FMA15900'); V = np.array([v.co[:] for v in ves.data.vertices]); vide()
-Vf = vessie_f(V); mid = Vf[np.abs(Vf[:, 0]) < 4]
-for z in range(788, 845, 8):
-    s = mid[(mid[:, 2] >= z) & (mid[:, 2] < z + 8)]
-    if len(s): print('vessie_f x=0 z', z, 'y', s[:, 1].min().round(), s[:, 1].max().round())
 vide()
 
 # ---------------------------------------------------------------- vagin, col, urètre
@@ -139,8 +176,7 @@ ut = tube('uterus', [IST + AXC * k for k in (-2, 8, 18, 28, 38, 45, 50)], rx=[9,
 exporter([ut], 'uterus'); vide()
 print('utérus : centre', CU.round(1), 'fond', (IST + AXC * 50).round(1))
 # Urètre : du col de la vessie, derrière la symphyse, vers le vestibule (environ 3 cm)
-NECK = vessie_f([0, -92, 788])
-ure = tube('uretre', [NECK + [0, 0, 4], NECK + [0, -3, -8], (0, -111, 776), OU], rx=3.0, lisse=1)
+ure = tube('uretre', [NECK + [0, 0, 4], NECK + [0, -2, -7], (0, -112, 769.5), OU], rx=3.0, lisse=1)
 exporter([ure], 'uretre_f'); print('urètre', NECK.round(1), '->', OU, 'longueur', round(float(np.linalg.norm(NECK + [0, 0, 4] - OU)), 1)); vide()
 # Trompes : de la corne utérine, au-dessus de l'ovaire (fossette ovarique, y -88), pavillon contre son pôle supérieur
 tr = []
