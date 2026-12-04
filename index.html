@@ -270,6 +270,7 @@ body:has(#exam:not([hidden])) #card { display: none; }
 .tab .rv { margin-left: 8px; font-size: 11px; font-weight: 600; color: var(--good); font-variant-numeric: tabular-nums; }
 .item[data-rv="ok"]::after { content: "✓"; margin-left: auto; padding-left: 8px; color: var(--good); font-weight: 700; }
 .item[data-rv="ko"]::after { content: "à revoir"; margin-left: auto; padding-left: 8px; color: var(--bad); font-size: 11px; font-weight: 600; white-space: nowrap; }
+html[lang="en"] .item[data-rv="ko"]::after { content: "to review"; }
 .loader { position: fixed; inset: 0; display: grid; place-items: center; z-index: 10; pointer-events: none; transition: opacity .5s; }
 .loader div { display: grid; gap: 10px; justify-items: center; font-size: 13px; color: var(--muted); }
 .bar { width: 180px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
@@ -512,6 +513,9 @@ input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(-
 .guide-fond[hidden] { display: none; }
 .guide { width: min(760px, 100%); max-height: min(86vh, 900px); display: flex; flex-direction: column; padding: 0; overflow: hidden; background: var(--panel-solid); }
 .ghead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px 8px; }
+.glang { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted, inherit); }
+.glang select { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; }
+@media (max-width: 560px) { .glang span { display: none; } }
 .ghead h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 1.05; }
 .gnav { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 22px 12px; border-bottom: 1px solid var(--line); }
 .gnav a { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 13px; }
@@ -594,6 +598,7 @@ dl div:nth-child(even) { background: var(--tint); }
 <div class="guide glass" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitre">
   <div class="ghead">
     <h2 id="guideTitre">Guide de l’atlas</h2>
+    <label class="glang devonly" hidden><span>Langue · Language</span><select id="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
     <button class="btn" id="guideX" type="button">Fermer</button>
   </div>
   <nav class="gnav" aria-label="Parties du guide">
@@ -728,7 +733,7 @@ dl div:nth-child(even) { background: var(--tint); }
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026120406"></script>
+<script type="module" src="app.js?v=2026120407"></script>
 <script src="pwa.js" defer></script>
 
 </body></html>
