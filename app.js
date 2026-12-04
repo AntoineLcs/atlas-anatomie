@@ -47,6 +47,9 @@ let hovered = null, selected = null;
 // `selected` reste l'organe seul ; dès qu'il y en a deux ou plus, ils sont dans `multi` et `selected` est vide.
 const multi = new Set();
 let multiMode = false;
+// En test : la sélection multiple n'est active que sur le site de développement (?dev). Pour la publier, mets true.
+const MULTI_OK = DEV;
+const addKey = (e) => MULTI_OK && (multiMode || e.ctrlKey || e.metaKey || e.shiftKey);
 const isPicked = (m) => selected === m || multi.has(m);
 let press = null;           // état du clic en cours
 let showReperes = false;
@@ -124,7 +127,7 @@ window.addEventListener('pointerup', (e) => {
   const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y);
   if (!press.dragging && moved < 5) {
     const m = press.hit && !press.hit.object.userData.repere ? press.hit.object : null;
-    onOrganClick(m, multiMode || e.ctrlKey || e.metaKey || e.shiftKey);
+    onOrganClick(m, addKey(e));
   }
   if (press.dragging) {
     const dm = press.hit.object;
@@ -373,6 +376,7 @@ function setMultiMode(v = !multiMode) {
   if (v) { stopIntro(); if (!multi.size) renderCard(selected ? selected.userData.id : null); }
 }
 $('bMulti').addEventListener('click', () => setMultiMode());
+if (!MULTI_OK) { $('bMulti').remove(); document.querySelectorAll('.g-multi').forEach((el) => el.remove()); }
 
 // centre de l'organe, ou de la sous-partie choisie dans sa composition
 function worldPos(m) {
@@ -410,7 +414,7 @@ function renderCard(id) {
         <li><span class="ic">${ICON.layers}</span><div><b>Composition</b><span>Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une.</span></div></li>
         <li><span class="ic">${ICON.split}</span><div><b>Écarter</b><span>Bouton Éclater, ou le curseur en bas.</span></div></li>
         <li><span class="ic">${ICON.grab}</span><div><b>Déplacer</b><span>${tactile ? 'Attrape un organe et tire-le où tu veux.' : 'Clic gauche sur un organe et tire-le où tu veux. Le clic gauche ne fait jamais tourner la vue.'}</span></div></li>
-        <li><span class="ic">${ICON.layers}</span><div><b>Plusieurs à la fois</b><span>${tactile ? 'Allume « Multi » en bas, puis touche les organes à réunir : ils bougent ensemble.' : 'Ctrl + clic (Cmd + clic sur Mac) pour choisir plusieurs organes : ils bougent ensemble.'}</span></div></li>
+        ${MULTI_OK ? '' : '<!--'}<li><span class="ic">${ICON.layers}</span><div><b>Plusieurs à la fois</b><span>${tactile ? 'Allume « Multi » en bas, puis touche les organes à réunir : ils bougent ensemble.' : 'Ctrl + clic (Cmd + clic sur Mac) pour choisir plusieurs organes : ils bougent ensemble.'}</span></div></li>${MULTI_OK ? '' : '-->'}
         <li><span class="ic">${ICON.click}</span><div><b>Apprendre</b><span>Clique sur un organe pour voir sa fiche.</span></div></li>
       </ul>
       <p class="credit">Textes : ${SYS_ID === 'oreille' ? 'cours CM 1, CM 2.1, CM 3, CM 5 et CM 8, complétés par l’anatomie classique' : 'résumés des cours ' + SYS.cours}. Modèles 3D : BodyParts3D, Z-Anatomy et autres, licences Creative Commons · <a href="#g-sources" data-guide="g-sources">Sources et licences</a> · Atlas créé par Antoine L. · <a href="#g-contact" data-guide="g-contact">Contact</a></p>`;
@@ -564,7 +568,7 @@ function buildLayers() {
     if (quiz.on) return;
     if (organs[id].userData.hidden) setHidden(id, false);
     const L = layers[ORG[id].sys]; if (!L.on) { L.on = true; refreshLayers(); layoutColumns(); }
-    if (multiMode || e.ctrlKey || e.metaKey || e.shiftKey) return toggleMulti(id);
+    if (addKey(e)) return toggleMulti(id);
     select(selected && selected.userData.id === id ? null : id);
   }));
   $('lsearch').addEventListener('input', (e) => filterLayers(e.target.value));
@@ -666,7 +670,7 @@ function buildList() {
     if (ORG[id].groupe === 'repere' && !showReperes) toggleReperes(true);
     if (quiz.on || puzzle.on) return;  // pas de triche pendant le quiz ou le puzzle
     if (organs[id].userData.hidden) setHidden(id, false);
-    if ((multiMode || e.ctrlKey || e.metaKey || e.shiftKey) && !organs[id].userData.repere) return toggleMulti(id);
+    if (addKey(e) && !organs[id].userData.repere) return toggleMulti(id);
     select(selected && selected.userData.id === id ? null : id);
   }));
   refreshLayers();
