@@ -160,3 +160,11 @@ Nouvelle section « Urinaire » (urinaire.js, data/urinaire.json). Elle remplace
 - Homme : prépuce qui suit le gland et le corps du pénis, diaphragme urogénital posé dans l'espace libre entre prostate et bulbe, glandes bulbo-urétrales dedans, ligament suspenseur de la symphyse au dos du pénis (`reproducteur.py`).
 - Contrôles : `outils/sagittal.py` et `outils/coupe.py` dessinent des coupes, `outils/chevauche.py` liste les organes qui se traversent.
 - La section Endocrine n'est pas encore régénérée : elle garde les anciennes formes féminines jusqu'à la validation.
+
+## Langue : français / anglais (version de développement)
+Sur le site de développement (`?dev`), le Guide propose un menu « Langue · Language » (Français / English), gardé dans le navigateur (`localStorage` `atlas-lang`). Le site normal reste en français.
+- Les textes restent écrits en français dans les fichiers des sections et dans `app.js` / `index.html`. En anglais, `i18n.js` les remplace : `traduireObjet()` traduit les données des sections au démarrage (noms, fiches, quiz, cycle), et un `MutationObserver` traduit tout le texte affiché (boutons, fiches, flèches, puzzle, examen). Un texte sans traduction reste simplement en français.
+- Dictionnaire : `outils/i18n/contenu.tsv` (sections, parties des organes) et `outils/i18n/interface.tsv` (interface, Guide), une ligne `français<TAB>anglais`, nombres variables écrits `{0}`, `{1}`. Les phrases construites avec un nom (« Masquer … », « Pas ici : cette place est celle de « … » ») sont dans `MOTIFS` de `i18n.js`.
+- Après une modification : `python3 outils/i18n_build.py` régénère `i18n-en.js`. Pour trouver les textes encore en français : `python3 -m http.server 8765` puis `node outils/i18n_manque.js` (Playwright) ; dans le navigateur, `atlasManque()` dans la console les liste aussi.
+- Quand un texte français change, sa traduction ne s'applique plus : ajouter la nouvelle phrase au .tsv.
+- Pour publier l'anglais sur le site normal : retirer la condition `DEV &&` de `LANG` dans `i18n.js` et la classe `devonly` du menu dans `index.html`.

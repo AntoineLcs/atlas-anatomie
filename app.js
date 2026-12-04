@@ -3,6 +3,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120401';
 import * as CY from './cycle.js?v=2026120401';
+import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120401';
+
+// Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
+traduireObjet(SYSTEMES); traduireObjet(BIENTOT); traduireObjet(CY); observer();
 
 let SYS = null, ORG = {}, SYS_ID = '';   // système affiché et ses organes
 // Vue « Corps entier » : calques par système (affiché ?, opacité) et coupe frontale
@@ -1752,7 +1756,7 @@ function drawGizmo() {
     if (b.pos) { ctx.fillStyle = b.c; ctx.fill(); } else { ctx.fillStyle = dark ? 'rgba(20,24,26,.85)' : 'rgba(255,255,255,.85)'; ctx.fill(); ctx.strokeStyle = b.c; ctx.lineWidth = 1.6; ctx.stroke(); }
     if (hi) { ctx.strokeStyle = dark ? '#fff' : '#222'; ctx.lineWidth = 1.2; ctx.stroke(); }
     ctx.fillStyle = b.pos ? '#fff' : b.c; ctx.font = `600 ${b.pos ? 10.5 : 9.5}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(b.t, b.x, b.y + 0.5);
+    ctx.fillText(lettre(b.t), b.x, b.y + 0.5);
   }
 }
 function gizmoBall(e) {
@@ -1852,7 +1856,7 @@ function exReglages() {
     <div class="exlab">Nombre de questions</div>
     <div class="exchips">${[10, 20, 40].map((n) => `<button type="button" class="exchip" data-n="${n}" aria-pressed="${exam.n === n}">${n}</button>`).join('')}
       <button type="button" class="exchip" data-x="chrono" aria-pressed="${exam.chrono}">Chrono : 1 min par question</button></div>
-    ${h.length ? `<p class="exaide">Dernières notes : ${h.map((e) => `<b>${e.note}/${e.n}</b> <span>(${new Date(e.d).toLocaleDateString('fr-BE', { day: 'numeric', month: 'short' })})</span>`).join(' · ')}</p>` : ''}
+    ${h.length ? `<p class="exaide">Dernières notes : ${h.map((e) => `<b>${e.note}/${e.n}</b> <span>(${new Date(e.d).toLocaleDateString(LANG === 'en' ? 'en-GB' : 'fr-BE', { day: 'numeric', month: 'short' })})</span>`).join(' · ')}</p>` : ''}
     <div class="exbtns"><button class="btn primary" type="button" data-x="go">Commencer l’examen</button></div>`);
   const el = $('exam');
   el.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => {
@@ -2029,6 +2033,8 @@ function setGuide(on) {
 }
 $('bGuide').addEventListener('click', () => setGuide(true));
 $('guideX').addEventListener('click', () => setGuide(false));
+$('langue').value = LANG;
+$('langue').addEventListener('change', (e) => choisirLangue(e.target.value));
 $('guideFond').addEventListener('click', (e) => { if (e.target === $('guideFond')) setGuide(false); });
 $('guide').querySelectorAll('.gnav a').forEach((l) => l.addEventListener('click', (e) => {
   e.preventDefault(); const c = $('guide').querySelector(l.getAttribute('href'));

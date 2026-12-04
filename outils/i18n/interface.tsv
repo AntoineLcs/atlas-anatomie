@@ -1,0 +1,308 @@
+# Traductions anglaises de l’interface (index.html, app.js). Une ligne : français<TAB>anglais ; {0}, {1} = nombres.
+Atlas anatomique 3D	3D anatomical atlas
+Vue 3D de l’appareil digestif	3D view of the digestive system
+Chargement des organes…	Loading organs…
+Sections	Sections
+Sections de l’atlas	Atlas sections
+anatomique	anatomical
+développement	development
+Chargement…	Loading…
+Toutes les fonctionnalités de l’atlas	All the features of the atlas
+Guide	Guide
+Guide de l’atlas	Atlas guide
+Fermer	Close
+Parties du guide	Parts of the guide
+Explorer	Explore
+Manipuler	Handle
+Se tester	Test yourself
+Pratique	Practical
+Contact	Contact
+Sources	Sources
+Le menu en haut à gauche change de section : Corps entier, Tissus, Digestif, Respiratoire, Squelette, Articulations, Cœur et vaisseaux, Lymphatique, Endocrine, Oreille, Muscles. Urinaire et Reproducteur arrivent bientôt. Le pourcentage à côté de chaque nom indique ce qui est déjà maîtrisé.	The menu at the top left changes section: Whole body, Tissues, Digestive, Respiratory, Skeleton, Joints, Heart and vessels, Lymphatic, Endocrine, Ear, Muscles. Urinary and Reproductive are coming soon. The percentage next to each name shows what you have already mastered.
+Liste des organes	Organ list
+À gauche, rangée par groupes. Clique un nom pour zoomer dessus et ouvrir sa fiche. Survole un organe dans la vue 3D pour voir son nom.	On the left, sorted by group. Click a name to zoom in on it and open its card. Hover over an organ in the 3D view to see its name.
+Fiche	Card
+À droite : le résumé du cours (CM) pour l’organe choisi. Sans organe choisi, elle montre le mode d’emploi de la section.	On the right: the course summary (CM) for the chosen organ. With no organ chosen, it shows how to use the section.
+Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une, avec des flèches qui les nomment. « Écarter les parties » les sépare.	Zoom in on an organ or click it: its parts (bones, lobes, teeth…) are coloured one by one, with arrows naming them. “Spread the parts” separates them.
+Masquer des organes	Hiding organs
+Dans toutes les sections, l’œil à côté de chaque nom enlève l’organe de la vue (il redevient visible si tu cliques son nom). Le bouton « Tout masquer » en haut de la liste enlève tout d’un coup, puis devient « Tout afficher ». Dans la fiche, « Isoler » ne garde que l’organe choisi. Le puzzle, le quiz et l’examen utilisent toujours toutes les pièces.	In every section, the eye next to each name removes the organ from the view (it becomes visible again if you click its name). The “Hide all” button at the top of the list removes everything at once, then becomes “Show all”. In the card, “Isolate” keeps only the chosen organ. The puzzle, quiz and exam always use all the pieces.
+Affiche le squelette et le diaphragme en transparence pour situer les organes.	Shows the skeleton and diaphragm in transparency to locate the organs.
+Homme / Femme	Male / Female
+Dans les sections concernées, passe au modèle féminin (bassin, organes génitaux) ou masculin.	In the relevant sections, switches to the female model (pelvis, genital organs) or the male one.
+Battements	Heartbeat
+Dans Cœur et vaisseaux, le cœur bat en rythme avec un tracé ECG. Le bouton pause (ou la touche Espace) fige le cycle, et tu peux glisser la barre rouge de l’ECG (souris ou doigt) pour voir le cœur à n’importe quel moment du cycle.	In Heart and vessels, the heart beats in rhythm with an ECG trace. The pause button (or the Space key) freezes the cycle, and you can drag the red bar of the ECG (mouse or finger) to see the heart at any moment of the cycle.
+Cycle hormonal	Hormonal cycle
+Dans Reproducteur, en modèle Femme, le bouton « Cycle » montre les 28 jours du cycle : courbes de FSH, LH, œstrogènes et progestérone, et les phases (règles, folliculaire, ovulation, lutéale). Glisse la barre rouge ou mets en pause (Espace) : la coupe agrandie de l’ovaire et de l’utérus suit le jour choisi (follicule qui grossit, ovulation, corps jaune, endomètre qui s’épaissit puis se détache).	In Reproductive, with the Female model, the “Cycle” button shows the 28 days of the cycle: curves of FSH, LH, oestrogens and progesterone, and the phases (menstruation, follicular, ovulation, luteal). Drag the red bar or pause (Space): the enlarged section of the ovary and uterus follows the chosen day (growing follicle, ovulation, corpus luteum, endometrium that thickens then detaches).
+Toutes les sections dans un seul corps. Chaque système est un calque : affiche-le, masque-le, règle sa transparence. Tu peux aussi chercher un organe, cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.	All the sections in a single body. Each system is a layer: show it, hide it, set its transparency. You can also search for an organ, click “Isolate” to see only that organ or “Hide” to remove it, and cut through the body with the Section slider.
+Déplacer un organe	Moving an organ
+Ordinateur : clic gauche sur l’organe et tire-le. Téléphone : attrape-le avec le doigt.	Computer: left-click the organ and drag it. Phone: grab it with your finger.
+Tourner la vue	Rotating the view
+Ordinateur : bouton du milieu (molette enfoncée) ou Alt + clic gauche. Téléphone : glisse dans le vide.	Computer: middle button (press the wheel) or Alt + left click. Phone: swipe on an empty area.
+Boussole	Compass
+En haut à droite sur ordinateur. Glisse-la pour tourner, clique une lettre pour te placer de ce côté : A avant, P arrière, G gauche, D droite, H haut, B bas.	Top right on a computer. Drag it to rotate, click a letter to view from that side: A anterior, P posterior, L left, R right, S superior, I inferior.
+Faire glisser et zoomer	Panning and zooming
+Clic droit ou Maj + bouton du milieu fait glisser la vue. La molette zoome là où est le curseur. Sur téléphone, pince avec deux doigts.	Right click or Shift + middle button pans the view. The wheel zooms towards the cursor. On a phone, pinch with two fingers.
+Éclater, Écarter, Assembler	Explode, Spread, Assemble
+Éclater sépare tous les organes, le curseur Écarter règle l’écart, Assembler remet tout en place. Dans Corps entier, les systèmes se rangent d’abord en colonnes.	Explode separates all the organs, the Spread slider sets the gap, Assemble puts everything back. In Whole body, the systems first line up in columns.
+Annuler	Undo
+Un organe bougé par erreur ? Le bouton Annuler (flèche retour, tout à gauche de la barre du bas, grisé tant qu’il n’y a rien à annuler) le remet où il était, un déplacement à la fois. Sur ordinateur, Ctrl + Z (Cmd + Z sur Mac) fait pareil. Marche aussi dans le puzzle et après Assembler.	Moved an organ by mistake? The Undo button (back arrow, far left of the bottom bar, greyed out while there is nothing to undo) puts it back where it was, one move at a time. On a computer, Ctrl + Z (Cmd + Z on Mac) does the same. Also works in the puzzle and after Assemble.
+Sélection multiple	Multiple selection
+Pour choisir plusieurs organes à la fois. Ordinateur : Ctrl + clic (Cmd + clic sur Mac, ou Maj + clic) sur les organes ou dans la liste. Téléphone : allume le bouton Multi dans la barre du bas, puis touche chaque organe ; touche-le à nouveau pour le retirer. Les organes choisis restent bien visibles et se colorent par parties ; la fiche les liste avec leur composition. Tire l’un d’eux et tout le groupe bouge ensemble (Annuler le remet en place en une fois). « Isoler la sélection » ne montre plus qu’eux, « Masquer » les cache, Échap ou × désélectionne tout.	To choose several organs at once. Computer: Ctrl + click (Cmd + click on Mac, or Shift + click) on the organs or in the list. Phone: turn on the Multi button in the bottom bar, then tap each organ; tap it again to remove it. The chosen organs stay clearly visible and are coloured by parts; the card lists them with their composition. Drag one of them and the whole group moves together (Undo puts it back in one go). “Isolate selection” shows only them, “Hide” hides them, Esc or × deselects everything.
+Recentrer	Recentre
+Remet la vue de face, bien cadrée.	Puts the view back to the front, well framed.
+Panneaux	Panels
+Les petites flèches replient la liste, la fiche, le titre et la barre du bas pour laisser plus de place au modèle.	The small arrows fold away the list, the card, the title and the bottom bar to leave more room for the model.
+Quiz · Retrouver	Quiz · Find
+Un nom s’affiche, clique le bon organe dans le modèle. Les noms sont cachés pendant le quiz.	A name appears; click the right organ in the model. Names are hidden during the quiz.
+Quiz · Questions	Quiz · Questions
+Bouton « Questions » dans le quiz : un extrait de fiche avec le nom caché, et 4 réponses au choix.	“Questions” button in the quiz: an extract from a card with the name hidden, and 4 answers to choose from.
+Suivi des révisions	Revision tracking
+Le quiz retient tes réponses : les organes ratés reviennent plus souvent, ceux qui sont réussis plusieurs fois sont « maîtrisés ». La barre du quiz et le pourcentage du menu montrent ta progression. « Effacer » repart de zéro pour la section.	The quiz remembers your answers: missed organs come back more often, those answered correctly several times are “mastered”. The quiz bar and the percentage in the menu show your progress. “Clear” starts the section again from zero.
+Puzzle	Puzzle
+Les pièces sont posées sur le côté : glisse chacune sur sa silhouette grise, elle s’aimante quand tu es assez près.	The pieces are laid out on the side: drag each one onto its grey silhouette; it snaps into place when you are close enough.
+Examen blanc	Mock exam
+Bouton Examen : choisis les sections et 10, 20 ou 40 questions, avec ou sans chrono (1 min par question). Questions mélangées (extraits de fiches, pièce à nommer, partie à légender, organe à retrouver), aucune correction avant la fin, puis une note et le détail des erreurs. Tes 5 derniers examens sont affichés.	Exam button: choose the sections and 10, 20 or 40 questions, with or without a timer (1 min per question). Mixed questions (card extracts, piece to name, part to label, organ to find), no correction until the end, then a mark and the details of your mistakes. Your last 5 exams are shown.
+Téléphone	Phone
+Touche un organe pour sa fiche. Dans Corps entier, le bouton « Réglages » ouvre la recherche, la coupe et les calques.	Tap an organ to see its card. In Whole body, the “Settings” button opens search, section and layers.
+Progression	Progress
+Révisions, examens et préférences sont gardés sur l’appareil et dans ce navigateur : ils ne passent pas d’un téléphone à un ordinateur.	Revision, exams and preferences are saved on the device and in this browser: they do not carry over from a phone to a computer.
+Thème sombre	Dark theme
+Il suit automatiquement le réglage de l’appareil.	It automatically follows the device setting.
+Auteur	Author
+Atlas créé par Antoine L., gratuit et sans publicité.	Atlas created by Antoine L., free and ad-free.
+E-mail	E-mail
+Afficher l’adresse	Show the address
+Signaler une erreur	Report a mistake
+Une faute dans une fiche, un organe mal placé ?	A mistake in a card, an organ in the wrong place?
+Laisse un message sur GitHub	Leave a message on GitHub
+(compte GitHub gratuit nécessaire) ou écris par e-mail.	(free GitHub account required) or write by e-mail.
+Profils	Profiles
+Sources et licences	Sources and licences
+La plupart des organes, des os et des muscles.	Most of the organs, bones and muscles.
+, © The Database Center for Life Science, licence	, © The Database Center for Life Science, licence
+. Modèles simplifiés et recolorés pour le web.	. Models simplified and recoloured for the web.
+Segments du foie, cavités du cœur, langue, palais, pharynx, glandes salivaires, voies biliaires, thyroïde, hypophyse, bronches segmentaires, valve aortique, ménisques, capsules et ligaments des articulations, nœuds lymphatiques, osselets, tympan, oreille interne.	Liver segments, heart chambers, tongue, palate, pharynx, salivary glands, bile ducts, thyroid, pituitary, segmental bronchi, aortic valve, menisci, joint capsules and ligaments, lymph nodes, ossicles, eardrum, inner ear.
+, licence	, licence
+. Modèles simplifiés et recalés sur BodyParts3D.	. Models simplified and aligned on BodyParts3D.
+Rein	Kidney
+Modèle de lissiecowley, via Z-Anatomy, licence	Model by lissiecowley, via Z-Anatomy, licence
+(usage non commercial).	(non-commercial use).
+Modèles de l’atlas	Atlas models
+Blocs de la section Tissus, intérieur du rein droit en coupe, néphron agrandi, urètre féminin, ovaires, utérus et trompes, coupes du testicule et de l’utérus avec l’ovaire, spermatozoïde, scrotum, prépuce, glandes bulbo-urétrales, conduits éjaculateurs, diaphragme urogénital, vulve, ligaments du col, palais osseux, pavillon et conduit de l’oreille, bassin féminin : dessinés pour l’atlas ou adaptés de BodyParts3D, partagés sous la même licence	Blocks of the Tissues section, inside of the right kidney in section, enlarged nephron, female urethra, ovaries, uterus and uterine tubes, sections of the testis and of the uterus with the ovary, spermatozoon, scrotum, prepuce, bulbourethral glands, ejaculatory ducts, urogenital diaphragm, vulva, cervical ligaments, bony palate, auricle and ear canal, female pelvis: drawn for the atlas or adapted from BodyParts3D, shared under the same licence
+Textes	Texts
+Résumés des cours magistraux (CM 1 à CM 11). La section Oreille est complétée par l’anatomie classique, signalée « hors cours ».	Summaries of the lectures (CM 1 to CM 11). The Ear section is completed with classic anatomy, marked “beyond the course”.
+Logiciel	Software
+Affichage 3D avec	3D display with
+(licence MIT). Code de l’atlas sur	(MIT licence). Atlas code on
+Boussole : glisse pour tourner la vue, clique un côté pour t’y placer	Compass: drag to rotate the view, click a side to view from there
+Quiz	Quiz
+Trouve :	Find:
+Effacer la progression de cette section	Clear progress for this section
+Effacer	Clear
+Changer de type de quiz	Change quiz type
+Questions	Questions
+Passer	Skip
+Arrêter	Stop
+Commandes	Controls
+Annuler le dernier déplacement (Ctrl+Z)	Undo the last move (Ctrl+Z)
+Sélection multiple : chaque organe touché s’ajoute à la sélection (sur ordinateur, Ctrl + clic fait pareil)	Multiple selection: each organ you tap is added to the selection (on a computer, Ctrl + click does the same)
+Multi	Multi
+Remettre les organes en place	Put the organs back in place
+Assembler	Assemble
+Écarter	Spread
+Écarter les organes	Spread the organs
+Séparer tous les organes	Separate all the organs
+Éclater	Explode
+Remettre chaque organe à sa place	Put each organ back in its place
+Afficher le squelette et le diaphragme	Show the skeleton and diaphragm
+Retrouver les organes	Find the organs
+Examen blanc : questions mélangées, chrono, correction à la fin	Mock exam: mixed questions, timer, correction at the end
+Examen	Exam
+Faire battre le cœur avec l’ECG	Make the heart beat with the ECG
+Cycle hormonal de la femme sur 28 jours	Woman’s 28-day hormonal cycle
+Passer au modèle féminin ou masculin	Switch to the female or male model
+Femme	Female
+Recentrer la vue	Recentre the view
+Ranger la liste	Fold away the list
+Ranger la fiche	Fold away the card
+Ranger les commandes	Fold away the controls
+Ranger le titre	Fold away the title
+{0} pièces maîtrisées sur {1}	{0} pieces mastered out of {1}
+Le cours arrive bientôt	The course is coming soon
+Peau	Skin
+bientôt	soon
+· bientôt	· soon
+Réglages	Settings
+Chercher un organe…	Search for an organ…
+Chercher un organe	Search for an organ
+Coupe	Section
+Couper le corps de l’avant vers l’arrière	Cut through the body from front to back
+Tout réafficher	Show everything again
+Tout masquer	Hide all
+Tout afficher	Show all
+Afficher ou masquer	Show or hide
+Voir les organes	See the organs
+Homme	Male
+Modèle masculin affiché : passer au modèle féminin	Male model shown: switch to the female model
+Modèle féminin affiché : passer au modèle masculin	Female model shown: switch to the male model
+/ {0} maîtrisées	/ {0} mastered
+Mode d’emploi	How to use
+Toutes les sections réunies dans un seul corps. Les muscles sont masqués au départ : active-les dans la liste.	All the sections together in a single body. The muscles are hidden at first: turn them on in the list.
+Touche un organe pour lire sa fiche.	Tap an organ to read its card.
+Calques	Layers
+Affiche ou masque chaque système à gauche, règle sa transparence, ouvre-le pour masquer un organe.	Show or hide each system on the left, set its transparency, open it to hide an organ.
+Isoler	Isolate
+Clique sur un organe, puis « Isoler » pour ne voir que lui.	Click an organ, then “Isolate” to see only that organ.
+Couper	Cut
+Le curseur Coupe enlève l’avant du corps pour voir l’intérieur.	The Section slider removes the front of the body so you can see inside.
+Tourner	Rotate
+Bouton du milieu (molette enfoncée), Alt + clic gauche, ou glisse sur la boussole G/D, H/B, A/P (clique une lettre pour te placer de ce côté). Maj + milieu ou clic droit déplace la vue ; la molette zoome là où est le curseur.	Middle button (press the wheel), Alt + left click, or drag the compass L/R, S/I, A/P (click a letter to view from that side). Shift + middle or right click pans the view; the wheel zooms towards the cursor.
+Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une.	Zoom in on an organ or click it: its parts (bones, lobes, teeth…) are coloured one by one.
+Composition	Composition
+Bouton Éclater, ou le curseur en bas.	Explode button, or the slider at the bottom.
+Déplacer	Move
+Clic gauche sur un organe et tire-le où tu veux. Le clic gauche ne fait jamais tourner la vue.	Left-click an organ and drag it wherever you like. Left click never rotates the view.
+Plusieurs à la fois	Several at once
+Ctrl + clic (Cmd + clic sur Mac) pour choisir plusieurs organes : ils bougent ensemble.	Ctrl + click (Cmd + click on Mac) to choose several organs: they move together.
+Apprendre	Learn
+Clique sur un organe pour voir sa fiche.	Click an organ to see its card.
+· Atlas créé par Antoine L. ·	· Atlas created by Antoine L. ·
+Pas encore en 3D :	Not in 3D yet:
+Chaque organe est une pièce que tu peux sortir du corps, comme un puzzle.	Each organ is a piece you can take out of the body, like a puzzle.
+Mode puzzle	Puzzle mode
+Remets chaque organe à sa place	Put each organ back in its place
+Attrape une pièce sur le côté et glisse-la sur sa silhouette grise. Elle s’aimante quand tu es assez près. Tourne la vue avec le bouton du milieu ou la boussole.	Grab a piece from the side and drag it onto its grey silhouette. It snaps into place when you are close enough. Rotate the view with the middle button or the compass.
+Attrape une pièce sur le côté et glisse-la sur sa silhouette grise. Elle s’aimante quand tu es assez près. Tu peux tourner la vue en glissant dans le vide.	Grab a piece from the side and drag it onto its grey silhouette. It snaps into place when you are close enough. You can rotate the view by swiping on an empty area.
+/ {0} placés	/ {0} placed
+Restants	Left
+Erreurs	Mistakes
+Indices	Hints
+Indice	Hint
+Recommencer	Start again
+Quitter	Quit
+Quiz : questions sur les fiches du cours	Quiz: questions on the course cards
+Quiz : retrouver l’organe dans le modèle	Quiz: find the organ in the model
+Quiz · {0} / {1}	Quiz · {0} / {1}
+Fermer la fiche	Close the card
+Composition · {0} parties	Composition · {0} parts
+Composition · {0} partie	Composition · {0} part
+Flèches	Arrows
+Écarter les parties	Spread the parts
+Survole l’organe, une partie ou une étiquette pour la repérer ; clique une partie pour zoomer dessus.	Hover over the organ, a part or a label to spot it; click a part to zoom in on it.
+À retenir.	Key point.
+À retenir	Key point
+Masquer	Hide
+Glisse dans le vide. Pince pour zoomer.	Swipe on an empty area. Pinch to zoom.
+Attrape un organe et tire-le où tu veux.	Grab an organ and drag it wherever you like.
+Allume « Multi » en bas, puis touche les organes à réunir : ils bougent ensemble.	Turn on “Multi” at the bottom, then tap the organs to group: they move together.
+Attrape l’un d’eux : toute la sélection bouge ensemble. Touche un organe (bouton Multi allumé) pour l’ajouter ou le retirer.	Grab one of them: the whole selection moves together. Tap an organ (Multi button on) to add or remove it.
+Tire l’un d’eux : toute la sélection bouge ensemble. Ctrl + clic (Cmd + clic sur Mac) ajoute ou retire un organe.	Drag one of them: the whole selection moves together. Ctrl + click (Cmd + click on Mac) adds or removes an organ.
+Sûr ? Effacer	Sure? Clear
+Pas assez de pièces pour ce quiz ici.	Not enough pieces for this quiz here.
+Bravo ! ·	Well done! ·
+Déplacement annulé.	Move undone.
+Nouveau record sur cet appareil.	New record on this device.
+Tu peux tourner la vue en glissant dans le vide.	You can rotate the view by swiping on an empty area.
+Tourne la vue avec le bouton du milieu ou la boussole.	Rotate the view with the middle button or the compass.
+Impossible de charger les modèles 3D (	Unable to load the 3D models (
+). Recharge la page.	). Reload the page.
+Section non chargée :	Section not loaded:
+Systole atriale	Atrial systole
+Les atriums se contractent et finissent de remplir les ventricules. Sur l’ECG : onde P (dépolarisation des atriums).	The atria contract and finish filling the ventricles. On the ECG: P wave (depolarisation of the atria).
+Contraction isovolumique	Isovolumetric contraction
+Les ventricules se contractent, les valves atrio-ventriculaires se ferment : 1er bruit (B1). Toutes les valves sont fermées. Sur l’ECG : complexe QRS.	The ventricles contract, the atrioventricular valves close: 1st sound (S1). All the valves are closed. On the ECG: QRS complex.
+Éjection ventriculaire	Ventricular ejection
+Les valves sigmoïdes s’ouvrent : le sang part dans l’aorte et le tronc pulmonaire. Sur l’ECG : segment ST puis onde T (repolarisation).	The semilunar valves open: blood flows into the aorta and pulmonary trunk. On the ECG: ST segment then T wave (repolarisation).
+Relaxation isovolumique	Isovolumetric relaxation
+Les ventricules se relâchent, les valves sigmoïdes se ferment : 2e bruit (B2). Toutes les valves sont fermées.	The ventricles relax, the semilunar valves close: 2nd sound (S2). All the valves are closed.
+Remplissage ventriculaire	Ventricular filling
+Diastole : les valves atrio-ventriculaires s’ouvrent et le sang passe des atriums aux ventricules.	Diastole: the atrioventricular valves open and blood flows from the atria into the ventricles.
+Reprendre (Espace)	Resume (Space)
+Mettre en pause (Espace)	Pause (Space)
+Reprendre les battements	Resume the heartbeat
+Mettre en pause les battements	Pause the heartbeat
+B1 « boum »	S1 “lub”
+B2 « ta »	S2 “dub”
+Reprendre le cycle	Resume the cycle
+Mettre en pause le cycle	Pause the cycle
+Zones tracées d’après le cours sur le modèle 3D : les limites sont approximatives.	Zones drawn on the 3D model from the course: the boundaries are approximate.
+Vue de gauche	Left view
+Vue de droite	Right view
+Vue du dessus	Top view
+Vue du dessous	Bottom view
+Vue de face (avant)	Front view (anterior)
+Vue de dos (arrière)	Back view (posterior)
+Glisse pour tourner la vue	Drag to rotate the view
+Légender	Label
+Choisis au moins une section.	Choose at least one section.
+Quelle est la pièce allumée dans le modèle ?	Which piece is lit up in the model?
+Tourne et zoome librement, puis clique la pièce.	Rotate and zoom freely, then click the piece.
+pas de réponse	no answer
+Examen interrompu	Exam stopped
+Temps écoulé	Time’s up
+Résultat	Result
+Aucune erreur, bravo !	No mistakes, well done!
+Désélectionner	Deselect
+Isoler la sélection	Isolate selection
+De quelle pièce parle-t-on ?	Which piece is this about?
+Non, ça c’est :	No, that is:
+Indice :	Hint:
+et sa place clignotent.	and its place are flashing.
+Puzzle terminé !	Puzzle complete!
+Retour à l’atlas	Back to the atlas
+placés	placed
+Ralenti 2 fois · vert : valve ouverte, rouge : fermée · glisse la barre rouge pour parcourir le cycle	Slowed down 2 times · green: valve open, red: closed · drag the red bar to move through the cycle
+Courbes schématiques (niveaux relatifs) · cycle de 28 jours, ovulation vers le jour 14 · glisse la barre rouge pour choisir le jour	Schematic curves (relative levels) · 28-day cycle, ovulation around day 14 · drag the red bar to choose the day
+Ovaire :	Ovary:
+Endomètre :	Endometrium:
+Questions mélangées : extraits de fiches, pièce ou partie allumée à nommer, pièce à retrouver dans le modèle. Pas de correction pendant l’épreuve : tout est corrigé à la fin.	Mixed questions: card extracts, lit-up piece or part to name, piece to find in the model. No correction during the test: everything is corrected at the end.
+Nombre de questions	Number of questions
+Chrono : 1 min par question	Timer: 1 min per question
+Commencer l’examen	Start the exam
+Pièce :	Piece:
+Clique dans le modèle sur :	Click in the model on:
+Ta réponse :	Your answer:
+(tu peux cliquer une autre pièce)	(you can click another piece)
+Voir la fiche ›	See the card ›
+Changer les réglages	Change the settings
+Nouvel examen	New exam
+Bravo ! · {0} / {1}	Well done! · {0} / {1}
+Questions · {0} / {1}	Questions · {0} / {1}
+{0} étoiles sur 3	{0} stars out of 3
+Question {0} / {1}	Question {0} / {1}
+soit {0} / {1}	i.e. {0} / {1}
+en {0}:{1}	in {0}:{1}
+Q{0} · Fiche	Q{0} · Card
+Q{0} · Nommer	Q{0} · Name
+Q{0} · Légender	Q{0} · Label
+Q{0} · Retrouver	Q{0} · Find
+À revoir ({0})	To review ({0})
+Dernières notes :	Latest marks:
+Examen blanc	Mock exam
+Tout	All
+Aucune	None
+Fiche	Card
+Nommer	Name
+Retrouver	Find
+. Comment s’appelle la partie allumée ?	. What is the lit-up part called?
+Tout désélectionner	Deselect all
+Sélection multiple	Multiple selection
+{0} organes	{0} organs
+Ouvrir la fiche	Open the card
+Zones :	Zones:
+Composition :	Composition:
++ {0} autres	+ {0} more
+Zones	Zones
+Afficher la fiche	Show the card
+Afficher la liste	Show the list
+Afficher les commandes	Show the controls
+Afficher le titre	Show the title
+Jour {0}	Day {0}
+J{0}	D{0}
+Abandonner	Give up
+Suivante	Next
+Terminer	Finish
+/ {0} maîtrisées ·	/ {0} mastered ·
+{0} à revoir	{0} to review
+Atlas	Anatomy
+anatomique	atlas
