@@ -67,6 +67,8 @@ Section `lymphatique.js` / `data/lymphatique.json`. `outils/lymphatique.py` regr
 ## Cœur qui bat (CM 7)
 Bouton « Battements » de la section Cœur (`battement: true` dans `systemes.js`, code « Cœur qui bat » dans `app.js`) : cycle de 0,8 s joué 2 fois plus lentement, atriums puis ventricules qui se contractent, valves vertes (ouvertes) ou rouges (fermées), tracé ECG schématique avec les 5 phases du cycle et les bruits B1 et B2.
 
+Bouton « Cycle » (mode Femme de Reproducteur, et d’Endocrine en version de développement ; `cycle.js` pour les courbes, les textes et les étapes, code « Cycle hormonal » dans `app.js`) : graphique schématique des 28 jours avec FSH, LH, œstrogènes et progestérone, bandes des phases (règles, folliculaire, ovulation, lutéale), pause (Espace) et barre rouge déplaçable comme l’ECG. Dans Reproducteur, la coupe agrandie (`coupe_uterus`) suit le jour : chaque stade de follicule (secondaire, de De Graaf, rompu avec l’ovocyte libéré, corps hémorragique, corps jaune, corps blanc) grandit ou disparaît (tables `CLES` de `cycle.js`), l’endomètre s’amincit vers le myomètre pendant les règles (et rougit) puis s’épaissit jusqu’au jour 21. Contenu : CM 4 (GnRH, FSH, LH, œstrogènes, progestérone, inhibine) et CM 11, complétés par la physiologie classique.
+
 ## Quiz sur les fiches
 Le bouton Quiz propose deux modes : « Retrouver » (cliquer la pièce nommée dans le modèle) et « Questions » (un extrait de fiche dont le nom est masqué, 4 réponses au choix). Les textes communs à plusieurs pièces sont exclus des questions.
 

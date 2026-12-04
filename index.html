@@ -338,6 +338,21 @@ body:has(#exam:not([hidden])) #card { display: none; }
 .ecgtxt strong { font-size: 15px; margin-right: 8px; } .ecgtxt span { color: #d0443a; font-weight: 600; }
 .ecgtxt p { margin: 3px 0 4px; min-height: 2.8em; } .ecgtxt small { color: var(--muted); font-size: 11.5px; }
 @media (max-width: 860px) { .ecg { top: 112px; left: 10px; right: 10px; transform: none; width: auto; min-width: 0; } .ecgtxt p { min-height: 0; } }
+/* Cycle hormonal (28 jours) : même panneau que l'ECG */
+.ecg.cyc { width: min(520px, calc(100% - 640px)); }
+.cycg { flex: 1; min-width: 0; }
+.cyc #cycSvg { display: block; width: 100%; height: 92px; cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cyc polyline { fill: none; stroke-width: 2.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.cyc #cycCur { stroke: #d0443a; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.cyc .axe { stroke: var(--muted); stroke-width: 1; opacity: 0.5; vector-effect: non-scaling-stroke; }
+.cyc .band { opacity: 0.12; } .cyc .cm { fill: #c0504d; } .cyc .cf { fill: #e0a030; opacity: 0.08; } .cyc .co { fill: #2f9a5a; opacity: 0.22; } .cyc .cl { fill: #8a5fb5; opacity: 0.08; }
+.cycj { position: relative; height: 14px; font-size: 10.5px; color: var(--muted); }
+.cycj span { position: absolute; transform: translateX(-50%); }
+.cycleg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin: 4px 0 0 48px; }
+.cycleg i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.ecgtxt .cycet { font-size: 12.5px; color: var(--muted); min-height: 0; }
+.ecgtxt .cycet b { color: var(--ink); font-weight: 600; }
+@media (max-width: 860px) { .ecg.cyc { width: auto; padding: 8px 10px 8px; } .cyc #cycSvg { height: 64px; } .cycleg { margin-left: 0; font-size: 11.5px; } .cyc .ecgpause { width: 34px; height: 34px; } .cyc .ecgtxt { font-size: 12px; line-height: 1.35; } .cyc .ecgtxt strong { font-size: 13.5px; } .cyc .ecgtxt small { display: none; } .cyc .ecgtxt .cycet { font-size: 11.5px; margin-bottom: 0; } }
 
 /* Puzzle */
 body.puzzle-on .dock .exp { display: none; }
@@ -596,6 +611,7 @@ dl div:nth-child(even) { background: var(--tint); }
         <dt>Repères</dt><dd>Affiche le squelette et le diaphragme en transparence pour situer les organes.</dd>
         <dt>Homme / Femme</dt><dd>Dans les sections concernées, passe au modèle féminin (bassin, organes génitaux) ou masculin.</dd>
         <dt>Battements</dt><dd>Dans Cœur et vaisseaux, le cœur bat en rythme avec un tracé ECG. Le bouton pause (ou la touche Espace) fige le cycle, et tu peux glisser la barre rouge de l’ECG (souris ou doigt) pour voir le cœur à n’importe quel moment du cycle.</dd>
+        <dt class="devonly" hidden>Cycle hormonal</dt><dd class="devonly" hidden>Dans Reproducteur, en modèle Femme, le bouton « Cycle » montre les 28 jours du cycle : courbes de FSH, LH, œstrogènes et progestérone, et les phases (règles, folliculaire, ovulation, lutéale). Glisse la barre rouge ou mets en pause (Espace) : la coupe agrandie de l’ovaire et de l’utérus suit le jour choisi (follicule qui grossit, ovulation, corps jaune, endomètre qui s’épaissit puis se détache).</dd>
         <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : affiche-le, masque-le, règle sa transparence. Tu peux aussi chercher un organe, cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
       </dl>
     </section>
@@ -660,6 +676,7 @@ dl div:nth-child(even) { background: var(--tint); }
 <div class="callouts" id="callouts" hidden><svg width="100%" height="100%"></svg><div class="clabels"></div></div>
 
 <div class="ecg glass" id="ecg" hidden></div>
+<div class="ecg cyc glass" id="cycle" hidden></div>
 
 <canvas class="gizmo" id="gizmo" width="104" height="104" aria-label="Boussole : glisse pour tourner la vue, clique un côté pour t’y placer"></canvas>
 <div class="exam glass" id="exam" role="dialog" aria-label="Examen blanc" hidden></div>
@@ -696,6 +713,8 @@ dl div:nth-child(even) { background: var(--tint); }
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M8.5 12.5l2 2 4-4.5"/></svg><span class="lbl">Examen</span></button>
   <button class="btn" id="bBeat" type="button" title="Faire battre le cœur avec l’ECG" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 3 10 2-5h7"/></svg><span class="lbl">Battements</span></button>
+  <button class="btn" id="bCycle" type="button" title="Cycle hormonal de la femme sur 28 jours" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18c2-9 4-9 6 0s3-12 5-12 3 9 5 9 1.5-3 2-3"/></svg><span class="lbl">Cycle</span></button>
   <button class="btn" id="bSexe" type="button" title="Passer au modèle féminin ou masculin" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g id="icF"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></g><g id="icH" hidden><circle cx="10" cy="14" r="5"/><path d="M13.5 10.5 20 4M15 4h5v5"/></g></svg><span class="lbl" id="lSexe">Femme</span></button>
   <button class="btn" id="bReset" type="button" title="Recentrer la vue">
@@ -709,7 +728,7 @@ dl div:nth-child(even) { background: var(--tint); }
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026120405"></script>
+<script type="module" src="app.js?v=2026120406"></script>
 <script src="pwa.js" defer></script>
 
 </body></html>
