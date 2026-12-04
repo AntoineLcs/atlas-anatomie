@@ -54,7 +54,7 @@ export const ORGANES = {
   },
   neph_cortex: {
     nom: 'Fond du néphron : cortex', groupe: 'repere', couleur: '#f1c3b6', role: 'Repère', opacite: 0.55, toujours: true,
-    accroche: 'Haut du fond : le cortex, où se trouvent le corpuscule et les tubules contournés. Le petit trait relie le schéma à la jonction cortex-médulla du rein droit.',
+    accroche: 'Haut du fond : le cortex, où se trouvent le corpuscule et les tubules contournés. Le petit trait relie le schéma à la jonction cortex-médulla du rein droit ; les flèches claires montrent d’où viennent le glomérule agrandi et la barrière de filtration.',
     fiches: [['Repère', 'Dans le cortex : corpuscules rénaux, tubules contournés proximal et distal.']],
     retenir: 'Cortex = filtrer.',
   },
@@ -66,11 +66,11 @@ export const ORGANES = {
   },
   corpuscule: {
     nom: 'Glomérule : corpuscule rénal (agrandi)', groupe: 'reins', couleur: '#c0353a', role: 'Filtre le sang : premier pas de l’urine',
-    accroche: 'Agrandi environ 200 fois et ouvert devant, comme la figure du cours (corpuscule rénal, vue interne). Le sang arrive par l’artériole afférente, passe dans la pelote de capillaires, ressort par l’efférente ; ce qui est filtré tombe dans la chambre glomérulaire et part dans le tubule proximal.',
+    accroche: 'C’est le glomérule du néphron (la flèche part de lui), agrandi environ 200 fois et ouvert devant, comme la figure du cours (corpuscule rénal, vue interne). Le sang arrive par l’artériole afférente, passe dans la pelote de capillaires, ressort par l’efférente ; ce qui est filtré tombe dans la chambre glomérulaire et part dans le tubule proximal.',
     fiches: [
       ['Les deux pôles', 'Pôle vasculaire (en haut) : l’artériole afférente (large) entre, l’artériole efférente (plus fine) sort. Pôle urinaire (en bas) : la chambre glomérulaire se continue par le tubule contourné proximal.'],
       ['Capsule glomérulaire (de Bowman)', 'Deux feuillets : le feuillet pariétal fait la paroi externe ; le feuillet viscéral est fait de podocytes, collés aux capillaires. Entre les deux, la chambre glomérulaire recueille le filtrat (urine primitive).'],
-      ['Podocytes et pédicelles', 'Les podocytes enlacent les capillaires avec leurs pédicelles ; les fentes entre pédicelles (6 à 7 nm) sont le dernier filtre. Voir la barrière de filtration agrandie juste en dessous.'],
+      ['Podocytes et pédicelles', 'Les podocytes enlacent les capillaires avec leurs pédicelles ; les fentes entre pédicelles (6 à 7 nm) sont le dernier filtre. Voir la barrière de filtration agrandie juste à côté.'],
       ['Cellules mésangiales', 'Entre les capillaires, au centre de la pelote. Elles règlent les pores de l’endothélium et la surface de filtration (le facteur natriurétique auriculaire les relâche : la surface de filtration augmente).'],
       ['Appareil juxtaglomérulaire', 'Cellules juxtaglomérulaires dans la paroi de l’artériole afférente (elles sécrètent la rénine). Macula densa : cellules du tubule distal (fin de la partie ascendante de l’anse) collées au pôle vasculaire ; elles sentent le Na⁺ et le Cl⁻ et règlent les artérioles (rétroaction tubulo-glomérulaire).'],
       ['Pourquoi ça filtre si bien', 'Réseau capillaire abondant, long et très perméable (50 fois plus) ; membrane basale mince et poreuse (0,1 µm) ; pression sanguine élevée, car l’efférente est plus fine que l’afférente. Pression nette de filtration 10 mmHg, débit 105 à 125 mL/min.'],
@@ -80,7 +80,7 @@ export const ORGANES = {
   },
   filtration: {
     nom: 'Barrière de filtration (agrandie)', groupe: 'reins', couleur: '#cdb9e6', role: 'Les 3 filtres du glomérule',
-    accroche: 'Bloc en coupe, encore bien plus agrandi : en haut le sang du capillaire, en bas la chambre glomérulaire. Les globules rouges restent en haut ; l’eau et les petites molécules passent.',
+    accroche: 'La flèche part d’un capillaire du glomérule : c’est sa paroi, en coupe et encore bien plus agrandie : en haut le sang du capillaire, en bas la chambre glomérulaire. Les globules rouges restent en haut ; l’eau et les petites molécules passent.',
     fiches: [
       ['1. Endothélium', 'Cellules du capillaire percées de pores de 70 à 100 nm : retiennent les globules rouges, les plaquettes et les globules blancs. Pores réglés par les cellules mésangiales.'],
       ['2. Membrane basale', 'Collagène et protéoglycanes : retient les protéines du plasma. Très mince (0,1 µm ; la membrane alvéolaire respiratoire fait 0,5 µm).'],
@@ -184,6 +184,6 @@ ORGANES.vessie_f = { ...ORGANES.vessie, sexe: 'f', note: 'Vessie de BodyParts3D 
 ORGANES.squelette_f = { ...ORGANES.squelette, sexe: 'f', fiches: [...ORGANES.squelette.fiches, ['Bassin', 'Bassin féminin, plus large et plus évasé.']] };
 
 export const ECLATE = {
-  rein_d: [-0.35, 0.05, 0.15], nephron: [-0.55, 0, 0.1], corpuscule: [0.6, 0, 0.12], filtration: [0.6, 0, -0.05], rein_g: [0.35, 0.05, 0], uretere_d: [-0.18, -0.05, 0.05], uretere_g: [0.18, -0.05, 0], uretere_d_f: [-0.18, -0.05, 0.05], uretere_g_f: [0.18, -0.05, 0],
+  rein_d: [-0.35, 0.05, 0.15], nephron: [-0.55, 0, 0.1], corpuscule: [-0.55, 0, 0.3], filtration: [-0.75, 0, 0.3], rein_g: [0.35, 0.05, 0], uretere_d: [-0.18, -0.05, 0.05], uretere_g: [0.18, -0.05, 0], uretere_d_f: [-0.18, -0.05, 0.05], uretere_g_f: [0.18, -0.05, 0],
   vessie: [0, -0.18, 0.15], vessie_f: [0, -0.18, 0.15], uretre: [0, -0.32, 0.2], uretre_f: [0, -0.32, 0.2], arteres_renales: [0, 0.1, 0.3], veines_renales: [0, 0.02, 0.35],
 };

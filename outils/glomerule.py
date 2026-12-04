@@ -1,5 +1,5 @@
 """Corpuscule rénal (glomérule) agrandi et barrière de filtration (CM 11, diapos « Glomérule » et « Filtration
-glomérulaire »), posés à gauche du rein gauche dans la section Urinaire, en miroir du néphron agrandi.
+glomérulaire »), posés au-dessus et à côté du néphron agrandi (section Urinaire), avec des flèches légères qui montrent d'où ils viennent.
 Usage : python3 glomerule.py <dossier_stl_bodyparts3d>
 Schéma, pas à l'échelle : corpuscule environ 200 fois plus grand (40 mm pour 0,2 mm), barrière de filtration
 encore bien plus agrandie. Disposition d'après la figure du cours (corpuscule rénal, vue interne) :
@@ -13,7 +13,7 @@ Coordonnées patient en mm : x vers la gauche, y vers l'arrière, z vers le haut
 import sys, numpy as np, trimesh
 
 SRC = sys.argv[1].rstrip('/')
-C = np.array([140.0, -72.0, 1080.0])        # centre du corpuscule
+C = np.array([-128.0, -72.0, 1162.0])       # centre du corpuscule : juste au-dessus du néphron agrandi (son glomérule est en (-128, -72, 1092))
 R_EXT, R_INT = 19.0, 17.6                     # feuillet pariétal : rayon externe et interne
 V = C + [0, 0, R_INT - 1.0]                   # pôle vasculaire (haut)
 U = np.array([0.6, 0.0, -0.8])                # direction du pôle urinaire (bas, vers l'extérieur)
@@ -149,7 +149,7 @@ for k, m in pieces.items():
 # Bloc en coupe sous le corpuscule : du haut (sang du capillaire) vers le bas (chambre glomérulaire) :
 # endothélium percé de pores (70 à 100 nm : retient les cellules du sang), membrane basale (retient les protéines),
 # pédicelles de deux podocytes imbriqués, séparés par les fentes de filtration (6 à 7 nm).
-B = np.array([140.0, -72.0, 1022.0])         # centre du bloc
+B = np.array([-205.0, -72.0, 1160.0])        # centre du bloc : à droite (du patient) du corpuscule
 W, D = 44.0, 14.0                             # largeur (x) et profondeur (y)
 fb = {}
 endo = trimesh.creation.box(extents=[W, D, 2.4]).apply_translation(B + [0, 0, 6.0])
@@ -177,3 +177,16 @@ fb['molecules'] = trimesh.util.concatenate([boule(B + p, 0.45, (1, 1, 1), 1) for
                                             ([-15, 2, 9.5], [-3, -3, 9.0], [0, -6.6, 6.0], [3, 2, 9.4], [15, -2, 9.2], [-6, 0, -1.5], [6, 1, -2.5], [12, -1, 0.4])])
 for k, m in fb.items():
     m.export(f'{SRC}/SYNfilt_{k}.stl'); print('filtration', k, len(m.faces), file=sys.stderr)
+
+# ================================================================ flèches légères « d'où ça vient »
+# Glomérule du néphron agrandi -> corpuscule agrandi ; capillaire du corpuscule -> barrière de filtration.
+def fleche(a, b, r=0.55, rc=1.9, lc=4.5):
+    a, b = np.asarray(a, float), np.asarray(b, float); d = unit(b - a)
+    corps = tube([a, b - d * lc], r, 10)
+    cone = trimesh.creation.cone(radius=rc, height=lc, sections=16)
+    cone.apply_transform(trimesh.geometry.align_vectors([0, 0, 1], d)); cone.apply_translation(b - d * lc)
+    return trimesh.util.concatenate([corps, cone])
+G_NEPH = np.array([-128.0, -72.0, 1092.0])
+fleche(G_NEPH + [0, -3, 8.5], C + [0, -4, -R_EXT - 2.5]).export(f'{SRC}/SYNglom_fleche.stl')
+fleche(C + [-13, -9, -6], B + [18, -9, 10]).export(f'{SRC}/SYNfilt_fleche.stl')
+print('flèches écrites', file=sys.stderr)
