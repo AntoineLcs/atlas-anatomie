@@ -461,9 +461,9 @@ MARKS = {
  'vessie': lambda v: [(n, v[np.argmin(np.linalg.norm(v - p, axis=1))]) for n, p in (
      ('Ostium de l’uretère droit', [-18, -59.9, 813]), ('Ostium de l’uretère gauche', [15.8, -55.5, 814.6]),
      ('Ostium interne de l’urètre (col)', [-0.5, -87.1, 810.7]), ('Muscle détrusor (dôme)', [0, -100, 845]))],
- 'corpuscule': lambda v: [(n, np.array([-128.0, -72.0, 1162.0]) + np.array(p)) for n, p in (   # outils/glomerule.py
+ 'corpuscule': lambda v: [(n, np.array([-128.0, -72.0, 1162.0]) + DECALAGE_SCHEMAS + np.array(p)) for n, p in (   # outils/glomerule.py
      ('Chambre glomérulaire (urine primitive)', [-15.5, -6.0, -6.0]), ('Pôle vasculaire', [0, -2.0, 19.0]), ('Pôle urinaire', [11.4, -1.0, -15.2]))],
- 'filtration': lambda v: [(n, np.array([-205.0, -72.0, 1160.0]) + np.array(p)) for n, p in (
+ 'filtration': lambda v: [(n, np.array([-205.0, -72.0, 1160.0]) + DECALAGE_SCHEMAS + np.array(p)) for n, p in (
      ('Sang du capillaire', [-18, -7.0, 10.0]), ('Pore de l’endothélium', [-6, -7.0, 6.0]), ('Fente de filtration', [-18.75, -7.0, 1.8]), ('Chambre glomérulaire', [18, -7.0, -6.0]))],
  'vessie_f': lambda v: [(n, v[np.argmin(np.linalg.norm(v - p, axis=1))]) for n, p in (   # vessie féminine : outils/bassin_feminin.py
      ('Ostium de l’uretère droit', [-15.8, -88.0, 812.2]), ('Ostium de l’uretère gauche', [16.0, -88.0, 812.2]),
@@ -512,6 +512,7 @@ COULEURS_PARTIES = {'vulve': {'Mont du pubis': '#e9c3a8', 'Grandes lèvres': '#d
  'filtration': {'Globules rouges (restent dans le sang)': '#c0353a', 'Petites molécules (eau, glucose, urée, ions)': '#5fa8d3', 'Endothélium à pores (70 à 100 nm)': '#e07a6e', 'Membrane basale': '#e8d9b0', 'Pédicelles et fentes de filtration (6 à 7 nm)': '#cdb9e6', 'Podocytes': '#b9a3d6'},
  'nephron': {'Glomérule': '#c0353a', 'Capsule glomérulaire (de Bowman)': '#f0dca0', 'Artériole glomérulaire afférente': '#d6453f', 'Artériole glomérulaire efférente': '#a8323a', 'Artère interlobulaire': '#d6453f', 'Capillaires péritubulaires': '#b94c6a', 'Tubule contourné proximal': '#e3a34a', 'Anse de Henlé : partie descendante': '#e9c77a', 'Anse de Henlé : partie ascendante': '#d9b15c', 'Tubule contourné distal': '#8fb36a', 'Tubule rénal collecteur': '#6f9cc4', 'Conduit papillaire': '#5584b3'}, 'rein_d': {'Capsule fibreuse': '#eadbd2', 'Cortex rénal': '#c25a4f', 'Colonnes rénales': '#cf6b5d', 'Pyramides rénales (médulla)': '#8c2f3b',
   'Papilles rénales': '#b44a5c', 'Calices mineurs': '#f1e6d2', 'Calices majeurs': '#ead6b5', 'Bassinet (pelvis rénal)': '#e2c79f', 'Graisse du sinus rénal': '#efcd5e'}}
+DECALAGE_SCHEMAS = np.array([-40.0, 0.0, 0.0])   # mm : néphron, glomérule et barrière de filtration agrandis
 PAR_FICHIER = {'SYNglom_pedicelles': 0, 'SYNglom_glomerule': 14000, 'SYNglom_capsule': 9000, 'SYNglom_podocytes': 3000}   # 0 = pas de simplification (pièces fines)
 meshes = {}; parts = {}; marks = {}
 for k, (ids, t) in SYSTEMES[SYS].items():
@@ -519,6 +520,8 @@ for k, (ids, t) in SYSTEMES[SYS].items():
     per = max(300, t // len(ids)) if len(ids) > 3 else t
     for i in ids:
         v, f = load(i, PAR_FICHIER.get(i, per))
+        if i.startswith(('SYNneph_', 'SYNglom_', 'SYNfilt_')):   # schémas agrandis : écartés du rein droit (le trait de rappel s'allonge)
+            v = v.copy(); sel = v[:, 0] < -93 if i == 'SYNneph_fond_lien' else slice(None); v[sel] += DECALAGE_SCHEMAS
         if (k.endswith('_f') or k == 'squelette_f') and i in OS_BASSIN: v = femme(v, i)
         key = i if i.startswith(('BP', 'SYN', 'ZA')) else 'FMA' + i
         en = ZNOMS.get(key) or NOMS.get(key, '')
