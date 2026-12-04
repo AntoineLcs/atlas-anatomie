@@ -397,6 +397,21 @@ body.composite #bPuzzle, body.composite #bRepere { display: none; }
 .eyeb { flex: none; border: 0; background: none; cursor: pointer; color: var(--muted); width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; }
 .eyeb:hover { background: var(--accent-soft); color: var(--ink); }
 .eyeb.off { color: var(--bad); }
+.lbtns { display: flex; gap: 14px; flex-wrap: wrap; }
+.lallrow { display: flex; justify-content: flex-start; padding: 0 32px 6px 2px; border-bottom: 1px solid var(--line); }
+.lallrow .lall { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel-solid); color: var(--accent); border-radius: 99px; padding: 5px 11px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.lallrow .lall:hover { background: var(--accent-soft); }
+body.puzzle-on .lallrow, body.puzzle-on .list .eyeb { display: none; }
+body.puzzle-on .item.hidden-organ { opacity: 1; }
+@media (max-width: 860px) {
+  .lallrow { display: contents; }
+  .lallrow .lall { flex: none; white-space: nowrap; border-color: var(--accent); padding: 6px 12px; font-size: 13px; }
+  .list:not(.layers) .irow { background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding-right: 2px; flex: none; }
+  .list:not(.layers) .irow:has(.item[aria-pressed="true"]) { background: var(--accent-soft); border-color: var(--accent); }
+  .list:not(.layers) .irow .item { background: none; border: 0; padding-right: 4px; }
+  .list:not(.layers) .irow .eyeb { width: 30px; height: 30px; border-radius: 99px; }
+  body.puzzle-on .list:not(.layers) .irow .item { padding-right: 12px; }
+}
 .acts { margin-top: 14px; }
 .lset { display: none; }
 a.btn { text-decoration: none; color: inherit; }
@@ -562,6 +577,7 @@ dl div:nth-child(even) { background: var(--tint); }
         <dt>Liste des organes</dt><dd>À gauche, rangée par groupes. Clique un nom pour zoomer dessus et ouvrir sa fiche. Survole un organe dans la vue 3D pour voir son nom.</dd>
         <dt>Fiche</dt><dd>À droite : le résumé du cours (CM) pour l’organe choisi. Sans organe choisi, elle montre le mode d’emploi de la section.</dd>
         <dt>Composition</dt><dd>Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une, avec des flèches qui les nomment. « Écarter les parties » les sépare.</dd>
+        <dt>Masquer des organes</dt><dd>Dans toutes les sections, l’œil à côté de chaque nom enlève l’organe de la vue (il redevient visible si tu cliques son nom). Le bouton « Tout masquer » en haut de la liste enlève tout d’un coup, puis devient « Tout afficher ». Dans la fiche, « Isoler » ne garde que l’organe choisi. Le puzzle, le quiz et l’examen utilisent toujours toutes les pièces.</dd>
         <dt>Repères</dt><dd>Affiche le squelette et le diaphragme en transparence pour situer les organes.</dd>
         <dt>Homme / Femme</dt><dd>Dans les sections concernées, passe au modèle féminin (bassin, organes génitaux) ou masculin.</dd>
         <dt>Battements</dt><dd>Dans Cœur et vaisseaux, le cœur bat en rythme avec un tracé ECG. Le bouton pause (ou la touche Espace) fige le cycle, et tu peux glisser la barre rouge de l’ECG (souris ou doigt) pour voir le cœur à n’importe quel moment du cycle.</dd>
@@ -675,7 +691,7 @@ dl div:nth-child(even) { background: var(--tint); }
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026120402"></script>
+<script type="module" src="app.js?v=2026120403"></script>
 <script src="pwa.js" defer></script>
 
 </body></html>

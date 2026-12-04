@@ -380,7 +380,7 @@ function renderCard(id) {
     <dl>${o.fiches.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
     <p class="key"><b>À retenir.</b> ${esc(o.retenir)}</p>
     ${o.note ? `<p class="note">Note sur le modèle : ${esc(o.note)}</p>` : ''}
-    ${SYS.composite ? `<div class="row acts"><button class="btn ghost" type="button" data-act="isoler">Isoler</button><button class="btn ghost" type="button" data-act="masquer">Masquer</button><a class="btn ghost" href="#${o.sys}">Voir la section ${esc(SYSTEMES[o.sys].court)}</a></div>` : ''}`;
+    ${puzzle.on ? '' : `<div class="row acts"><button class="btn ghost" type="button" data-act="isoler">Isoler</button><button class="btn ghost" type="button" data-act="masquer">Masquer</button>${SYS.composite ? `<a class="btn ghost" href="#${o.sys}">Voir la section ${esc(SYSTEMES[o.sys].court)}</a>` : ''}</div>`}`;
   card.querySelector('.close').addEventListener('click', () => select(null));
   bindCompo(id);
   card.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
@@ -461,7 +461,7 @@ function buildLayers() {
     <div class="lhead">
       <input type="search" id="lsearch" placeholder="Chercher un organe…" aria-label="Chercher un organe" autocomplete="off">
       <label class="cut"><span>Coupe</span><input type="range" id="lcut" min="0" max="100" value="${Math.round(cutV * 100)}" aria-label="Couper le corps de l’avant vers l’arrière"></label>
-      <button class="lreset" type="button" id="lreset">Tout réafficher</button>
+      <div class="lbtns"><button class="lreset" type="button" id="lreset">Tout réafficher</button><button class="lreset lall" type="button">Tout masquer</button></div>
     </div>` + SYS.GROUPES.map((g) => {
     const L = layers[g.id];
     const items = Object.entries(ORG).filter(([, o]) => o.groupe === g.id && pourSexe(o));
@@ -493,6 +493,7 @@ function buildLayers() {
   $('lsearch').addEventListener('input', (e) => filterLayers(e.target.value));
   $('lcut').addEventListener('input', (e) => setCut(e.target.value / 100));
   $('lreset').addEventListener('click', resetLayers);
+  nav.querySelectorAll('.lall').forEach((b) => b.addEventListener('click', toggleAll));
   $('lset').addEventListener('click', () => {
     const on = nav.classList.toggle('reglages'); $('lset').setAttribute('aria-expanded', String(on));
     $('lset').querySelector('span').textContent = on ? 'Fermer' : 'Réglages';
@@ -513,13 +514,27 @@ function filterLayers(q) {
     if (q) { sec.hidden = n === 0; ul.hidden = n === 0; } else { sec.hidden = false; ul.hidden = sec.querySelector('.open').getAttribute('aria-expanded') !== 'true'; }
   });
 }
+// Bouton « Tout masquer / Tout afficher » : masque tout s'il reste une pièce visible, sinon réaffiche tout.
+const anyShown = () => pickables.some((m) => !m.userData.hidden && (!SYS.composite || layers[ORG[m.userData.id].sys].on));
+function toggleAll() {
+  stopIntro();
+  if (anyShown()) { for (const m of pickables) m.userData.hidden = true; select(null); }
+  else {
+    for (const m of pickables) m.userData.hidden = false;
+    if (SYS.composite) { for (const L of Object.values(layers)) L.on = true; layoutColumns(); }
+  }
+  refreshLayers();
+}
 function refreshLayers() {
+  const all = anyShown();
+  document.querySelectorAll('#list .lall').forEach((b) => { b.innerHTML = (SYS.composite ? '' : all ? EYE_OFF : EYE) + `<span>${all ? 'Tout masquer' : 'Tout afficher'}</span>`; });
   document.querySelectorAll('#list .op').forEach((r) => requestAnimationFrame(() => paintRange(r)));
   document.querySelectorAll('#list .vis').forEach((b) => b.setAttribute('aria-pressed', String(layers[b.dataset.sys].on)));
   document.querySelectorAll('#list .op').forEach((r) => { r.value = Math.round(layers[r.dataset.sys].op * 100); });
   document.querySelectorAll('#list .eyeb').forEach((b) => {
     const h = organs[b.dataset.id].userData.hidden;
     b.innerHTML = h ? EYE_OFF : EYE; b.classList.toggle('off', h);
+    b.setAttribute('aria-label', (h ? 'Afficher ' : 'Masquer ') + ORG[b.dataset.id].nom);
     b.previousElementSibling.classList.toggle('hidden-organ', h);
   });
 }
@@ -530,9 +545,12 @@ function setHidden(id, h) {
 }
 function isolate(id) {
   for (const m of pickables) m.userData.hidden = m !== organs[id];
-  for (const k of Object.keys(layers)) layers[k].on = true;
-  layers[ORG[id].sys].op = 1;
-  refreshLayers(); layoutColumns(); select(id);
+  if (SYS.composite) {
+    for (const k of Object.keys(layers)) layers[k].on = true;
+    layers[ORG[id].sys].op = 1;
+    layoutColumns();
+  }
+  refreshLayers(); select(id);
 }
 function resetLayers() {
   for (const m of pickables) m.userData.hidden = false;
@@ -553,16 +571,22 @@ function buildList() {
   nav.innerHTML = SYS.GROUPES.map((g, gi) => {
     const items = Object.entries(ORG).filter(([, o]) => o.groupe === g.id && pourSexe(o));
     const extra = gi === SYS.GROUPES.length - 2 ? `<p class="absent">Pas encore en 3D : <b>${SYS.ABSENTS.join(', ')}</b>.</p>` : '';
-    return `<section class="group"><h2>${g.nom}</h2><ul>${items.map(([id, o]) =>
-      `<li><button class="item" type="button" data-id="${id}" aria-pressed="false"><span class="dot" style="background:${o.couleur}"></span>${esc(o.nom)}</button></li>`).join('')}</ul>${extra}</section>`;
+    return `<section class="group"><h2>${g.nom}</h2><ul>${items.map(([id, o]) => g.id === 'repere'
+      ? `<li><button class="item" type="button" data-id="${id}" aria-pressed="false"><span class="dot" style="background:${o.couleur}"></span>${esc(o.nom)}</button></li>`
+      : `<li class="irow"><button class="item" type="button" data-id="${id}" aria-pressed="false"><span class="dot" style="background:${o.couleur}"></span>${esc(o.nom)}</button><button class="eyeb" type="button" data-id="${id}" aria-label="Masquer ${esc(o.nom)}">${EYE}</button></li>`).join('')}</ul>${extra}</section>`;
   }).join('');
+  nav.insertAdjacentHTML('afterbegin', '<div class="lallrow"><button class="lall" type="button"></button></div>');
+  nav.querySelector('.lall').addEventListener('click', () => { if (!puzzle.on) toggleAll(); });
+  nav.querySelectorAll('.eyeb').forEach((b) => b.addEventListener('click', () => { if (!puzzle.on) setHidden(b.dataset.id, !organs[b.dataset.id].userData.hidden); }));
   nav.querySelectorAll('.item').forEach((b) => b.addEventListener('click', () => {
     stopIntro();
     const id = b.dataset.id;
     if (ORG[id].groupe === 'repere' && !showReperes) toggleReperes(true);
     if (quiz.on || puzzle.on) return;  // pas de triche pendant le quiz ou le puzzle
+    if (organs[id].userData.hidden) setHidden(id, false);
     select(selected && selected.userData.id === id ? null : id);
   }));
+  refreshLayers();
 }
 
 // ---------- Repères ----------
@@ -723,7 +747,8 @@ const GHOST = new THREE.Color(0x6b8088), GHOST_NEAR = new THREE.Color(0x0d7480);
 const PUZZLE_CAM = new THREE.Vector3(0, 0, 3.9);
 const puzzle = { on: false, narrow: false, done: false, start: 0, end: 0, errors: 0, hints: 0, msg: '', cls: '', lastGrab: null, timer: null };
 function isShown(m) {
-  if (!SYS.composite) return true;
+  // hors Corps entier : une pièce masquée revient pendant le puzzle, le quiz et l'examen (toutes les pièces y servent)
+  if (!SYS.composite) return puzzle.on || quiz.on || exam.on || !m.userData.hidden;
   const L = layers[ORG[m.userData.id].sys];
   return L.on && !m.userData.hidden;
 }
