@@ -461,6 +461,7 @@ MARKS = {
  'vessie': lambda v: [(n, v[np.argmin(np.linalg.norm(v - p, axis=1))]) for n, p in (
      ('Ostium de l’uretère droit', [-18, -59.9, 813]), ('Ostium de l’uretère gauche', [15.8, -55.5, 814.6]),
      ('Ostium interne de l’urètre (col)', [-0.5, -87.1, 810.7]), ('Muscle détrusor (dôme)', [0, -100, 845]))],
+ 'rein_d': lambda v: [('Hile rénal', np.array([-44.0, -70.0, 1050.0])), ('Sinus rénal', np.array([-55.0, -70.0, 1068.0]))],   # outils/urinaire.py : hile à z 1050
  'corpuscule': lambda v: [(n, np.array([-128.0, -72.0, 1162.0]) + DECALAGE_SCHEMAS + np.array(p)) for n, p in (   # outils/glomerule.py
      ('Chambre glomérulaire (urine primitive)', [-15.5, -6.0, -6.0]), ('Pôle vasculaire', [0, -2.0, 19.0]), ('Pôle urinaire', [11.4, -1.0, -15.2]))],
  'filtration': lambda v: [(n, np.array([-205.0, -72.0, 1160.0]) + DECALAGE_SCHEMAS + np.array(p)) for n, p in (

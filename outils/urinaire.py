@@ -1,4 +1,4 @@
-"""Appareil urinaire (CM 11) : rein droit en coupe frontale et urètre féminin schématique.
+"""Appareil urinaire (CM 11) : rein droit en coupe frontale (et uretère droit raccourci).
 Usage : python3 urinaire.py <dossier_stl_bodyparts3d>
 Le rein droit de BodyParts3D (FMA7204) est plein. On le remplit de structures internes posées à l'œil d'après la
 coupe frontale du cours (capsule, cortex, colonnes, pyramides, papilles, calices, bassinet, graisse du sinus),
@@ -24,12 +24,15 @@ zs = X[0, 0, :, 2]
 ins = np.where(M.any((0, 1)))[0]
 zc = ins[len(ins) // 4: 3 * len(ins) // 4]
 med = np.array([X[:, :, k, 0][M[:, :, k]].max() for k in zc])
-kh = zc[np.argmin(med)]
+# Le bord médial est creux de z 1032 à 1058 environ et les vaisseaux rénaux y entrent vers z 1041-1066 : on prend le
+# milieu, z 1050, à mi-hauteur du rein comme sur la coupe du cours (le minimum seul tombait trop bas, vers z 1035,
+# et le sinus se retrouvait dans la moitié inférieure).
+kh = int(np.argmin(np.abs(zs - 1050.0)))
 sl = M[:, :, kh]; pts = X[:, :, kh][sl]
 H = np.array([pts[:, 0].max(), pts[:, 1].mean(), zs[kh]])
 LAT = np.array([-1.0, 0, 0]); UP = np.array([0, 0, 1.0])
 S = H + LAT * 15                                   # centre du sinus
-R = np.array([11.0, 9.0, 24.0])                    # demi-axes du sinus
+R = np.array([12.0, 9.5, 28.0])                    # demi-axes du sinus (environ la moitié de la hauteur du rein, comme au cours)
 print('hile', H.round(1), 'sinus', S.round(1), file=sys.stderr)
 
 def ell(c, r): d = (X - c) / r; return (d ** 2).sum(-1) <= 1
@@ -62,7 +65,7 @@ for A, ax in zip(apex, axes):
 # Calices majeurs et bassinet
 B = S + (H - S) * 0.45                     # bassinet, au fond du sinus
 U = np.array([-35.8, -100.3, 1012.0])      # haut de l'uretère droit une fois coupé (BodyParts3D le prolonge dans le sinus)
-Jh, Jb = S + UP * 11 + LAT * 2, S - UP * 11 + LAT * 2
+Jh, Jb = S + UP * 13 + LAT * 2, S - UP * 13 + LAT * 2
 for A, ax in zip(apex, axes):
     J = Jh if (A - S)[2] >= 0 else Jb
     L[tube(A - ax * 3.2, J, 1.7, 2.4) & ~(L == 4)] = 6
@@ -93,8 +96,4 @@ for lab, nom in NOMS.items():
 u = trimesh.load(f'{SRC}/FMA15571.stl'); keep = u.triangles_center[:, 2] < 1013.5
 u.update_faces(keep); u.remove_unreferenced_vertices(); u.export(f'{SRC}/SYNuretere_d.stl'); print('uretere_d', len(u.faces), file=sys.stderr)
 
-# Urètre féminin : court (3 à 4 cm), du col de la vessie vers le bas et l'avant, derrière la symphyse
-top = np.array([-0.5, -87.1, 810.7]); bot = top + np.array([0, -14, -36])
-c = trimesh.boolean.union([trimesh.creation.cylinder(radius=3.0, segment=[top, bot], sections=20),
-                           trimesh.creation.icosphere(2, 3.0).apply_translation(bot)], engine='manifold')
-c.export(f'{SRC}/SYNuretre_f.stl'); print('uretre_f', len(c.faces), file=sys.stderr)
+# (L'urètre féminin est maintenant modelé avec le petit bassin féminin : outils/bassin_feminin.py.)
