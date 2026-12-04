@@ -78,10 +78,12 @@ export const ORGANES = {
     ],
     retenir: 'Filtration au glomérule, réabsorption surtout au tubule proximal, réglage fin (ADH, aldostérone) au tubule collecteur.',
   },
-  uretere_d: { nom: 'Uretère droit', accroche: 'Sort du bassinet du rein droit et descend vers la vessie.', ...URETERE },
-  uretere_g: { nom: 'Uretère gauche', accroche: 'Sort du bassinet du rein gauche et descend vers la vessie.', ...URETERE },
+  uretere_d: { nom: 'Uretère droit', accroche: 'Sort du bassinet du rein droit et descend vers la vessie.', ...URETERE, sexe: 'h' },
+  uretere_g: { nom: 'Uretère gauche', accroche: 'Sort du bassinet du rein gauche et descend vers la vessie.', ...URETERE, sexe: 'h' },
+  uretere_d_f: { nom: 'Uretère droit', accroche: 'Sort du bassinet du rein droit et descend vers la vessie ; dans le bassin, il longe le col de l’utérus.', ...URETERE, sexe: 'f' },
+  uretere_g_f: { nom: 'Uretère gauche', accroche: 'Sort du bassinet du rein gauche et descend vers la vessie ; dans le bassin, il longe le col de l’utérus.', ...URETERE, sexe: 'f' },
   vessie: {
-    nom: 'Vessie', groupe: 'voies', couleur: C.vessie, role: 'Réservoir de l’urine',
+    nom: 'Vessie', groupe: 'voies', sexe: 'h', couleur: C.vessie, role: 'Réservoir de l’urine',
     accroche: 'Organe creux et musculaire derrière la symphyse pubienne : elle se remplit, puis se vide par la miction.',
     fiches: [
       ['Paroi', 'Couche interne bordée d’un épithélium transitionnel (qui s’étire) avec des replis muqueux ; couche de muscle lisse (muscle détrusor) ; couche externe de tissu fibreux ; péritoine sur le dessus.'],
@@ -151,9 +153,10 @@ export const ORGANES = {
     retenir: 'Reins = T12 à L3.',
   },
 };
+ORGANES.vessie_f = { ...ORGANES.vessie, sexe: 'f', note: 'Vessie de BodyParts3D (modèle masculin) dont la paroi postérieure a été ramenée vers l’avant pour laisser la place au vagin et au col, comme chez la femme.' };
 ORGANES.squelette_f = { ...ORGANES.squelette, sexe: 'f', fiches: [...ORGANES.squelette.fiches, ['Bassin', 'Bassin féminin, plus large et plus évasé.']] };
 
 export const ECLATE = {
-  rein_d: [-0.35, 0.05, 0.15], nephron: [-0.55, 0, 0.1], rein_g: [0.35, 0.05, 0], uretere_d: [-0.18, -0.05, 0.05], uretere_g: [0.18, -0.05, 0],
-  vessie: [0, -0.18, 0.15], uretre: [0, -0.32, 0.2], uretre_f: [0, -0.32, 0.2], arteres_renales: [0, 0.1, 0.3], veines_renales: [0, 0.02, 0.35],
+  rein_d: [-0.35, 0.05, 0.15], nephron: [-0.55, 0, 0.1], rein_g: [0.35, 0.05, 0], uretere_d: [-0.18, -0.05, 0.05], uretere_g: [0.18, -0.05, 0], uretere_d_f: [-0.18, -0.05, 0.05], uretere_g_f: [0.18, -0.05, 0],
+  vessie: [0, -0.18, 0.15], vessie_f: [0, -0.18, 0.15], uretre: [0, -0.32, 0.2], uretre_f: [0, -0.32, 0.2], arteres_renales: [0, 0.1, 0.3], veines_renales: [0, 0.02, 0.35],
 };

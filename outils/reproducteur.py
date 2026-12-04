@@ -78,8 +78,6 @@ def champ(prims, lo, hi, p=0.6):
     g.L[M] = 1; return g.surface(1, 4000, 1.2)
 scrotum = champ([((-18, -152, 706), (17, 16, 22)), ((18, -152, 706), (17, 16, 22)), ((0, -150, 722), (24, 13, 15))], (-45, -175, 678), (45, -128, 745))
 sortir('scrotum', scrotum, (0, 0, 0))
-bulbo = trimesh.util.concatenate([trimesh.creation.icosphere(2, 4.2).apply_translation([s * 7, -95, 761]) for s in (-1, 1)])
-sortir('bulbo', bulbo, (0, 0, 0))
 ejac = trimesh.util.concatenate([tube(lisse([(s * 6, -70, 792), (s * 4.5, -74, 788), (s * 2.5, -78, 784), (s * 1, -81, 781)]), 1.1, 10) for s in (-1, 1)])
 sortir('ejac', ejac, (0, 0, 0))
 
@@ -211,35 +209,43 @@ def ell_axes(g, c, A, N, r):
     a, x, b = d @ np.array(A, np.float32), d[..., 0], d @ np.array(N, np.float32)
     return (a / r[0]) ** 2 + (x / r[1]) ** 2 + (b / r[2]) ** 2 <= 1
 def unit(v): v = np.asarray(v, float); return v / np.linalg.norm(v)
-# Vulve : de la commissure antérieure (sous la symphyse) à la commissure postérieure (devant l'anus)
-CA, CP = np.array([0, -142.0, 778]), np.array([0, -84.0, 764]); A = unit(CP - CA); N = unit(np.cross([1, 0, 0], A))
-if N[2] > 0: N = -N                                  # N pointe vers le bas (vers l'extérieur)
-V = (CA + CP) / 2
-g = Grille((-30, -170, 745), (30, -70, 825), 0.5)
-g.L[ell_axes(g, (0, -149, 790), [0, 0, 1], [0, -1, 0], (11, 20, 6))] = 1                         # mont du pubis
-for s in (-1, 1):
-    g.L[ell_axes(g, V + [s * 11, 0, 0] - N * 2, A, N, (33, 6.5, 7.5))] = 2                          # grandes lèvres
-    g.L[ell_axes(g, V + [s * 4.6, 0, 0] - A * 4 + N * 1, A, N, (21, 1.7, 6))] = 3                   # petites lèvres
-g.L[g.boule(CA + A * 9 + N * 0.5, 3.2) | g.seg(CA + A * 9, (0, -131, 786), 2.4)] = 4             # clitoris : gland et corps
-for lab, nom in ((1, 'vulve_mont'), (2, 'vulve_grandes'), (3, 'vulve_petites'), (4, 'vulve_clitoris')):
-    sortir(nom, g.surface(lab, 3000 if lab < 4 else 1200, 0.8), (0, 0, 0))
-print('vulve V', V.round(1), 'N', N.round(2), file=sys.stderr)
-# Ligaments du col : utérosacraux (autour du rectum vers le sacrum) et paracervix (vers la paroi du bassin)
-us = [tube(lisse([(s * 9, -78, 836), (s * 19, -62, 842), (s * 24, -44, 852), (s * 19, -31, 862)]), 2.2) for s in (-1, 1)]
-pc = [tube(lisse([(s * 11, -86, 834), (s * 28, -84, 832), (s * 46, -80, 831)]), np.linspace(2.6, 1.8, 21)) for s in (-1, 1)]
-sortir('lig_uterosacraux', trimesh.util.concatenate(us), (0, 0, 0)); sortir('lig_paracervix', trimesh.util.concatenate(pc), (0, 0, 0))
-# Homme : prépuce (manchon autour de la base du gland), diaphragme urogénital, ligament suspenseur du pénis
-gl = trimesh.load(f'{SRC}/FMA18247.stl'); v = gl.vertices; m0 = v.mean(0); u = np.linalg.svd(v - m0)[2][0]
-if u[2] < 0: u = -u                                  # u monte vers la base du gland (côté du corps du pénis)
-t = (v - m0) @ u; rad = np.linalg.norm((v - m0) - t[:, None] * u, axis=1)
-ts = np.linspace(-2, 22, 25); rs = np.array([np.percentile(rad[np.abs(t - k) < 2.5], 95) if (np.abs(t - k) < 2.5).sum() > 5 else np.nan for k in ts])
-rs = np.where(np.isnan(rs), np.nanmax(rs), rs); rs = np.maximum(rs, np.nanmax(rs) * 0.85)
+# Vulve, ligaments du col et autres pièces du petit bassin féminin : outils/bassin_feminin.py (Blender).
+# Homme : prépuce, diaphragme urogénital, glandes bulbo-urétrales, ligament suspenseur, calés sur les pièces BodyParts3D voisines
+def vox(fid, p=1.0):
+    m = trimesh.load(f'{SRC}/FMA{fid}.stl'); m.merge_vertices(); return np.round(m.voxelized(p).fill().points).astype(int)
+gl = trimesh.load(f'{SRC}/FMA18247.stl'); m0 = gl.vertices.mean(0); u = np.linalg.svd(gl.vertices - m0)[2][0]
+if u[2] < 0: u = -u                                  # u monte du bout du gland vers le corps du pénis
+P = np.vstack([gl.vertices, trimesh.load(f'{SRC}/FMA19618.stl').vertices, trimesh.load(f'{SRC}/FMA19617nsn.stl').vertices])
+t = (P - m0) @ u; rad = np.linalg.norm((P - m0) - t[:, None] * u, axis=1)
+ts = np.linspace(-6, 22, 29); rs = []
+for k in ts:   # enveloppe du gland et du corps du pénis autour de l'axe : le prépuce les entoure sans les traverser
+    sel = (np.abs(t - k) < 2) & (rad < 24); rs.append(np.percentile(rad[sel], 99) if sel.sum() > 5 else np.nan)
+rs = np.array(rs); rs = np.where(np.isnan(rs), np.nanmax(rs), rs); rs = ndimage.maximum_filter1d(rs, 5)
 axe = m0 + ts[:, None] * u
-ext = tube(axe, rs + 2.4, 24); intr = tube(axe - u * 0.01, rs + 1.1, 24)
-prep = trimesh.boolean.difference([ext, intr], engine='manifold')
-sortir('prepuce', prep, (0, 0, 0)); print('gland axe', u.round(2), 'r', np.round(rs, 1), file=sys.stderr)
-g = Grille((-34, -132, 752), (34, -70, 770), 0.5); x, y, z = g.X[..., 0], g.X[..., 1], g.X[..., 2]
-larg = np.interp(y, [-128, -115, -100, -80, -72], [6, 18, 26, 30, 30])           # triangle entre les branches ischio-pubiennes
-g.L[(np.abs(x) < larg) & (y > -128) & (y < -74) & (np.abs(z - (761 + (y + 100) * 0.05)) < 1.6)] = 1
-sortir('diaphragme_ug', g.surface(1, 2000, 0.6), (0, 0, 0))
-sortir('lig_susp_penis', tube(lisse([(0, -136, 803), (0, -146, 796), (0, -154, 789), (0, -158, 784)]), np.linspace(2.0, 3.2, 31)), (0, 0, 0))
+prep = trimesh.boolean.difference([tube(axe, rs + 2.6, 28), tube(axe - u * 0.01, rs + 1.2, 28)], engine='manifold')
+sortir('prepuce', prep, (0, 0, 0))
+# Diaphragme urogénital : lame tendue dans l'espace libre entre le bas de la prostate et le haut du bulbe et des racines
+# des corps caverneux (BodyParts3D ne laisse que 1 à 6 mm) ; hauteur calculée colonne par colonne.
+occ_b = np.vstack([vox('19617nsn'), vox('19618')]); occ_p = vox('9600')
+xs, ys = np.arange(-20, 21), np.arange(-104, -69); H = np.full((len(xs), len(ys)), np.nan)
+for i, x in enumerate(xs):
+    for j, y in enumerate(ys):
+        b = occ_b[(occ_b[:, 0] == x) & (occ_b[:, 1] == y)]; q = occ_p[(occ_p[:, 0] == x) & (occ_p[:, 1] == y)]
+        lo = b[:, 2].max() if len(b) else None; hi = q[:, 2].min() if len(q) else None
+        if lo is not None and hi is not None and hi > lo: H[i, j] = (lo + hi) / 2
+        elif lo is not None: H[i, j] = lo + 1.5
+        elif hi is not None: H[i, j] = hi - 1.5
+H = ndimage.generic_filter(np.where(np.isnan(H), np.nanmean(H), H), np.nanmean, size=5)
+g = Grille((-22, -106, 755), (22, -67, 790), 0.5); X = g.X
+ix = np.clip(np.round(X[..., 0] + 20).astype(int), 0, len(xs) - 1); iy = np.clip(np.round(X[..., 1] + 104).astype(int), 0, len(ys) - 1)
+dans = (np.abs(X[..., 0]) <= np.interp(X[..., 1], [-104, -95, -85, -70], [9, 15, 19, 20])) & (X[..., 1] >= -104) & (X[..., 1] <= -70)
+g.L[dans & (np.abs(X[..., 2] - H[ix, iy]) < 0.9)] = 1
+sortir('diaphragme_ug', g.surface(1, 2500, 0.5), (0, 0, 0))
+# Glandes bulbo-urétrales (taille d'un pois) dans le diaphragme, de chaque côté de l'urètre membranacé
+bul = []
+for s_ in (-1, 1):
+    x0, y0 = 6 * s_, -82; z0 = H[int(round(x0 + 20)), int(round(y0 + 104))]
+    bul.append(trimesh.creation.icosphere(2, 3.2).apply_scale([1, 1, 0.75]).apply_translation([x0, y0, z0])); print('bulbo', x0, y0, round(float(z0), 1), file=sys.stderr)
+sortir('bulbo', trimesh.util.concatenate(bul), (0, 0, 0))
+# Ligament suspenseur : de la face antérieure de la symphyse (y -146 à z 808) au dos du pénis (z 789 à y -150)
+sortir('lig_susp_penis', tube(lisse([(0, -145, 809), (0, -148.5, 801), (0, -152, 793)]), np.linspace(2.0, 2.6, 21)), (0, 0, 0))

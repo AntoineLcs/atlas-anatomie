@@ -7,7 +7,7 @@ OUT = sys.argv[1]
 R = np.array([5.5, 10.0, 17.0])   # demi-axes en mm : épaisseur (transversale), largeur (antéro-post.), longueur (verticale)
 rng = np.random.default_rng(4)
 for cote, s in (('d', -1), ('g', 1)):
-    c = np.array([52.0 * s, -88.0, 878.0])
+    c = np.array([50.0 * s, -91.0, 876.0])   # 2 mm en dedans et 3 mm en avant : ne touche plus l'os du bassin féminin
     m = trimesh.creation.icosphere(subdivisions=5); u = m.vertices.copy()
     bump = np.zeros(len(u))
     for _ in range(9):   # follicules : petites bosses à la surface

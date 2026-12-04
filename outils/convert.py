@@ -9,6 +9,8 @@ for l in open(os.path.join(os.path.dirname(SRC.rstrip('/')), 'parts_list_e.txt')
     if len(a) == 2: NOMS[a[0].strip('"')] = a[1]
 # Pièces tirées de Z-Anatomy (CC BY-SA 4.0), extraites et calées par zanatomy.py : identifiant ZA<slug> -> nom français
 ZNOMS = {
+ 'SYNuretere_d_f': 'Uretère droit', 'SYNuretere_g_f': 'Uretère gauche',
+ 'SYNvessie_f': 'Vessie',
  'SYNvulve_mont': 'Mont du pubis', 'SYNvulve_grandes': 'Grandes lèvres', 'SYNvulve_petites': 'Petites lèvres', 'SYNvulve_clitoris': 'Clitoris',
  'SYNlig_uterosacraux': 'Ligaments utérosacraux', 'SYNlig_paracervix': 'Paracervix (ligaments cervicaux transverses)', 'SYNprepuce': 'Prépuce',
  'SYNdiaphragme_ug': 'Diaphragme urogénital', 'SYNlig_susp_penis': 'Ligament suspenseur du pénis',
@@ -336,8 +338,8 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
  'urinaire': {  # appareil urinaire (CM 11) ; rein droit en coupe frontale et urètre féminin : outils/urinaire.py
   'rein_d':(['SYNrein_d_capsule','SYNrein_d_cortex','SYNrein_d_colonnes','SYNrein_d_pyramides','SYNrein_d_papilles','SYNrein_d_calices_min','SYNrein_d_calices_maj','SYNrein_d_bassinet','SYNrein_d_graisse'],90000),
   'nephron':(['SYNneph_glomerule','SYNneph_capsule','SYNneph_art_aff','SYNneph_art_eff','SYNneph_art_int','SYNneph_capillaires','SYNneph_tcp','SYNneph_anse_desc','SYNneph_anse_asc','SYNneph_tcd','SYNneph_collecteur','SYNneph_papillaire'],30000), 'neph_cortex':(['SYNneph_fond_cortex','SYNneph_fond_lien'],400), 'neph_medulla':(['SYNneph_fond_medulla'],200),
-  'rein_g':(['7205'],7000), 'uretere_d':(['SYNuretere_d'],1500), 'uretere_g':(['15572'],1500),
-  'vessie':(['15900'],4000), 'uretre':(['19667'],1200), 'uretre_f':(['SYNuretre_f'],600),
+  'rein_g':(['7205'],7000), 'uretere_d':(['SYNuretere_d'],1500), 'uretere_g':(['15572'],1500), 'uretere_d_f':(['SYNuretere_d_f'],1500), 'uretere_g_f':(['SYNuretere_g_f'],1500),
+  'vessie':(['15900'],4000), 'vessie_f':(['SYNvessie_f'],4000), 'uretre':(['19667'],1200), 'uretre_f':(['SYNuretre_f'],600),
   'arteres_renales':(['14752','14753'],2400), 'veines_renales':(['14335','14336'],1800),
   'gros_vaisseaux':(['3784','10951','14765','14766','21387','21388'],5000),
   'surrenales':(['15629','15630'],3000), 'prostate':(['9600'],1500),
@@ -354,7 +356,7 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'vulve':(['SYNvulve_mont','SYNvulve_grandes','SYNvulve_petites','SYNvulve_clitoris'],12000), 'lig_col':(['SYNlig_uterosacraux','SYNlig_paracervix'],2000),
   'prepuce':(['SYNprepuce'],2500), 'diaphragme':(['SYNdiaphragme_ug'],1500), 'lig_susp':(['SYNlig_susp_penis'],800),
   'coupe_uterus':(['SYNfem_perimetrium','SYNfem_myometre','SYNfem_endometre','SYNfem_col','SYNfem_vagin','SYNfem_t_isthme','SYNfem_t_ampoule','SYNfem_t_infundibulum','SYNfem_t_franges','SYNfem_ov_cortex','SYNfem_ov_medulla','SYNfem_f_primordial','SYNfem_f_primaire','SYNfem_f_secondaire','SYNfem_f_mur','SYNfem_antrum','SYNfem_ovocyte','SYNfem_ovulation','SYNfem_corps_hemo','SYNfem_corps_jaune','SYNfem_corps_blanc','SYNfem_ov_surface','SYNfem_l_propre','SYNfem_l_rond','SYNfem_l_suspenseur'],150000), 'lig_large':(['SYNfem_l_large'],1500),
-  'vessie':(['15900'],2500), 'rectum':(['14544'],3000), 'squelette':(['13074','13075','13076','16202','16586','16587'],12000), 'squelette_f':(['13074','13075','13076','16202','16586','16587'],12000),
+  'vessie':(['15900'],2500), 'vessie_f':(['SYNvessie_f'],2500), 'rectum':(['14544'],3000), 'squelette':(['13074','13075','13076','16202','16586','16587'],12000), 'squelette_f':(['13074','13075','13076','16202','16586','16587'],12000),
  },
  'oreille': {  # oreille droite : Z-Anatomy et BodyParts3D calés par outils/oreille.py
   'pavillon':(['SYNpavillon_d'],7000), 'conduit':(['SYNconduit_auditif'],1600), 'tympan':(['ZAor_tympan'],1600),
@@ -387,7 +389,7 @@ def _long(c):   # os long (CM 1) : position le long du grand axe, de l'extrémit
 OS_LONG = ['Épiphyse proximale', 'Métaphyse proximale', 'Diaphyse (corps)', 'Métaphyse distale', 'Épiphyse distale']
 ZONES = {
  'spongieux': (lambda c: (c[:, 1] < -122).astype(int), ['Bulbe du pénis', 'Corps spongieux du pénis']),
- 'uterus': (lambda c: (((c - [0, -103, 862]) @ np.array([0, -35, 55]) / np.hypot(35, 55)) < 16).astype(int), ['Fundus (fond)', 'Corps de l’utérus']),
+ 'uterus': (lambda c: (((c - [0, -102.5, 857.3]) @ np.array([0, -50, 35]) / np.hypot(50, 35)) < 14).astype(int), ['Fundus (fond)', 'Corps de l’utérus']),
  'gland': (lambda c: (((c - [-0.9, -186.3, 721.8]) @ np.array([-0.01, -0.53, 0.85])) > 11).astype(int), ['Gland du pénis', 'Couronne du gland']),
  'oesophage': (_oeso, ['Segment cervical', 'Segment thoracique', 'Segments diaphragmatique et abdominal']),
  'estomac': (_estomac, ['Fundus', 'Corps', 'Antre (partie pylorique)']),
@@ -398,6 +400,7 @@ ZONES = {
  'sacrum': (lambda c: (c[:, 2] < 822).astype(int), ['Sacrum', 'Coccyx']),
  'sacrum_f': (lambda c: (c[:, 2] < 831).astype(int), ['Sacrum', 'Coccyx']),   # le « sacrum » de BodyParts3D inclut le coccyx (sous z = 822 mm)
  'vessie': (lambda c: (c[:, 2] < 807).astype(int), ['Corps et dôme (muscle détrusor)', 'Base : trigone et col']),
+ 'vessie_f': (lambda c: (c[:, 2] < 807).astype(int), ['Corps et dôme (muscle détrusor)', 'Base : trigone et col']),
  'uretre': (lambda c: np.where(c[:, 2] >= 770, 0, np.where((c[:, 2] > 748) & (c[:, 1] > -105), 1, 2)), ['Partie prostatique', 'Partie membranacée', 'Partie spongieuse']),
  'humerus_d': (_long, OS_LONG),
  'humerus_g': (_long, OS_LONG),
@@ -427,8 +430,8 @@ MARKS = {
      ('Fundus (fond)', [0, 1, 47]), ('Corps de l’utérus', [-17, 0, 26]), ('Cavité utérine', [0, 1.5, 28]), ('Isthme', [-11, 0, 2]),
      ('Ostium interne du col', [0, 1, 3.5]), ('Ostium externe du col', [0, 1, -34]), ('Fornix du vagin', [-12, 2, -25]), ('Mésovarium', [-56, 6, 17]))],
  'gland': lambda v: [('Ostium externe de l’urètre', v[np.argmin(v[:, 2])])],
- 'vulve': lambda v: [('Ostium externe de l’urètre', np.array([0, -121, 768.5])), ('Ostium du vagin', np.array([0, -106, 765.5]))],
- 'uterus': lambda v: [('Cul-de-sac vésico-utérin', np.array([0, -112, 842.0])), ('Cul-de-sac recto-utérin', np.array([0, -66, 838.0]))],
+ 'vulve': lambda v: [('Ostium externe de l’urètre', np.array([0, -116, 763.5])), ('Ostium du vagin', np.array([0, -101, 757.5]))],
+ 'uterus': lambda v: [('Cul-de-sac vésico-utérin', np.array([0, -112, 845.0])), ('Cul-de-sac recto-utérin', np.array([0, -59, 846.0]))],
  'vesicules': lambda v: [('Cul-de-sac recto-vésical', np.array([0, -56, 818.0]))],
  'estomac': lambda v: [('Cardia', v[np.argmin(np.linalg.norm(v - [7, -104, 1166], axis=1))]),
                        ('Pylore', _pt(v, v[:, 2] < 1100, lambda w: np.argmin(w[:, 0]))),
@@ -439,6 +442,9 @@ MARKS = {
  'vessie': lambda v: [(n, v[np.argmin(np.linalg.norm(v - p, axis=1))]) for n, p in (
      ('Ostium de l’uretère droit', [-18, -59.9, 813]), ('Ostium de l’uretère gauche', [15.8, -55.5, 814.6]),
      ('Ostium interne de l’urètre (col)', [-0.5, -87.1, 810.7]), ('Muscle détrusor (dôme)', [0, -100, 845]))],
+ 'vessie_f': lambda v: [(n, v[np.argmin(np.linalg.norm(v - p, axis=1))]) for n, p in (   # vessie féminine : outils/bassin_feminin.py
+     ('Ostium de l’uretère droit', [-18, -66.4, 813]), ('Ostium de l’uretère gauche', [15.8, -69.0, 814.6]),
+     ('Ostium interne de l’urètre (col)', [0, -104.4, 792]), ('Muscle détrusor (dôme)', [0, -105, 845]))],
  'colon': lambda v: [('Angle colique droit', _pt(v, v[:, 0] < -60, lambda w: np.argmax(w[:, 2]))),
                      ('Angle colique gauche', _pt(v, v[:, 0] > 55, lambda w: np.argmax(w[:, 2])))],
 }

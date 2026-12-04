@@ -151,3 +151,10 @@ Nouvelle section « Urinaire » (urinaire.js, data/urinaire.json). Elle remplace
 - Urinaire et Reproducteur sont en cours de vérification : sur le site normal, ils apparaissent dans le menu en « bientôt ».
 - Version de développement, avec tout : ajouter `?dev` à l'adresse, par exemple https://antoinelcs.github.io/atlas-anatomie/?dev (une étiquette « Développement » s'affiche à côté du titre).
 - Pour publier une section vérifiée : la retirer de `EN_DEV` dans `systemes.js`.
+
+## Placement des modèles dessinés (4 décembre 2026, version ?dev)
+- Petit bassin féminin refait dans Blender (sans écran, `outils/bassin_feminin.py`, à lancer avec un Python qui a `bpy` 5.2) : vessie féminine (vessie BodyParts3D dont la paroi postérieure est ramenée vers l'avant), vagin, col, utérus antéversé et antéfléchi, urètre, vulve, trompes, uretères féminins prolongés jusqu'à la vessie, ligaments utérosacraux et paracervix. Chaque position est calée sur des repères mesurés (symphyse, rectum, vessie, os du bassin) : voir l'en-tête du script.
+- Ce script remplace les formes de `synth_genital.py` (ne plus lancer ce dernier : il écraserait SYNuterus, SYNcol, SYNvagin et SYNtrompe_*). Ovaires déplacés de 2 à 3 mm (`synth_ovaires.py`) pour ne plus toucher l'os.
+- Homme : prépuce qui suit le gland et le corps du pénis, diaphragme urogénital posé dans l'espace libre entre prostate et bulbe, glandes bulbo-urétrales dedans, ligament suspenseur de la symphyse au dos du pénis (`reproducteur.py`).
+- Contrôles : `outils/sagittal.py` et `outils/coupe.py` dessinent des coupes, `outils/chevauche.py` liste les organes qui se traversent.
+- La section Endocrine n'est pas encore régénérée : elle garde les anciennes formes féminines jusqu'à la validation.

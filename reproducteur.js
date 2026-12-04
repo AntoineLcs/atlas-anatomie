@@ -265,7 +265,7 @@ export const ORGANES = {
   },
   // ------------------------------------------------------------------ repères
   vessie: {
-    nom: 'Vessie', groupe: 'repere', couleur: '#d49a5c', role: 'Repère', opacite: 0.35, toujours: true,
+    nom: 'Vessie', groupe: 'repere', sexe: 'h', couleur: '#d49a5c', role: 'Repère', opacite: 0.35, toujours: true,
     accroche: 'Devant l’utérus chez la femme, au-dessus de la prostate chez l’homme.',
     fiches: [['Repère', 'Voir la section Urinaire.']],
     retenir: 'Vessie devant, rectum derrière.',
@@ -283,6 +283,7 @@ export const ORGANES = {
     retenir: 'Organes génitaux internes = petit bassin.',
   },
 };
+ORGANES.vessie_f = { ...ORGANES.vessie, sexe: 'f' };
 ORGANES.squelette_f = { ...ORGANES.squelette, sexe: 'f', fiches: [...ORGANES.squelette.fiches, ['Bassin féminin', 'Plus large et plus évasé : il laisse passer le bébé. La relaxine assouplit la symphyse pubienne en fin de grossesse.']] };
 ORGANES.ovaires.fiches.push(['Hormones et cycle', 'FSH : fait grandir les follicules. LH : déclenche l’ovulation (pic vers le jour 14) et forme le corps jaune. Œstrogènes : développement des organes génitaux et caractères sexuels, anabolisme des protéines, baisse du cholestérol, freinent FSH et LH en début de cycle. Progestérone : prépare l’endomètre à l’implantation et les seins, freine GnRH et LH. Relaxine : calme les contractions de l’utérus, assouplit la symphyse et le col. Inhibine : freine la FSH.']);
 ORGANES.ovaires.fiches.push(['Contraception', 'Efficacité en usage courant : pilule 98 à 99,5 %, stérilet 96 à 98,5 %, diaphragme environ 90 %. La pilule apporte œstrogènes et progestatif, qui bloquent le pic de LH et donc l’ovulation.']);
