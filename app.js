@@ -43,6 +43,11 @@ const organs = {};          // id -> mesh
 let pickables = [];
 const beat = { on: false, t: 0, pause: false, scrub: false };   // cœur qui bat : voir « Cœur qui bat » plus bas
 let hovered = null, selected = null;
+// Sélection multiple : plusieurs organes choisis ensemble (Ctrl / Cmd / Maj + clic, ou le bouton « Multi » au doigt).
+// `selected` reste l'organe seul ; dès qu'il y en a deux ou plus, ils sont dans `multi` et `selected` est vide.
+const multi = new Set();
+let multiMode = false;
+const isPicked = (m) => selected === m || multi.has(m);
 let press = null;           // état du clic en cours
 let showReperes = false;
 
@@ -53,7 +58,9 @@ function setNdc(e) {
 function pick(e) {
   setNdc(e);
   raycaster.setFromCamera(ndc, camera);
-  const hit = raycaster.intersectObjects(activePickables(), false)[0];
+  const hits = raycaster.intersectObjects(activePickables(), false);
+  // organes choisis : ils passent devant les autres, qui sont estompés (on les attrape même s'ils sont derrière)
+  const hit = (multi.size || selected) && !puzzle.on && !quiz.on && !exam.on ? hits.find((h) => isPicked(h.object)) || hits[0] : hits[0];
   if (hit || !puzzle.on) return hit || null;
   // Puzzle : les pièces fines ou en anneau (duodénum, appendice, conduit) se saisissent aussi près de leur centre
   let best = null, bestD = Infinity;
@@ -80,6 +87,8 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
     press.grab = hit.point.clone().sub(hit.object.position);
     renderer.domElement.setPointerCapture(e.pointerId);
     if (puzzle.on) puzzle.lastGrab = hit.object;
+    // organe faisant partie d'une sélection multiple : tout le groupe suit
+    if (!puzzle.on && multi.size > 1 && multi.has(hit.object)) press.group = [...multi].filter((m) => m.parent).map((m) => ({ m, d0: m.userData.drag.clone() }));
   }
 });
 
@@ -87,8 +96,9 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   if (press && press.plane) {
     if (!press.dragging && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 4) {
       press.dragging = true; host.style.cursor = 'grabbing'; setTip(null);
-      const dm = press.hit.object; dm.renderOrder = 10; dm.material.depthTest = false;
-      pushUndo([dm]);
+      const ms = press.group ? press.group.map((g) => g.m) : [press.hit.object];
+      for (const dm of ms) { dm.renderOrder = 10; dm.material.depthTest = false; }
+      pushUndo(ms);   // un seul pas d'annulation pour tout le groupe
     }
     if (press.dragging) {
       setNdc(e); raycaster.setFromCamera(ndc, camera);
@@ -98,6 +108,10 @@ renderer.domElement.addEventListener('pointermove', (e) => {
         m.userData.drag.copy(p.sub(press.grab)).sub(basePosition(m));
         m.userData.dragTarget.copy(m.userData.drag);
         if (puzzle.on) puzzleDragUpdate(m);
+        if (press.group) {
+          const g0 = press.group.find((g) => g.m === m), dd = m.userData.drag.clone().sub(g0.d0);
+          for (const g of press.group) if (g.m !== m) { g.m.userData.drag.copy(g.d0).add(dd); g.m.userData.dragTarget.copy(g.m.userData.drag); }
+        }
       }
       return;
     }
@@ -110,10 +124,11 @@ window.addEventListener('pointerup', (e) => {
   const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y);
   if (!press.dragging && moved < 5) {
     const m = press.hit && !press.hit.object.userData.repere ? press.hit.object : null;
-    onOrganClick(m);
+    onOrganClick(m, multiMode || e.ctrlKey || e.metaKey || e.shiftKey);
   }
   if (press.dragging) {
-    const dm = press.hit.object; dm.renderOrder = 0; dm.material.depthTest = true;
+    const dm = press.hit.object;
+    for (const x of press.group ? press.group.map((g) => g.m) : [dm]) { x.renderOrder = 0; x.material.depthTest = true; }
     if (puzzle.on) puzzleDrop(dm);
   }
   if (press.plane && renderer.domElement.hasPointerCapture?.(press.id)) renderer.domElement.releasePointerCapture(press.id);
@@ -309,23 +324,56 @@ function setTip(m, e, pi = -1) {
   tip.hidden = false;
 }
 
-function onOrganClick(m) {
+function onOrganClick(m, add = false) {
   if (puzzle.on) return;
   if (quiz.on) { if (m && quiz.mode === 'trouver') quizAnswer(m.userData.id); return; }
   if (exam.on) { exClic(m); return; }
+  if (add) { if (m) toggleMulti(m.userData.id); return; }   // clic dans le vide en mode multiple : on garde la sélection
   select(m ? m.userData.id : null);
 }
 
-function select(id, focus = true) {
+function releaseSel() {
   if (selected && selected.userData.focusPart != null) { selected.userData.focusPart = null; if (selected.userData.compo) paintParts(selected); }
   if (selected && selected.userData.parts) selected.userData.sepTarget = 0;
+}
+function paintItems() {
+  document.querySelectorAll('.item').forEach((b) => { const m = organs[b.dataset.id]; b.setAttribute('aria-pressed', String(!!m && isPicked(m))); });
+}
+function select(id, focus = true) {
+  releaseSel();
+  multi.clear();
   selected = id ? organs[id] : null;
-  document.querySelectorAll('.item').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+  paintItems();
   renderCard(id);
   followSel = !!(selected && focus);
   if (selected && focus) focusTarget = worldPos(selected);
   if (!selected && focus) focusTarget = HOME_TARGET.clone();
 }
+// Ajoute ou retire un organe de la sélection multiple
+function toggleMulti(id) {
+  const m = organs[id]; if (!m || puzzle.on || quiz.on || exam.on) return;
+  if (selected) multi.add(selected);
+  if (multi.has(m)) multi.delete(m); else multi.add(m);
+  applyMulti();
+}
+function applyMulti(focus = true) {
+  for (const m of [...multi]) if (!m.parent || m.userData.hidden) multi.delete(m);
+  if (multi.size <= 1) { const only = [...multi][0]; select(only ? only.userData.id : null, focus); return; }
+  releaseSel(); selected = null;
+  paintItems(); renderMultiCard();
+  if (focus) { followSel = true; focusTarget = groupCenter(); }
+}
+function groupCenter() {
+  const c = new THREE.Vector3(); for (const m of multi) c.add(worldPos(m));
+  return c.divideScalar(multi.size || 1);
+}
+function setMultiMode(v = !multiMode) {
+  multiMode = v;
+  $('bMulti').classList.toggle('on', v); $('bMulti').setAttribute('aria-pressed', String(v));
+  if (v) { stopIntro(); if (!multi.size) renderCard(selected ? selected.userData.id : null); }
+}
+$('bMulti').addEventListener('click', () => setMultiMode());
+
 // centre de l'organe, ou de la sous-partie choisie dans sa composition
 function worldPos(m) {
   const u = m.userData;
@@ -362,6 +410,7 @@ function renderCard(id) {
         <li><span class="ic">${ICON.layers}</span><div><b>Composition</b><span>Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une.</span></div></li>
         <li><span class="ic">${ICON.split}</span><div><b>Écarter</b><span>Bouton Éclater, ou le curseur en bas.</span></div></li>
         <li><span class="ic">${ICON.grab}</span><div><b>Déplacer</b><span>${tactile ? 'Attrape un organe et tire-le où tu veux.' : 'Clic gauche sur un organe et tire-le où tu veux. Le clic gauche ne fait jamais tourner la vue.'}</span></div></li>
+        <li><span class="ic">${ICON.layers}</span><div><b>Plusieurs à la fois</b><span>${tactile ? 'Allume « Multi » en bas, puis touche les organes à réunir : ils bougent ensemble.' : 'Ctrl + clic (Cmd + clic sur Mac) pour choisir plusieurs organes : ils bougent ensemble.'}</span></div></li>
         <li><span class="ic">${ICON.click}</span><div><b>Apprendre</b><span>Clique sur un organe pour voir sa fiche.</span></div></li>
       </ul>
       <p class="credit">Textes : ${SYS_ID === 'oreille' ? 'cours CM 1, CM 2.1, CM 3, CM 5 et CM 8, complétés par l’anatomie classique' : 'résumés des cours ' + SYS.cours}. Modèles 3D : BodyParts3D, Z-Anatomy et autres, licences Creative Commons · <a href="#g-sources" data-guide="g-sources">Sources et licences</a> · Atlas créé par Antoine L. · <a href="#g-contact" data-guide="g-contact">Contact</a></p>`;
@@ -384,7 +433,33 @@ function renderCard(id) {
   card.querySelector('.close').addEventListener('click', () => select(null));
   bindCompo(id);
   card.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.act === 'isoler') isolate(id); else { setHidden(id, true); select(null); }
+    if (b.dataset.act === 'isoler') isolate([id]); else { setHidden(id, true); select(null); }
+  }));
+  card.scrollTop = 0;
+}
+function renderMultiCard() {
+  const ms = [...multi];
+  card.classList.remove('welcome');
+  card.innerHTML = `
+    <button class="close" type="button" aria-label="Tout désélectionner">×</button>
+    <div class="eyebrow">Sélection multiple</div>
+    <h3>${ms.length} organes</h3>
+    <p class="lead">${tactile ? 'Attrape l’un d’eux : toute la sélection bouge ensemble. Touche un organe (bouton Multi allumé) pour l’ajouter ou le retirer.' : 'Tire l’un d’eux : toute la sélection bouge ensemble. Ctrl + clic (Cmd + clic sur Mac) ajoute ou retire un organe.'}</p>
+    <div class="row acts"><button class="btn ghost" type="button" data-act="isoler">Isoler la sélection</button><button class="btn ghost" type="button" data-act="masquer">Masquer</button><button class="btn ghost" type="button" data-act="vider">Désélectionner</button></div>
+    <ul class="msel">${ms.map((m) => {
+      const id = m.userData.id, o = ORG[id], P = m.userData.parts;
+      return `<li><div class="mhead"><button type="button" class="mopen" data-id="${id}" title="Ouvrir la fiche"><span class="dot" style="background:${o.couleur}"></span><span><b>${esc(o.nom)}</b><small>${esc(o.role)}</small></span></button><button type="button" class="mdel" data-id="${id}" aria-label="Retirer ${esc(o.nom)} de la sélection">×</button></div>
+        ${P ? `<p class="mparts"><span>${m.userData.zones ? 'Zones' : 'Composition'} :</span> ${P.map(([nom], i) => `<span class="mp"${i >= 8 ? ' hidden' : ''}><span class="dot" style="background:#${m.userData.partCols[i].getHexString()}"></span>${esc(nom)}</span>`).join('')}${P.length > 8 ? `<button type="button" class="mp mmore">+ ${P.length - 8} autres</button>` : ''}</p>` : ''}</li>`;
+    }).join('')}</ul>`;
+  card.querySelector('.close').addEventListener('click', () => select(null));
+  card.querySelectorAll('.mopen').forEach((b) => b.addEventListener('click', () => select(b.dataset.id)));
+  card.querySelectorAll('.mmore').forEach((b) => b.addEventListener('click', () => { b.parentElement.querySelectorAll('.mp[hidden]').forEach((x) => { x.hidden = false; }); b.remove(); }));
+  card.querySelectorAll('.mdel').forEach((b) => b.addEventListener('click', () => toggleMulti(b.dataset.id)));
+  card.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
+    const ids = [...multi].map((m) => m.userData.id);
+    if (b.dataset.act === 'isoler') isolate(ids);
+    else if (b.dataset.act === 'masquer') { for (const id of ids) organs[id].userData.hidden = true; select(null); refreshLayers(); }
+    else select(null);
   }));
   card.scrollTop = 0;
 }
@@ -477,17 +552,19 @@ function buildLayers() {
   nav.querySelectorAll('.vis').forEach((b) => b.addEventListener('click', () => {
     const L = layers[b.dataset.sys]; L.on = !L.on; b.setAttribute('aria-pressed', String(L.on)); layoutColumns();
     if (!L.on && selected && ORG[selected.userData.id].sys === b.dataset.sys) select(null);
+    if (!L.on && [...multi].some((m) => ORG[m.userData.id].sys === b.dataset.sys)) { for (const m of [...multi]) if (ORG[m.userData.id].sys === b.dataset.sys) multi.delete(m); applyMulti(false); }
   }));
   nav.querySelectorAll('.open').forEach((b) => b.addEventListener('click', () => {
     const ul = b.closest('.sys').querySelector('ul'); ul.hidden = !ul.hidden; b.setAttribute('aria-expanded', String(!ul.hidden));
   }));
   nav.querySelectorAll('.op').forEach((r) => r.addEventListener('input', () => { layers[r.dataset.sys].op = r.value / 100; }));
   nav.querySelectorAll('.eyeb').forEach((b) => b.addEventListener('click', () => setHidden(b.dataset.id, !organs[b.dataset.id].userData.hidden)));
-  nav.querySelectorAll('.item').forEach((b) => b.addEventListener('click', () => {
+  nav.querySelectorAll('.item').forEach((b) => b.addEventListener('click', (e) => {
     stopIntro(); const id = b.dataset.id;
     if (quiz.on) return;
     if (organs[id].userData.hidden) setHidden(id, false);
     const L = layers[ORG[id].sys]; if (!L.on) { L.on = true; refreshLayers(); layoutColumns(); }
+    if (multiMode || e.ctrlKey || e.metaKey || e.shiftKey) return toggleMulti(id);
     select(selected && selected.userData.id === id ? null : id);
   }));
   $('lsearch').addEventListener('input', (e) => filterLayers(e.target.value));
@@ -541,16 +618,21 @@ function refreshLayers() {
 function setHidden(id, h) {
   organs[id].userData.hidden = h;
   if (h && selected === organs[id]) select(null);
+  if (h && multi.has(organs[id])) { multi.delete(organs[id]); applyMulti(false); }
   refreshLayers();
 }
-function isolate(id) {
-  for (const m of pickables) m.userData.hidden = m !== organs[id];
+// Isoler un organe, ou toute une sélection : on ne voit plus qu'eux
+function isolate(ids) {
+  const keep = new Set(ids.map((id) => organs[id]));
+  for (const m of pickables) m.userData.hidden = !keep.has(m);
   if (SYS.composite) {
     for (const k of Object.keys(layers)) layers[k].on = true;
-    layers[ORG[id].sys].op = 1;
+    for (const id of ids) layers[ORG[id].sys].op = 1;
     layoutColumns();
   }
-  refreshLayers(); select(id);
+  refreshLayers();
+  if (ids.length === 1) select(ids[0]);
+  else { multi.clear(); for (const m of keep) multi.add(m); applyMulti(); }
 }
 function resetLayers() {
   for (const m of pickables) m.userData.hidden = false;
@@ -578,12 +660,13 @@ function buildList() {
   nav.insertAdjacentHTML('afterbegin', '<div class="lallrow"><button class="lall" type="button"></button></div>');
   nav.querySelector('.lall').addEventListener('click', () => { if (!puzzle.on) toggleAll(); });
   nav.querySelectorAll('.eyeb').forEach((b) => b.addEventListener('click', () => { if (!puzzle.on) setHidden(b.dataset.id, !organs[b.dataset.id].userData.hidden); }));
-  nav.querySelectorAll('.item').forEach((b) => b.addEventListener('click', () => {
+  nav.querySelectorAll('.item').forEach((b) => b.addEventListener('click', (e) => {
     stopIntro();
     const id = b.dataset.id;
     if (ORG[id].groupe === 'repere' && !showReperes) toggleReperes(true);
     if (quiz.on || puzzle.on) return;  // pas de triche pendant le quiz ou le puzzle
     if (organs[id].userData.hidden) setHidden(id, false);
+    if ((multiMode || e.ctrlKey || e.metaKey || e.shiftKey) && !organs[id].userData.repere) return toggleMulti(id);
     select(selected && selected.userData.id === id ? null : id);
   }));
   refreshLayers();
@@ -1003,6 +1086,11 @@ function fitView(k) {
     // mais on laisse la place des étiquettes fléchées de chaque côté
     if (u.parts && showArrows && u.focusPart == null && !narrow) zoom = Math.max(Math.min(1.6, fw / (mw / unitsPerPx)), Math.min(zoom, Math.max(140, fw - 480) / ((u.half.x * 2 * selected.scale.x) / unitsPerPx)));
   }
+  else if (multi.size && !puzzle.on) {   // sélection multiple : on cadre le groupe
+    const c = groupCenter(); let sz = 0;
+    for (const m of multi) sz = Math.max(sz, worldPos(m).distanceTo(c) * 2 + m.userData.size * m.scale.x);
+    zoom *= Math.min(SYS.zoomMax ?? 2.2, Math.max(1, 0.8 / sz));
+  }
   if (beat.on && !selected && organs.coeur) zoom *= Math.min(3.2, Math.max(1, 0.9 / organs.coeur.userData.size));   // cœur qui bat : on s'approche du cœur
   const cx = (l + r) / 2, cy = (t + b) / 2;
   if (!frame.init) { Object.assign(frame, { cx, cy, zoom, init: true }); }
@@ -1041,10 +1129,10 @@ function tick() {
     const sc = !puzzle.on || u.placed || grabbed ? 1 : u.pzScale;
     m.scale.setScalar(m.scale.x + (sc - m.scale.x) * k);
     if (u.ghost) updateGhost(m, dt, grabbed);
-    const isSel = selected === m, isHov = hovered === m;
+    const isSel = isPicked(m), isHov = hovered === m;
     m.visible = isShown(m);
     const base = (ORG[u.id].opacite ?? 1) * (SYS.composite ? layers[ORG[u.id].sys].op : 1) * (beat.on && u.id === 'coeur' ? 0.35 : 1);
-    const dim = selected ? (isSel ? 1 : Math.min(base, 0.22)) : base;
+    const dim = selected || multi.size ? (isSel ? 1 : Math.min(base, 0.22)) : base;
     u.opacity += (dim - u.opacity) * k;
     m.material.opacity = u.opacity;
     m.material.depthWrite = u.opacity > 0.95;
@@ -1060,10 +1148,11 @@ function tick() {
   }
   if (beat.on) stepBeat(dt);
   if (selected && followSel) focusTarget = worldPos(selected);
+  else if (multi.size && followSel) focusTarget = groupCenter();
   updateCompositions();
   if (focusTarget) {
     controls.target.lerp(focusTarget, k * 0.6);
-    if (controls.target.distanceTo(focusTarget) < 1e-3 && !selected) focusTarget = null;
+    if (controls.target.distanceTo(focusTarget) < 1e-3 && !selected && !multi.size) focusTarget = null;
   }
   if (camAnim) {
     camAnim.t = Math.min(1, camAnim.t + dt * 1.6);
@@ -1088,7 +1177,7 @@ function clearScene() {
     if (!m.userData.isGhost) m.geometry?.dispose();
   }
   for (const k of Object.keys(organs)) delete organs[k];
-  pickables = []; hovered = null; selected = null; flashes.clear(); setTip(null);
+  pickables = []; hovered = null; selected = null; multi.clear(); flashes.clear(); setTip(null);
   clearUndo();
 }
 // Menu déroulant des sections, tout à gauche : il ne recouvre la scène que lorsqu'on l'ouvre
@@ -1343,7 +1432,7 @@ function updateCompositions() {
   const near = !puzzle.on && camera.position.distanceTo(controls.target) < COMPO_DIST && frame.zoom > 0;
   for (const m of pickables) {
     const u = m.userData; if (!u.parts) continue;
-    const on = !puzzle.on && !quiz.on && (selected === m || (near && !selected && hovered === m));
+    const on = !puzzle.on && !quiz.on && (isPicked(m) || (near && !selected && hovered === m));
     if (on !== u.compo) { u.compo = on; if (!on) { u.hiPart = -1; } paintParts(m); }
   }
 }
@@ -1637,7 +1726,7 @@ function exTic() {
 function exNettoyer() {
   const m = selected;
   if (m) { m.userData.focusPart = null; if (m.userData.parts) paintParts(m); }
-  selected = null; followSel = false;
+  selected = null; multi.clear(); followSel = false;
 }
 async function exQuestion() {
   exNettoyer();
