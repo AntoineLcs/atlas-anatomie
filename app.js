@@ -374,6 +374,7 @@ function setMultiMode(v = !multiMode) {
   multiMode = v;
   $('bMulti').classList.toggle('on', v); $('bMulti').setAttribute('aria-pressed', String(v));
   if (v) { stopIntro(); if (!multi.size) renderCard(selected ? selected.userData.id : null); }
+  else if (multi.size) select(null);   // on éteint Multi : la sélection de groupe se défait (les organes ne bougent plus ensemble)
 }
 $('bMulti').addEventListener('click', () => setMultiMode());
 if (!MULTI_OK) { $('bMulti').remove(); document.querySelectorAll('.g-multi').forEach((el) => el.remove()); }
