@@ -112,7 +112,7 @@ export const SYSTEMES = {
     zoomMax: 5,
     repereGlobal: 'squelette',
     masques: ['muscles', 'articulations', 'lymphatique', 'oreille'],    // affichés à la demande, sinon ils cachent tout
-    doublons: ['respiratoire.bouche', 'respiratoire.pharynx', 'endocrine.pancreas', 'endocrine.duodenum', 'endocrine.reins', 'urinaire.nephron', 'endocrine.testicules', 'endocrine.ovaires', 'endocrine.genital_f', 'reproducteur.uretre', 'reproducteur.coupe_testicule', 'reproducteur.spermatozoide', 'reproducteur.coupe_uterus', 'reproducteur.lig_large', 'respiratoire.art_pulm', 'respiratoire.veines_pulm', 'muscles.diaphragme', 'lymphatique.rate', 'lymphatique.thymus'],
+    doublons: ['respiratoire.bouche', 'respiratoire.pharynx', 'endocrine.pancreas', 'endocrine.duodenum', 'endocrine.reins', 'urinaire.nephron', 'urinaire.corpuscule', 'urinaire.filtration', 'endocrine.testicules', 'endocrine.ovaires', 'endocrine.genital_f', 'reproducteur.uretre', 'reproducteur.coupe_testicule', 'reproducteur.spermatozoide', 'reproducteur.coupe_uterus', 'reproducteur.lig_large', 'respiratoire.art_pulm', 'respiratoire.veines_pulm', 'muscles.diaphragme', 'lymphatique.rate', 'lymphatique.thymus'],
     GROUPES: [], ORGANES: {}, ABSENTS: [], ECLATE: {},
   },
 };

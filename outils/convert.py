@@ -76,6 +76,23 @@ ZNOMS = {
  'SYNrein_d_capsule': 'Capsule fibreuse', 'SYNrein_d_cortex': 'Cortex rénal', 'SYNrein_d_colonnes': 'Colonnes rénales',
  'SYNrein_d_pyramides': 'Pyramides rénales (médulla)', 'SYNrein_d_papilles': 'Papilles rénales', 'SYNrein_d_calices_min': 'Calices mineurs',
  'SYNrein_d_calices_maj': 'Calices majeurs', 'SYNrein_d_bassinet': 'Bassinet (pelvis rénal)', 'SYNrein_d_graisse': 'Graisse du sinus rénal',
+ 'SYNglom_capsule': 'Feuillet pariétal de la capsule glomérulaire',
+ 'SYNglom_glomerule': 'Capillaires du glomérule (endothélium)',
+ 'SYNglom_podocytes': 'Podocytes (feuillet viscéral de la capsule)',
+ 'SYNglom_pedicelles': 'Pédicelles des podocytes',
+ 'SYNglom_mesangiales': 'Cellules mésangiales',
+ 'SYNglom_art_aff': 'Artériole glomérulaire afférente',
+ 'SYNglom_art_eff': 'Artériole glomérulaire efférente',
+ 'SYNglom_juxta': 'Cellules juxtaglomérulaires',
+ 'SYNglom_tcd': 'Partie ascendante de l’anse / tubule distal',
+ 'SYNglom_macula': 'Macula densa',
+ 'SYNglom_tcp': 'Tubule contourné proximal',
+ 'SYNfilt_globules': 'Globules rouges (restent dans le sang)',
+ 'SYNfilt_molecules': 'Petites molécules (eau, glucose, urée, ions)',
+ 'SYNfilt_endothelium': 'Endothélium à pores (70 à 100 nm)',
+ 'SYNfilt_membrane': 'Membrane basale',
+ 'SYNfilt_pedicelles': 'Pédicelles et fentes de filtration (6 à 7 nm)',
+ 'SYNfilt_podocytes': 'Podocytes',
  'SYNneph_glomerule': 'Glomérule',
  'SYNneph_capsule': 'Capsule glomérulaire (de Bowman)',
  'SYNneph_art_aff': 'Artériole glomérulaire afférente',
@@ -337,7 +354,7 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
  },
  'urinaire': {  # appareil urinaire (CM 11) ; rein droit en coupe frontale et urètre féminin : outils/urinaire.py
   'rein_d':(['SYNrein_d_capsule','SYNrein_d_cortex','SYNrein_d_colonnes','SYNrein_d_pyramides','SYNrein_d_papilles','SYNrein_d_calices_min','SYNrein_d_calices_maj','SYNrein_d_bassinet','SYNrein_d_graisse'],90000),
-  'nephron':(['SYNneph_glomerule','SYNneph_capsule','SYNneph_art_aff','SYNneph_art_eff','SYNneph_art_int','SYNneph_capillaires','SYNneph_tcp','SYNneph_anse_desc','SYNneph_anse_asc','SYNneph_tcd','SYNneph_collecteur','SYNneph_papillaire'],30000), 'neph_cortex':(['SYNneph_fond_cortex','SYNneph_fond_lien'],400), 'neph_medulla':(['SYNneph_fond_medulla'],200),
+  'nephron':(['SYNneph_glomerule','SYNneph_capsule','SYNneph_art_aff','SYNneph_art_eff','SYNneph_art_int','SYNneph_capillaires','SYNneph_tcp','SYNneph_anse_desc','SYNneph_anse_asc','SYNneph_tcd','SYNneph_collecteur','SYNneph_papillaire'],30000), 'neph_cortex':(['SYNneph_fond_cortex','SYNneph_fond_lien'],400), 'neph_medulla':(['SYNneph_fond_medulla'],200), 'corpuscule':(['SYNglom_capsule', 'SYNglom_glomerule', 'SYNglom_podocytes', 'SYNglom_pedicelles', 'SYNglom_mesangiales', 'SYNglom_art_aff', 'SYNglom_art_eff', 'SYNglom_juxta', 'SYNglom_tcd', 'SYNglom_macula', 'SYNglom_tcp'],60000), 'filtration':(['SYNfilt_globules', 'SYNfilt_molecules', 'SYNfilt_endothelium', 'SYNfilt_membrane', 'SYNfilt_pedicelles', 'SYNfilt_podocytes'],12000),
   'rein_g':(['7205'],7000), 'uretere_d':(['SYNuretere_d'],1500), 'uretere_g':(['15572'],1500), 'uretere_d_f':(['SYNuretere_d_f'],1500), 'uretere_g_f':(['SYNuretere_g_f'],1500),
   'vessie':(['15900'],4000), 'vessie_f':(['SYNvessie_f'],4000), 'uretre':(['19667'],1200), 'uretre_f':(['SYNuretre_f'],600),
   'arteres_renales':(['14752','14753'],2400), 'veines_renales':(['14335','14336'],1800),
@@ -442,6 +459,10 @@ MARKS = {
  'vessie': lambda v: [(n, v[np.argmin(np.linalg.norm(v - p, axis=1))]) for n, p in (
      ('Ostium de l’uretère droit', [-18, -59.9, 813]), ('Ostium de l’uretère gauche', [15.8, -55.5, 814.6]),
      ('Ostium interne de l’urètre (col)', [-0.5, -87.1, 810.7]), ('Muscle détrusor (dôme)', [0, -100, 845]))],
+ 'corpuscule': lambda v: [(n, np.array([140.0, -72.0, 1080.0]) + np.array(p)) for n, p in (   # outils/glomerule.py
+     ('Chambre glomérulaire (urine primitive)', [-15.5, -6.0, -6.0]), ('Pôle vasculaire', [0, -2.0, 19.0]), ('Pôle urinaire', [11.4, -1.0, -15.2]))],
+ 'filtration': lambda v: [(n, np.array([140.0, -72.0, 1022.0]) + np.array(p)) for n, p in (
+     ('Sang du capillaire', [-18, -7.0, 10.0]), ('Pore de l’endothélium', [-6, -7.0, 6.0]), ('Fente de filtration', [-18.75, -7.0, 1.8]), ('Chambre glomérulaire', [18, -7.0, -6.0]))],
  'vessie_f': lambda v: [(n, v[np.argmin(np.linalg.norm(v - p, axis=1))]) for n, p in (   # vessie féminine : outils/bassin_feminin.py
      ('Ostium de l’uretère droit', [-15.8, -88.0, 812.2]), ('Ostium de l’uretère gauche', [16.0, -88.0, 812.2]),
      ('Ostium interne de l’urètre (col)', [0, -105.1, 786]), ('Muscle détrusor (dôme)', [0, -105, 845]))],
@@ -484,14 +505,17 @@ COULEURS_PARTIES = {'vulve': {'Mont du pubis': '#e9c3a8', 'Grandes lèvres': '#d
   'Cortex de l’ovaire': '#efd7c6', 'Médulla de l’ovaire': '#d7a88f', 'Follicules primordiaux': '#9d7fbf', 'Follicule primaire': '#8e6db8', 'Follicule secondaire': '#7d5cae',
   'Follicule mûr (de De Graaf)': '#6b4aa3', 'Antrum (liquide folliculaire)': '#cfe3f0', 'Ovocytes': '#e3497a', 'Follicule rompu (ovulation)': '#5a3b92', 'Corps hémorragique': '#a3283a',
   'Corps jaune': '#e8c23a', 'Corps blanc': '#f7f5ee', 'Ovaire gauche (surface)': '#e6c3b0', 'Ligament propre de l’ovaire': '#b9a78f', 'Ligament rond de l’utérus': '#a8957c', 'Ligament suspenseur de l’ovaire': '#9c8a72'},
+ 'corpuscule': {'Feuillet pariétal de la capsule glomérulaire': '#f0dca0', 'Capillaires du glomérule (endothélium)': '#c0353a', 'Podocytes (feuillet viscéral de la capsule)': '#b9a3d6', 'Pédicelles des podocytes': '#cdb9e6', 'Cellules mésangiales': '#7fae7a', 'Artériole glomérulaire afférente': '#d6453f', 'Artériole glomérulaire efférente': '#a8323a', 'Cellules juxtaglomérulaires': '#e9b44c', 'Partie ascendante de l’anse / tubule distal': '#8fb36a', 'Macula densa': '#4f8f4a', 'Tubule contourné proximal': '#e3a34a'},
+ 'filtration': {'Globules rouges (restent dans le sang)': '#c0353a', 'Petites molécules (eau, glucose, urée, ions)': '#5fa8d3', 'Endothélium à pores (70 à 100 nm)': '#e07a6e', 'Membrane basale': '#e8d9b0', 'Pédicelles et fentes de filtration (6 à 7 nm)': '#cdb9e6', 'Podocytes': '#b9a3d6'},
  'nephron': {'Glomérule': '#c0353a', 'Capsule glomérulaire (de Bowman)': '#f0dca0', 'Artériole glomérulaire afférente': '#d6453f', 'Artériole glomérulaire efférente': '#a8323a', 'Artère interlobulaire': '#d6453f', 'Capillaires péritubulaires': '#b94c6a', 'Tubule contourné proximal': '#e3a34a', 'Anse de Henlé : partie descendante': '#e9c77a', 'Anse de Henlé : partie ascendante': '#d9b15c', 'Tubule contourné distal': '#8fb36a', 'Tubule rénal collecteur': '#6f9cc4', 'Conduit papillaire': '#5584b3'}, 'rein_d': {'Capsule fibreuse': '#eadbd2', 'Cortex rénal': '#c25a4f', 'Colonnes rénales': '#cf6b5d', 'Pyramides rénales (médulla)': '#8c2f3b',
   'Papilles rénales': '#b44a5c', 'Calices mineurs': '#f1e6d2', 'Calices majeurs': '#ead6b5', 'Bassinet (pelvis rénal)': '#e2c79f', 'Graisse du sinus rénal': '#efcd5e'}}
+PAR_FICHIER = {'SYNglom_pedicelles': 0, 'SYNglom_glomerule': 14000, 'SYNglom_capsule': 9000, 'SYNglom_podocytes': 3000}   # 0 = pas de simplification (pièces fines)
 meshes = {}; parts = {}; marks = {}
 for k, (ids, t) in SYSTEMES[SYS].items():
     vs, fs_ = [], []; off = 0; nf = 0; pr = []
     per = max(300, t // len(ids)) if len(ids) > 3 else t
     for i in ids:
-        v, f = load(i, per)
+        v, f = load(i, PAR_FICHIER.get(i, per))
         if (k.endswith('_f') or k == 'squelette_f') and i in OS_BASSIN: v = femme(v, i)
         key = i if i.startswith(('BP', 'SYN', 'ZA')) else 'FMA' + i
         en = ZNOMS.get(key) or NOMS.get(key, '')
