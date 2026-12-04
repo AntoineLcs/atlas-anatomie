@@ -41,7 +41,7 @@ const raycaster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 const organs = {};          // id -> mesh
 let pickables = [];
-const beat = { on: false, t: 0 };   // cœur qui bat : voir « Cœur qui bat » plus bas
+const beat = { on: false, t: 0, pause: false, scrub: false };   // cœur qui bat : voir « Cœur qui bat » plus bas
 let hovered = null, selected = null;
 let press = null;           // état du clic en cours
 let showReperes = false;
@@ -1233,6 +1233,7 @@ const COMPO_DIST = 1.7;
 // ---------- Cœur qui bat : cycle cardiaque et ECG (CM 7) ----------
 // Un cycle de 0,8 s (75 battements par minute), joué 2 fois plus lentement. Les cavités se contractent, les valves s'allument
 // en vert quand elles sont ouvertes et en rouge quand elles sont fermées, un curseur suit l'ECG.
+// Bouton pause (ou Espace) et curseur rouge déplaçable à la souris ou au doigt : le cœur suit la position du curseur.
 const CYCLE = 0.8, LENT = 2;
 const PHASES = [
   [0, 0.10, 'Systole atriale', 'Les atriums se contractent et finissent de remplir les ventricules. Sur l’ECG : onde P (dépolarisation des atriums).'],
@@ -1252,12 +1253,32 @@ function buildEcg() {
   const W = 400, H = 70, pts = [];
   for (let i = 0; i <= 400; i++) { const x = (i / 400) * CYCLE; pts.push(`${(i / 400 * W).toFixed(1)},${(H * 0.72 - ecg(x) * H * 0.6).toFixed(1)}`); }
   const bands = PHASES.map(([a, b], i) => `<rect x="${a / CYCLE * W}" y="0" width="${(b - a) / CYCLE * W}" height="${H}" class="band b${i}"/>`).join('');
-  $('ecg').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${bands}<polyline points="${pts.join(' ')}"/><line id="ecgCur" x1="0" x2="0" y1="0" y2="${H}"/></svg>
-    <div class="ecgtxt"><strong id="ecgPh"></strong><span id="ecgSnd"></span><p id="ecgTx"></p><small>Ralenti 2 fois · vert : valve ouverte, rouge : fermée</small></div>`;
+  $('ecg').innerHTML = `<div class="ecgbar"><button class="btn ecgpause" id="ecgPause" type="button"></button>
+    <svg id="ecgSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${bands}<polyline points="${pts.join(' ')}"/><line id="ecgCur" x1="0" x2="0" y1="0" y2="${H}"/></svg></div>
+    <div class="ecgtxt"><strong id="ecgPh"></strong><span id="ecgSnd"></span><p id="ecgTx"></p><small>Ralenti 2 fois · vert : valve ouverte, rouge : fermée · glisse la barre rouge pour parcourir le cycle</small></div>`;
+  $('ecgPause').addEventListener('click', () => setBeatPause(!beat.pause));
+  const svg = $('ecgSvg');
+  const scrubTo = (e) => { const r = svg.getBoundingClientRect(); beat.t = Math.min(0.9999, Math.max(0, (e.clientX - r.left) / r.width)) * CYCLE * LENT; };
+  svg.addEventListener('pointerdown', (e) => { e.preventDefault(); beat.scrub = true; svg.setPointerCapture(e.pointerId); scrubTo(e); });
+  svg.addEventListener('pointermove', (e) => { if (beat.scrub) scrubTo(e); });
+  const end = () => { beat.scrub = false; };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end); svg.addEventListener('lostpointercapture', end);
+  setBeatPause(false);
 }
+const PAUSE_ICO = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const PLAY_ICO = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L8.5 4.64A1 1 0 0 0 7 5.5z"/></svg>';
+function setBeatPause(v) {
+  beat.pause = v; const b = $('ecgPause'); if (!b) return;
+  b.innerHTML = v ? PLAY_ICO : PAUSE_ICO; b.title = v ? 'Reprendre (Espace)' : 'Mettre en pause (Espace)';
+  b.setAttribute('aria-label', v ? 'Reprendre les battements' : 'Mettre en pause les battements'); b.classList.toggle('on', v);
+}
+addEventListener('keydown', (e) => {
+  if (!beat.on || e.code !== 'Space' || e.repeat || e.target.closest('input, textarea, select, button, [contenteditable]')) return;
+  e.preventDefault(); setBeatPause(!beat.pause);
+});
 let lastPh = -1;
 function stepBeat(dt) {
-  beat.t += dt;
+  if (!beat.pause && !beat.scrub) beat.t += dt;
   const p = phaseT(), m = organs.coeur;
   $('ecgCur')?.setAttribute('x1', p / CYCLE * 400); $('ecgCur')?.setAttribute('x2', p / CYCLE * 400);
   const ph = PHASES.findIndex(([a, b]) => p >= a && p < b);
@@ -1277,7 +1298,7 @@ function stepBeat(dt) {
 }
 const _bc = new THREE.Vector3();
 function setBeat(v) {
-  beat.on = v; beat.t = 0; lastPh = -1;
+  beat.on = v; beat.t = 0; beat.pause = false; beat.scrub = false; lastPh = -1;
   $('bBeat').classList.toggle('on', v); $('bBeat').setAttribute('aria-pressed', String(v));
   $('ecg').hidden = !v;
   if (v) {

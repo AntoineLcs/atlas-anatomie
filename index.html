@@ -326,7 +326,11 @@ body:has(#exam:not([hidden])) #card { display: none; }
 
 /* Cœur qui bat : ECG */
 .ecg { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); width: min(440px, calc(100% - 640px)); min-width: 320px; padding: 10px 14px 12px; border-radius: 16px; z-index: 6; }
-.ecg svg { display: block; width: 100%; height: 64px; }
+.ecgbar { display: flex; align-items: center; gap: 8px; }
+.ecg .ecgpause { flex: none; width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; background: var(--accent-soft); }
+.ecg .ecgpause.on { background: var(--accent); }
+.ecg .ecgpause svg { width: 18px; height: 18px; }
+.ecg #ecgSvg { display: block; flex: 1; min-width: 0; height: 64px; cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
 .ecg polyline { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .ecg #ecgCur { stroke: #d0443a; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .ecg .band { opacity: 0.1; } .ecg .b0 { fill: #e0a030; } .ecg .b1 { fill: #c0504d; } .ecg .b2 { fill: #c0504d; opacity: 0.18; } .ecg .b3 { fill: #3f7fbf; } .ecg .b4 { fill: #3f7fbf; opacity: 0.05; }
@@ -560,7 +564,7 @@ dl div:nth-child(even) { background: var(--tint); }
         <dt>Composition</dt><dd>Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une, avec des flèches qui les nomment. « Écarter les parties » les sépare.</dd>
         <dt>Repères</dt><dd>Affiche le squelette et le diaphragme en transparence pour situer les organes.</dd>
         <dt>Homme / Femme</dt><dd>Dans les sections concernées, passe au modèle féminin (bassin, organes génitaux) ou masculin.</dd>
-        <dt>Battements</dt><dd>Dans Cœur et vaisseaux, le cœur bat en rythme avec un tracé ECG.</dd>
+        <dt>Battements</dt><dd>Dans Cœur et vaisseaux, le cœur bat en rythme avec un tracé ECG. Le bouton pause (ou la touche Espace) fige le cycle, et tu peux glisser la barre rouge de l’ECG (souris ou doigt) pour voir le cœur à n’importe quel moment du cycle.</dd>
         <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : affiche-le, masque-le, règle sa transparence. Tu peux aussi chercher un organe, cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
       </dl>
     </section>
