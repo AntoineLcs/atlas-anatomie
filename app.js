@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120601';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120602';
 import * as CY from './cycle.js?v=2026120401';
 import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120601';
 
@@ -233,12 +233,11 @@ function buildMeshes(data) {
     if (d.parts && !repere && new Set(d.parts.map(([n]) => n.replace(/ · côté \w+$/, ''))).size > 1) {
       setupParts(m, g, mat, d.parts, info.couleur);
       m.userData.zones = !!d.zones;
-      // pointes de flèche choisies à la main (schémas dessinés) : point visible de face, propre à la partie
+      // pointes de flèche choisies à la main (schémas dessinés, coupe du rein) : point visible de face, propre à la partie
       for (const [nom, q] of d.ancres || []) {
         const i = d.parts.findIndex(([n]) => n === nom); if (i < 0) continue;
         const p = new THREE.Vector3(...q.map((x, a) => (xf ? (x * xf.s + xf.c[a] - xf.gc[a]) / xf.gs : x))).sub(c);
-        const [, v0, nv] = d.parts[i], w = new THREE.Vector3(); let bd = Infinity;
-        for (let j = v0; j < v0 + nv; j++) { w.fromBufferAttribute(g.attributes.position, j); const dd = w.distanceToSquared(p); if (dd < bd) { bd = dd; m.userData.partAnchors[i].copy(w); } }
+        m.userData.partAnchors[i].copy(p);   // point pris sur la surface vue de face : pas de recalage sur un sommet (les faces de coupe planes n'ont des sommets qu'à leurs bords)
       }
       // repères du cours (cardia, pylore…) : même transformation que les sommets, puis recentrés comme la géométrie
       m.userData.marks = (d.marks || []).map(([nom, q]) => {

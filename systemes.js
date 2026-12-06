@@ -67,7 +67,7 @@ export const SYSTEMES = {
   },
   urinaire: {
     couleur: '#d8b25f',
-    court: 'Urinaire', nom: 'Appareil urinaire', data: 'data/urinaire.json?v=2026120601', cours: 'CM 11',
+    court: 'Urinaire', nom: 'Appareil urinaire', data: 'data/urinaire.json?v=2026120602', cours: 'CM 11',
     titre: 'Explore l’appareil urinaire',
     cadre: { h: 2.05, w: 0.8, he: 0.4, we: 1.2, dy: 0 },
     zoomMax: 4,
@@ -75,7 +75,7 @@ export const SYSTEMES = {
   },
   reproducteur: {
     couleur: '#d98fa8',
-    court: 'Reproducteur', nom: 'Appareil reproducteur', data: 'data/reproducteur.json', cours: 'CM 11',
+    court: 'Reproducteur', nom: 'Appareil reproducteur', data: 'data/reproducteur.json?v=2026120602', cours: 'CM 11',
     titre: 'Explore l’appareil reproducteur',
     cadre: { h: 1.2, w: 2.1, he: 0.4, we: 0.6, dy: 0 },
     zoomMax: 5, pzMax: 3,   // petites pièces (glandes bulbo-urétrales, follicules)
