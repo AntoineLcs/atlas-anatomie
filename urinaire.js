@@ -54,7 +54,7 @@ export const ORGANES = {
     courts: {
       'Capsule glomérulaire (de Bowman)': 'Capsule (Bowman)', 'Artériole glomérulaire afférente': 'Artériole afférente', 'Artériole glomérulaire efférente': 'Artériole efférente',
       'Capillaires péritubulaires': 'Capillaires', 'Tubule contourné proximal': 'Tubule proximal', 'Tubule contourné distal': 'Tubule distal', 'Tubule rénal collecteur': 'Tube collecteur',
-      'Anse de Henlé : partie descendante': 'Anse : descendante', 'Anse de Henlé : partie ascendante (segment grêle)': 'Anse : ascendante grêle', 'Anse de Henlé : partie ascendante (segment large)': 'Anse : ascendante large',
+      'Anse de Henlé : partie descendante': 'Anse : descendante', 'Artériole et veinule droites': 'Art. et veinule droites', 'Jonction corticomédullaire': 'Jonction cortico-médul.', 'Anse de Henlé : partie ascendante (segment grêle)': 'Anse : ascendante grêle', 'Anse de Henlé : partie ascendante (segment large)': 'Anse : ascendante large',
     },
   },
   neph_cortex: {
@@ -71,9 +71,9 @@ export const ORGANES = {
   },
   corpuscule: {
     nom: 'Glomérule : corpuscule rénal (agrandi)', groupe: 'reins', couleur: '#c0353a', role: 'Filtre le sang : premier pas de l’urine',
-    accroche: 'C’est le glomérule du néphron (la flèche part de lui), agrandi environ 200 fois et ouvert devant comme la figure du cours (corpuscule rénal, vue interne), et tourné dans le même sens que le néphron en dessous : l’artériole afférente du côté de l’artère interlobulaire, le tubule proximal qui part de l’autre côté. Le sang arrive par l’artériole afférente, passe dans la pelote de capillaires, ressort par l’efférente ; ce qui est filtré tombe dans la chambre glomérulaire et part dans le tubule proximal.',
+    accroche: 'C’est le glomérule du néphron (la flèche part de lui), agrandi environ 200 fois ouvert devant et tourné comme la figure du cours (corpuscule rénal, vue interne) : pôle vasculaire à gauche, avec l’artériole afférente en haut et l’efférente en bas, pôle urinaire et tubule proximal à droite. Le sang arrive par l’artériole afférente, passe dans la pelote de capillaires, ressort par l’efférente ; ce qui est filtré tombe dans la chambre glomérulaire et part dans le tubule proximal.',
     fiches: [
-      ['Les deux pôles', 'Pôle vasculaire (en haut) : l’artériole afférente (large) entre, l’artériole efférente (plus fine) sort. Pôle urinaire (en bas) : la chambre glomérulaire se continue par le tubule contourné proximal.'],
+      ['Les deux pôles', 'Pôle vasculaire (à gauche, comme la figure du cours) : l’artériole afférente (large, en haut) entre, l’artériole efférente (plus fine, en bas) sort. Pôle urinaire (à droite) : la chambre glomérulaire se continue par le tubule contourné proximal.'],
       ['Capsule glomérulaire (de Bowman)', 'Deux feuillets : le feuillet pariétal fait la paroi externe ; le feuillet viscéral est fait de podocytes, collés aux capillaires. Entre les deux, la chambre glomérulaire recueille le filtrat (urine primitive).'],
       ['Podocytes et pédicelles', 'Les podocytes enlacent les capillaires avec leurs pédicelles ; les fentes entre pédicelles (6 à 7 nm) sont le dernier filtre. Voir la barrière de filtration agrandie juste à côté.'],
       ['Cellules mésangiales', 'Entre les capillaires, au centre de la pelote. Elles règlent les pores de l’endothélium et la surface de filtration (le facteur natriurétique auriculaire les relâche : la surface de filtration augmente).'],
