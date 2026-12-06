@@ -43,7 +43,7 @@ export const ORGANES = {
     accroche: 'Agrandi environ 500 fois : dans le rein, il est à cheval entre le cortex (corpuscule, tubules contournés) et la pyramide (anse de Henlé, tube collecteur). Environ 1 million par rein.',
     fiches: [
       ['Où il se trouve', 'Corpuscule rénal et tubules contournés dans le cortex ; anse de Henlé et tube collecteur dans la médulla (pyramide), jusqu’à la papille. Néphrons corticaux (80 à 85 %) : corpuscule haut dans le cortex, anse courte. Néphrons juxtamédullaires : corpuscule près de la médulla, anse longue qui plonge dans la pyramide.'],
-      ['Circulation du liquide', 'Capsule glomérulaire → tubule contourné proximal → partie descendante de l’anse → partie ascendante de l’anse → tubule contourné distal → tubule rénal collecteur → conduit papillaire → calice mineur.'],
+      ['Circulation du liquide', 'Capsule glomérulaire → tubule contourné proximal → partie descendante de l’anse → partie ascendante de l’anse (segment grêle puis segment large) → tubule contourné distal → tubule rénal collecteur → conduit papillaire → calice mineur.'],
       ['Corpuscule rénal', 'Glomérule (pelote de capillaires) entre l’artériole afférente qui entre et l’artériole efférente qui sort, dans la capsule glomérulaire de Bowman (feuillet pariétal et feuillet viscéral de podocytes, chambre glomérulaire entre les deux). Cellules mésangiales, cellules juxtaglomérulaires (rénine), macula densa du tubule distal.'],
       ['Filtration', 'Trois filtres : endothélium (pores de 70 à 100 nm), membrane basale (retient les protéines), fentes entre les pédicelles des podocytes (6 à 7 nm). Pression nette de filtration 10 mmHg, débit 105 à 125 mL/min. L’albumine (7,1 nm) passe à moins de 1 %.'],
       ['Le long du tubule', 'Tubule contourné proximal : réabsorption obligatoire (90 % de l’eau, avec Na⁺, Cl⁻, glucose, acides aminés). Anse : gradient osmotique, contre-courant (descendante perméable à l’eau, ascendante imperméable). Tubule distal (peu de villosités) et collecteur : cellules principales (récepteurs ADH et aldostérone) et intercalaires (pH) ; réabsorption facultative de l’eau sous ADH ; sécrétion de H⁺, K⁺, ammonium, créatinine.'],
@@ -51,6 +51,11 @@ export const ORGANES = {
     ],
     retenir: 'Filtrer (glomérule) → réabsorber (proximal) → concentrer (anse) → ajuster (distal et collecteur, ADH et aldostérone).',
     note: 'Schéma dessiné pour l’atlas, pas à l’échelle. Le fond rappelle où se trouve le néphron dans le rein.',
+    courts: {
+      'Capsule glomérulaire (de Bowman)': 'Capsule (Bowman)', 'Artériole glomérulaire afférente': 'Artériole afférente', 'Artériole glomérulaire efférente': 'Artériole efférente',
+      'Capillaires péritubulaires': 'Capillaires', 'Tubule contourné proximal': 'Tubule proximal', 'Tubule contourné distal': 'Tubule distal', 'Tubule rénal collecteur': 'Tube collecteur',
+      'Anse de Henlé : partie descendante': 'Anse : descendante', 'Anse de Henlé : partie ascendante (segment grêle)': 'Anse : ascendante grêle', 'Anse de Henlé : partie ascendante (segment large)': 'Anse : ascendante large',
+    },
   },
   neph_cortex: {
     nom: 'Fond du néphron : cortex', groupe: 'repere', couleur: '#f1c3b6', role: 'Repère', opacite: 0.55, toujours: true,
@@ -66,7 +71,7 @@ export const ORGANES = {
   },
   corpuscule: {
     nom: 'Glomérule : corpuscule rénal (agrandi)', groupe: 'reins', couleur: '#c0353a', role: 'Filtre le sang : premier pas de l’urine',
-    accroche: 'C’est le glomérule du néphron (la flèche part de lui), agrandi environ 200 fois et ouvert devant, comme la figure du cours (corpuscule rénal, vue interne). Le sang arrive par l’artériole afférente, passe dans la pelote de capillaires, ressort par l’efférente ; ce qui est filtré tombe dans la chambre glomérulaire et part dans le tubule proximal.',
+    accroche: 'C’est le glomérule du néphron (la flèche part de lui), agrandi environ 200 fois et ouvert devant comme la figure du cours (corpuscule rénal, vue interne), et tourné dans le même sens que le néphron en dessous : l’artériole afférente du côté de l’artère interlobulaire, le tubule proximal qui part de l’autre côté. Le sang arrive par l’artériole afférente, passe dans la pelote de capillaires, ressort par l’efférente ; ce qui est filtré tombe dans la chambre glomérulaire et part dans le tubule proximal.',
     fiches: [
       ['Les deux pôles', 'Pôle vasculaire (en haut) : l’artériole afférente (large) entre, l’artériole efférente (plus fine) sort. Pôle urinaire (en bas) : la chambre glomérulaire se continue par le tubule contourné proximal.'],
       ['Capsule glomérulaire (de Bowman)', 'Deux feuillets : le feuillet pariétal fait la paroi externe ; le feuillet viscéral est fait de podocytes, collés aux capillaires. Entre les deux, la chambre glomérulaire recueille le filtrat (urine primitive).'],
@@ -77,6 +82,12 @@ export const ORGANES = {
     ],
     retenir: 'Afférente large → pelote de capillaires → efférente fine ; filtrat dans la chambre glomérulaire → tubule proximal.',
     note: 'Schéma dessiné pour l’atlas d’après la figure du cours, pas à l’échelle.',
+    courts: {
+      'Feuillet pariétal de la capsule glomérulaire': 'Feuillet pariétal', 'Capillaires du glomérule (endothélium)': 'Capillaires (endothélium)', 'Podocytes (feuillet viscéral de la capsule)': 'Podocytes (f. viscéral)',
+      'Pédicelles des podocytes': 'Pédicelles', 'Cellules mésangiales': 'Cell. mésangiales', 'Artériole glomérulaire afférente': 'Artériole afférente', 'Artériole glomérulaire efférente': 'Artériole efférente',
+      'Cellules juxtaglomérulaires': 'Cell. juxtaglomérulaires', 'Partie ascendante de l’anse / tubule distal': 'Tubule distal', 'Tubule contourné proximal': 'Tubule proximal',
+      'Chambre glomérulaire (urine primitive)': 'Chambre glomérulaire',
+    },
   },
   filtration: {
     nom: 'Barrière de filtration (agrandie)', groupe: 'reins', couleur: '#cdb9e6', role: 'Les 3 filtres du glomérule',
@@ -90,6 +101,10 @@ export const ORGANES = {
     ],
     retenir: 'Pores (cellules) → membrane basale (protéines) → fentes des pédicelles (6 à 7 nm).',
     note: 'Schéma dessiné pour l’atlas, pas à l’échelle.',
+    courts: {
+      'Globules rouges (restent dans le sang)': 'Globules rouges', 'Petites molécules (eau, glucose, urée, ions)': 'Petites molécules', 'Endothélium à pores (70 à 100 nm)': 'Endothélium (pores)',
+      'Pédicelles et fentes de filtration (6 à 7 nm)': 'Pédicelles (fentes)', 'Sang du capillaire': 'Sang', 'Pore de l’endothélium': 'Pore', 'Fente de filtration': 'Fente',
+    },
   },
   rein_g: {
     nom: 'Rein gauche', groupe: 'reins', couleur: '#b5574c', role: 'Filtre le sang',
