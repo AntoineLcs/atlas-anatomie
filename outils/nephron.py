@@ -63,10 +63,16 @@ pieces['capsule'] = coque
 art_int = lisse([P(-118, 1112), P(-117, 1100), P(-118, 1085), P(-117, 1066)])
 pieces['art_aff'] = tube(np.vstack([lisse([P(-118, 1104), P(-121, 1101), P(-125, 1097), G + [1, 0, 2.5]])]), 1.5)
 pieces['art_eff'] = tube(lisse([G + [-1.5, 0, 3], P(-133, 1101), P(-138, 1103), P(-143, 1098)]), 1.2)
-pieces['art_int'] = tube(art_int, 2.0)
-# Capillaires péritubulaires : réseau ondulé autour des tubules, qui descend le long de l'anse (vasa recta)
+# Jonction corticomédullaire (z 1062) : artère arquée, d'où monte l'artère interlobulaire ; veines interlobulaire et arquée
+# juste à côté et un peu en arrière, comme sur la figure du néphron juxtamédullaire du cours.
+pieces['art_arq'] = tube(lisse([P(-152, 1063.5, 3), P(-135, 1063, 3), P(-118, 1063.5, 1), P(-104, 1063, 1)]), 1.6)
+pieces['art_int'] = tube(lisse([P(-118, 1112), P(-117, 1100), P(-118, 1085), P(-117.5, 1064)]), 2.0)
+pieces['veine_int'] = tube(lisse([P(-113, 1110, 2), P(-112.5, 1096, 2), P(-113, 1080, 2), P(-113, 1060.5, 3)]), 1.7)
+pieces['veine_arq'] = tube(lisse([P(-152, 1059.5, 4), P(-135, 1059.5, 4), P(-113, 1059.5, 3), P(-104, 1060, 3)]), 1.9)
+# Capillaires péritubulaires : réseau ondulé autour des tubules du cortex
 cap = []
-cap.append(tube(lisse([P(-143, 1098), P(-150, 1090, 2), P(-152, 1078, -2), P(-150, 1066, 2), P(-151, 1040, 3), P(-150, 1010, 3), P(-144, 1004, 3), P(-141, 1030, 3), P(-142, 1060, 3), P(-139, 1072, 3)]), 0.7, 8))
+# Artériole et veinule droites (vasa recta) : anse qui part de l'efférente et descend le long de l'anse de Henlé dans la médulla
+pieces['vasa_recta'] = tube(lisse([P(-143, 1098), P(-150, 1090, 2), P(-152, 1078, -2), P(-150, 1066, 2), P(-151, 1040, 3), P(-150, 1010, 3), P(-144, 1004, 3), P(-141, 1030, 3), P(-142, 1060, 3), P(-139, 1072, 3)]), 0.7, 8)
 for z in (1086, 1076, 1068):
     cap.append(tube(lisse([P(-152, z, 2), P(-145, z + 3, 3), P(-136, z - 2, 3), P(-126, z + 2, 3), P(-118, z, 2)]), 0.6, 8))
 pieces['capillaires'] = trimesh.util.concatenate(cap)
