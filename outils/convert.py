@@ -439,6 +439,12 @@ ZONES = {
  'fibula_d': (_long, OS_LONG),
  'fibula_g': (_long, OS_LONG),
 }
+# Même découpage, mais pour une seule pièce d'un organe fait de plusieurs pièces (clé = numéro BodyParts3D)
+def _ampoule(c): return ((np.abs(c[:, 0]) < 24) & (c[:, 2] < 826) & (c[:, 1] > -75)).astype(int)   # partie terminale, derrière la vessie (diapo 37 du CM 11)
+ZONES_ID = {
+ '19235': (_ampoule, ['Conduit déférent droit', 'Ampoule du conduit déférent droit']),
+ '19236': (_ampoule, ['Conduit déférent gauche', 'Ampoule du conduit déférent gauche']),
+}
 def split(v, f, rule):
     lab = rule(v[f].mean(1)); out = []
     for k in range(lab.max() + 1):
@@ -524,6 +530,7 @@ COULEURS_PARTIES = {'vulve': {'Mont du pubis': '#e9c3a8', 'Grandes lèvres': '#d
 # de la boîte de la partie, qui tombait au milieu du glomérule pour le feuillet pariétal, les podocytes, etc. L'atlas pose la pointe
 # exactement sur ce point (un sommet ne convient pas : les faces de coupe planes n'ont des sommets qu'à leurs bords).
 ANCRES = {
+ 'deferents': [('Conduit déférent droit', [-36.8, -153.05, 809.43]), ('Ampoule du conduit déférent droit', [-12.3, -60.54, 812.23]), ('Conduit déférent gauche', [34.52, -152.98, 808.03]), ('Ampoule du conduit déférent gauche', [10.1, -60.78, 812.93])],   # voir outils/sagittale_h.py
  'coupe_testicule': [('Vaginale (tunique)', [-243.0, -107.68, 770.2]), ('Albuginée (tunique)', [-239.33, -110.03, 753.44]), ('Septums (cloisons)', [-223.98, -110.1, 777.1]), ('Lobules du testicule', [-221.87, -110.1, 742.03]), ('Rete testis (dans le médiastinum)', [-195.96, -110.1, 771.04]), ('Tubules séminifères contournés', [-231.73, -110.29, 767.66]), ('Canalicules efférents', [-192.86, -110.13, 784.98]), ('Tête de l’épididyme', [-193.42, -110.1, 796.25]), ('Corps de l’épididyme', [-185.96, -110.1, 759.21]), ('Queue de l’épididyme', [-188.07, -110.1, 723.02]), ('Conduit déférent', [-173.42, -109.31, 761.75])],
  'coupe_uterus': [('Périmétrium (séreuse)', [-214.11, -100.02, 895.84]), ('Myomètre (muscle)', [-223.11, -100.07, 868.15]), ('Endomètre (muqueuse)', [-214.11, -98.06, 880.61]), ('Col de l’utérus et canal cervical', [-214.11, -98.63, 849.46]), ('Vagin', [-213.88, -97.19, 830.08]), ('Isthme de la trompe', [-197.27, -101.31, 891.23]), ('Ampoule de la trompe', [-174.42, -101.74, 896.53]), ('Infundibulum (pavillon)', [-145.58, -103.3, 881.3]), ('Franges (fimbriae)', [-149.27, -98.6, 873.92]), ('Cortex de l’ovaire', [-269.95, -100.07, 859.15]), ('Médulla de l’ovaire', [-268.57, -100.07, 865.84]), ('Follicules primordiaux', [-281.72, -100.06, 867.92]), ('Follicule primaire', [-274.8, -100.05, 859.85]), ('Follicule secondaire', [-267.64, -100.07, 860.08]), ('Follicule mûr (de De Graaf)', [-254.72, -100.07, 864.23]), ('Antrum (liquide folliculaire)', [-257.72, -100.07, 862.15]), ('Ovocytes', [-259.11, -100.06, 860.54]), ('Follicule rompu (ovulation)', [-254.26, -100.06, 867.69]), ('Corps hémorragique', [-258.64, -100.07, 871.61]), ('Corps jaune', [-266.49, -100.07, 872.31]), ('Corps blanc', [-274.8, -100.07, 872.07]), ('Ovaire gauche (surface)', [-160.81, -105.04, 866.31]), ('Ligament propre de l’ovaire', [-186.88, -99.77, 876.0]), ('Ligament rond de l’utérus', [-232.8, -103.91, 882.92]), ('Ligament suspenseur de l’ovaire', [-284.03, -99.75, 867.46])],
  'rein_d': [('Capsule fibreuse', [-93.28, -69.4, 1058.06]), ('Cortex rénal', [-86.13, -70.8, 1072.78]), ('Colonnes rénales', [-79.8, -70.95, 1062.33]), ('Pyramides rénales (médulla)', [-81.18, -71.05, 1038.11]), ('Papilles rénales', [-65.08, -71.06, 1028.35]), ('Calices mineurs', [-66.18, -70.99, 1067.83]), ('Calices majeurs', [-63.29, -71.1, 1040.18]), ('Graisse du sinus rénal', [-57.1, -71.09, 1029.86]), ('Bassinet (pelvis rénal)', [-51.6, -71.1, 1049.81])],   # coupe du rein : avant, toutes les flèches finissaient dans le sinus
@@ -547,7 +554,8 @@ for k, (ids, t) in SYSTEMES[SYS].items():
         en = ZNOMS.get(key) or NOMS.get(key, '')
         if k in MARKS: marks[k] = [[n, list(p)] for n, p in MARKS[k](v)]
         if k in ZMARKS and i == ids[0] and SYS in ('digestif', 'coeur'): marks[k] = [[n, p] for n, p in ZMARKS[k]]
-        pieces = [(n, p) for n, p in zip(ZONES[k][1], split(v, f, ZONES[k][0])) if p] if k in ZONES else [((fr(en) or en or key), (v, f))]
+        Z = ZONES.get(k) or ZONES_ID.get(i)
+        pieces = [(n, p) for n, p in zip(Z[1], split(v, f, Z[0])) if p] if Z else [((fr(en) or en or key), (v, f))]
         for nom, (v, f) in pieces:
             vs.append(v); fs_.append(f + off)
             pr.append([nom, off, len(v), nf, len(f)]); off += len(v); nf += len(f)
@@ -568,7 +576,7 @@ for k, (v, f) in meshes.items():
     out['meshes'][k] = {'pos': base64.b64encode(q.tobytes()).decode(), 'idx': base64.b64encode(idx.tobytes()).decode(), 'i32': len(v) >= 65536}
     if k in parts: out['meshes'][k]['parts'] = parts[k]
     if k in COULEURS_PARTIES: out['meshes'][k]['parts'] = [p + [COULEURS_PARTIES[k].get(p[0])] if COULEURS_PARTIES[k].get(p[0]) else p for p in parts[k]]
-    if k in ZONES and k in parts: out['meshes'][k]['zones'] = True   # découpage approximatif (pas dans BodyParts3D)
+    if (k in ZONES or any(i in ZONES_ID for i in SYSTEMES[SYS][k][0])) and k in parts: out['meshes'][k]['zones'] = True   # découpage approximatif (pas dans BodyParts3D)
     if k in ANCRES and k in parts:
         out['meshes'][k]['ancres'] = [[n, [round(float(x), 4) for x in (np.array([p[0], p[2], -p[1]]) - center) / scale]] for n, p in ANCRES[k]]
     if k in marks:   # repères : même passage de coordonnées que les sommets, puis normalisés comme eux

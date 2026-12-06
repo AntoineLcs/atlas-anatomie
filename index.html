@@ -616,6 +616,7 @@ dl div:nth-child(even) { background: var(--tint); }
         <dt>Repères</dt><dd>Affiche le squelette et le diaphragme en transparence pour situer les organes.</dd>
         <dt>Homme / Femme</dt><dd>Dans les sections concernées, passe au modèle féminin (bassin, organes génitaux) ou masculin.</dd>
         <dt>Battements</dt><dd>Dans Cœur et vaisseaux, le cœur bat en rythme avec un tracé ECG. Le bouton pause (ou la touche Espace) fige le cycle, et tu peux glisser la barre rouge de l’ECG (souris ou doigt) pour voir le cœur à n’importe quel moment du cycle.</dd>
+        <dt class="devonly" hidden>Légendes du cours</dt><dd class="devonly" hidden>Dans Reproducteur, en modèle Homme, le bouton « Légendes » tourne l’atlas de côté, l’avant à droite, comme la coupe sagittale du cours (CM 11, diapo 37), et flèche en même temps tous ses termes : vésicule séminale, ampoule du conduit déférent, conduit éjaculateur, prostate, épididyme, testicule, corps caverneux et spongieux, urètre spongieux, gland, couronne, prépuce, ostium externe. Clique une étiquette pour ouvrir la fiche de l’organe.</dd>
         <dt class="devonly" hidden>Cycle hormonal</dt><dd class="devonly" hidden>Dans Reproducteur, en modèle Femme, le bouton « Cycle » montre les 28 jours du cycle : courbes de FSH, LH, œstrogènes et progestérone, et les phases (règles, folliculaire, ovulation, lutéale). Glisse la barre rouge ou mets en pause (Espace) : la coupe agrandie de l’ovaire et de l’utérus suit le jour choisi (follicule qui grossit, ovulation, corps jaune, endomètre qui s’épaissit puis se détache).</dd>
         <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : affiche-le, masque-le, règle sa transparence. Tu peux aussi chercher un organe, cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
       </dl>
@@ -720,6 +721,8 @@ dl div:nth-child(even) { background: var(--tint); }
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 3 10 2-5h7"/></svg><span class="lbl">Battements</span></button>
   <button class="btn" id="bCycle" type="button" title="Cycle hormonal de la femme sur 28 jours" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18c2-9 4-9 6 0s3-12 5-12 3 9 5 9 1.5-3 2-3"/></svg><span class="lbl">Cycle</span></button>
+  <button class="btn" id="bLegende" type="button" title="Flécher tous les termes de la figure du cours, vus comme sur la diapo" aria-pressed="false" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="3"/><path d="M11 12h4M13 6h8M13 18h8M15 12h6M10.5 10l3-4M10.5 14l3 4"/></svg><span class="lbl">Légendes</span></button>
   <button class="btn" id="bSexe" type="button" title="Passer au modèle féminin ou masculin" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g id="icF"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></g><g id="icH" hidden><circle cx="10" cy="14" r="5"/><path d="M13.5 10.5 20 4M15 4h5v5"/></g></svg><span class="lbl" id="lSexe">Femme</span></button>
   <button class="btn" id="bReset" type="button" title="Recentrer la vue">
@@ -733,7 +736,7 @@ dl div:nth-child(even) { background: var(--tint); }
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026120605"></script>
+<script type="module" src="app.js?v=2026120701"></script>
 <script src="pwa.js" defer></script>
 
 </body></html>
