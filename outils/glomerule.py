@@ -142,7 +142,12 @@ for i in range(int(n_a * 0.45), int(n_a * 0.85), 4):
         jg.append(boule(c + o * 2.7, 0.9, (1, 1, 1), 1))
 pieces['juxta'] = trimesh.util.concatenate(jg)
 
+# Miroir gauche-droite autour du centre : même orientation que le glomérule du néphron agrandi juste en dessous
+# (artériole afférente côté artère interlobulaire, tubule proximal qui part vers le même côté que dans le néphron).
+MIROIR = np.diag([-1.0, 1, 1, 1]); MIROIR[0, 3] = 2 * C[0]
 for k, m in pieces.items():
+    m.apply_transform(MIROIR)
+    if m.volume < 0: m.invert()
     m.export(f'{SRC}/SYNglom_{k}.stl'); print(k, len(m.faces), m.bounds.round(1).tolist(), file=sys.stderr)
 
 # ================================================================ barrière de filtration (très agrandie)

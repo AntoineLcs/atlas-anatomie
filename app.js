@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120401';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120601';
 import * as CY from './cycle.js?v=2026120401';
-import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120401';
+import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120601';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
 traduireObjet(SYSTEMES); traduireObjet(BIENTOT); traduireObjet(CY); observer();
@@ -233,6 +233,13 @@ function buildMeshes(data) {
     if (d.parts && !repere && new Set(d.parts.map(([n]) => n.replace(/ · côté \w+$/, ''))).size > 1) {
       setupParts(m, g, mat, d.parts, info.couleur);
       m.userData.zones = !!d.zones;
+      // pointes de flèche choisies à la main (schémas dessinés) : point visible de face, propre à la partie
+      for (const [nom, q] of d.ancres || []) {
+        const i = d.parts.findIndex(([n]) => n === nom); if (i < 0) continue;
+        const p = new THREE.Vector3(...q.map((x, a) => (xf ? (x * xf.s + xf.c[a] - xf.gc[a]) / xf.gs : x))).sub(c);
+        const [, v0, nv] = d.parts[i], w = new THREE.Vector3(); let bd = Infinity;
+        for (let j = v0; j < v0 + nv; j++) { w.fromBufferAttribute(g.attributes.position, j); const dd = w.distanceToSquared(p); if (dd < bd) { bd = dd; m.userData.partAnchors[i].copy(w); } }
+      }
       // repères du cours (cardia, pylore…) : même transformation que les sommets, puis recentrés comme la géométrie
       m.userData.marks = (d.marks || []).map(([nom, q]) => {
         const p = new THREE.Vector3(...q.map((x, a) => (xf ? (x * xf.s + xf.c[a] - xf.gc[a]) / xf.gs : x))).sub(c);
@@ -1665,17 +1672,21 @@ function buildCallouts(m) {
   cSvg.innerHTML = ''; cBox.innerHTML = '';
   if (!m) return;
   const u = m.userData;
+  const court = matchMedia('(max-width: 860px)').matches ? ORG[u.id]?.courts : null;   // téléphone : noms courts sur les étiquettes (schémas très légendés)
+  const heads = [];   // une pointe par couleur : « context-stroke » n'est pas dessiné par Chrome, les flèches n'avaient pas de pointe
   const sides = new Set(u.parts.map(([n]) => (n.match(/ · côté \w+$/) || [''])[0]));
   const same = sides.size === 1 ? [...sides][0] : '';   // toutes du même côté : inutile de le répéter sur chaque étiquette
   u.parts.forEach(([nom], i) => {
     if (same) nom = nom.slice(0, -same.length);
     const col = '#' + u.partStrong[i].getHexString();
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('stroke', col); path.setAttribute('marker-end', 'url(#cArrow)');
+    path.setAttribute('stroke', col); path.setAttribute('marker-end', `url(#cArrow${i})`);
+    heads.push(`<marker id="cArrow${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6 0.8L9.4 5L0.6 9.2z" fill="${col}" stroke="#fff" stroke-width="0.9" stroke-linejoin="round"/></marker>`);
     cSvg.append(path);
     const el = document.createElement('button');
     el.type = 'button'; el.className = 'clabel'; el.style.setProperty('--c', col);
-    el.textContent = nom.replace(/ \(zone approximative\)/, ' (approx.)');
+    el.textContent = (court?.[nom] ?? nom).replace(/ \(zone approximative\)/, ' (approx.)');
+    if (court?.[nom]) el.title = nom;
     el.addEventListener('pointerenter', () => setHiPart(m, i));
     el.addEventListener('pointerleave', () => setHiPart(m, -1));
     el.addEventListener('click', () => { const b = card.querySelector(`.part[data-i="${i}"]`); if (b) b.click(); });
@@ -1685,10 +1696,10 @@ function buildCallouts(m) {
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('stroke', 'currentColor'); path.setAttribute('marker-end', 'url(#cArrow)'); path.classList.add('mk');
     cSvg.append(path);
-    const el = document.createElement('span'); el.className = 'clabel mark'; el.textContent = nom; cBox.append(el);
+    const el = document.createElement('span'); el.className = 'clabel mark'; el.textContent = court?.[nom] ?? nom; cBox.append(el);
   });
   const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-  defs.innerHTML = '<marker id="cArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>';
+  defs.innerHTML = heads.join('') + '<marker id="cArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6 0.8L9.4 5L0.6 9.2z" fill="currentColor" stroke="#fff" stroke-width="0.9" stroke-linejoin="round"/></marker>';
   cSvg.prepend(defs);
 }
 const _a = new THREE.Vector3();

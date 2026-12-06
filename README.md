@@ -140,6 +140,14 @@ Nouvelle section « Urinaire » (urinaire.js, data/urinaire.json). Elle remplace
 - Tubes balayés le long de splines (outils/nephron.py), couleurs fixes dans COULEURS_PARTIES.
 - Exclu du Corps entier (doublon `urinaire.nephron`), car il est hors échelle.
 
+**Flèches du néphron, du glomérule et de la barrière de filtration (2026-12-06).**
+- Pointes des flèches : un marqueur SVG par couleur, avec un liseré blanc (le marqueur unique en `context-stroke` n'était pas dessiné par Chrome : les flèches n'avaient pas de pointe, dans toutes les sections).
+- Point visé : `ANCRES` dans `convert.py` (mm patient) donne, pour ces trois schémas, un point bien visible de face et propre à chaque partie ; l'atlas prend le sommet de la partie le plus proche (`ancres` du JSON). Sans cela, la flèche visait le sommet le plus proche du centre de la boîte de la partie, qui tombait au milieu du glomérule pour le feuillet pariétal, les podocytes, les pédicelles…
+- Le corpuscule agrandi est tourné dans le même sens que le néphron (miroir gauche-droite dans `glomerule.py`) : artériole afférente du côté de l'artère interlobulaire, tubule proximal de l'autre côté.
+- Anse de Henlé : partie descendante, puis partie ascendante en deux segments (grêle, puis large), comme la figure du cours.
+- Téléphone : noms courts sur les étiquettes (`courts` dans la fiche de l'organe, `urinaire.js`), nom complet au survol.
+- Refaire seulement ces pièces : `python3 outils/nephron.py <stl>`, `python3 outils/glomerule.py <stl>`, puis `python3 outils/convert.py <stl> urinaire data/urinaire.json --seulement nephron,corpuscule` (le JSON garde son centre et son échelle ; seuls les fichiers SYNneph_/SYNglom_ sont relus).
+
 ## Appareil reproducteur (CM 11, décembre 2026)
 - Nouvelle section « Reproducteur » (remplace l'onglet « bientôt ») : `reproducteur.js`, `data/reproducteur.json`.
 - Homme (BodyParts3D) : testicules, épididymes, conduits déférents, vésicules séminales, prostate, urètre (3 parties), corps caverneux, corps spongieux, gland. Dessinés pour l'atlas : scrotum translucide, glandes bulbo-urétrales, conduits éjaculateurs.

@@ -1,8 +1,10 @@
 """Convertit des STL BodyParts3D en un JSON compact (positions int16 + indices), un fichier par système.
-Usage : python3 convert.py <dossier_stl> <systeme> <sortie.json>"""
+Usage : python3 convert.py <dossier_stl> <systeme> <sortie.json> [--seulement piece1,piece2]
+--seulement : ne refait que ces pièces dans un JSON déjà construit (même centre et même échelle), sans recharger les autres STL."""
 import sys, os, json, base64, numpy as np, trimesh, fast_simplification as fs
 from noms_fr import fr
 SRC, SYS, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+SEUL = set(sys.argv[sys.argv.index('--seulement') + 1].split(',')) if '--seulement' in sys.argv else None
 NOMS = {}  # identifiant -> nom anglais (parts_list_e.txt), pour la composition des pièces
 for l in open(os.path.join(os.path.dirname(SRC.rstrip('/')), 'parts_list_e.txt'), encoding='utf-8', errors='ignore'):
     a = l.rstrip('\n').split('\t')
@@ -101,7 +103,8 @@ ZNOMS = {
  'SYNneph_capillaires': 'Capillaires péritubulaires',
  'SYNneph_tcp': 'Tubule contourné proximal',
  'SYNneph_anse_desc': 'Anse de Henlé : partie descendante',
- 'SYNneph_anse_asc': 'Anse de Henlé : partie ascendante',
+ 'SYNneph_anse_asc_grele': 'Anse de Henlé : partie ascendante (segment grêle)',
+ 'SYNneph_anse_asc_large': 'Anse de Henlé : partie ascendante (segment large)',
  'SYNneph_tcd': 'Tubule contourné distal',
  'SYNneph_collecteur': 'Tubule rénal collecteur',
  'SYNneph_papillaire': 'Conduit papillaire',
@@ -356,7 +359,7 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
  },
  'urinaire': {  # appareil urinaire (CM 11) ; rein droit en coupe frontale et urètre féminin : outils/urinaire.py
   'rein_d':(['SYNrein_d_capsule','SYNrein_d_cortex','SYNrein_d_colonnes','SYNrein_d_pyramides','SYNrein_d_papilles','SYNrein_d_calices_min','SYNrein_d_calices_maj','SYNrein_d_bassinet','SYNrein_d_graisse'],90000),
-  'nephron':(['SYNneph_glomerule','SYNneph_capsule','SYNneph_art_aff','SYNneph_art_eff','SYNneph_art_int','SYNneph_capillaires','SYNneph_tcp','SYNneph_anse_desc','SYNneph_anse_asc','SYNneph_tcd','SYNneph_collecteur','SYNneph_papillaire'],30000), 'neph_cortex':(['SYNneph_fond_cortex','SYNneph_fond_lien','SYNglom_fleche','SYNfilt_fleche'],1200), 'neph_medulla':(['SYNneph_fond_medulla'],200), 'corpuscule':(['SYNglom_capsule', 'SYNglom_glomerule', 'SYNglom_podocytes', 'SYNglom_pedicelles', 'SYNglom_mesangiales', 'SYNglom_art_aff', 'SYNglom_art_eff', 'SYNglom_juxta', 'SYNglom_tcd', 'SYNglom_macula', 'SYNglom_tcp'],60000), 'filtration':(['SYNfilt_globules', 'SYNfilt_molecules', 'SYNfilt_endothelium', 'SYNfilt_membrane', 'SYNfilt_pedicelles', 'SYNfilt_podocytes'],12000),
+  'nephron':(['SYNneph_glomerule','SYNneph_capsule','SYNneph_art_aff','SYNneph_art_eff','SYNneph_art_int','SYNneph_capillaires','SYNneph_tcp','SYNneph_anse_desc','SYNneph_anse_asc_grele','SYNneph_anse_asc_large','SYNneph_tcd','SYNneph_collecteur','SYNneph_papillaire'],30000), 'neph_cortex':(['SYNneph_fond_cortex','SYNneph_fond_lien','SYNglom_fleche','SYNfilt_fleche'],1200), 'neph_medulla':(['SYNneph_fond_medulla'],200), 'corpuscule':(['SYNglom_capsule', 'SYNglom_glomerule', 'SYNglom_podocytes', 'SYNglom_pedicelles', 'SYNglom_mesangiales', 'SYNglom_art_aff', 'SYNglom_art_eff', 'SYNglom_juxta', 'SYNglom_tcd', 'SYNglom_macula', 'SYNglom_tcp'],60000), 'filtration':(['SYNfilt_globules', 'SYNfilt_molecules', 'SYNfilt_endothelium', 'SYNfilt_membrane', 'SYNfilt_pedicelles', 'SYNfilt_podocytes'],12000),
   'rein_g':(['7205'],7000), 'uretere_d':(['SYNuretere_d'],1500), 'uretere_g':(['15572'],1500), 'uretere_d_f':(['SYNuretere_d_f'],1500), 'uretere_g_f':(['SYNuretere_g_f'],1500),
   'vessie':(['15900'],4000), 'vessie_f':(['SYNvessie_f'],4000), 'uretre':(['19667'],1200), 'uretre_f':(['SYNuretre_f'],600),
   'arteres_renales':(['14752','14753'],2400), 'veines_renales':(['14335','14336'],1800),
@@ -463,7 +466,7 @@ MARKS = {
      ('Ostium interne de l’urètre (col)', [-0.5, -87.1, 810.7]), ('Muscle détrusor (dôme)', [0, -100, 845]))],
  'rein_d': lambda v: [('Hile rénal', np.array([-44.0, -70.0, 1050.0])), ('Sinus rénal', np.array([-55.0, -70.0, 1068.0]))],   # outils/urinaire.py : hile à z 1050
  'corpuscule': lambda v: [(n, np.array([-128.0, -72.0, 1162.0]) + DECALAGE_SCHEMAS + np.array(p)) for n, p in (   # outils/glomerule.py
-     ('Chambre glomérulaire (urine primitive)', [-15.5, -6.0, -6.0]), ('Pôle vasculaire', [0, -2.0, 19.0]), ('Pôle urinaire', [11.4, -1.0, -15.2]))],
+     ('Chambre glomérulaire (urine primitive)', [15.5, -6.0, -6.0]), ('Pôle vasculaire', [0, -2.0, 19.0]), ('Pôle urinaire', [-11.4, -1.0, -15.2]))],   # x inversés : corpuscule en miroir
  'filtration': lambda v: [(n, np.array([-205.0, -72.0, 1160.0]) + DECALAGE_SCHEMAS + np.array(p)) for n, p in (
      ('Sang du capillaire', [-18, -7.0, 10.0]), ('Pore de l’endothélium', [-6, -7.0, 6.0]), ('Fente de filtration', [-18.75, -7.0, 1.8]), ('Chambre glomérulaire', [18, -7.0, -6.0]))],
  'vessie_f': lambda v: [(n, v[np.argmin(np.linalg.norm(v - p, axis=1))]) for n, p in (   # vessie féminine : outils/bassin_feminin.py
@@ -511,12 +514,22 @@ COULEURS_PARTIES = {'vulve': {'Mont du pubis': '#e9c3a8', 'Grandes lèvres': '#d
  'neph_cortex': {'Cortex rénal': '#f1c3b6', 'Origine : jonction cortex-médulla du rein': '#f1c3b6', 'Flèche : glomérule du néphron, agrandi au-dessus': '#f6f1e8', 'Flèche : paroi d’un capillaire, agrandie à côté': '#f6f1e8'},
  'corpuscule': {'Feuillet pariétal de la capsule glomérulaire': '#f0dca0', 'Capillaires du glomérule (endothélium)': '#c0353a', 'Podocytes (feuillet viscéral de la capsule)': '#b9a3d6', 'Pédicelles des podocytes': '#cdb9e6', 'Cellules mésangiales': '#7fae7a', 'Artériole glomérulaire afférente': '#d6453f', 'Artériole glomérulaire efférente': '#a8323a', 'Cellules juxtaglomérulaires': '#e9b44c', 'Partie ascendante de l’anse / tubule distal': '#8fb36a', 'Macula densa': '#4f8f4a', 'Tubule contourné proximal': '#e3a34a'},
  'filtration': {'Globules rouges (restent dans le sang)': '#c0353a', 'Petites molécules (eau, glucose, urée, ions)': '#5fa8d3', 'Endothélium à pores (70 à 100 nm)': '#e07a6e', 'Membrane basale': '#e8d9b0', 'Pédicelles et fentes de filtration (6 à 7 nm)': '#cdb9e6', 'Podocytes': '#b9a3d6'},
- 'nephron': {'Glomérule': '#c0353a', 'Capsule glomérulaire (de Bowman)': '#f0dca0', 'Artériole glomérulaire afférente': '#d6453f', 'Artériole glomérulaire efférente': '#a8323a', 'Artère interlobulaire': '#d6453f', 'Capillaires péritubulaires': '#b94c6a', 'Tubule contourné proximal': '#e3a34a', 'Anse de Henlé : partie descendante': '#e9c77a', 'Anse de Henlé : partie ascendante': '#d9b15c', 'Tubule contourné distal': '#8fb36a', 'Tubule rénal collecteur': '#6f9cc4', 'Conduit papillaire': '#5584b3'}, 'rein_d': {'Capsule fibreuse': '#eadbd2', 'Cortex rénal': '#c25a4f', 'Colonnes rénales': '#cf6b5d', 'Pyramides rénales (médulla)': '#8c2f3b',
+ 'nephron': {'Glomérule': '#c0353a', 'Capsule glomérulaire (de Bowman)': '#f0dca0', 'Artériole glomérulaire afférente': '#d6453f', 'Artériole glomérulaire efférente': '#a8323a', 'Artère interlobulaire': '#d6453f', 'Capillaires péritubulaires': '#b94c6a', 'Tubule contourné proximal': '#e3a34a', 'Anse de Henlé : partie descendante': '#e9c77a', 'Anse de Henlé : partie ascendante (segment grêle)': '#d9b15c', 'Anse de Henlé : partie ascendante (segment large)': '#c9973e', 'Tubule contourné distal': '#8fb36a', 'Tubule rénal collecteur': '#6f9cc4', 'Conduit papillaire': '#5584b3'}, 'rein_d': {'Capsule fibreuse': '#eadbd2', 'Cortex rénal': '#c25a4f', 'Colonnes rénales': '#cf6b5d', 'Pyramides rénales (médulla)': '#8c2f3b',
   'Papilles rénales': '#b44a5c', 'Calices mineurs': '#f1e6d2', 'Calices majeurs': '#ead6b5', 'Bassinet (pelvis rénal)': '#e2c79f', 'Graisse du sinus rénal': '#efcd5e'}}
+# Pointes des flèches (étiquettes) des schémas dessinés, en mm patient (décalage des schémas compris) : un point bien visible
+# de face et propre à la partie (choisi sur une image de profondeur vue de face), au lieu du sommet le plus proche du centre
+# de la boîte de la partie, qui tombait au milieu du glomérule pour le feuillet pariétal, les podocytes, etc. L'atlas prend le
+# sommet de la partie le plus proche de ce point.
+ANCRES = {
+ 'nephron': [('Glomérule', [-167.97, -76.08, 1091.83]), ('Capsule glomérulaire (de Bowman)', [-170.42, -74.5, 1087.46]), ('Artériole glomérulaire afférente', [-162.73, -73.46, 1099.34]), ('Artériole glomérulaire efférente', [-175.14, -73.11, 1102.14]), ('Artère interlobulaire', [-157.49, -73.92, 1088.86]), ('Capillaires péritubulaires', [-181.95, -69.7, 1053.21]), ('Tubule contourné proximal', [-177.93, -75.45, 1075.4]), ('Anse de Henlé : partie descendante', [-187.02, -73.28, 1033.64]), ('Anse de Henlé : partie ascendante (segment grêle)', [-179.16, -73.23, 1017.04]), ('Anse de Henlé : partie ascendante (segment large)', [-178.98, -73.87, 1049.54]), ('Tubule contourné distal', [-164.65, -74.63, 1079.6]), ('Tubule rénal collecteur', [-147.7, -74.22, 1064.57]), ('Conduit papillaire', [-146.48, -75.02, 1005.16])],
+ 'corpuscule': [('Feuillet pariétal de la capsule glomérulaire', [-185.9, -74.8, 1166.0]), ('Capillaires du glomérule (endothélium)', [-168.07, -85.36, 1163.29]), ('Podocytes (feuillet viscéral de la capsule)', [-167.6, -87.78, 1160.03]), ('Pédicelles des podocytes', [-154.42, -69.83, 1157.58]), ('Cellules mésangiales', [-166.9, -76.44, 1167.72]), ('Artériole glomérulaire afférente', [-157.81, -74.79, 1192.21]), ('Artériole glomérulaire efférente', [-175.65, -74.09, 1190.11]), ('Cellules juxtaglomérulaires', [-161.65, -75.51, 1187.31]), ('Partie ascendante de l’anse / tubule distal', [-149.64, -67.66, 1182.42]), ('Macula densa', [-165.62, -68.64, 1191.51]), ('Tubule contourné proximal', [-196.87, -72.77, 1142.19])],
+ 'filtration': [('Globules rouges (restent dans le sang)', [-238.81, -74.16, 1172.21]), ('Petites molécules (eau, glucose, urée, ions)', [-260.05, -70.37, 1169.7]), ('Endothélium à pores (70 à 100 nm)', [-246.23, -78.14, 1166.3]), ('Membrane basale', [-245.03, -79.0, 1163.6]), ('Pédicelles et fentes de filtration (6 à 7 nm)', [-265.02, -78.2, 1161.9]), ('Podocytes', [-243.52, -78.93, 1153.48])],
+}
 DECALAGE_SCHEMAS = np.array([-40.0, 0.0, 0.0])   # mm : néphron, glomérule et barrière de filtration agrandis
 PAR_FICHIER = {'SYNglom_pedicelles': 0, 'SYNglom_glomerule': 14000, 'SYNglom_capsule': 9000, 'SYNglom_podocytes': 3000}   # 0 = pas de simplification (pièces fines)
 meshes = {}; parts = {}; marks = {}
 for k, (ids, t) in SYSTEMES[SYS].items():
+    if SEUL and k not in SEUL: continue
     vs, fs_ = [], []; off = 0; nf = 0; pr = []
     per = max(300, t // len(ids)) if len(ids) > 3 else t
     for i in ids:
@@ -536,10 +549,13 @@ for k, (ids, t) in SYSTEMES[SYS].items():
     v = np.concatenate(vs); f = np.concatenate(fs_)
     v = np.stack([v[:,0], v[:,2], -v[:,1]], 1)   # patient (X gauche, -Y avant, Z haut) -> three (x, y haut, z vers l'observateur)
     meshes[k] = (v, f); print(k, len(v), len(f), file=sys.stderr)
-allv = np.concatenate([m[0] for m in meshes.values()])
-lo, hi = allv.min(0), allv.max(0)
-center = (lo + hi) / 2; scale = (hi - lo).max() / 2
-out = {'center': center.round(3).tolist(), 'scale': float(scale), 'meshes': {}}
+if SEUL:   # on garde le centre et l'échelle du JSON existant, on ne remplace que les pièces refaites
+    out = json.load(open(OUT, encoding='utf-8')); center, scale = np.array(out['center']), out['scale']
+else:
+    allv = np.concatenate([m[0] for m in meshes.values()])
+    lo, hi = allv.min(0), allv.max(0)
+    center = (lo + hi) / 2; scale = (hi - lo).max() / 2
+    out = {'center': center.round(3).tolist(), 'scale': float(scale), 'meshes': {}}
 for k, (v, f) in meshes.items():
     q = np.round((v - center) / scale * 32767).clip(-32767, 32767).astype('<i2')
     idx = f.astype('<u2' if len(v) < 65536 else '<u4')
@@ -547,6 +563,8 @@ for k, (v, f) in meshes.items():
     if k in parts: out['meshes'][k]['parts'] = parts[k]
     if k in COULEURS_PARTIES: out['meshes'][k]['parts'] = [p + [COULEURS_PARTIES[k].get(p[0])] if COULEURS_PARTIES[k].get(p[0]) else p for p in parts[k]]
     if k in ZONES and k in parts: out['meshes'][k]['zones'] = True   # découpage approximatif (pas dans BodyParts3D)
+    if k in ANCRES and k in parts:
+        out['meshes'][k]['ancres'] = [[n, [round(float(x), 4) for x in (np.array([p[0], p[2], -p[1]]) - center) / scale]] for n, p in ANCRES[k]]
     if k in marks:   # repères : même passage de coordonnées que les sommets, puis normalisés comme eux
         out['meshes'][k]['marks'] = [[n, [round(float(x), 4) for x in (np.array([p[0], p[2], -p[1]]) - center) / scale]] for n, p in marks[k]]  # [nom, 1er sommet, nb sommets, 1re face, nb faces]
 json.dump(out, open(OUT, 'w'), separators=(',', ':'))

@@ -77,7 +77,11 @@ pieces['tcp'] = tube(tcp, 2.0)
 desc = lisse([P(-147, 1064), P(-147, 1040), P(-147, 1012), P(-145, 1003)])
 asc = lisse([P(-145, 1003), P(-141, 1003), P(-139, 1012), P(-139, 1040), P(-139, 1064)])
 pieces['anse_desc'] = tube(desc, 1.3)
-pieces['anse_asc'] = tube(asc, np.linspace(1.3, 1.9, len(asc)))
+# Partie ascendante en deux segments, comme la figure du cours : segment grêle (fin, dans la médulla interne)
+# puis segment large (plus épais) qui remonte de la médulla externe jusqu'au cortex.
+k = int(np.argmin(np.abs(asc[:, 2] - 1036)))
+pieces['anse_asc_grele'] = tube(asc[: k + 1], 1.3)
+pieces['anse_asc_large'] = tube(asc[k:], 1.9)
 # Tubule contourné distal : revient toucher le pôle vasculaire (macula densa) puis rejoint le tube collecteur
 tcd = lisse([P(-139, 1064), P(-136, 1072, -2), P(-131, 1068, 2), P(-127, 1074, -2), P(-123, 1083), P(-121.5, 1094), P(-117, 1090, 2), P(-113, 1094, -2), P(-108, 1092)])
 pieces['tcd'] = tube(tcd, 1.8)
