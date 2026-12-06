@@ -50,11 +50,12 @@ export const ORGANES = {
       ['Urine diluée ou concentrée', 'Sans ADH, le tubule collecteur reste imperméable à l’eau : urine diluée. Avec ADH, l’eau sort vers la médulla très concentrée : urine concentrée.'],
     ],
     retenir: 'Filtrer (glomérule) → réabsorber (proximal) → concentrer (anse) → ajuster (distal et collecteur, ADH et aldostérone).',
-    note: 'Schéma dessiné pour l’atlas, pas à l’échelle. Le fond rappelle où se trouve le néphron dans le rein.',
+    note: 'Schéma dessiné pour l’atlas, pas à l’échelle, comme le schéma du cours : capsule fibreuse en haut, papille et calice mineur en bas, petites flèches sombres = sens de l’urine. Le fond rappelle où se trouve le néphron dans le rein.',
     courts: {
       'Capsule glomérulaire (de Bowman)': 'Capsule (Bowman)', 'Artériole glomérulaire afférente': 'Artériole afférente', 'Artériole glomérulaire efférente': 'Artériole efférente',
       'Capillaires péritubulaires': 'Capillaires', 'Tubule contourné proximal': 'Tubule proximal', 'Tubule contourné distal': 'Tubule distal', 'Tubule rénal collecteur': 'Tube collecteur',
       'Anse de Henlé : partie descendante': 'Anse : descendante', 'Artériole et veinule droites': 'Art. et veinule droites', 'Jonction corticomédullaire': 'Jonction cortico-médul.', 'Anse de Henlé : partie ascendante (segment grêle)': 'Anse : ascendante grêle', 'Anse de Henlé : partie ascendante (segment large)': 'Anse : ascendante large',
+      'Sens de l’urine (flèches)': 'Sens de l’urine', 'Calice rénal mineur': 'Calice mineur',
     },
   },
   neph_cortex: {

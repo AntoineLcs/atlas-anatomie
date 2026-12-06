@@ -9,7 +9,7 @@ import * as articulations from './articulations.js';
 import * as lymphatique from './lymphatique.js';
 import * as oreille from './oreille.js';
 import * as tissus from './tissus.js';
-import * as urinaire from './urinaire.js?v=2026120604';
+import * as urinaire from './urinaire.js?v=2026120605';
 import * as reproducteur from './reproducteur.js';
 
 export const SYSTEMES = {
@@ -67,7 +67,7 @@ export const SYSTEMES = {
   },
   urinaire: {
     couleur: '#d8b25f',
-    court: 'Urinaire', nom: 'Appareil urinaire', data: 'data/urinaire.json?v=2026120604', cours: 'CM 11',
+    court: 'Urinaire', nom: 'Appareil urinaire', data: 'data/urinaire.json?v=2026120605', cours: 'CM 11',
     titre: 'Explore l’appareil urinaire',
     cadre: { h: 2.05, w: 0.8, he: 0.4, we: 1.2, dy: 0 },
     zoomMax: 4,

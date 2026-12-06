@@ -92,8 +92,26 @@ pieces['anse_asc_large'] = tube(asc[k:], 1.9)
 tcd = lisse([P(-139, 1064), P(-136, 1072, -2), P(-131, 1068, 2), P(-127, 1074, -2), P(-123, 1083), P(-121.5, 1094), P(-117, 1090, 2), P(-113, 1094, -2), P(-108, 1092)])
 pieces['tcd'] = tube(tcd, 1.8)
 # Tube rénal collecteur puis conduit papillaire (s'élargit vers la papille)
-pieces['collecteur'] = tube(lisse([P(-108, 1108), P(-108, 1092), P(-108, 1060), P(-107, 1022)]), 2.3)
-pieces['papillaire'] = tube(lisse([P(-107, 1022), P(-106.5, 1004), P(-106, 990)]), np.linspace(2.6, 3.6, 25))
+# Comme la figure du cours : il descend droit dans la pyramide puis s'incurve vers la papille, au milieu du bas de la pyramide.
+pieces['collecteur'] = tube(lisse([P(-108, 1108), P(-108, 1092), P(-108, 1060), P(-108.5, 1032)]), 2.3)
+pap = lisse([P(-108.5, 1032), P(-110, 1016), P(-117, 1002), P(-124, 995), P(-126, 990.5)])
+pieces['papillaire'] = tube(pap, np.linspace(2.5, 3.4, len(pap)))
+# Papille rénale (sommet arrondi de la pyramide, où s'ouvrent les conduits papillaires) et calice rénal mineur qui la coiffe
+PAPC = np.array([-126.0, Y, 996.0])
+pp = trimesh.creation.icosphere(3, 1.0); pp.vertices = pp.vertices * [11, 3.2, 8] + PAPC
+pieces['papille'] = trimesh.boolean.difference([pp, trimesh.creation.box(extents=[40, 20, 20]).apply_translation(PAPC + [0, 0, 10])], engine='manifold')
+cal = trimesh.boolean.difference([trimesh.creation.icosphere(3, 14.5), trimesh.creation.icosphere(3, 13.3)], engine='manifold').apply_translation(PAPC + [0, 0, 1])
+cal = trimesh.boolean.difference([cal, trimesh.creation.box(extents=[40, 40, 30]).apply_translation(PAPC + [0, 0, 1 + 15 - 4]),
+                                  trimesh.creation.box(extents=[40, 20, 40]).apply_translation(PAPC + [0, -10 - 0.5, 0])], engine='manifold')   # coupe ouverte en haut et devant
+pieces['calice'] = cal
+# Capsule fibreuse : fine enveloppe au-dessus du cortex (en haut de la figure)
+pieces['capsule_fib'] = tube(lisse([P(-160, 1114.5, 2), P(-145, 1116, 2), P(-129, 1116.6, 2), P(-113, 1116, 2), P(-98, 1114.5, 2)]), 0.9, 10)
+# Sens de l'urine : petites flèches comme sur la figure (anse : descend puis remonte ; tube collecteur : descend)
+def pointe(c, d):
+    k = trimesh.creation.cone(radius=1.15, height=2.8, sections=14)
+    k.apply_transform(trimesh.geometry.align_vectors([0, 0, 1], d)); k.apply_translation(np.asarray(c, float) - np.asarray(d, float) * 1.4); return k
+pieces['sens'] = trimesh.util.concatenate([pointe(P(-147, 1032, -2.4), [0, 0, -1]), pointe(P(-139, 1022, -2.4), [0, 0, 1]), pointe(P(-139, 1052, -2.6), [0, 0, 1]),
+                                           pointe(P(-108, 1080, -3.0), [0, 0, -1]), pointe(P(-108, 1046, -3.0), [0, 0, -1])])
 
 for k, m in pieces.items():
     m.export(f'{SRC}/SYNneph_{k}.stl'); print(k, len(m.faces), file=sys.stderr)
