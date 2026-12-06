@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120602';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120603';
 import * as CY from './cycle.js?v=2026120401';
-import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120601';
+import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120603';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
 traduireObjet(SYSTEMES); traduireObjet(BIENTOT); traduireObjet(CY); observer();
