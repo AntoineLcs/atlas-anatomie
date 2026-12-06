@@ -97,6 +97,12 @@ fond = {
  'cortex': trimesh.creation.box(extents=[62, 1.2, 52]).apply_translation([-129, Y + 12, 1088]),
  'medulla': trimesh.creation.box(extents=[62, 1.2, 76]).apply_translation([-129, Y + 12, 1024]),
 }
-fond['lien'] = tube([[-98, Y + 6, 1062], [-88, Y + 4, 1062]], 0.8, 8)   # vers la jonction cortex-médulla du rein droit
+# Flèche vers le rein droit en coupe : elle passe devant la face de coupe (y < -71) et sa pointe touche la jonction
+# cortex-médulla (x -85,4 à z 1062 : cortex de -91 à -85,4, puis pyramide), là où se trouve le néphron (corpuscule dans
+# le cortex, anse qui plonge dans la pyramide). Avant, le trait passait derrière la face de coupe et semblait viser la capsule.
+J = np.array([-85.6, Y - 1.6, 1062.0])
+cone = trimesh.creation.cone(radius=1.5, height=3.2, sections=16)
+cone.apply_transform(trimesh.geometry.align_vectors([0, 0, 1], [1, 0, 0])); cone.apply_translation(J - [3.2, 0, 0])
+fond['lien'] = trimesh.util.concatenate([tube([[-98, Y - 1.6, 1062], J - [3.0, 0, 0]], 0.6, 10), cone])
 for k, m in fond.items():
     m.export(f'{SRC}/SYNneph_fond_{k}.stl'); print('fond', k, len(m.faces), file=sys.stderr)

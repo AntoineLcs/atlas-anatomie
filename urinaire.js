@@ -59,7 +59,7 @@ export const ORGANES = {
   },
   neph_cortex: {
     nom: 'Fond du néphron : cortex', groupe: 'repere', couleur: '#f1c3b6', role: 'Repère', opacite: 0.55, toujours: true,
-    accroche: 'Haut du fond : le cortex, où se trouvent le corpuscule et les tubules contournés. Le petit trait relie le schéma à la jonction cortex-médulla du rein droit ; les flèches claires montrent d’où viennent le glomérule agrandi et la barrière de filtration.',
+    accroche: 'Haut du fond : le cortex, où se trouvent le corpuscule et les tubules contournés. La petite flèche montre où il se trouve dans le rein droit : à la jonction cortex-médulla, au-dessus de la base d’une pyramide ; les flèches claires montrent d’où viennent le glomérule agrandi et la barrière de filtration.',
     fiches: [['Repère', 'Dans le cortex : corpuscules rénaux, tubules contournés proximal et distal.']],
     retenir: 'Cortex = filtrer.',
   },
