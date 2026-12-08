@@ -129,6 +129,7 @@ export const ORGANES = {
     nom: 'Corps caverneux', groupe: 'externes', sexe: 'h', couleur: C.erectile, role: 'Tissu érectile principal',
     accroche: 'Deux cylindres sur le dos du pénis, qui s’attachent en arrière aux os du bassin.',
     fiches: [
+      ['Pénis', 'Les deux corps caverneux (sur le dos) et le corps spongieux (dessous, autour de l’urètre spongieux) forment le corps du pénis ; le corps spongieux se termine par le gland, recouvert par le prépuce.'],
       ['Érection', 'Excitation sexuelle → fibres parasympathiques → libération de monoxyde d’azote (NO) → relâchement des muscles lisses des artères et du tissu érectile → le sang remplit les sinus → les sinus dilatés écrasent les veines : le sang reste.'],
     ],
     retenir: 'Érection = parasympathique + NO, sinus pleins, veines comprimées.',
@@ -287,6 +288,34 @@ ORGANES.vessie_f = { ...ORGANES.vessie, sexe: 'f' };
 ORGANES.squelette_f = { ...ORGANES.squelette, sexe: 'f', fiches: [...ORGANES.squelette.fiches, ['Bassin féminin', 'Plus large et plus évasé : il laisse passer le bébé. La relaxine assouplit la symphyse pubienne en fin de grossesse.']] };
 ORGANES.ovaires.fiches.push(['Hormones et cycle', 'FSH : fait grandir les follicules. LH : déclenche l’ovulation (pic vers le jour 14) et forme le corps jaune. Œstrogènes : développement des organes génitaux et caractères sexuels, anabolisme des protéines, baisse du cholestérol, freinent FSH et LH en début de cycle. Progestérone : prépare l’endomètre à l’implantation et les seins, freine GnRH et LH. Relaxine : calme les contractions de l’utérus, assouplit la symphyse et le col. Inhibine : freine la FSH.']);
 ORGANES.ovaires.fiches.push(['Contraception', 'Efficacité en usage courant : pilule 98 à 99,5 %, stérilet 96 à 98,5 %, diaphragme environ 90 %. La pilule apporte œstrogènes et progestatif, qui bloquent le pic de LH et donc l’ovulation.']);
+
+// Légendes du cours : la coupe sagittale de l'homme (CM 11, diapo 37), tous les termes entourés en même temps (bouton « Légendes »).
+// [étiquette, organe, partie (ou null), pointe de la flèche en mm patient, côté de l'étiquette (g/d, comme sur la diapo)].
+// Pointes choisies vue de droite sur les pièces visibles : outils/sagittale_h.py.
+export const LEGENDE = {
+  nom: 'Coupe sagittale du cours (diapo 37)', sexe: 'h',
+  vue: [-1, 0.05, 0.12],   // caméra du côté droit du patient : l'avant à droite de l'écran, comme la diapo
+  translucides: ['prostate', 'spongieux'],   // pour voir les conduits éjaculateurs et l'urètre spongieux, comme dans la coupe
+  cacher: ['coupe_testicule', 'spermatozoide'],   // coupes agrandies posées à droite du bassin : elles boucheraient la vue
+  items: [
+    ['Vésicule séminale', 'vesicules', "Vésicule séminale droite", [-31.74, -58.6, 810.6], 'g'],
+    ['Ampoule du conduit déférent', 'deferents', "Ampoule du conduit déférent droit", [-18.77, -55.0, 817.8], 'g'],
+    ['Conduit éjaculateur', 'ejaculateurs', null, [-2.34, -80.6, 781.4], 'g'],
+    ['Épididyme', 'epididymes', "Épididyme droit", [-26.2, -152.2, 721.4], 'g'],
+    ['Testicule', 'testicules', "Testicule · côté droit", [-30.78, -152.2, 705.4], 'g'],
+    ['Conduit déférent', 'deferents', "Conduit déférent droit", [-59.98, -147.4, 832.2], 'd'],
+    ['Prostate', 'prostate', null, [-17.87, -79.0, 783.0], 'd'],
+    ['Corps caverneux', 'caverneux', null, [-13.51, -137.4, 780.6], 'd'],
+    ['Partie spongieuse de l’urètre', 'uretre', "Partie spongieuse", [-2.12, -176.6, 747.4], 'd'],
+    ['Pénis', 'caverneux', null, [-12.06, -179.4, 759.4], 'd'],
+    ['Corps spongieux du pénis', 'spongieux', "Corps spongieux du pénis", [-6.83, -128.6, 768.2], 'd'],
+    ['Couronne du gland', 'gland', "Couronne du gland", [-10.33, -197.8, 734.6], 'd'],
+    ['Gland du pénis', 'gland', "Gland du pénis", [-12.46, -186.6, 719.0], 'd'],
+    ['Prépuce', 'prepuce', null, [-20.42, -187.4, 730.6], 'd'],
+    ['Ostium externe de l’urètre', 'gland', null, [-0.69, -184.98, 707.61], 'd'],
+  ],
+  courts: { 'Ampoule du conduit déférent': 'Ampoule du déférent', 'Partie spongieuse de l’urètre': 'Urètre spongieux', 'Corps spongieux du pénis': 'Corps spongieux', 'Ostium externe de l’urètre': 'Ostium externe', 'Conduit éjaculateur': 'C. éjaculateur', 'Vésicule séminale': 'Vésicule sémin.' },
+};
 
 export const ECLATE = {
   testicules: [0, -0.12, 0.25], epididymes: [0, -0.1, 0.3], scrotum: [0, -0.2, 0.2], deferents: [0, 0.02, 0.2], vesicules: [0, 0.05, -0.25],
