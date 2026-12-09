@@ -8,9 +8,9 @@
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120701';
-import { LANG } from './i18n.js?v=2026120901';
-import { REV, ERR, noter, revEtat, revPoids, retirerErreur, MAITRISE } from './revision.js?v=2026120901';
-import { Vue3D, pourSexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=2026120901';
+import { LANG } from './i18n.js?v=2026120902';
+import { REV, ERR, noter, revEtat, revPoids, retirerErreur, MAITRISE } from './revision.js?v=2026120902';
+import { Vue3D, pourSexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=2026120902';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -133,10 +133,11 @@ const ICO = {
   fiches: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
   quiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01"/></svg>',
   examen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M8.5 12.5l2 2 4-4.5"/></svg>',
+  cours: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8.5 4 12 6c3.5-2 7.5-2 10-.5V19c-2.5-1.5-6.5-1.5-10 .5-3.5-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>',
   erreurs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/><path d="M12 8v4l3 2"/></svg>',
   cube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>',
 };
-const ONGLETS = [['accueil', 'Accueil'], ['fiches', 'Fiches'], ['quiz', 'Quiz'], ['examen', 'Examen blanc'], ['erreurs', 'Erreurs']];
+const ONGLETS = [['accueil', 'Accueil'], ['cours', 'Cours'], ['fiches', 'Fiches'], ['quiz', 'Quiz'], ['examen', 'Examen blanc'], ['erreurs', 'Erreurs']];
 
 function construire() {
   el = document.createElement('div');
@@ -175,10 +176,10 @@ export function fermerEtude(versAtlas = false) {
 function aller(o) {
   onglet = o;
   el.querySelectorAll('[data-o]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.o === o)));
-  el.querySelector('#etcm').hidden = o === 'erreurs' || (o === 'examen' && ex.on) || (o === 'quiz' && qz.on);
+  el.querySelector('#etcm').hidden = o === 'erreurs' || o === 'cours' || (o === 'examen' && ex.on) || (o === 'quiz' && qz.on);
   badges();
   main.scrollTop = 0;
-  ({ accueil: vueAccueil, fiches: vueFiches, quiz: vueQuiz, examen: vueExamen, erreurs: vueErreurs })[o]();
+  ({ accueil: vueAccueil, cours: vueCours, fiches: vueFiches, quiz: vueQuiz, examen: vueExamen, erreurs: vueErreurs })[o]();
 }
 function badges() {
   const n = erreursActives().length, b = el.querySelector('[data-badge="erreurs"]');
@@ -655,4 +656,68 @@ function vueErreurs() {
   main.querySelectorAll('[data-retirer]').forEach((b) => b.addEventListener('click', () => { retirerErreur(b.dataset.retirer); badges(); vueErreurs(); }));
   main.querySelector('[data-x="quiz"]')?.addEventListener('click', quizErreurs);
   main.querySelector('[data-x="cartes"]')?.addEventListener('click', () => { fi.cartes = null; aller('fiches'); demarrerCartes(L.map(deCle)); });
+}
+
+// ---------- Cours : lecture pure, CM par CM et slide par slide (data/cours.json) ----------
+// cours.json : { "<n° du CM>": { titre, slides: [{ n: numéro de slide (ou « 5-6 »), titre, texte }] } }
+// Dans « texte », une ligne qui commence par « - » est une puce ; une ligne vide sépare deux paragraphes.
+const co = { data: null, cm: lire('atlas-etude-cours', null), q: '' };
+async function chargerCours() {
+  if (!co.data) co.data = await fetch('data/cours.json?v=' + (window.ATLAS_COURS_V || '1')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  return co.data;
+}
+function texteHTML(t) {
+  const out = []; let ul = null;
+  for (const l of String(t || '').split('\n')) {
+    const m = l.match(/^\s*[-•]\s+(.*)$/);
+    if (m) { if (!ul) { ul = []; out.push(ul); } ul.push(m[1]); continue; }
+    ul = null; if (l.trim()) out.push(l.trim());
+  }
+  return out.map((x) => (Array.isArray(x) ? `<ul>${x.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>` : `<p>${esc(x)}</p>`)).join('');
+}
+async function vueCours() {
+  main.innerHTML = '<p class="etvide">Chargement du cours…</p>';
+  const D = await chargerCours(); if (onglet !== 'cours') return;
+  const cms = CMS.filter(([cm]) => D[cm]?.slides?.length);
+  if (!cms.length) { main.innerHTML = '<div class="etpage"><h3 class="ettitre">Cours</h3><p class="etvide">Le texte des cours arrive bientôt.</p></div>'; return; }
+  if (!D[co.cm]) co.cm = (cms.find(([cm]) => choixCM.includes(cm)) || cms[0])[0];
+  main.innerHTML = `<div class="etfiches etcoursv${co.ouvert ? ' detail' : ''}">
+    <aside class="etliste">
+      <div class="etlhead"><input type="search" class="etsearch" placeholder="Chercher dans les cours" value="${esc(co.q)}" aria-label="Chercher dans les cours"></div>
+      <div class="etitems"></div>
+    </aside>
+    <section class="etfiche etlecture" id="etlecture"></section>
+  </div>`;
+  const items = main.querySelector('.etitems'), s = main.querySelector('.etsearch');
+  const liste = () => {
+    const q = norm(co.q.trim());
+    if (!q) {
+      items.innerHTML = cms.map(([cm, t]) => `<button type="button" class="etitem etcmitem" data-cm="${cm}" aria-current="${cm === co.cm}"><b>CM ${cm}</b><span translate="no">${esc(D[cm].titre || t)}</span></button>`).join('');
+    } else {
+      const res = [];
+      for (const [cm] of cms) for (const [i, sl] of D[cm].slides.entries()) if (norm(`${sl.titre} ${sl.texte}`).includes(q)) res.push([cm, i, sl]);
+      items.innerHTML = res.length ? res.slice(0, 80).map(([cm, i, sl]) => `<button type="button" class="etitem etcmitem" data-cm="${cm}" data-i="${i}"><b>CM ${cm} · ${esc(String(sl.n))}</b><span translate="no">${esc(sl.titre)}</span></button>`).join('') : '<p class="etvide">Rien trouvé.</p>';
+    }
+    items.querySelectorAll('[data-cm]').forEach((b) => b.addEventListener('click', () => {
+      co.cm = b.dataset.cm; ecrire('atlas-etude-cours', co.cm); co.ouvert = true;
+      main.querySelector('.etcoursv').classList.add('detail');
+      items.querySelectorAll('[data-cm]').forEach((x) => x.setAttribute('aria-current', String(x === b)));
+      lecture(b.dataset.i != null ? +b.dataset.i : null);
+    }));
+  };
+  s.addEventListener('input', () => { co.q = s.value; liste(); });
+  liste(); lecture(null);
+}
+function lecture(i) {
+  const D = co.data, C = D[co.cm], box = main.querySelector('#etlecture');
+  box.innerHTML = `<button type="button" class="lreset etretliste" data-x="liste">‹ Cours</button>
+    <div class="eyebrow">CM ${esc(co.cm)}</div><h3 translate="no">${esc(C.titre)}</h3>
+    ${LANG === 'en' ? '<p class="etcoursnote">The course text stays in French, as in the slides.</p>' : ''}
+    <nav class="ettoc" translate="no">${C.slides.map((sl, k) => `<a href="#" data-k="${k}"><span>${esc(String(sl.n))}</span>${esc(sl.titre)}</a>`).join('')}</nav>
+    ${C.slides.map((sl, k) => `<section class="etslide" id="etsl${k}"><div class="etsln">Slide ${esc(String(sl.n))}</div><div translate="no"><h4>${esc(sl.titre)}</h4>${texteHTML(sl.texte)}</div></section>`).join('')}`;
+  box.querySelector('[data-x="liste"]').addEventListener('click', () => { co.ouvert = false; main.querySelector('.etcoursv').classList.remove('detail'); });
+  box.querySelectorAll('[data-k]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); aller2(+a.dataset.k); }));
+  const aller2 = (k) => { const t = box.querySelector('#etsl' + k); if (!t) return; t.scrollIntoView({ block: 'start' }); t.classList.add('vise'); setTimeout(() => t.classList.remove('vise'), 1600); };
+  box.scrollTop = 0;
+  if (i != null) requestAnimationFrame(() => aller2(i));
 }

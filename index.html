@@ -556,6 +556,23 @@ dl div:nth-child(even) { background: var(--tint); }
   .list .item { border-radius: 7px; }
 }
 /* ---------- Espace Étude (etude.js) : plein écran, à part de l'atlas ---------- */
+.etitem.etcmitem { flex-direction: column; align-items: flex-start; gap: 1px; }
+.etitem.etcmitem span { font-size: 12px; color: var(--muted); }
+.etitem.etcmitem[aria-current="true"] span { color: inherit; opacity: .85; }
+.etitem.etcmitem::after { display: none; }
+.etlecture h3 { margin-bottom: 10px; }
+.ettoc { display: grid; gap: 1px; margin: 6px 0 20px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-solid); max-width: 760px; }
+.ettoc a { display: flex; gap: 10px; padding: 3px 4px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 13.5px; }
+.ettoc a span { min-width: 44px; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; padding-top: 1px; }
+.ettoc a:hover { background: var(--accent-soft); color: var(--accent); }
+.etslide { max-width: 760px; padding: 14px 10px 12px; scroll-margin-top: 8px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.6; transition: background .4s; border-radius: 6px; }
+.etslide.vise { background: var(--accent-soft); }
+.etcoursnote { font-size: 13px; color: var(--muted); margin: 4px 0 10px; }
+.etsln { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.etslide h4 { margin: 2px 0 6px; font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.15; }
+.etslide p { margin: 0 0 8px; }
+.etslide ul { margin: 0 0 8px; padding-left: 20px; }
+.etslide li { margin: 2px 0; }
 .etudebtn { color: var(--accent); font-weight: 600; }
 .etdock { display: none; }
 @media (max-width: 860px) {
@@ -800,7 +817,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
     <section id="g-tester">
       <h3><span>3</span>Se tester</h3>
       <dl>
-        <dt class="devonly" hidden>Espace Étude</dt><dd class="devonly" hidden>Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran, qui remplace ici les boutons Quiz et Examen. En haut, choisis les CM à réviser. Accueil : ta progression par section et tes dernières notes. Fiches : le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps (fais-le tourner, clique une partie de sa composition), et « Voir dans l’atlas » pour l’ouvrir dans l’atlas ; « Réviser en cartes » cache le nom et la fiche pour te tester. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.</dd>
+        <dt class="devonly" hidden>Espace Étude</dt><dd class="devonly" hidden>Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran, qui remplace ici les boutons Quiz et Examen. En haut, choisis les CM à réviser. Accueil : ta progression par section et tes dernières notes. Cours : le texte de chaque CM, slide par slide, avec une recherche dans tous les cours. Fiches : le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps (fais-le tourner, clique une partie de sa composition), et « Voir dans l’atlas » pour l’ouvrir dans l’atlas ; « Réviser en cartes » cache le nom et la fiche pour te tester. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.</dd>
         <dt>Quiz · Retrouver</dt><dd>Un nom s’affiche, clique le bon organe dans le modèle. Les noms sont cachés pendant le quiz.</dd>
         <dt>Quiz · Questions</dt><dd>Bouton « Questions » dans le quiz : un extrait de fiche avec le nom caché, et 4 réponses au choix.</dd>
         <dt>Suivi des révisions</dt><dd>Le quiz retient tes réponses : les organes ratés reviennent plus souvent, ceux qui sont réussis plusieurs fois sont « maîtrisés ». La barre du quiz et le pourcentage du menu montrent ta progression. « Effacer » repart de zéro pour la section.</dd>
@@ -899,7 +916,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026120901"></script>
+<script type="module" src="app.js?v=2026120902"></script>
 <script src="pwa.js" defer></script>
 
 </body></html>

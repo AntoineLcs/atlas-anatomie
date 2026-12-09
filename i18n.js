@@ -36,7 +36,7 @@ const MOTIFS = [
   [/^[^.:;]+, [^.:;]+$/, (r) => { const p = r[0].split(', ').map((x) => cherche(x)); return p.includes(null) ? null : p.join(', '); }],   // liste de noms
 ];
 if (LANG === 'en') {
-  const m = await import('./i18n-en.js?v=2026120901');
+  const m = await import('./i18n-en.js?v=2026120902');
   D = new Map(Object.entries(m.EN));
   VALEURS = new Set(D.values());
   document.documentElement.lang = 'en';
@@ -92,13 +92,16 @@ const BOUSSOLE = { G: 'L', D: 'R', H: 'S', B: 'I', A: 'A', P: 'P' };
 export const lettre = (x) => (D ? BOUSSOLE[x] || x : x);
 
 const ATTR = ['title', 'placeholder', 'aria-label', 'alt'];
-function texteNoeud(n) { const v = n.nodeValue, r = t(v); if (r !== v) n.nodeValue = r; }
+// translate="no" : le sous-arbre reste tel quel (ex. texte des cours, toujours en français)
+const garde = (n) => !!(n.nodeType === 1 ? n : n.parentElement)?.closest?.('[translate="no"]');
+function texteNoeud(n) { if (garde(n)) return; const v = n.nodeValue, r = t(v); if (r !== v) n.nodeValue = r; }
 function attrs(el) { for (const a of ATTR) { const v = el.getAttribute(a); if (v) { const r = t(v); if (r !== v) el.setAttribute(a, r); } } }
 function parcourir(root) {
   if (root.nodeType === 3) { texteNoeud(root); return; }
-  if (root.nodeType !== 1 || root.tagName === 'SCRIPT' || root.tagName === 'STYLE') return;
+  if (root.nodeType !== 1 || root.tagName === 'SCRIPT' || root.tagName === 'STYLE' || garde(root)) return;
   attrs(root);
-  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+    { acceptNode: (n) => (n.nodeType === 1 && n.getAttribute('translate') === 'no' ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
   for (let n = w.nextNode(); n; n = w.nextNode()) {
     if (n.nodeType === 3) { const p = n.parentNode; if (p && (p.tagName === 'SCRIPT' || p.tagName === 'STYLE')) continue; texteNoeud(n); } else attrs(n);
   }
