@@ -567,6 +567,12 @@ dl div:nth-child(even) { background: var(--tint); }
 .ettoc a:hover { background: var(--accent-soft); color: var(--accent); }
 .etslide { max-width: 760px; padding: 14px 10px 12px; scroll-margin-top: 8px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.6; transition: background .4s; border-radius: 6px; }
 .etslide.vise { background: var(--accent-soft); }
+.etcache { margin: 4px 0 4px; }
+.etcacheaide { margin: 0 0 6px; }
+.ettoc a em { font-style: normal; }
+#etlecture[data-cache="titre"] .ettoc .etct, #etlecture[data-cache="titre"] .etslide .etct:not(.montre),
+#etlecture[data-cache="texte"] .etslide .etcx:not(.montre) { filter: blur(7px); user-select: none; }
+#etlecture[data-cache="titre"] .etslide .etct, #etlecture[data-cache="texte"] .etslide .etcx { cursor: pointer; transition: filter .2s; }
 .etcoursnote { font-size: 13px; color: var(--muted); margin: 4px 0 10px; }
 .etsln { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .etslide h4 { margin: 2px 0 6px; font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.15; }
@@ -616,7 +622,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
 .etmsg { color: var(--bad); font-size: 13px; }
 .etgros { font-size: 18px; } .etgros b { font-family: var(--font-display); font-weight: 400; font-size: 56px; }
 .etgauche { justify-content: flex-start; flex-wrap: wrap; }
-.ettuiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.ettuiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
 .ettuile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel-solid); color: var(--ink); font: inherit; text-align: left; cursor: pointer; box-shadow: var(--shadow); }
 .ettuile svg { width: 26px; height: 26px; color: var(--accent); margin-bottom: 6px; }
 .ettuile b { font-family: var(--font-display); font-weight: 400; font-size: 24px; }
@@ -625,8 +631,13 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
 .ettuile:hover { border-color: var(--accent); }
 .ettuile.alerte svg { color: var(--bad); }
 .etprog { display: grid; gap: 2px; }
+.etprogr { display: flex; align-items: center; gap: 6px; border-radius: 10px; }
+.etprogr:nth-child(even) { background: var(--tint); }
+.etprogr .etprogl { flex: 1; min-width: 0; }
+.etraz { flex: none; min-width: 120px; font-size: 12px; color: var(--muted); text-align: right; }
+.etraz:hover { color: var(--bad); }
+.etraz.sur { color: var(--bad); font-weight: 600; }
 .etprogl { display: grid; grid-template-columns: 220px 1fr 64px; align-items: center; gap: 12px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.etprogl:nth-child(even) { background: var(--tint); }
 .etprogl:hover { background: var(--accent-soft); }
 .etprogn { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
 .etprogn small { color: var(--muted); font-weight: 400; font-size: 11.5px; }
@@ -735,6 +746,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
   .etcm .etchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
   .ettuiles { grid-template-columns: 1fr 1fr; }
   .etprogl { grid-template-columns: 1fr 64px; } .etprogl .etbar { grid-column: 1 / -1; grid-row: 2; }
+  .etraz { min-width: 0; max-width: 92px; font-size: 11px; }
   .etpage { padding: 16px 12px 40px; }
   .etfiches { grid-template-columns: 1fr; }
   .etfiches.detail .etliste { display: none; }
@@ -817,7 +829,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
     <section id="g-tester">
       <h3><span>3</span>Se tester</h3>
       <dl>
-        <dt class="devonly" hidden>Espace Étude</dt><dd class="devonly" hidden>Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran, qui remplace ici les boutons Quiz et Examen. En haut, choisis les CM à réviser. Accueil : ta progression par section et tes dernières notes. Cours : le texte de chaque CM, slide par slide, avec une recherche dans tous les cours. Fiches : le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps (fais-le tourner, clique une partie de sa composition), et « Voir dans l’atlas » pour l’ouvrir dans l’atlas ; « Réviser en cartes » cache le nom et la fiche pour te tester. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.</dd>
+        <dt class="devonly" hidden>Espace Étude</dt><dd class="devonly" hidden>Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran, qui remplace ici les boutons Quiz et Examen. En haut, choisis les CM à réviser. Accueil : ta progression par section et tes dernières notes. Cours : le texte de chaque CM, slide par slide, avec une recherche dans tous les cours ; pour te tester, « Cacher les titres » ou « Cacher le texte » floute cette partie (clique dessus pour la voir). Sur l’accueil, « Remettre à zéro » efface la progression d’une section. Fiches : le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps (fais-le tourner, clique une partie de sa composition), et « Voir dans l’atlas » pour l’ouvrir dans l’atlas ; « Réviser en cartes » cache le nom et la fiche pour te tester. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.</dd>
         <dt>Quiz · Retrouver</dt><dd>Un nom s’affiche, clique le bon organe dans le modèle. Les noms sont cachés pendant le quiz.</dd>
         <dt>Quiz · Questions</dt><dd>Bouton « Questions » dans le quiz : un extrait de fiche avec le nom caché, et 4 réponses au choix.</dd>
         <dt>Suivi des révisions</dt><dd>Le quiz retient tes réponses : les organes ratés reviennent plus souvent, ceux qui sont réussis plusieurs fois sont « maîtrisés ». La barre du quiz et le pourcentage du menu montrent ta progression. « Effacer » repart de zéro pour la section.</dd>
@@ -916,7 +928,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026120903"></script>
+<script type="module" src="app.js?v=2026120904"></script>
 <script src="pwa.js" defer></script>
 
 </body></html>

@@ -8,8 +8,8 @@
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120701';
-import { LANG } from './i18n.js?v=2026120902';
-import { REV, ERR, noter, revEtat, revPoids, retirerErreur, MAITRISE } from './revision.js?v=2026120902';
+import { LANG } from './i18n.js?v=2026120904';
+import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=2026120902';
 import { Vue3D, pourSexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=2026120902';
 
 const $ = (id) => document.getElementById(id);
@@ -211,22 +211,38 @@ function vueAccueil() {
   const der = h[h.length - 1];
   main.innerHTML = `<div class="etpage">
     <div class="ettuiles">
+      <button type="button" class="ettuile" data-go="cours">${ICO.cours}<b>Cours</b><span>Le texte de chaque CM, slide par slide</span></button>
       <button type="button" class="ettuile" data-go="fiches">${ICO.fiches}<b>Fiches</b><span>${nFiches} fiches du cours, avec le modèle 3D de chaque pièce</span></button>
       <button type="button" class="ettuile" data-go="quiz">${ICO.quiz}<b>Quiz</b><span>Questions corrigées tout de suite</span></button>
       <button type="button" class="ettuile" data-go="examen">${ICO.examen}<b>Examen blanc</b><span>${der ? `<span>Dernière note :</span> <b>${der.note} / ${der.n}</b>` : 'Chronométré, corrigé à la fin'}</span></button>
       <button type="button" class="ettuile${nErr ? ' alerte' : ''}" data-go="erreurs">${ICO.erreurs}<b>Erreurs à revoir</b><span>${nErr ? `${nErr} pièces à revoir` : 'Aucune erreur en attente'}</span></button>
     </div>
     <h3 class="etlab">Progression</h3>
-    ${secs.length ? `<div class="etprog">${secs.map((s) => { const st = stats(s); return `<button type="button" class="etprogl" data-sec="${s}">
+    ${secs.length ? `<div class="etprog">${secs.map((s) => { const st = stats(s); return `<div class="etprogr"><button type="button" class="etprogl" data-sec="${s}">
       <span class="etprogn"><span class="dot" style="background:${SEC_COUL(s)}"></span>${SYSTEMES[s].court}<small>${esc(SYSTEMES[s].cours)}</small></span>
       <span class="etbar"><i class="ok" style="width:${(100 * st.ok) / st.n}%"></i><i class="mid" style="width:${(100 * (st.vu - st.ok - st.ko)) / st.n}%"></i><i class="ko" style="width:${(100 * st.ko) / st.n}%"></i></span>
-      <span class="etprogc"><b>${st.ok}</b> / ${st.n}</span></button>`; }).join('')}</div>
+      <span class="etprogc"><b>${st.ok}</b> / ${st.n}</span></button>${st.vu || nErrSec(s) ? `<button type="button" class="lreset etraz" data-raz="${s}" title="Remettre à zéro la progression de cette section">Remettre à zéro</button>` : '<span class="etraz"></span>'}</div>`; }).join('')}</div>
       <p class="etaide"><span class="etleg ok"></span>maîtrisées <span class="etleg mid"></span>en cours <span class="etleg ko"></span>à revoir. Une pièce est maîtrisée après 3 bonnes réponses d’affilée (quiz, examen ou cartes).</p>`
       : '<p class="etvide">Choisis les CM à réviser en haut.</p>'}
-    ${h.length ? `<h3 class="etlab">Examens blancs</h3>${histo(h)}` : ''}
+    ${h.length ? `<h3 class="etlab">Examens blancs</h3>${histo(h)}<p class="etaide"><button type="button" class="lreset etraz" data-razexam>Effacer l’historique des examens</button></p>` : ''}
   </div>`;
   main.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => aller(b.dataset.go)));
+  // Remise à zéro en deux temps (pas de boîte de dialogue) : 1er clic = « Sûr ? », 2e clic = effacer.
+  const deuxTemps = (b, faire) => b.addEventListener('click', () => {
+    if (b.dataset.sur) { faire(); badges(); vueAccueil(); return; }
+    b.dataset.sur = '1'; b.classList.add('sur'); b.textContent = 'Sûr ? Clique encore pour effacer';
+    setTimeout(() => { if (b.isConnected && b.dataset.sur) { delete b.dataset.sur; b.classList.remove('sur'); b.textContent = b.hasAttribute('data-razexam') ? 'Effacer l’historique des examens' : 'Remettre à zéro'; } }, 4000);
+  });
+  main.querySelectorAll('[data-raz]').forEach((b) => deuxTemps(b, () => razSection(b.dataset.raz)));
+  const be = main.querySelector('[data-razexam]'); if (be) deuxTemps(be, () => ecrire('atlas-examens', []));
   main.querySelectorAll('[data-sec]').forEach((b) => b.addEventListener('click', () => { fi.filtreSec = b.dataset.sec; fi.id = null; aller('fiches'); }));
+}
+// Efface la progression (boîtes de révision) et les erreurs à revoir des pièces d'une section.
+const nErrSec = (sec) => Object.keys(ERR).filter((k) => k.startsWith(sec + '.')).length;
+function razSection(sec) {
+  for (const k of Object.keys(REV)) if (k.startsWith(sec + '.')) delete REV[k];
+  for (const k of Object.keys(ERR)) if (k.startsWith(sec + '.')) delete ERR[k];
+  saveRev(); saveErr();
 }
 function histo(h) {
   const L = h.slice(-12);
@@ -661,7 +677,8 @@ function vueErreurs() {
 // ---------- Cours : lecture pure, CM par CM et slide par slide (data/cours.json) ----------
 // cours.json : { "<n° du CM>": { titre, slides: [{ n: numéro de slide (ou « 5-6 »), titre, texte }] } }
 // Dans « texte », une ligne qui commence par « - » est une puce ; une ligne vide sépare deux paragraphes.
-const co = { data: null, cm: lire('atlas-etude-cours', null), q: '' };
+const co = { data: null, cm: lire('atlas-etude-cours', null), q: '', cache: lire('atlas-etude-cache', '') };
+const CACHES = [['', 'Tout voir'], ['titre', 'Cacher les titres'], ['texte', 'Cacher le texte']];
 async function chargerCours() {
   if (!co.data) co.data = await fetch('data/cours.json?v=' + (window.ATLAS_COURS_V || '2026120903')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   return co.data;
@@ -713,8 +730,23 @@ function lecture(i) {
   box.innerHTML = `<button type="button" class="lreset etretliste" data-x="liste">‹ Cours</button>
     <div class="eyebrow">CM ${esc(co.cm)}</div><h3 translate="no">${esc(C.titre)}</h3>
     ${LANG === 'en' ? '<p class="etcoursnote">The course text stays in French, as in the slides.</p>' : ''}
-    <nav class="ettoc" translate="no">${C.slides.map((sl, k) => `<a href="#" data-k="${k}"><span>${esc(String(sl.n))}</span>${esc(sl.titre)}</a>`).join('')}</nav>
-    ${C.slides.map((sl, k) => `<section class="etslide" id="etsl${k}"><div class="etsln">Slide ${esc(String(sl.n))}</div><div translate="no"><h4>${esc(sl.titre)}</h4>${texteHTML(sl.texte)}</div></section>`).join('')}`;
+    <div class="etchips small etcache" role="group" aria-label="Se tester">${CACHES.map(([k, t]) => `<button type="button" class="exchip" data-cache="${k}" aria-pressed="${co.cache === k}">${t}</button>`).join('')}</div>
+    <p class="etaide etcacheaide"${co.cache ? '' : ' hidden'}>Clique sur une partie floutée pour la voir.</p>
+    <nav class="ettoc" translate="no">${C.slides.map((sl, k) => `<a href="#" data-k="${k}"><span>${esc(String(sl.n))}</span><em class="etct">${esc(sl.titre)}</em></a>`).join('')}</nav>
+    ${C.slides.map((sl, k) => `<section class="etslide" id="etsl${k}"><div class="etsln">Slide ${esc(String(sl.n))}</div><div translate="no"><h4 class="etct">${esc(sl.titre)}</h4><div class="etcx">${texteHTML(sl.texte)}</div></div></section>`).join('')}`;
+  const appliquerCache = () => {
+    box.dataset.cache = co.cache;
+    box.querySelectorAll('.montre').forEach((x) => x.classList.remove('montre'));
+    box.querySelectorAll('[data-cache]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cache === co.cache)));
+    box.querySelector('.etcacheaide').hidden = !co.cache;
+  };
+  appliquerCache();
+  box.querySelectorAll('[data-cache]').forEach((b) => b.addEventListener('click', () => { co.cache = b.dataset.cache; ecrire('atlas-etude-cache', co.cache); appliquerCache(); }));
+  // Une partie cachée se dévoile au clic (et se recache au clic suivant).
+  box.addEventListener('click', (e) => {
+    const t = e.target.closest('.etslide .etct, .etslide .etcx'); if (!t || !co.cache) return;
+    if ((co.cache === 'titre' && t.classList.contains('etct')) || (co.cache === 'texte' && t.classList.contains('etcx'))) t.classList.toggle('montre');
+  });
   box.querySelector('[data-x="liste"]').addEventListener('click', () => { co.ouvert = false; main.querySelector('.etcoursv').classList.remove('detail'); });
   box.querySelectorAll('[data-k]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); aller2(+a.dataset.k); }));
   const aller2 = (k) => { const t = box.querySelector('#etsl' + k); if (!t) return; t.scrollIntoView({ block: 'start' }); t.classList.add('vise'); setTimeout(() => t.classList.remove('vise'), 1600); };
