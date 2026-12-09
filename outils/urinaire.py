@@ -91,15 +91,25 @@ for lab, porte, angles in ((11, H + UP * 8, (-67, 0, 67, 128)), (12, H - UP * 4,
 yc = np.array([0, y0 + 0.6 - S[1], 0])
 ARBRE = np.zeros(M.shape, np.uint8)
 PM = [S + yc + UP * 19 + LAT * 1, S + yc + LAT * 4, S + yc - UP * 19 + LAT * 1]   # bouts des calices majeurs, comme la diapo 3
-for A, ax in zip(apex[:8], axes[:8]):        # les 8 pyramides du plan de coupe
+jc = int(round((y0 + 0.3 - org[1]) / P))     # tranche du plan de coupe
+for A, ax in zip(apex[:8], axes[:8]):        # les pyramides du plan de coupe
+    # Une coupelle par papille réellement visible sur la coupe, posée sur sa pointe (retour du 2026-12-09 : un calice mineur
+    # n'était relié à aucune pyramide), et une papille au bout de chaque pyramide coupée. Si la pyramide ne coupe pas le plan, pas de calice.
+    tt = [tq for tq in np.arange(0, 12, 0.3) if L[tuple(np.round((A + ax * tq - org) / P).astype(int) * [1, 0, 1] + [0, jc, 0])] in (3, 4)]
+    if not tt: continue
+    tp = tt[0]
+    if tp > 3:                               # pyramide coupée sans pointe (près d'un pôle) : on lui donne sa papille
+        v = X - A; t = v @ ax; ang = np.linalg.norm(v - t[..., None] * ax, axis=-1)
+        L[(L == 3) & (t < tp + 3.5) & (ang < np.tan(np.radians(21)) * t + 0.8)] = 4
     A = A + yc; v = X - A; t = v @ ax; ang = np.linalg.norm(v - t[..., None] * ax, axis=-1)
     rp = np.tan(np.radians(21)) * np.clip(t, 0, None) + 0.8     # rayon de la papille à cette hauteur
     coupe = X[..., 1] >= y0                  # la coupelle est coupée avec la papille : on la voit en « C » autour de la pointe
-    ARBRE[(t > -1.6) & (t < 3.5) & (ang > rp + 0.2) & (ang < rp + 1.3) & coupe] = 5   # coupelle qui entoure la pointe de la papille
-    ARBRE[(t > -1.6) & (t <= 0) & (ang <= rp + 0.2) & coupe] = 5                       # fond de la coupelle
-    ARBRE[tube(A - ax * 1.0, A - ax * 4.5, 1.5, 1.1) & (ARBRE == 0)] = 5         # col du calice mineur
-    P_ = min(PM, key=lambda q: np.linalg.norm(q - A))     # calice majeur le plus proche
-    ARBRE[tube(A - ax * 4.5, P_, 1.2, 1.5) & (ARBRE == 0)] = 5
+    ARBRE[(t > tp - 1.6) & (t < tp + 3.5) & (ang > rp + 0.2) & (ang < rp + 1.3) & coupe] = 5   # coupelle qui entoure la pointe de la papille
+    ARBRE[(t > tp - 1.6) & (t <= tp) & (ang <= rp + 0.2) & coupe] = 5                          # fond de la coupelle
+    T = A + ax * tp
+    ARBRE[tube(T - ax * 1.0, T - ax * 4.5, 1.5, 1.1) & (ARBRE == 0)] = 5         # col du calice mineur
+    P_ = min(PM, key=lambda q: np.linalg.norm(q - T))     # calice majeur le plus proche
+    ARBRE[tube(T - ax * 4.5, P_, 1.2, 1.5) & (ARBRE == 0)] = 5
 for q in PM: ARBRE[tube(q, B + yc, 1.9, 2.9) & (ARBRE == 0)] = 6           # 3 calices majeurs (haut, milieu, bas) vers le bassinet
 ARBRE[tube(B + yc, H + (H - S) * 0.15 + yc, 4.2, 3.8) | ell(B + yc, np.array([4.5, 3.5, 6.5]))] = 7
 L[(dist > 0) & (dist <= 1.5)] = 1                      # capsule fibreuse
