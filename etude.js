@@ -8,7 +8,7 @@
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120701';
-import { LANG } from './i18n.js?v=2026120910';
+import { LANG } from './i18n.js?v=2026120911';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=2026120902';
 import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=2026120905';
 
@@ -32,8 +32,11 @@ const SECS = ORDRE.filter((s) => !SYSTEMES[s].composite);
 const cmsDe = (s) => [...(SYSTEMES[s]?.cours || '').matchAll(/CM ?(\d+(?:\.\d+)?)/g)].map((m) => m[1]);
 const secsDuCM = (cm) => SECS.filter((s) => cmsDe(s).includes(cm));
 const CM_KEY = 'atlas-etude-cm';
+const CM_PLIE_KEY = 'atlas-etude-cm-plie';
 let choixCM = lire(CM_KEY, null);
 const cmsDispo = () => CMS.filter(([cm]) => secsDuCM(cm).length);
+// Barre des CM repliée : par défaut dès qu'un choix a déjà été enregistré ; ensuite, on garde le dernier état choisi
+let cmPlie = lire(CM_PLIE_KEY, Array.isArray(choixCM));
 if (!Array.isArray(choixCM)) choixCM = cmsDispo().map(([cm]) => cm);
 const secsActives = () => SECS.filter((s) => cmsDe(s).some((cm) => choixCM.includes(cm)));
 
@@ -191,10 +194,20 @@ function peindreCM() {
   const bar = el.querySelector('#etcm');
   const dispo = cmsDispo(), bientot = CMS.filter(([cm]) => !secsDuCM(cm).length && BIENTOT.some((b) => cmsDe(b.id).includes(cm)));
   const secs = secsActives();
-  bar.innerHTML = `<div class="etcmlab">Je révise <button type="button" class="lreset" data-cm="tout">Tout</button><button type="button" class="lreset" data-cm="rien">Aucun</button></div>
+  // Replié : une seule ligne (CM choisis + « Modifier »), pour laisser la place à la fiche et au modèle 3D
+  if (cmPlie && choixCM.length) {
+    const choisis = dispo.filter(([cm]) => choixCM.includes(cm)).map(([cm]) => cm);
+    bar.classList.add('plie');
+    bar.innerHTML = `<button type="button" class="etcmplie" data-x="deplier" aria-expanded="false" title="Changer les CM révisés"><span class="etcmlab">Je révise</span><span class="etcmliste">${choisis.length === dispo.length ? 'Tous les CM' : choisis.map((cm) => `CM ${cm}`).join(', ')}</span><span class="etcmmod">Modifier ▾</span></button>`;
+    bar.querySelector('[data-x="deplier"]').addEventListener('click', () => { cmPlie = false; ecrire(CM_PLIE_KEY, false); peindreCM(); });
+    return;
+  }
+  bar.classList.remove('plie');
+  bar.innerHTML = `<div class="etcmlab">Je révise <button type="button" class="lreset" data-cm="tout">Tout</button><button type="button" class="lreset" data-cm="rien">Aucun</button>${choixCM.length ? '<button type="button" class="lreset etcmreplier" data-x="replier" aria-expanded="true">Replier ▴</button>' : ''}</div>
     <div class="etchips">${dispo.map(([cm, t]) => `<button type="button" class="exchip" data-cm="${cm}" aria-pressed="${choixCM.includes(cm)}" title="${esc(t)}"><b>CM ${cm}</b><span class="etcmt">${esc(t)}</span></button>`).join('')}
     ${bientot.map(([cm, t]) => `<span class="exchip soon" title="${esc(t)}"><b>CM ${cm}</b><span class="etcmt">bientôt</span></span>`).join('')}</div>
     <div class="etcmsecs">${secs.length ? secs.map((s) => `<span><span class="dot" style="background:${SEC_COUL(s)}"></span>${SYSTEMES[s].court}</span>`).join('') : '<span class="etvide">Choisis au moins un CM.</span>'}</div>`;
+  bar.querySelector('[data-x="replier"]')?.addEventListener('click', () => { cmPlie = true; ecrire(CM_PLIE_KEY, true); peindreCM(); });
   bar.querySelectorAll('[data-cm]').forEach((b) => b.addEventListener('click', () => {
     const cm = b.dataset.cm;
     choixCM = cm === 'tout' ? dispo.map(([c]) => c) : cm === 'rien' ? [] : choixCM.includes(cm) ? choixCM.filter((x) => x !== cm) : [...choixCM, cm];
