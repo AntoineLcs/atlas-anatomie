@@ -3,9 +3,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120701';
 import * as CY from './cycle.js?v=2026120401';
-import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120911';
+import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120912';
 import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=2026120902';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026120911';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026120912';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
 traduireObjet(SYSTEMES); traduireObjet(BIENTOT); traduireObjet(CY); observer();
@@ -320,7 +320,7 @@ function setHover(m) {
 }
 const tip = $('tip');
 function setTip(m, e, pi = -1) {
-  if (!m) { tip.hidden = true; return; }
+  if (!m || (pi >= 0 && nomsCaches())) { tip.hidden = true; return; }   // noms cachés : le survol ne doit pas donner la réponse
   tip.innerHTML = esc(ORG[m.userData.id].nom) + (pi >= 0 ? `<small>${esc(m.userData.parts[pi][0])}</small>` : '');
   tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px';
   tip.hidden = false;
@@ -1552,7 +1552,7 @@ function compoHTML(id) {
     ${u.marks?.length ? `<p class="chint">Repères fléchés : ${u.marks.map((k) => esc(k.nom)).join(', ')}.</p>` : ''}
     <div class="ctools"><button type="button" class="ctog" data-c="fleches" aria-pressed="${showArrows}">Flèches</button><button type="button" class="ctog" data-c="ecarter" aria-pressed="${m.userData.sepTarget > 0}">Écarter les parties</button></div>
     <p class="chint">Survole l’organe, une partie ou une étiquette pour la repérer ; clique une partie pour zoomer dessus.</p>
-    <ul>${P.map(([nom], i) => `<li><button type="button" class="part" data-i="${i}" aria-pressed="${m.userData.focusPart === i}"><span class="dot" style="background:#${m.userData.partCols[i].getHexString()}"></span>${esc(nom)}</button></li>`).join('')}</ul></div>`;
+    <ul>${P.map(([nom], i) => `<li><button type="button" class="part" data-i="${i}" aria-pressed="${m.userData.focusPart === i}"><span class="dot" style="background:#${m.userData.partCols[i].getHexString()}"></span><span class="pn">${esc(nom)}</span></button></li>`).join('')}</ul></div>`;
 }
 function bindCompo(id) {
   const m = organs[id]; if (!m?.userData.parts) return;
@@ -1565,6 +1565,7 @@ function bindCompo(id) {
     b.addEventListener('pointerenter', () => setHiPart(m, i));
     b.addEventListener('pointerleave', () => setHiPart(m, -1));
     b.addEventListener('click', () => {
+      if (nomsCaches() && !b.classList.contains('montre')) { revelerNom(i); return; }   // noms cachés : le 1er clic dévoile le nom
       m.userData.focusPart = m.userData.focusPart === i ? null : i;
       card.querySelectorAll('.part').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.i === m.userData.focusPart)));
       followSel = true; focusTarget = worldPos(m); paintParts(m);
@@ -1575,6 +1576,26 @@ function bindCompo(id) {
 // ---------- Flèches vers les parties et écartement des parties ----------
 let showArrows = true;
 try { showArrows = localStorage.getItem('atlas-fleches') !== '0'; } catch { /* stockage indisponible */ }
+// « Cacher les noms » : pour se tester sur un schéma fléché, les étiquettes (et la liste des parties) sont floutées ;
+// un clic sur une étiquette ou une partie dévoile ce nom seulement. Choix gardé sur l'appareil.
+let cacheNoms = false;
+try { cacheNoms = DEV && localStorage.getItem('atlas-cache-noms') === '1'; } catch { /* stockage indisponible */ }
+const bCacheNoms = $('bCacheNoms');
+const nomsCaches = () => cacheNoms && !callouts.hidden;
+function revelerNom(i) {
+  cBox.children[i]?.classList.add('montre');
+  card.querySelector(`.part[data-i="${i}"]`)?.classList.add('montre');
+}
+function peindreCacheNoms() {
+  bCacheNoms.setAttribute('aria-pressed', String(cacheNoms));
+  bCacheNoms.querySelector('span').textContent = cacheNoms ? 'Montrer les noms' : 'Cacher les noms';
+  document.querySelectorAll('.clabel.montre, .compo .part.montre').forEach((x) => x.classList.remove('montre'));
+}
+bCacheNoms.addEventListener('click', () => {
+  cacheNoms = !cacheNoms; try { localStorage.setItem('atlas-cache-noms', cacheNoms ? '1' : '0'); } catch { /* */ }
+  peindreCacheNoms(); document.body.classList.toggle('cache-noms', nomsCaches());
+});
+peindreCacheNoms();
 const SEP = 0.6;   // écartement : chaque partie s'éloigne du centre de l'organe de 60 % de sa distance
 function updateSeparation(k) {
   for (const m of pickables) {
@@ -1622,7 +1643,7 @@ function buildCallouts(m) {
     if (court?.[nom]) el.title = nom;
     el.addEventListener('pointerenter', () => setHiPart(m, i));
     el.addEventListener('pointerleave', () => setHiPart(m, -1));
-    el.addEventListener('click', () => { const b = card.querySelector(`.part[data-i="${i}"]`); if (b) b.click(); });
+    el.addEventListener('click', () => { if (nomsCaches() && !el.classList.contains('montre')) { revelerNom(i); return; } const b = card.querySelector(`.part[data-i="${i}"]`); if (b) b.click(); });
     cBox.append(el);
   });
   u.marks.forEach(({ nom }) => {
@@ -1630,6 +1651,7 @@ function buildCallouts(m) {
     path.setAttribute('stroke', 'currentColor'); path.setAttribute('marker-end', 'url(#cArrow)'); path.classList.add('mk');
     cSvg.append(path);
     const el = document.createElement('span'); el.className = 'clabel mark'; el.textContent = court?.[nom] ?? nom; cBox.append(el);
+    el.addEventListener('click', () => el.classList.toggle('montre'));
   });
   const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
   defs.innerHTML = heads.join('') + '<marker id="cArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6 0.8L9.4 5L0.6 9.2z" fill="currentColor" stroke="#111" stroke-width="0.9" stroke-linejoin="round"/></marker>';
@@ -1641,7 +1663,10 @@ function drawCallouts() {
   const m = sel || (legActive() && !selected ? 'legende' : null);
   if (m !== calloutFor) buildCallouts(m);
   callouts.hidden = !m;
+  document.body.classList.toggle('cache-noms', !!m && cacheNoms);
+  bCacheNoms.hidden = !m || !DEV;   // en test : version de développement seulement
   if (!m) return;
+  bCacheNoms.style.left = (((frame.l ?? 0) + (frame.r ?? host.clientWidth)) / 2) + 'px'; bCacheNoms.style.top = ((frame.b ?? host.clientHeight) - 42) + 'px';
   const W = host.clientWidth, narrow = W <= 860;
   const labels = [...cBox.children], paths = [...cSvg.querySelectorAll('path[marker-end]')];
   const L = [], R = [];
@@ -1734,6 +1759,7 @@ function buildLegende() {
     el.addEventListener('pointerenter', () => { leg.hi = i; hovered = o; });
     el.addEventListener('pointerleave', () => { leg.hi = -1; if (hovered === o) hovered = null; });
     el.addEventListener('click', () => {
+      if (nomsCaches() && !el.classList.contains('montre')) { el.classList.add('montre'); return; }
       select(it.id);
       const b = pi >= 0 && card.querySelector(`.part[data-i="${pi}"]`); if (b) b.click();
     });

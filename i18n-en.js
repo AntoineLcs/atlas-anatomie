@@ -3161,5 +3161,9 @@ export const EN = {
 "Modifier ▾": "Change ▾",
 "Replier ▴": "Fold ▴",
 "Tous les CM": "All lectures",
-"Changer les CM révisés": "Change the lectures you revise"
+"Changer les CM révisés": "Change the lectures you revise",
+"Cacher les noms": "Hide the names",
+"Montrer les noms": "Show the names",
+"Se tester : flouter les noms des flèches ; clique une étiquette pour la dévoiler": "Test yourself: blur the arrow labels; click a label to reveal it",
+"Quand un organe ou une coupe est fléché, le bouton « Cacher les noms » (en bas, au milieu) floute toutes les étiquettes et les noms de la composition : clique une étiquette pour dévoiler ce nom. « Montrer les noms » remet tout.": "When an organ or a section is labelled with arrows, the “Hide the names” button (bottom centre) blurs all the labels and the names in the composition: click a label to reveal that name. “Show the names” brings everything back."
 };

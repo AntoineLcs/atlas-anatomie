@@ -8,7 +8,7 @@
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120701';
-import { LANG } from './i18n.js?v=2026120911';
+import { LANG } from './i18n.js?v=2026120912';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=2026120902';
 import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=2026120905';
 
@@ -848,10 +848,12 @@ function lecture(i) {
   appliquerCache();
   box.querySelectorAll('[data-cache]').forEach((b) => b.addEventListener('click', () => { co.cache = b.dataset.cache; ecrire('atlas-etude-cache', co.cache); appliquerCache(); }));
   // Une partie cachée se dévoile au clic (et se recache au clic suivant).
-  box.addEventListener('click', (e) => {
+  // onclick et non addEventListener : #etlecture reste le même quand on change de CM, et chaque ouverture ajoutait un
+  // écouteur de plus ; avec 2 écouteurs, un clic dévoilait puis recachait aussitôt (« ça ne marche pas toujours »).
+  box.onclick = (e) => {
     const t = e.target.closest('.etslide .etct, .etslide .etcx'); if (!t || !co.cache) return;
     if ((co.cache === 'titre' && t.classList.contains('etct')) || (co.cache === 'texte' && t.classList.contains('etcx'))) t.classList.toggle('montre');
-  });
+  };
   box.querySelector('[data-x="liste"]').addEventListener('click', () => { co.ouvert = false; main.querySelector('.etcoursv').classList.remove('detail'); });
   box.querySelectorAll('[data-k]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); aller2(+a.dataset.k); }));
   const aller2 = (k) => { const t = box.querySelector('#etsl' + k); if (!t) return; t.scrollIntoView({ block: 'start' }); t.classList.add('vise'); setTimeout(() => t.classList.remove('vise'), 1600); };
@@ -889,7 +891,7 @@ function suivreLecture(box, C) {
     montrer3D(k);
   };
   let rq = 0;
-  box.addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; maj(); }); }, { passive: true });
-  LARGE.addEventListener('change', () => { if (box.isConnected) { cur = -1; cle = null; maj(); } });
+  box.onscroll = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; maj(); }); };   // onscroll : un seul écouteur même si on change de CM
+  LARGE.onchange = () => { if (box.isConnected) { cur = -1; cle = null; maj(); } };
   requestAnimationFrame(maj);
 }
