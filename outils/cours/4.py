@@ -34,15 +34,42 @@ Effet antagoniste : l’insuline augmente la synthèse du glycogène, le glucago
 Stimuli :
 - les fluctuations sanguines : ions (Na+, Ca++, K+…), nutriments (glucose, acides aminés, acides gras…) ;
 - les signaux du système nerveux (exemple : le stress agit via l’hypothalamus et le système nerveux sympathique sur de nombreux organes) ;
-- d’autres hormones."""),
+- d’autres hormones.
+Schéma (texte de l’image), exemple du stress :
+stress → hypothalamus → système nerveux sympathique →
+- yeux : dilatation des pupilles ;
+- poumons : augmentation du rythme respiratoire ;
+- cœur : augmentation du rythme cardiaque ;
+- circulation sanguine : augmentation de la pression artérielle ;
+- foie : synthèse de glucose ;
+- muscles : augmentation de la tension musculaire ;
+- glande surrénale : cortex (cortisol) et médulla (adrénaline, noradrénaline) ;
+- système digestif : ralentissement de la digestion."""),
 ("11", "Exemple : calcitonine et parathormone", """1. L’élévation du Ca2+ sanguin pousse les cellules parafolliculaires de la thyroïde à libérer de la calcitonine.
 2. La calcitonine inhibe la résorption osseuse par les ostéoclastes, ce qui diminue le Ca2+ sanguin.
 3. La diminution du Ca2+ sanguin pousse les parathyroïdes à libérer de la parathormone (PTH).
 4. La PTH accroît la résorption osseuse et ralentit l’élimination du Ca2+ dans l’urine, ce qui augmente le Ca2+ sanguin.
 5. La PTH stimule aussi la libération de calcitriol par les reins.
 6. Le calcitriol augmente l’absorption du Ca2+ des aliments par le tube digestif."""),
-("12", "Rétro-inhibition et rétro-activation", """- Rétro-inhibition (la majorité des cas) : la réponse corrige le paramètre et freine le stimulus. Exemple : une hausse de la pression artérielle est captée par les barorécepteurs, le centre nerveux ralentit le cœur, la pression revient à la normale.
-- Rétro-activation (à retenir) : la réponse renforce le stimulus jusqu’à un événement extérieur qui arrête la boucle. Exemple : à l’accouchement, l’étirement du col stimule la libération d’ocytocine, qui augmente les contractions de l’utérus, qui étirent encore plus le col, jusqu’à l’expulsion du bébé."""),
+("12", "Rétro-inhibition et rétro-activation", """- Rétro-inhibition (la majorité des cas) : la réponse corrige le paramètre et freine le stimulus.
+- Rétro-activation (à retenir) : la réponse renforce le stimulus jusqu’à un événement extérieur qui arrête la boucle.
+Cascade 1, rétro-inhibition (texte du schéma) :
+1. Stimulus : perte de sang.
+2. Déséquilibre : diminution de la pression artérielle.
+3. Récepteurs : les barorécepteurs de la paroi des vaisseaux sanguins transmettent l’information → entrée, sous forme d’influx nerveux.
+4. Centre nerveux de régulation : l’encéphale interprète l’information venant des barorécepteurs et transmet un signal → sortie, sous forme d’influx nerveux.
+5. Effecteur, le cœur : il augmente sa force de contraction et sa fréquence.
+6. Réponse : le pompage plus fort du cœur augmente la pression artérielle.
+7. Rétroaction de type rétro-inhibition : la hausse de la pression est de nouveau captée par les barorécepteurs ; l’encéphale vérifie si la pression est revenue dans les limites normales. Si oui, l’équilibre est atteint et il cesse d’envoyer des signaux au cœur ; sinon, il continue jusqu’à ce que l’équilibre soit rétabli.
+Cascade 2, rétro-activation (texte du schéma) :
+1. Stimulus : les contractions utérines poussent le fœtus dans le col de l’utérus.
+2. Déséquilibre : étirement du col de l’utérus.
+3. Récepteurs : les cellules sensibles à l’étirement du col captent le degré d’étirement → entrée, sous forme d’influx nerveux.
+4. Centre nerveux de régulation : l’encéphale interprète l’information et transmet un signal → sortie, sous forme d’une neurohormone (l’ocytocine) dans le sang.
+5. Effecteurs, les muscles de la paroi de l’utérus : ils se contractent encore plus vigoureusement.
+6. Réponse : les contractions poussent le fœtus dans le col, ce qui l’étire davantage.
+7. Rétroaction de type rétro-activation : l’étirement plus prononcé est capté, l’encéphale libère encore plus d’ocytocine, ce qui accroît encore l’étirement du col.
+8. Événement extérieur, arrêt de la rétroaction : le cycle ne prend fin qu’à l’expulsion du bébé ; alors seulement l’étirement du col et la libération d’ocytocine cessent."""),
 ("13", "L’hypophyse", """- Située dans la fosse de la selle turcique de l’os sphénoïde, sous le thalamus.
 - Forme une unité fonctionnelle avec l’hypothalamus.
 - Taille d’un pois : 1 cm, 500 mg.
@@ -63,17 +90,39 @@ Hormones de l’adénohypophyse :
 - PRH / PIH → PRL (prolactine) → œstrogènes/progestérone ; succion.
 - GnRH (gonadolibérine) → FSH → œstrogènes/progestérone ; et LH → ovulation, œstrogènes/progestérone.
 - + l’ADH (vasopressine) et l’ocytocine."""),
-("15", "Rétro-inhibition hypothalamus-hypophyse", """Le stimulus pousse l’hypothalamus puis l’hypophyse à sécréter. Si l’action est insuffisante, la stimulation persiste. Quand l’action est suffisante et que le paramètre est corrigé, la rétro-inhibition arrête le système hypothalamus-hypophyse."""),
+("15", "Rétro-inhibition hypothalamus-hypophyse", """Le stimulus pousse l’hypothalamus puis l’hypophyse à sécréter. Si l’action est insuffisante, la stimulation persiste. Quand l’action est suffisante et que le paramètre est corrigé, la rétro-inhibition arrête le système hypothalamus-hypophyse.
+Cascade (texte du schéma) :
+hypothalamus (détecteur) → hormones de libération → lobe antérieur de l’hypophyse (centre de contrôle) → hormones trophiques vers les glandes endocrines cibles → glande cible (effecteur) → élévation du taux sanguin des hormones de la glande cible → utilisation de l’hormone → affaiblissement du taux sanguin des hormones de la glande cible.
+- Taux élevé → inhibition (−) de l’hypothalamus et de l’hypophyse.
+- Taux affaibli → stimulation (+) de l’hypothalamus.
+Si l’action est insuffisante → stimulation persistante ; si elle est suffisante → correction du paramètre et arrêt."""),
 ("16", "Régulation de l’hormone de croissance (hGH)", """- La somatocrinine (GHRH) est sécrétée par les axones de l’hypothalamus, puis passe par le système porte.
 - L’adénohypophyse libère la hGH dans la circulation générale.
 - La hGH fait produire les somatomédines (os, cartilage, muscles striés, foie), qui augmentent l’absorption des acides aminés et la synthèse des protéines, et diminuent la dégradation des protéines.
-- Elle augmente la lipolyse du tissu adipeux (production d’ATP) et diminue le stockage des glucides : la glycémie monte, davantage de glucides sont disponibles. La hGH est donc diabétogène."""),
+- Elle augmente la lipolyse du tissu adipeux (production d’ATP) et diminue le stockage des glucides : la glycémie monte, davantage de glucides sont disponibles. La hGH est donc diabétogène.
+Cascade (texte du schéma) :
+1. Stimulus : un jeûne.
+2. Déséquilibre : diminution du glucose sanguin (hypoglycémie).
+3. Récepteurs : les récepteurs hypothalamiques captent la baisse du glucose → influx nerveux.
+4. Centre de régulation hypothalamo-hypophysaire : les cellules neurosécrétrices de l’hypothalamus libèrent la somatocrinine (GHRH) → système porte hypothalamo-hypophysaire → adénohypophyse (cellules somatotropes) → sécrétion d’hormone de croissance (hGH) dans le sang.
+5a. Effecteurs : foie, muscles squelettiques, cartilages, os et autres tissus sécrètent des somatomédines (IGF).
+5b. Effecteur, le foie : il augmente la dégradation du glycogène en glucose (glycogénolyse) et libère le glucose dans le sang.
+6. Réponse : augmentation du glucose sanguin.
+7. Rétro-inhibition : la hausse de la glycémie est captée par l’hypothalamus ; si la glycémie est revenue dans les limites normales, les cellules neurosécrétrices cessent de libérer la somatocrinine, sinon elles continuent."""),
 ("17", "Régulation de l’hormone antidiurétique (ADH)", """- Les osmorécepteurs de l’hypothalamus détectent la concentration du sang.
 - L’ADH est sécrétée par les axones et passe dans la circulation générale.
 - Effets : augmente la réabsorption d’eau (rein), diminue la sécrétion sudoripare (peau), contracte les muscles lisses des vaisseaux (vasoconstriction de la peau et du système digestif), augmente la pression systémique.
 - Résultat : maintien du volume circulant et de la pression osmotique.
 - Attention : déshydratation, blocage rénal.
-- Le diabète insipide (manque d’ADH) fait passer l’urine de 2 l à 20 l par jour."""),
+- Le diabète insipide (manque d’ADH) fait passer l’urine de 2 l à 20 l par jour.
+Cascade (texte du schéma) :
+1. Stimulus : diarrhée, vomissement ou transpiration excessive, d’où une perte importante d’eau.
+2. Déséquilibre : augmentation de la pression osmotique sanguine.
+3. Récepteurs : les osmorécepteurs hypothalamiques captent cette augmentation → influx nerveux.
+4. Centre de régulation hypothalamo-hypophysaire : les cellules neurosécrétrices de l’hypothalamus envoient des influx jusqu’à leurs boutons terminaux dans la neurohypophyse → la neurohypophyse sécrète l’hormone antidiurétique (ADH) dans le sang.
+5. Effecteurs : les reins augmentent la réabsorption de l’eau (moins d’eau perdue dans l’urine) ; les glandes sudoripares diminuent la transpiration.
+6. Réponse : diminution de la pression osmotique sanguine.
+7. Rétro-inhibition : la baisse de la pression osmotique est captée par les osmorécepteurs ; si elle est revenue dans les limites normales, l’hypothalamus cesse de libérer l’ADH, sinon il continue."""),
 ("18", "Thyroïde et parathyroïdes", """Glande thyroïde : région antérieure du cou, autour de la trachée. Sécrétion endocrine :
 - l’hormone thyroïdienne, qui régule le métabolisme de base ;
 - la thyrocalcitonine, qui inhibe la résorption ostéoclastique.
@@ -139,14 +188,18 @@ Fonctions :
 - régulation du métabolisme énergétique (glucose) ;
 - ajustement aux alternances (variations circadiennes) : jeûne et prise de nourriture, veille et sommeil (le cortisol monte en fin de nuit, au réveil) ;
 - résistance au stress."""),
-("31-32", "Régulation des glucocorticoïdes", """Il faut comprendre la suite logique :
-- Stimulus : jeûne, stress, rythme circadien. Les taux d’acides gras, d’acides aminés et de glucose dans le sang diminuent.
-- Les récepteurs captent ce déséquilibre ; l’hypothalamus sécrète la CRH (corticolibérine), qui passe par le système porte.
-- L’adénohypophyse (cellules corticotropes) sécrète l’ACTH (corticotrophine).
-- Le cortex surrénal (zone fasciculée) sécrète les glucocorticoïdes (cortisol).
-- Effecteurs : les myocytes dégradent les protéines et libèrent des acides aminés ; les hépatocytes augmentent la néoglucogenèse ; les adipocytes augmentent la lipolyse.
-- Réponse : augmentation des acides gras, des acides aminés et du glucose dans le sang.
-- L’élévation des glucocorticoïdes inhibe l’hypothalamus et l’adénohypophyse (rétro-inhibition)."""),
+("31-32", "Régulation des glucocorticoïdes", """Il faut comprendre la suite logique.
+Cascade (texte du schéma) :
+1. Stimulus : phase de jeûne (aussi le stress et le rythme circadien).
+2. Déséquilibres : diminution des acides gras, des acides aminés et du glucose dans le sang.
+3. Récepteurs : ils captent ces diminutions → influx nerveux.
+4. Centre de régulation hypothalamo-hypophysaire : l’hypothalamus libère la corticolibérine (CRH) → système porte hypothalamo-hypophysaire → l’adénohypophyse (cellules corticotropes) sécrète la corticotrophine (ACTH) dans le sang.
+5. Effecteur : le cortex surrénal (zone fasciculée) sécrète les glucocorticoïdes (cortisol) dans le sang. Effecteurs suivants :
+- myocytes : dégradent davantage les protéines et libèrent des acides aminés ;
+- hépatocytes : augmentent la néoglucogenèse et libèrent du glucose ;
+- adipocytes : augmentent la lipolyse et libèrent des acides gras.
+6. Réponses : augmentation des acides gras, des acides aminés et du glucose dans le sang.
+7. Rétro-inhibition : (7a, 7b) l’augmentation du cortisol sanguin inhibe à la fois l’hypothalamus et l’adénohypophyse ; (7c) la hausse des acides gras, acides aminés et glucose est captée par les récepteurs, et l’hypothalamus cesse de libérer la CRH quand les valeurs sont revenues dans les limites normales."""),
 ("33", "Androgènes du cortex réticulé", """- La déhydroépiandrostérone (DHA) stimule la fabrication de testostérone, progestérone et œstrogènes.
 - Elle stimule la pilosité axillaire et pubienne.
 - Elle est responsable de l’accélération de la croissance à la fin de la puberté.
@@ -159,7 +212,16 @@ Chez l’homme, les testicules produisent beaucoup plus d’androgènes que la s
 ("36", "Réduire le stress chirurgical : le protocole ERAS", """Le protocole ERAS (récupération améliorée après chirurgie) agit avant, pendant et après l’opération pour limiter le stress : information du patient, nutrition et hydratation optimisées, jeûne réduit, chirurgie peu invasive, analgésie adaptée, mobilisation et alimentation précoces, suivi après la sortie."""),
 ("37", "Réponses au stress (exercice pour l’examen)", """Schéma à savoir expliquer :
 - Réaction d’alarme (lutte ou fuite) : les centres sympathiques activent la médullosurrénale (adrénaline, noradrénaline) : hausse de la fréquence cardiaque et de la pression, conversion du glycogène en glucose, dilatation des voies respiratoires, ralentissement de la digestion.
-- Stade de résistance : l’hypothalamus libère CRH, GHRH et TRH ; l’adénohypophyse libère ACTH, hGH et TSH ; le cortex surrénal (cortisol, aldostérone), le foie (somatomédines) et la thyroïde (T3, T4) augmentent la production d’ATP, le glucose sanguin, et retiennent le sodium et l’eau."""),
+- Stade de résistance : l’hypothalamus libère CRH, GHRH et TRH ; l’adénohypophyse libère ACTH, hGH et TSH ; le cortex surrénal (cortisol, aldostérone), le foie (somatomédines) et la thyroïde (T3, T4) augmentent la production d’ATP, le glucose sanguin, et retiennent le sodium et l’eau.
+Détail du schéma (texte de l’image) :
+(a) Réaction d’alarme (lutte ou fuite) : facteurs de stress → hypothalamus → centres nerveux sympathiques de la moelle épinière → nerfs sympathiques → effecteurs viscéraux et médulla surrénale (adrénaline et noradrénaline, qui soutiennent et prolongent la réaction d’alarme). Réponses :
+1. Hausse de la pression artérielle : fréquence cardiaque et force de contraction augmentées, constriction des vaisseaux de la plupart des viscères et de la peau, rétention d’eau par les reins, contraction de la rate.
+2. Hausse de la glycémie : conversion du glycogène en glucose dans le foie (glycogénolyse).
+3. Stimulation des organes actifs dans la mise en alerte : dilatation des vaisseaux du cœur, des poumons, de l’encéphale et des muscles squelettiques ; dilatation des voies respiratoires ; ralentissement des activités digestive, urinaire et reproductrice.
+(b) Stade de résistance : hypothalamus (CRH, GHRH, TRH) → adénohypophyse →
+- ACTH → cortex surrénal → cortisol (production d’ATP par lipolyse et catabolisme des protéines, des acides aminés, des acides gras et du glucose ; glycémie augmentée par néoglucogenèse ; vaisseaux sensibilisés aux hormones vasoconstrictrices ; réduction de l’inflammation) et aldostérone (augmentation du volume sanguin et de la pression artérielle par rétention de sodium et d’eau par les reins) ;
+- hGH → foie → somatomédines (production d’ATP par lipolyse et catabolisme des acides gras ; glycémie augmentée par glycogénolyse ; conservation du glucose pour les neurones) ;
+- TSH → glande thyroïde → T3 et T4 (production d’ATP par catabolisme du glucose)."""),
 ("38", "Effets de la stimulation sympathique", """Effets de la stimulation sympathique sur les organes : dilatation de la pupille, vasoconstriction, sécrétion salivaire inhibée, augmentation de la fréquence et de la force des contractions du cœur, vasodilatation des artères coronaires, bronchodilatation, péristaltisme diminué et sphincters fermés (estomac, côlon, intestin grêle), conversion du glycogène en glucose dans le foie (énergie pour fuir), sécrétion d’adrénaline et de noradrénaline par la médullosurrénale, sécrétion d’urine diminuée, muscle de la vessie relâché et sphincter fermé, vasoconstriction en général."""),
 ("39", "Le pancréas : situation et forme", """Situation : épigastre et hypochondre gauche.
 Rapports : encadré par le duodénum ; à droite du hile de la rate ; devant la VCI et l’aorte abdominale ; derrière l’estomac et le mésocôlon transverse.

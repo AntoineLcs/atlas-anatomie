@@ -55,7 +55,14 @@ Mais il varie peu tant que la pression artérielle reste entre 80 et 180 mmHg, g
 2. La régulation nerveuse : les axones sympathiques libèrent de la noradrénaline (récepteurs α), qui contracte les myocytes : la filtration glomérulaire et l’urine diminuent, ce qui garde du volume sanguin et du débit pour les autres tissus. La noradrénaline active aussi le système rénine-angiotensine (hémorragie, effort physique).
 3. La régulation hormonale :
 - le facteur natriurétique auriculaire (FNA) : quand le volume de l’oreillette augmente, le FNA est sécrété ; il relâche les cellules mésangiales et augmente la surface de filtration ;
-- l’angiotensine 2, un puissant vasoconstricteur."""),
+- l’angiotensine 2, un puissant vasoconstricteur.
+Cascade de l’autorégulation (texte du schéma, rétroaction tubulo-glomérulaire) :
+1. Stimulus : pression artérielle systémique élevée.
+2. Déséquilibre : augmentation du débit de filtration glomérulaire (DFG).
+3-4. Centre de régulation local, les cellules de la macula densa : elles détectent le passage de plus grandes quantités d’ions Na⁺ et Cl⁻ et d’eau, et inhibent la libération de monoxyde d’azote (NO) par des cellules de l’appareil juxtaglomérulaire.
+5. Effecteurs, les myocytes lisses modifiés de la paroi des artérioles glomérulaires afférentes : vasoconstriction, d’où une diminution du débit sanguin dans les capillaires glomérulaires.
+6. Réponse : diminution du DFG.
+7. Rétro-inhibition : la baisse du DFG modifie les taux de Na⁺, Cl⁻ et d’eau captés par la macula densa ; quand le DFG est revenu à la normale, la libération de NO n’est plus inhibée."""),
 ("17", "Régulation des minéralocorticoïdes (rappel)", """Lors d’une hémorragie :
 - le rein sécrète la rénine, qui transforme l’angiotensinogène (foie) en angiotensine 1 ;
 - l’enzyme de conversion (poumons) la transforme en angiotensine 2 ;
@@ -66,7 +73,18 @@ Mais il varie peu tant que la pression artérielle reste entre 80 et 180 mmHg, g
 ("18", "Le système tubulaire : la réabsorption", """En 30 minutes, le rein filtre plus que le volume plasmatique : il faut donc réabsorber.
 - 99 % de l’eau filtrée est réabsorbée.
 - Les solutés sont réabsorbés par un mécanisme actif ou passif : glucose, acides aminés, Na+, K+, Ca2+, Cl−, bicarbonate, phosphate, protéines.
-Sont filtrées puis surtout réabsorbées : l’eau, les protéines, le sodium, le chlorure, les bicarbonates, le glucose. Sont davantage excrétés : l’urée, le potassium, l’acide urique, la créatinine."""),
+Sont filtrées puis surtout réabsorbées : l’eau, les protéines, le sodium, le chlorure, les bicarbonates, le glucose. Sont davantage excrétés : l’urée, le potassium, l’acide urique, la créatinine.
+Tableau (texte de l’image) : quantité filtrée par jour → quantité réabsorbée → urine excrétée par jour
+- Eau : 180 l → 178 à 179 l → 1 à 2 l.
+- Protéines : 2 g → 1,9 g → 0,1 g.
+- Sodium : 25 185 mmol → 25 000 mmol → 174 mmol.
+- Chlorure : 18 000 mmol → 17 850 mmol → 175 mmol.
+- Bicarbonates : 4500 mmol → 4500 mmol → 2 mmol.
+- Glucose : 900 mmol → 900 mmol → 0 mmol.
+- Urée : 900 mmol → 450 mmol → 450 mmol.
+- Potassium : 770 mmol → 770 mmol → 50 mmol (sécrété par les tubules).
+- Acide urique : 50 mmol → 45 mmol → 4,8 mmol.
+- Créatinine : 14 mmol → 0 mmol → 14 mmol."""),
 ("19", "Les fonctions du système tubulaire", """- Réabsorption : surtout dans le tubule contourné proximal.
 - Équilibre homéostatique : dans les tubules descendant et ascendant.
 - Sécrétion tubulaire : dans le tubule collecteur ; sécrétion de H+ (équilibre du pH sanguin) ; sécrétion de K+, de pénicilline, d’ammonium, de créatinine (élimination).
@@ -104,7 +122,17 @@ L’urine peut alors atteindre 1200 mOsm."""),
 Processus dynamique involontaire :
 1. Phase de remplissage : le muscle détrusor se relâche et le sphincter interne se contracte, par un réflexe spinal (T11-L3) ; le sphincter externe se contracte par un réflexe somatique (S3).
 2. Distension de la vessie (200 à 400 ml) : les mécanorécepteurs activent le parasympathique (S2-S3) ; le détrusor se contracte et le sphincter interne se relâche ; le centre sympathique et les neurones moteurs somatiques sont inhibés, et le sphincter externe se relâche.
-Miction volontaire : le cortex régule consciemment et autorise ou refuse la miction (en dormant ou sous alcool, ce contrôle diminue)."""),
+Miction volontaire : le cortex régule consciemment et autorise ou refuse la miction (en dormant ou sous alcool, ce contrôle diminue).
+Cascade (texte du schéma) :
+1. Stimulus : volume d’urine dans la vessie au-delà de 200 à 400 ml (« je dois faire pipi »).
+2. Déséquilibre : augmentation de la distension de la paroi vésicale.
+3. Récepteurs : les mécanorécepteurs captent la distension → influx nerveux.
+4a. Centre de régulation, le cortex cérébral (conscience) : le cortex sensitif et associatif interprète l’information et crée la sensation du besoin d’uriner ; le cortex moteur décide d’autoriser la miction → influx facilitateurs.
+4b. Centre ponto-mésencéphalique (centre de l’automatisme de la miction) : relaie les influx du cortex moteur vers la moelle épinière.
+4c. → centres parasympathique et somatique de la moelle sacrale (influx facilitateurs), et → centre sympathique de la moelle épinière (influx inhibiteurs : il cesse d’inhiber le détrusor).
+5. Effecteurs : le muscle détrusor se contracte (parasympathique) ; le sphincter lisse de l’urètre se relâche (parasympathique) ; le sphincter externe se relâche (somatique) → déclenchement de la miction volontaire.
+6. Réponse : diminution de la distension de la paroi vésicale.
+Les 3 centres nerveux qui contrôlent la miction : le cortex cérébral, le centre ponto-mésencéphalique et les centres de la moelle épinière."""),
 ("31", "L’incontinence", """C’est l’absence de contrôle volontaire de la miction.
 - Chez le nourrisson (moins de 3 ans) : en attente du développement nerveux du contrôle du sphincter externe.
 - Incontinence d’effort (35 %) : affaiblissement des muscles du plancher pelvien ; elle survient quand la pression abdominale augmente (toux, éternuement, rire, exercice, levage, grossesse…).

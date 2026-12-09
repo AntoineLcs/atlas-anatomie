@@ -3,7 +3,8 @@ slides = [
 ("2", "Niveaux d’organisation du corps humain", """- Cellule : structure fonctionnelle de base.
 - Tissu : regroupement de cellules identiques qui accomplissent ensemble une fonction précise.
 - Organe : structure qui accomplit une fonction.
-- Système : ensemble d’organes qui interagissent pour accomplir une tâche."""),
+- Système : ensemble d’organes qui interagissent pour accomplir une tâche.
+Schéma (texte de l’image) : organisme → système d’organes → organe → tissu → cellule."""),
 ("3", "Qu’est-ce que l’histologie ?", """L’histologie est l’étude microscopique des tissus et des organes (anatomie microscopique). Elle fait le lien entre la structure et la fonction des organes."""),
 ("4", "Deux exemples du système digestif", """- Intestins, organe creux. L’avancement du bol alimentaire est assuré par le muscle qui les entoure. L’absorption des nutriments se fait par une paroi faite de villosités (des plis qui augmentent la surface), avec des cellules spécialisées dans le transfert des nutriments de la lumière intestinale vers le sang.
 - Pancréas, organe plein. La production d’hormones (insuline et glucagon) se fait par des cellules en contact direct avec les vaisseaux sanguins. La sécrétion d’enzymes de digestion (protéines qui coupent les aliments) se fait vers le tube digestif."""),
@@ -34,11 +35,18 @@ Les cellules sont reliées par des jonctions intercellulaires et posées sur une
 - Pluristratifié pavimenteux non kératinisé : la cavité buccale. Sur des surfaces humides, les cellules pavimenteuses gardent leur noyau et n’ont pas de kératine."""),
 ("19", "Épithéliums glandulaires", """L’épithélium s’invagine dans le tissu sous-jacent et forme des glandes, dont la fonction est la synthèse et la sécrétion.
 - Glandes exocrines : déversent leur sécrétion vers le milieu extérieur.
-- Glandes endocrines : sécrètent dans la circulation sanguine."""),
+- Glandes endocrines : sécrètent dans la circulation sanguine.
+Schéma (texte de l’image), étapes de formation d’une glande :
+l’épithélium de surface s’invagine → un bourgeon s’enfonce dans le tissu sous-jacent →
+- glande exocrine : le bourgeon garde un canal relié à la surface ;
+- glande endocrine : le lien avec la surface disparaît, la glande est entourée de vaisseaux sanguins."""),
 ("20", "Glandes exocrines", """La sécrétion séreuse (protéique), muqueuse ou lipidique est déversée dans le milieu extérieur.
 - Les cellules sécrétrices sont en contact avec une cavité, le lumen (lumière), et forment des acini.
 - Les cellules sont polarisées : noyau au pôle basal, sécrétion au pôle apical.
-- La glande est reliée à la surface par un canal excréteur."""),
+- La glande est reliée à la surface par un canal excréteur.
+Schéma (texte de l’image) :
+- Cellule sécrétrice : lumen et microvillosités au pôle apical ; vésicules de sécrétion, appareil de Golgi, RER, noyau ; membrane basale au pôle basal.
+- Formes de glandes exocrines simples : tubuleuse, acineuse, tubulo-acineuse (un canal + des acini)."""),
 ("21", "Glandes endocrines", """Elles sécrètent des hormones dans la circulation sanguine.
 - Pas de canal excréteur.
 - Cellules étroitement associées.

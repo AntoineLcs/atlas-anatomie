@@ -55,14 +55,22 @@ Phase organique de la matrice = substance ostéoïde, sécrétée par les ostéo
 - 1/3 de la masse osseuse.
 - Collagène de type I (90 %), glycoprotéines, protéoglycanes.
 - Rôle : structure, flexibilité, résistance à la traction et à la torsion.
-Le tropocollagène s’assemble en fibrilles puis en fibres (visibles en microscopie électronique)."""),
+Le tropocollagène s’assemble en fibrilles puis en fibres (visibles en microscopie électronique).
+Schéma (texte de l’image) :
+- Tropocollagène : molécule de 300 nm de long (1050 acides aminés) et 1,5 nm de diamètre.
+- Les molécules se décalent de 67 nm et sont reliées par des pontages covalents entre deux lysines.
+- Elles forment une fibrille de collagène (environ 50 nm de diamètre).
+- En microscopie électronique : fibrilles → fibres."""),
 ("31", "Ostéogenèse imparfaite", """L’ostéogenèse imparfaite, ou « maladie des os de verre », est due à une mutation du collagène de type I : les os, privés d’une phase organique normale, deviennent fragiles."""),
 ("32-33", "Composition de l’os : la phase minérale", """L’ECM ne contient pas seulement des matières organiques mais aussi des minéraux, qui donnent rigidité et force.
 Phase minérale :
 - 2/3 de la masse osseuse.
 - Hydroxyapatite : Ca₁₀(PO₄)₆(OH)₂.
 - Rôle : dureté et résistance à la compression.
-Les proportions entre phase organique et minérale sont optimales pour concilier dureté, résistance mécanique et durabilité (l’os peut durer des siècles)."""),
+Les proportions entre phase organique et minérale sont optimales pour concilier dureté, résistance mécanique et durabilité (l’os peut durer des siècles).
+Graphique (texte de l’image) : composition de l’os
+- Composés organiques (surtout du collagène) : 33 %.
+- Composés inorganiques : 67 % au total, dont calcium 39 %, phosphate 17 %, carbonate 9,8 %, sodium 0,7 %, magnésium 0,5 %, potassium 0,2 %."""),
 ("34", "Les cellules osseuses", """Il existe 2 lignées de cellules, qui forment l’unité histo-physiologique de l’os :
 - Lignée ostéoblastique : ostéoblastes, ostéocytes et cellules bordantes. Origine mésenchymateuse. Fonction : apposition (formation) et maintenance de l’os.
 - Lignée ostéoclastique : ostéoclastes. Origine hématopoïétique. Fonction : résorption de l’os.
@@ -72,11 +80,15 @@ Il suit une séquence coordonnée (couplage) : quiescence, activation, résorpti
 Bilan :
 - Positif pendant la croissance (modelage).
 - Nul chez l’adulte : tout le squelette est renouvelé en 10 ans environ.
-- Négatif après 25-30 ans, surtout après la ménopause."""),
+- Négatif après 25-30 ans, surtout après la ménopause.
+Schéma (texte de l’image), dans l’ordre :
+état de repos (cellules bordantes) → résorption (ostéoclaste) → inversion (cellule mononucléée) → formation (ostéoblastes) → minéralisation → état de repos (cellules bordantes, nouvel os à côté de l’ancien, séparés par une ligne cémentante)."""),
 ("37-42", "Les acteurs du remaniement", """- Ostéoclastes : cellules qui dissolvent l’os, responsables de la résorption osseuse.
 - Ostéoblastes : cellules qui synthétisent l’os, responsables de la formation osseuse.
 - Ostéocytes : cellules qui résident dans l’os. Elles l’entretiennent, communiquent avec les autres cellules par de petits canaux (canalicules) et régulent l’ensemble du remodelage.
-- Les ostéocytes détectent aussi les signaux mécaniques : c’est la mécanotransduction."""),
+- Les ostéocytes détectent aussi les signaux mécaniques : c’est la mécanotransduction.
+Cascade de la mécanotransduction (texte de l’image) :
+charge mécanique → écoulement du liquide dans les canalicules → détection mécanique par les ostéocytes → remodelage de l’os par les ostéoclastes et les ostéoblastes."""),
 ("43", "Propriétés mécaniques de l’os cortical", """Les propriétés mécaniques de l’os dépendent de sa macro-structure, de sa micro-structure et de sa composition chimique.
 L’os cortical :
 - est fortement anisotrope, à cause des ostéons et des lamelles ;

@@ -49,19 +49,28 @@ Il résiste à la traction."""),
 - Ils font le lien entre différents tissus (muscle et os, os et os…).
 - Ils transmettent la force (tendon), créent de la stabilité dans les articulations (cartilage et ligament) et soutiennent les organes internes (ligament).
 Ils représentent un domaine important du traitement orthopédique, où de nombreux problèmes de réparation restent à résoudre."""),
-("22", "Ligaments et tendons : composition", """Ils sont faits principalement de collagène et de protéoglycanes, entrecoupés d’eau et de cellules."""),
+("22", "Ligaments et tendons : composition", """Ils sont faits principalement de collagène et de protéoglycanes, entrecoupés d’eau et de cellules.
+Tableau (texte de l’image) : % du poids sec (collagène / élastine / protéoglycanes) et % d’eau dans l’échantillon frais
+- Tendon : collagène 75-85 % ; élastine < 3 % ; protéoglycanes 1-2 % ; eau 65-70 %.
+- Ligament (des membres) : collagène 75-80 % ; élastine < 5 % ; protéoglycanes 1-3 % ; eau 55-65 %.
+- Cartilage articulaire : collagène 50-75 % ; élastine en traces ; protéoglycanes 20-30 % ; eau 60-80 %."""),
 ("23-25", "Structure du collagène", """- Le collagène de type I est le plus commun dans les ligaments et les tendons ; le type II est le collagène principal du cartilage.
 - L’unité de base est la triple hélice de collagène (3 chaînes α reliées par des liaisons hydrogène).
 - Les tropocollagènes sont liés par covalence en longs brins (avec des périodes D).
 - Une microfibrille = 5 brins de tropocollagène.
 - Les microfibrilles se groupent en sous-fibrilles, puis en fibrilles (50 à 500 nm de diamètre).
 - Les fibres de collagène sont des agrégations de fibrilles (50 à 300 µm de diamètre)."""),
-("26", "Ondulation du collagène", """Les fibres de collagène ont une ondulation (frisure), qui influence beaucoup leurs propriétés biomécaniques."""),
+("26", "Ondulation du collagène", """Les fibres de collagène ont une ondulation (frisure), qui influence beaucoup leurs propriétés biomécaniques.
+Graphique (texte de l’image) : quand on étire une fibre, la force reste d’abord faible pendant que l’ondulation se défait (petites puis grandes périodes d’ondulation), puis, une fois la fibre redressée, la force monte vite : c’est la raideur de la fibre sans ondulation."""),
 ("27-29", "Les ligaments", """- Le collagène est organisé en fibrilles qui s’agrègent en faisceaux.
 - Les fibres sont surtout alignées selon l’axe long, mais certaines sont désaxées.
-- Les deux tiers du ligament sont de l’eau. Elle sert à la lubrification, apporte les nutriments aux fibroblastes (les cellules du ligament) et influence le comportement viscoélastique du ligament."""),
+- Les deux tiers du ligament sont de l’eau. Elle sert à la lubrification, apporte les nutriments aux fibroblastes (les cellules du ligament) et influence le comportement viscoélastique du ligament.
+Schéma (texte de l’image), organisation hiérarchique du plus petit au plus grand :
+collagène (1,5 nm) → microfibrille (3,5 nm) → sous-fibrille → fibrille (50-500 nm) → fascicule, avec l’ondulation (« crimp ») (50-300 µm) → ligament."""),
 ("30-31", "Interface ligament-os", """À l’interface ligament-os, la composition et la structure du ligament se modifient pour devenir plus rigides, ce qui réduit le risque de déchirure.
-Réparer cette interface par l’ingénierie tissulaire demande de bien caractériser sa composition et ses propriétés mécaniques."""),
+Réparer cette interface par l’ingénierie tissulaire demande de bien caractériser sa composition et ses propriétés mécaniques.
+Schéma (texte de l’image), de l’os vers le ligament :
+os sous-chondral (collagène de type I, ostéoblastes, ostéocytes) → fibrocartilage minéralisé (collagène de type X, chondrocytes hypertrophiques) → fibrocartilage non minéralisé (collagènes de types I et II, chondrocytes ovoïdes) → substance du ligament (collagènes de types I et III, fibroblastes)."""),
 ("32-36", "Les tendons", """- Même organisation que le ligament.
 - Les fascicules sont entourés d’endotendon, qui contient des vaisseaux sanguins et lymphatiques et des nerfs.
 - Les fascicules s’agrègent en faisceaux, entourés par la membrane épitendon.

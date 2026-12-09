@@ -74,17 +74,27 @@ Le nerf laryngé supérieur innerve le muscle crico-thyroïdien ; le nerf laryng
 ("21-22", "Fausse route et trachéotomie", """Quand un aliment bloque les voies aériennes, on pratique la manœuvre de désobstruction (compression de l’abdomen par l’arrière). Si les voies hautes sont obstruées, une trachéotomie (canule placée dans la trachée, sous le larynx) permet de respirer."""),
 ("23-24", "La parole", """La parole est le résultat d’une activité neuro-motrice volontaire. Sa production est un ensemble de mouvements, qui engage tout le corps.
 3 grandes étapes : intention linguistique (pré-verbale), planification verbale, exécution motrice.
-Elle utilise 3 niveaux : la soufflerie sub-glottique (les poumons), la source vocale (le larynx) et les résonateurs supra-glottiques (pharynx, bouche, nez)."""),
+Elle utilise 3 niveaux : la soufflerie sub-glottique (les poumons), la source vocale (le larynx) et les résonateurs supra-glottiques (pharynx, bouche, nez).
+Cascade (texte des images), dans l’ordre :
+la production de la parole (ensemble de mouvements, engagement du corps, acte volontaire)
+→ 1. intention linguistique (pré-verbale)
+→ 2. planification verbale
+→ 3. exécution motrice.
+Les 3 niveaux, de bas en haut : soufflerie sub-glottique → source vocale → résonateurs supra-glottiques."""),
 ("25", "La parole se greffe sur la respiration", """- La respiration normale (végétative) est inconsciente.
 - Les sons de la parole demandent un contrôle rigoureux et très fin du courant d’air produit par les poumons.
 - En parlant, on modifie l’inspiration (pour avoir plus d’air disponible) et l’expiration (pour l’allonger et régler le débit). La pression sous la glotte doit rester stable pendant toute l’expiration."""),
 ("26-28", "Les cordes vocales", """La vibration des cordes vocales est provoquée par le souffle venu des poumons (la pression sub-glottique). Elle produit une structure périodique et complexe : le flux laryngé (terme physiologique), ou le fondamental (terme acoustique).
 Le son est fait d’une fréquence fondamentale (F0) et de ses harmoniques, qui forment un son périodique complexe.
 F0 se mesure en hertz. En moyenne, pour la voix parlée : homme 100 à 150 Hz, femme 200 à 300 Hz, enfant 300 à 450 Hz.
-F0 donne la sensation de hauteur : une fréquence de vibration haute donne un son aigu, une fréquence basse un son grave."""),
+F0 donne la sensation de hauteur : une fréquence de vibration haute donne un son aigu, une fréquence basse un son grave.
+Cascade (texte des images) :
+souffle issu des poumons (pression sub-glottique) → vibration des cordes vocales → structure périodique et complexe → flux laryngé (terme physiologique) = le fondamental (terme acoustique).
+Fréquence des vibrations haute → son aigu ; fréquence basse → son grave (sensation de hauteur)."""),
 ("29", "Sons voisés et non voisés", """La vibration des cordes vocales produit le flux laryngé, qui forme la voix (terme physiologique) ou la sonorité (terme perceptif).
 - Sons sonores ou voisés : les cordes vocales vibrent, l’air passe par bouffées, le son a une structure périodique.
-- Sons sourds ou non voisés : les cordes vocales sont écartées, l’air passe sans vibration, le son est apériodique."""),
+- Sons sourds ou non voisés : les cordes vocales sont écartées, l’air passe sans vibration, le son est apériodique.
+Cascade (texte de l’image) : vibrations des cordes vocales → flux laryngé → formation de la voix (terme physiologique) ou de la sonorité (terme perceptif)."""),
 ("30", "Les résonateurs", """Les résonateurs supra-glottiques changent de configuration pour former les sons : forme (antérieure ou postérieure), volume (fermé ou ouvert), passage oral ou nasal, lèvres étirées ou arrondies."""),
 ("31", "La trachée : situation et forme", """Situation : médiane, dans la région antérieure du cou (C6-C7) puis dans le médiastin antéro-supérieur (T1-T4).
 Rapports : en avant la thyroïde, le thymus et le sternum ; en arrière l’œsophage (et la colonne) ; à gauche la crosse de l’aorte, à droite celle de la veine azygos.
@@ -156,7 +166,12 @@ Innervation : le nerf phrénique, issu du plexus cervical."""),
 - Intercostaux internes : fibres obliques en bas et en arrière (latéralement) ; ils servent à l’expiration."""),
 ("60-61", "Au repos : l’équilibre", """Au repos, deux forces s’équilibrent :
 - la rétraction des poumons, due à leurs fibres élastiques et à la tension superficielle dans les alvéoles (réduite par le surfactant) ;
-- la tension entre les feuillets pleuraux et la rigidité de la cage thoracique, qui tirent le poumon vers l’extérieur."""),
+- la tension entre les feuillets pleuraux et la rigidité de la cage thoracique, qui tirent le poumon vers l’extérieur.
+Schéma (texte de l’image) : pressions pendant le cycle (pression atmosphérique = 760 mm Hg)
+1. Au repos (diaphragme relâché) : pression intra-alvéolaire = 760 mm Hg ; pression intrapleurale = 756 mm Hg.
+2. Pendant l’inspiration (contraction du diaphragme) : intra-alvéolaire = 758 mm Hg (l’air entre) ; intrapleurale = 754 mm Hg.
+3. Pendant l’expiration (relâchement du diaphragme, rétraction élastique) : intra-alvéolaire = 762 mm Hg (l’air sort) ; intrapleurale = 756 mm Hg.
+Puis retour au repos."""),
 ("62", "L’inspiration", """Inspiration normale : 500 ml d’air.
 - Contraction du diaphragme : 75 % du volume d’air. Elle est gênée par la grossesse, l’obésité ou une compression de l’abdomen.
 - Contraction des intercostaux externes : les 25 % restants.
@@ -176,7 +191,16 @@ Expiration forcée : processus actif (jouer d’un instrument, faire du sport). 
 ("67", "Volumes et capacités respiratoires", """- Environ 12 respirations par minute.
 - Volume courant : 500 ml par respiration (70 % atteint les alvéoles, 30 % reste dans les voies aériennes).
 - Ventilation-minute : volume d’air respiré par minute.
-Le spirogramme distingue le volume de réserve inspiratoire, le volume courant, le volume de réserve expiratoire et le volume résiduel, ainsi que les capacités inspiratoire, vitale, résiduelle fonctionnelle et pulmonaire totale. Le VEMS est le volume expiré au maximum en une seconde."""),
+Le spirogramme distingue le volume de réserve inspiratoire, le volume courant, le volume de réserve expiratoire et le volume résiduel, ainsi que les capacités inspiratoire, vitale, résiduelle fonctionnelle et pulmonaire totale. Le VEMS est le volume expiré au maximum en une seconde.
+Spirogramme (texte de l’image) ; valeurs chez l’homme, entre parenthèses chez la femme :
+- Volume de réserve inspiratoire : 3100 ml (1900 ml).
+- Volume courant : 500 ml (500 ml).
+- Volume de réserve expiratoire : 1200 ml (700 ml).
+- Volume résiduel : 1200 ml (1100 ml).
+- Capacité inspiratoire (VRI + VC) : 3600 ml (2400 ml).
+- Capacité vitale (VRI + VC + VRE) : 4800 ml (3100 ml).
+- Capacité résiduelle fonctionnelle (VRE + VR) : 2400 ml (1800 ml).
+- Capacité pulmonaire totale : 6000 ml (4200 ml)."""),
 ("68", "Échanges d’O₂ et de CO₂ : les lois des gaz", """Loi de Dalton : chaque gaz d’un mélange exerce sa propre pression partielle. Dans l’air (760 mmHg au total) : azote 78,6 % (597,4 mmHg), oxygène 20,9 % (158,8 mmHg), CO₂ 0,04 % (0,3 mmHg), vapeur d’eau 0,4 % (3 mmHg), autres 0,06 %.
 Loi de Henry : chaque gaz se dissout dans un liquide proportionnellement à sa pression partielle et à son coefficient de solubilité. Le CO₂ est 24 fois plus soluble que l’O₂."""),
 ("69", "L’azote et la plongée", """L’azote (79 % de l’air) est peu soluble à la pression atmosphérique. En plongée, on respire de l’air comprimé et la colonne d’eau ajoute de la pression (à 30 m, 3 bars de plus) : plus de gaz se dissout.
@@ -184,7 +208,15 @@ Loi de Henry : chaque gaz se dissout dans un liquide proportionnellement à sa p
 - Une remontée lente laisse l’azote repasser lentement en gaz et être éliminé par l’expiration.
 - Une remontée rapide libère des bulles de gaz dans le sang et les tissus (accident de décompression, traité en caisson)."""),
 ("70-71", "Respiration externe et interne", """Dans les poumons, l’O₂ passe de l’air alvéolaire vers le sang et le CO₂ fait le trajet inverse (respiration externe). Dans les tissus, l’O₂ passe du sang vers les cellules et le CO₂ des cellules vers le sang (respiration interne). Au repos, seulement 25 % de l’O₂ transporté est consommé.
-Si les échanges pulmonaires sont bloqués, l’O₂ du sang baisse et le CO₂ augmente."""),
+Si les échanges pulmonaires sont bloqués, l’O₂ du sang baisse et le CO₂ augmente.
+Schéma (texte de l’image) : pressions partielles, dans l’ordre du trajet
+- Air atmosphérique : PO₂ = 159 mm Hg ; PCO₂ = 0,3 mm Hg.
+- Air alvéolaire : PO₂ = 105 mm Hg ; PCO₂ = 40 mm Hg.
+→ (a) respiration externe : échange gazeux pulmonaire dans les capillaires pulmonaires (inhalation d’O₂, expiration de CO₂).
+- Sang oxygéné (vers l’oreillette gauche puis vers les tissus) : PO₂ = 100 mm Hg ; PCO₂ = 40 mm Hg.
+→ (b) respiration interne : échange gazeux systémique dans les capillaires systémiques.
+- Cellules des tissus : PO₂ = 40 mm Hg ; PCO₂ = 45 mm Hg.
+- Sang désoxygéné (vers l’oreillette droite puis vers les poumons) : PO₂ = 40 mm Hg ; PCO₂ = 45 mm Hg."""),
 ("72", "Altitude et diffusion", """La pression partielle d’O₂ baisse avec l’altitude : 159 mmHg au niveau de la mer, 110 à 3060 m, 73 à 6100 m. La diffusion de l’O₂ diminue, ce qui donne souffle court, maux de tête, fatigue, insomnie, nausées et étourdissements.
 La diffusion est aussi gênée par un œdème pulmonaire (barrière) ou par des dépôts toxiques (emphysème, qui réduit le nombre d’alvéoles fonctionnelles)."""),
 ("73", "Transport de l’O₂ et du CO₂", """- O₂ : 98,5 % lié à l’hémoglobine, 1,5 % dissous dans le plasma.
@@ -197,12 +229,38 @@ La courbe de saturation de l’hémoglobine en fonction de la PO₂ est en S : a
 À l’inverse, une basse température, une PCO₂ faible ou un pH élevé déplacent la courbe vers la gauche.
 L’hémoglobine fœtale a plus d’affinité pour l’O₂ que l’hémoglobine maternelle : le fœtus capte l’O₂ de sa mère à travers le placenta."""),
 ("78-79", "Effet Bohr et effet Haldane", """Dans les tissus, le CO₂ entre dans le globule rouge et devient H₂CO₃ (grâce à l’anhydrase carbonique), puis HCO₃⁻ et H⁺. Le HCO₃⁻ sort du globule en échange de Cl⁻ (phénomène de Hamburger) et les H⁺ font libérer l’O₂ par l’hémoglobine (effet Bohr).
-Dans les poumons, c’est l’inverse : l’entrée d’O₂ fait libérer le CO₂ et les H⁺ par l’hémoglobine (effet Haldane), le HCO₃⁻ redevient CO₂ et H₂O, et le CO₂ est expiré."""),
-("80", "Régulation de la respiration", """Quand la PCO₂ ou les H⁺ augmentent (ou que l’O₂ manque), des chimiorécepteurs centraux (bulbe) et périphériques (corpuscules aortiques et carotidiens) informent le centre respiratoire du tronc cérébral. Celui-ci augmente la fréquence et l’amplitude de la respiration, ce qui ramène la PCO₂ à la normale. Le rythme cardiaque s’accélère aussi."""),
+Dans les poumons, c’est l’inverse : l’entrée d’O₂ fait libérer le CO₂ et les H⁺ par l’hémoglobine (effet Haldane), le HCO₃⁻ redevient CO₂ et H₂O, et le CO₂ est expiré.
+Cascades (texte des schémas) :
+Dans les tissus (phénomène de Hamburger) :
+CO₂ (cellule) → liquide interstitiel → plasma → érythrocyte : CO₂ + H₂O → (anhydrase carbonique) → H₂CO₃ → HCO₃⁻ + H⁺.
+→ HCO₃⁻ sort dans le plasma, Cl⁻ entre dans l’érythrocyte.
+→ H⁺ + HbO₂ → HHb + O₂ : l’O₂ est libéré vers les cellules (effet Bohr). Une partie du CO₂ se lie à l’hémoglobine (CO₂ + Hb → HbCO₂).
+Dans les poumons (phénomène de Hamburger en sens inverse) :
+O₂ inhalé → alvéole → plasma → érythrocyte : O₂ + HHb → HbO₂ + H⁺.
+→ HCO₃⁻ rentre dans l’érythrocyte, Cl⁻ en sort ; HCO₃⁻ + H⁺ → H₂CO₃ → (anhydrase carbonique) → CO₂ + H₂O.
+→ HbCO₂ → CO₂ + Hb ; le CO₂ passe dans l’alvéole et est exhalé.
+Effet Haldane : ↑ O₂ → ↓ HbCO₂ → ↑ H⁺ dissous → ↑ HCO₃⁻ + H⁺ → ↑ CO₂ + H₂O (expiré)."""),
+("80", "Régulation de la respiration", """Quand la PCO₂ ou les H⁺ augmentent (ou que l’O₂ manque), des chimiorécepteurs centraux (bulbe) et périphériques (corpuscules aortiques et carotidiens) informent le centre respiratoire du tronc cérébral. Celui-ci augmente la fréquence et l’amplitude de la respiration, ce qui ramène la PCO₂ à la normale. Le rythme cardiaque s’accélère aussi.
+Cascade (texte du schéma), dans l’ordre :
+1. Stimulus : un stimulus perturbe l’homéostasie (par exemple un exercice physique modéré).
+2. Déséquilibre : augmentation de la PCO₂ du sang artériel, d’où une augmentation de la concentration des ions H⁺ ; diminution de la PO₂.
+3. Récepteurs : chimiorécepteurs centraux du bulbe rachidien (captent l’augmentation de la PCO₂ et des H⁺ dans le liquide cérébrospinal) et chimiorécepteurs périphériques des corpuscules aortiques et des glomus carotidiens (captent l’augmentation de la PCO₂ et des H⁺ sanguins et la diminution de la PO₂) → influx nerveux (entrée).
+4. Centre de régulation : aire inspiratoire du bulbe rachidien ; elle interprète les informations des chimiorécepteurs et transmet des signaux excitateurs → influx nerveux (sortie).
+5. Effecteurs : muscles squelettiques de la respiration (contractions qui augmentent la fréquence et l’amplitude de la respiration : hyperventilation) et muscles lisses des bronches (relâchement : bronchodilatation) → augmentation de l’élimination de CO₂ par l’expiration et de l’entrée d’O₂ par l’inspiration.
+6. Réponse : diminution de la PCO₂ (donc de la concentration des ions H⁺) et augmentation de la PO₂ → retour à l’homéostasie (la boucle revient aux récepteurs)."""),
 ("81", "Hypocapnie, hypercapnie, monoxyde de carbone", """- Hypocapnie (PCO₂ artérielle < 40 mmHg, par exemple après hyperventilation) : la respiration s’arrête jusqu’à ce que la PO₂ baisse et la PCO₂ remonte ; risque d’évanouissement. Cela permet de retenir son souffle plus longtemps.
 - Hypercapnie (PCO₂ artérielle > 40 mmHg) : la ventilation augmente, mais l’hypoxie seule ne la stimule que si la PO₂ descend sous 60 mmHg.
 - Monoxyde de carbone : son affinité pour l’hémoglobine est 230 fois plus grande que celle de l’O₂. Si la PO₂ tombe sous 50 mmHg, l’activité centrale et celle des muscles inspiratoires baissent, jusqu’à l’arrêt respiratoire."""),
-("82", "CO₂ dans l’air", """La concentration de CO₂ dans l’atmosphère a fortement augmenté (plus de 380 ppm aujourd’hui). Dans un local fermé, une concentration élevée de CO₂ donne somnolence, puis augmentation de la fréquence respiratoire et cardiaque, nausées et vomissements, et à très forte dose évanouissement et décès."""),
+("82", "CO₂ dans l’air", """La concentration de CO₂ dans l’atmosphère a fortement augmenté (plus de 380 ppm aujourd’hui). Dans un local fermé, une concentration élevée de CO₂ donne somnolence, puis augmentation de la fréquence respiratoire et cardiaque, nausées et vomissements, et à très forte dose évanouissement et décès.
+Tableau (texte de l’image) : concentration de CO₂ → effet sur l’homme
+- 380 à 480 ppm : taux normal de l’atmosphère.
+- 600 à 800 ppm : taux correct en lieux fermés.
+- 1000 à 1100 ppm : taux tolérable en lieux fermés.
+- 5000 ppm : limite haute pour 8 h d’exposition.
+- 6000 à 30 000 ppm : exposition très courte.
+- 3 à 8 % : augmentation de la fréquence respiratoire et cardiaque.
+- Au-delà de 10 % : nausée, vomissement, évanouissement.
+- Au-delà de 20 % : évanouissement rapide, décès."""),
 ("83", "L’hypoxie", """L’hypoxie est un manque d’oxygène. Causes :
 - haute altitude, obstruction des voies respiratoires, diffusion réduite à travers la membrane alvéolaire ;
 - anémie (manque d’hémoglobine fonctionnelle, hémorragie, intoxication) : la PO₂ est normale, donc pas de réaction respiratoire ;
