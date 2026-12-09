@@ -312,3 +312,129 @@ Légendes du cours	Course labels
 Dans Reproducteur, en modèle Homme, le bouton « Légendes » tourne l’atlas de côté, l’avant à droite, comme la coupe sagittale du cours (CM 11, diapo 37), et flèche en même temps tous ses termes : vésicule séminale, ampoule du conduit déférent, conduit éjaculateur, prostate, épididyme, testicule, corps caverneux et spongieux, urètre spongieux, gland, couronne, prépuce, ostium externe. Clique une étiquette pour ouvrir la fiche de l’organe.	In Reproductive, with the Male model, the “Labels” button turns the atlas sideways, front to the right, like the sagittal section of the course (CM 11, slide 37), and labels all its terms at once: seminal vesicle, ampulla of the ductus deferens, ejaculatory duct, prostate, epididymis, testis, corpora cavernosa and spongiosum, spongy urethra, glans, corona, prepuce, external orifice. Click a label to open the organ’s card.
 Le bouton Légendes montre l’atlas de côté avec tous les termes de la coupe sagittale du cours (diapo 37).	The Labels button shows the atlas from the side with all the terms of the sagittal section of the course (slide 37).
 Zones · {0} parties	Zones · {0} parts
+# Espace Étude (etude.js, version de développement)
+Espace Étude : fiches, quiz, examen blanc, erreurs à revoir	Study space: cards, quiz, mock exam, mistakes to review
+Étude	Study
+Espace Étude	Study space
+Revenir à l’atlas 3D	Back to the 3D atlas
+Accueil	Home
+Fiches	Cards
+Erreurs	Mistakes
+Je révise	I’m revising
+Aucun	None
+Introduction et ostéologie	Introduction and osteology
+Histologie	Histology
+Histologie (suite)	Histology (continued)
+Appareil respiratoire	Respiratory system
+Glandes endocrines	Endocrine glands
+Arthrologie	Arthrology
+Myologie	Myology
+Angiologie (partie 1)	Angiology (part 1)
+Angiologie (partie 2)	Angiology (part 2)
+Appareil digestif (partie 1)	Digestive system (part 1)
+Appareil digestif (partie 2)	Digestive system (part 2)
+Appareil urinaire et reproducteur	Urinary and reproductive systems
+bientôt	soon
+{0} fiches du cours, avec le modèle {1}D de chaque pièce	{0} course cards, with the {1}D model of each piece
+Questions corrigées tout de suite	Questions corrected right away
+Chronométré, corrigé à la fin	Timed, corrected at the end
+Dernière note :	Last grade:
+Erreurs à revoir	Mistakes to review
+Aucune erreur en attente	No mistakes waiting
+{0} pièces à revoir	{0} pieces to review
+Progression	Progress
+maîtrisées	mastered
+en cours	in progress
+à revoir. Une pièce est maîtrisée après 3 bonnes réponses d’affilée (quiz, examen ou cartes).	to review. A piece is mastered after 3 correct answers in a row (quiz, exam or flashcards).
+Choisis au moins un CM.	Choose at least one lecture.
+Choisis au moins un CM en haut.	Choose at least one lecture at the top.
+Choisis les CM à réviser en haut.	Choose the lectures to revise at the top.
+Examens blancs	Mock exams
+Notes sur {0} des {1} derniers examens (barre verte : au moins {2} / {3}).	Grades out of {0} of the last {1} exams (green bar: at least {2} / {3}).
+Chercher une pièce	Search for a piece
+Toutes	All
+À revoir	To review
+Pas encore vues	Not seen yet
+Maîtrisées	Mastered
+Réviser en cartes ({0})	Revise with flashcards ({0})
+Choisis une pièce dans la liste pour lire sa fiche et tourner son modèle 3D.	Choose a piece in the list to read its card and turn its 3D model.
+Aucune pièce ici.	No piece here.
+‹ Liste	‹ List
+Chargement du modèle 3D…	Loading the 3D model…
+Modèle 3D indisponible. Vérifie la connexion.	3D model unavailable. Check the connection.
+Affichage du modèle	Model display
+Seule	Alone
+Dans le corps	In the body
+Voir dans l’atlas	See in the atlas
+Composition	Composition
+(clique une partie)	(click a part)
+Maîtrisée	Mastered
+En cours	In progress
+Pas encore vue en quiz	Not seen in a quiz yet
+ratée {0} fois, dernière erreur le	missed {0} times, last mistake on
+‹ Précédente	‹ Previous
+Suivante ›	Next ›
+Dans tes erreurs à revoir	In your mistakes to review
+Paquet terminé	Deck finished
+sues	known
+Retour aux fiches	Back to the cards
+Nouveau paquet	New deck
+Carte {0} / {1}	Card {0} / {1}
+Arrêter	Stop
+Quelle est cette pièce ?	What is this piece?
+Nomme la pièce et récite ce que tu sais d’elle, puis retourne la carte.	Name the piece and recite what you know about it, then flip the card.
+Retourner la carte	Flip the card
+Je savais	I knew it
+Chaque réponse est corrigée tout de suite, avec le « À retenir » de la fiche. Les pièces ratées ou jamais vues reviennent plus souvent.	Each answer is corrected right away, with the card’s “Key point”. Missed or never-seen pieces come back more often.
+Questions sur	Questions on
+Les CM choisis en haut	The lectures chosen at the top
+Mes erreurs à revoir ({0})	My mistakes to review ({0})
+Types de questions	Question types
+Un extrait de fiche, nom caché	A card excerpt, name hidden
+Une pièce allumée dans le corps	A piece lit up in the body
+Une partie de pièce allumée	A lit-up part of a piece
+Cliquer la pièce dans le modèle	Click the piece in the model
+Commencer	Start
+Préparation de la question…	Preparing the question…
+Tourne le modèle avec le doigt ou la souris, zoome avec deux doigts ou la molette.	Turn the model with your finger or the mouse, zoom with two fingers or the wheel.
+Comment s’appelle la partie allumée en orange ?	What is the part lit up in orange called?
+Quelle est la pièce en couleur ?	Which piece is in colour?
+Clique la pièce dans le modèle.	Click the piece in the model.
+Tu as cliqué :	You clicked:
+Bonne réponse !	Correct!
+Non.	No.
+Passée.	Skipped.
+La réponse était :	The answer was:
+(en couleur sur le modèle)	(in colour on the model)
+Quiz terminé	Quiz finished
+Ratées ({0})	Missed ({0})
+Recommencer	Start again
+Chrono	Timer
+Sans chrono	No timer
+1 min par question	1 min per question
+45 s par question	45 s per question
+30 s par question	30 s per question
+Questions mélangées sur les CM choisis en haut, réparties selon le nombre de pièces de chaque section. Rien n’est corrigé pendant l’épreuve : tu peux revenir sur une question avant de terminer. Le bilan donne la note sur 20 et chaque erreur, qui part dans « Erreurs à revoir ».	Mixed questions on the lectures chosen at the top, spread according to the number of pieces in each section. Nothing is corrected during the exam: you can go back to a question before finishing. The report gives the grade out of 20 and each mistake, which goes to “Mistakes to review”.
+Préparation de l’examen…	Preparing the exam…
+Passer ›	Skip ›
+Terminer et corriger	Finish and correct
+Sûr ? Abandonner	Sure? Give up
+{0} sans réponse : terminer quand même ?	{0} unanswered: finish anyway?
+Examen abandonné	Exam abandoned
+Rien n’a été compté : ni la note, ni les erreurs.	Nothing was counted: neither the grade nor the mistakes.
+{0} bonnes réponses sur {1}	{0} correct answers out of {1}
+en {0}:{1}	in {0}:{1}
+Erreurs ({0}) : elles sont ajoutées à « Erreurs à revoir »	Mistakes ({0}): they are added to “Mistakes to review”
+Dernières notes	Latest grades
+Refaire mes erreurs en quiz	Redo my mistakes as a quiz
+Refaire mes erreurs en quiz ({0})	Redo my mistakes as a quiz ({0})
+Revoir en cartes	Review with flashcards
+Chaque pièce ratée en quiz, en examen ou en cartes arrive ici. Elle repart toute seule après 2 bonnes réponses d’affilée.	Every piece missed in a quiz, an exam or flashcards lands here. It leaves by itself after 2 correct answers in a row.
+Aucune erreur en attente. Fais un quiz ou un examen blanc : les pièces ratées apparaîtront ici.	No mistakes waiting. Take a quiz or a mock exam: missed pieces will appear here.
+Ratée {0} fois	Missed {0} times
+dernière fois le	last time on
+Cartes	Flashcards
+ta réponse :	your answer:
+{0} bonne réponse depuis	{0} correct answer since
+Retirer de la liste	Remove from the list
+Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran, qui remplace ici les boutons Quiz et Examen. En haut, choisis les CM à réviser. Accueil : ta progression par section et tes dernières notes. Fiches : le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps (fais-le tourner, clique une partie de sa composition), et « Voir dans l’atlas » pour l’ouvrir dans l’atlas ; « Réviser en cartes » cache le nom et la fiche pour te tester. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.	The “Study” button (at the top, or at the bottom on a phone) opens a separate full-screen space, which replaces the Quiz and Exam buttons here. At the top, choose the lectures to revise. Home: your progress per section and your latest grades. Cards: the course summary of each piece with its 3D model alone or in the body (turn it, click a part of its composition), and “See in the atlas” to open it in the atlas; “Revise with flashcards” hides the name and the card to test yourself. Quiz: corrected right away (card excerpt, coloured piece to name, part to label, piece to find). Mock exam: 10, 20 or 40 questions, optional timer, you can go back to a question, grade out of 20 at the end. Mistakes: each missed piece stays there until 2 correct answers in a row, and you can redo them as a quiz or flashcards.

@@ -3,7 +3,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120701';
 import * as CY from './cycle.js?v=2026120401';
-import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120701';
+import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120901';
+import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=2026120901';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026120901';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
 traduireObjet(SYSTEMES); traduireObjet(BIENTOT); traduireObjet(CY); observer();
@@ -635,12 +637,8 @@ let camAnim = null;
 // ---------- Suivi des révisions (répétition espacée, sur cet appareil) ----------
 // Chaque pièce a une boîte de 0 à 4 : bonne réponse = boîte suivante, erreur = retour en boîte 0.
 // Le quiz tire plus souvent les pièces des petites boîtes ; boîte 3 ou plus = maîtrisée.
-const REV_KEY = 'atlas-revision';
-let REV = {};
-try { REV = JSON.parse(localStorage.getItem(REV_KEY) || '{}') || {}; } catch { REV = {}; }
-const saveRev = () => { try { localStorage.setItem(REV_KEY, JSON.stringify(REV)); } catch { /* stockage indisponible */ } };
+// Données partagées avec l'espace Étude : revision.js
 const revKey = (id) => (SYS.composite ? id : `${SYS_ID}.${id}`);
-const MAITRISE = 3, POIDS = [9, 5, 2.5, 1, 0.5], POIDS_NEUF = 6;
 function revNote(id, ok) {
   const k = revKey(id), r = REV[k] || (REV[k] = { b: 0, n: 0, ok: 0 });
   r.n++; if (ok) r.ok++;
@@ -655,7 +653,6 @@ function revPick(ids) {
   for (let i = 0; i < cand.length; i++) { x -= w[i]; if (x <= 0) return (quiz.last = cand[i]); }
   return (quiz.last = cand[cand.length - 1]);
 }
-const revEtat = (k) => { const r = REV[k]; return !r ? '' : r.b >= MAITRISE ? 'ok' : r.b === 0 ? 'ko' : 'mid'; };
 // Pièces qui comptent pour la progression d'une section (sans repères, selon le modèle homme/femme)
 function revPieces(sec) {
   const S = SYSTEMES[sec];
@@ -1053,6 +1050,7 @@ addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05);
+  if (etudeOuverte()) { requestAnimationFrame(tick); return; }   // espace Étude plein écran : l'atlas ne se dessine pas derrière
   if (typeof GZ !== 'undefined') drawGizmo();
   const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 7);
   const prevT = explodeT;
@@ -2029,7 +2027,28 @@ function exFermer() {
 }
 $('bExam').addEventListener('click', () => { if (exam.on) return; if ($('exam').hidden) exReglages(); else exFermer(); });
 
-const route = () => showSystem((location.hash || '').slice(1));
+// ---------- Espace Étude (etude.js) ----------
+// Version de développement : Quiz et Examen quittent l'atlas pour un espace à part (adresse #etude), ouvert par le bouton « Étude ».
+let dernierSys = '';
+initEtude({
+  async allerAtlas(sec, id) {   // « Voir dans l'atlas » depuis une fiche
+    location.hash = sec; await showSystem(sec);
+    if (organs[id]) { if (organs[id].userData.hidden) setHidden(id, false); select(id); }
+  },
+  surOuverture(v, versAtlas) {
+    if (v) { if (puzzle.on) stopPuzzle(); if (quiz.on) setQuiz(false); if (exam.on || !$('exam').hidden) exFermer(); if (beat.on) setBeat(false); if (cyc.on) setCycle(false); stopIntro(); setGuide(false); }
+    else if (versAtlas) location.hash = dernierSys;
+  },
+});
+if (DEV) {
+  $('bEtude').hidden = false; $('bEtudeDock').hidden = false; $('bQuiz').hidden = true; $('bExam').hidden = true;
+  for (const b of ['bEtude', 'bEtudeDock']) $(b).addEventListener('click', () => { location.hash = 'etude'; });
+}
+const route = () => {
+  const h = (location.hash || '').slice(1);
+  if (DEV && h.startsWith('etude')) { ouvrirEtude(h.split('/')[1]); return; }
+  fermerEtude(); dernierSys = h; showSystem(h);
+};
 addEventListener('hashchange', route);
 buildTabs(); paintRev();
 route();
