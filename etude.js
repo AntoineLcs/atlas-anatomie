@@ -730,10 +730,12 @@ function lecture(i) {
   box.innerHTML = `<button type="button" class="lreset etretliste" data-x="liste">‹ Cours</button>
     <div class="eyebrow">CM ${esc(co.cm)}</div><h3 translate="no">${esc(C.titre)}</h3>
     ${LANG === 'en' ? '<p class="etcoursnote">The course text stays in French, as in the slides.</p>' : ''}
+    <div class="etlecgrid"><aside class="etlecside"><div class="etlecsticky">
     <div class="etchips small etcache" role="group" aria-label="Se tester">${CACHES.map(([k, t]) => `<button type="button" class="exchip" data-cache="${k}" aria-pressed="${co.cache === k}">${t}</button>`).join('')}</div>
     <p class="etaide etcacheaide"${co.cache ? '' : ' hidden'}>Clique sur une partie floutée pour la voir.</p>
+    </div></aside><div class="etleccol">
     <nav class="ettoc" translate="no">${C.slides.map((sl, k) => `<a href="#" data-k="${k}"><span>${esc(String(sl.n))}</span><em class="etct">${esc(sl.titre)}</em></a>`).join('')}</nav>
-    ${C.slides.map((sl, k) => `<section class="etslide" id="etsl${k}"><div class="etsln">Slide ${esc(String(sl.n))}</div><div translate="no"><h4 class="etct">${esc(sl.titre)}</h4><div class="etcx">${texteHTML(sl.texte)}</div></div></section>`).join('')}`;
+    ${C.slides.map((sl, k) => `<section class="etslide" id="etsl${k}"><div class="etsln">Slide ${esc(String(sl.n))}</div><div translate="no"><h4 class="etct">${esc(sl.titre)}</h4><div class="etcx">${texteHTML(sl.texte)}</div></div></section>`).join('')}</div></div>`;
   const appliquerCache = () => {
     box.dataset.cache = co.cache;
     box.querySelectorAll('.montre').forEach((x) => x.classList.remove('montre'));

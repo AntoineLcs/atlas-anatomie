@@ -569,6 +569,15 @@ dl div:nth-child(even) { background: var(--tint); }
 .etslide.vise { background: var(--accent-soft); }
 .etcache { margin: 4px 0 4px; }
 .etcacheaide { margin: 0 0 6px; }
+.etlecgrid { display: flex; flex-direction: column; }
+@media (min-width: 1100px) {
+  .etlecgrid { display: grid; grid-template-columns: minmax(0, 760px) 240px; gap: 0 36px; align-items: start; }
+  .etleccol { grid-column: 1; grid-row: 1; }
+  .etlecside { grid-column: 2; grid-row: 1; align-self: stretch; }
+  .etlecsticky { position: sticky; top: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-solid); }
+  .etlecsticky .etcache { display: flex; flex-direction: column; align-items: stretch; margin: 0 0 6px; }
+  .etlecsticky .etcache .exchip { text-align: left; }
+}
 .ettoc a em { font-style: normal; }
 #etlecture[data-cache="titre"] .ettoc .etct, #etlecture[data-cache="titre"] .etslide .etct:not(.montre),
 #etlecture[data-cache="texte"] .etslide .etcx:not(.montre) { filter: blur(7px); user-select: none; }
