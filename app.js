@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120701';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120922';
 import * as CY from './cycle.js?v=2026120401';
-import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120912';
+import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120922';
 import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=2026120902';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026120912';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026120922';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
 traduireObjet(SYSTEMES); traduireObjet(BIENTOT); traduireObjet(CY); observer();
@@ -1378,13 +1378,13 @@ $('bBeat').addEventListener('click', () => { stopIntro(); if (puzzle.on || quiz.
 for (const b of ['bPuzzle', 'bQuiz']) $(b).addEventListener('click', () => { if (beat.on) setBeat(false); }, true);
 
 // ---------- Cycle hormonal de la femme sur 28 jours (CM 4 et CM 11) ----------
-// Bouton « Cycle » en mode Femme (Reproducteur ; Endocrine en version de développement) : graphique FSH, LH, œstrogènes,
+// Bouton « Cycle » en mode Femme (Reproducteur et Endocrine) : graphique FSH, LH, œstrogènes,
 // progestérone avec les phases, curseur rouge déplaçable et pause comme l'ECG. Dans Reproducteur, la coupe agrandie
 // de l'utérus et de l'ovaire suit le jour choisi : stades des follicules, ovulation, corps jaune, épaisseur de l'endomètre.
 const cyc = { on: false, t: 0, pause: false, scrub: false, mesh: null, last: -1, etape: -1 };
 const CYC_JOUR_S = 0.9;   // durée d'un jour à l'écran, en secondes
 const cycDay = () => 1 + (cyc.t / (CYC_JOUR_S * CY.JOURS)) % 1 * CY.JOURS;
-const cycleOK = () => SEXE === 'f' && (SYS_ID === 'reproducteur' || (DEV && SYS_ID === 'endocrine'));
+const cycleOK = () => SEXE === 'f' && (SYS_ID === 'reproducteur' || SYS_ID === 'endocrine');
 function paintCycleBtn() { $('bCycle').hidden = !cycleOK(); }
 function buildCycle() {
   $('cycle').innerHTML = `<div class="ecgbar"><button class="btn ecgpause" id="cycPause" type="button"></button>${CY.graphique()}</div>
@@ -1579,7 +1579,7 @@ try { showArrows = localStorage.getItem('atlas-fleches') !== '0'; } catch { /* s
 // « Cacher les noms » : pour se tester sur un schéma fléché, les étiquettes (et la liste des parties) sont floutées ;
 // un clic sur une étiquette ou une partie dévoile ce nom seulement. Choix gardé sur l'appareil.
 let cacheNoms = false;
-try { cacheNoms = DEV && localStorage.getItem('atlas-cache-noms') === '1'; } catch { /* stockage indisponible */ }
+try { cacheNoms = localStorage.getItem('atlas-cache-noms') === '1'; } catch { /* stockage indisponible */ }
 const bCacheNoms = $('bCacheNoms');
 const nomsCaches = () => cacheNoms && !callouts.hidden;
 function revelerNom(i) {
@@ -1664,7 +1664,7 @@ function drawCallouts() {
   if (m !== calloutFor) buildCallouts(m);
   callouts.hidden = !m;
   document.body.classList.toggle('cache-noms', !!m && cacheNoms);
-  bCacheNoms.hidden = !m || !DEV;   // en test : version de développement seulement
+  bCacheNoms.hidden = !m;
   if (!m) return;
   bCacheNoms.style.left = (((frame.l ?? 0) + (frame.r ?? host.clientWidth)) / 2) + 'px'; bCacheNoms.style.top = ((frame.b ?? host.clientHeight) - 42) + 'px';
   const W = host.clientWidth, narrow = W <= 860;
@@ -2076,6 +2076,15 @@ initEtude({
 if (DEV) {
   $('bEtude').hidden = false; $('bEtudeDock').hidden = false; $('bQuiz').hidden = true; $('bExam').hidden = true;
   for (const b of ['bEtude', 'bEtudeDock']) $(b).addEventListener('click', () => { location.hash = 'etude'; });
+} else {
+  // Site principal : l'Espace Étude n'est pas encore publié. Le bouton (en haut sur ordi) annonce qu'il arrive bientôt ;
+  // Quiz et Examen restent dans la barre du bas. Pour le publier : supprimer ce bloc et retirer la condition DEV ci-dessus et dans route().
+  const b = $('bEtude'), pop = $('etBientot');
+  b.hidden = false; b.classList.add('bientot'); b.title = 'Espace Étude : bientôt disponible';
+  let tPop = 0;
+  const montrer = (v) => { pop.hidden = !v; b.setAttribute('aria-expanded', String(v)); clearTimeout(tPop); if (v) tPop = setTimeout(() => montrer(false), 7000); };
+  b.addEventListener('click', (e) => { e.stopPropagation(); montrer(pop.hidden); });
+  addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && e.target !== b && !b.contains(e.target)) montrer(false); });
 }
 const route = () => {
   const h = (location.hash || '').slice(1);

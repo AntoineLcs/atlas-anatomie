@@ -611,8 +611,15 @@ dl div:nth-child(even) { background: var(--tint); }
 .etslide li { margin: 2px 0; }
 .etudebtn { color: var(--accent); font-weight: 600; }
 .etdock { display: none; }
+.etudebtn.bientot { color: var(--muted); font-weight: 500; }
+.etsoon { margin-left: 6px; padding: 2px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font: 600 10.5px/1.2 var(--font-ui); letter-spacing: .03em; text-transform: uppercase; }
+.etpop { position: fixed; z-index: 15; top: 64px; right: 16px; width: 290px; padding: 12px 14px; border-radius: 14px; font: 13.5px/1.45 var(--font-ui); color: var(--ink); }
+.etpop strong { display: block; margin-bottom: 4px; font-size: 14px; }
+.etpop p { margin: 0; color: var(--muted); }
 @media (max-width: 860px) {
-  #bEtude { display: none; }
+  #bEtude:not(.bientot) { display: none; }
+  #bEtude.bientot .etsoon { display: none; }
+  .etpop { top: 112px; left: 12px; right: 12px; width: auto; }
   .etdock:not([hidden]) { display: inline-flex; background: var(--accent); color: var(--panel-solid); }
   .etdock .lbl { display: inline !important; }
   .etdock:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
@@ -822,8 +829,9 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
   </div>
   <div class="brand"><h1>Atlas <em>anatomique</em><span class="devtag" id="devTag" hidden>développement</span></h1><p id="subtitle">Chargement…</p></div>
   <button class="guidebtn glass" id="bGuide" type="button" title="Toutes les fonctionnalités de l’atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span class="flbl2">Guide</span></button>
-  <button class="guidebtn etudebtn glass" id="bEtude" type="button" title="Espace Étude : fiches, quiz, examen blanc, erreurs à revoir" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5 12 4l10 4.5-10 4.5z"/><path d="M6 10.5V16c2.5 2 9.5 2 12 0v-5.5M22 8.5V14"/></svg><span class="flbl2">Étude</span></button>
+  <button class="guidebtn etudebtn glass" id="bEtude" type="button" title="Espace Étude : fiches, quiz, examen blanc, erreurs à revoir" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5 12 4l10 4.5-10 4.5z"/><path d="M6 10.5V16c2.5 2 9.5 2 12 0v-5.5M22 8.5V14"/></svg><span class="flbl2">Étude</span><span class="etsoon">bientôt</span></button>
 </header>
+<div class="etpop glass" id="etBientot" role="status" hidden><strong>Espace Étude · bientôt</strong><p>Les cours slide par slide, les fiches, les cartes questions, le quiz et l’examen blanc vont être réunis dans un même espace. En attendant, Quiz et Examen restent dans la barre du bas.</p></div>
 
 <nav class="list glass" id="list" aria-label="Organes"></nav>
 
@@ -833,7 +841,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
 <div class="guide glass" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitre">
   <div class="ghead">
     <h2 id="guideTitre">Guide de l’atlas</h2>
-    <label class="glang devonly" hidden><span>Langue · Language</span><select id="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
+    <label class="glang"><span>Langue · Language</span><select id="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
     <button class="btn" id="guideX" type="button">Fermer</button>
   </div>
   <nav class="gnav" aria-label="Parties du guide">
@@ -851,8 +859,8 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
         <dt>Repères</dt><dd>Affiche le squelette et le diaphragme en transparence pour situer les organes.</dd>
         <dt>Homme / Femme</dt><dd>Dans les sections concernées, passe au modèle féminin (bassin, organes génitaux) ou masculin.</dd>
         <dt>Battements</dt><dd>Dans Cœur et vaisseaux, le cœur bat en rythme avec un tracé ECG. Le bouton pause (ou la touche Espace) fige le cycle, et tu peux glisser la barre rouge de l’ECG (souris ou doigt) pour voir le cœur à n’importe quel moment du cycle.</dd>
-        <dt class="devonly" hidden>Légendes du cours</dt><dd class="devonly" hidden>Dans Reproducteur, en modèle Homme, le bouton « Légendes » tourne l’atlas de côté, l’avant à droite, comme la coupe sagittale du cours (CM 11, diapo 37), et flèche en même temps tous ses termes : vésicule séminale, ampoule du conduit déférent, conduit éjaculateur, prostate, épididyme, testicule, corps caverneux et spongieux, urètre spongieux, gland, couronne, prépuce, ostium externe. Clique une étiquette pour ouvrir la fiche de l’organe.</dd>
-        <dt class="devonly" hidden>Cycle hormonal</dt><dd class="devonly" hidden>Dans Reproducteur, en modèle Femme, le bouton « Cycle » montre les 28 jours du cycle : courbes de FSH, LH, œstrogènes et progestérone, et les phases (règles, folliculaire, ovulation, lutéale). Glisse la barre rouge ou mets en pause (Espace) : la coupe agrandie de l’ovaire et de l’utérus suit le jour choisi (follicule qui grossit, ovulation, corps jaune, endomètre qui s’épaissit puis se détache).</dd>
+        <dt>Légendes du cours</dt><dd>Dans Reproducteur, en modèle Homme, le bouton « Légendes » tourne l’atlas de côté, l’avant à droite, comme la coupe sagittale du cours (CM 11, diapo 37), et flèche en même temps tous ses termes : vésicule séminale, ampoule du conduit déférent, conduit éjaculateur, prostate, épididyme, testicule, corps caverneux et spongieux, urètre spongieux, gland, couronne, prépuce, ostium externe. Clique une étiquette pour ouvrir la fiche de l’organe.</dd>
+        <dt>Cycle hormonal</dt><dd>Dans Reproducteur, en modèle Femme, le bouton « Cycle » montre les 28 jours du cycle : courbes de FSH, LH, œstrogènes et progestérone, et les phases (règles, folliculaire, ovulation, lutéale). Glisse la barre rouge ou mets en pause (Espace) : la coupe agrandie de l’ovaire et de l’utérus suit le jour choisi (follicule qui grossit, ovulation, corps jaune, endomètre qui s’épaissit puis se détache).</dd>
         <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : affiche-le, masque-le, règle sa transparence. Tu peux aussi chercher un organe, cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
       </dl>
     </section>
@@ -873,7 +881,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
       <h3><span>3</span>Se tester</h3>
       <dl>
         <dt class="devonly" hidden>Espace Étude</dt><dd class="devonly" hidden>Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran, qui remplace ici les boutons Quiz et Examen. En haut, choisis les CM à réviser ; « Replier » réduit ensuite cette barre à une ligne pour laisser la place à la fiche (« Modifier » la rouvre). Accueil : ta progression par section et tes dernières notes. Cours : le texte de chaque CM, slide par slide, avec une recherche dans tous les cours ; pour te tester, « Cacher les titres » ou « Cacher le texte » floute cette partie (clique dessus pour la voir). Sur ordi, la colonne de droite suit ta lecture : le sommaire avec la slide en cours et une petite vue 3D de la pièce dont parle la slide. Sur l’accueil, « Remettre à zéro » efface la progression d’une section. Fiches : le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps (fais-le tourner, clique une partie de sa composition), et « Voir dans l’atlas » pour l’ouvrir dans l’atlas ; pour te tester, « Cartes questions » pose une question précise par carte (« Tubule contourné proximal : il réabsorbe quoi ? ») avec une réponse courte au dos, et « Reconnaître les pièces » montre le modèle seul : trouve son nom. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.</dd>
-        <dt class="devonly" hidden>Cacher les noms</dt><dd class="devonly" hidden>Quand un organe ou une coupe est fléché, le bouton « Cacher les noms » (en bas, au milieu) floute toutes les étiquettes et les noms de la composition : clique une étiquette pour dévoiler ce nom. « Montrer les noms » remet tout.</dd>
+        <dt>Cacher les noms</dt><dd>Quand un organe ou une coupe est fléché, le bouton « Cacher les noms » (en bas, au milieu) floute toutes les étiquettes et les noms de la composition : clique une étiquette pour dévoiler ce nom. « Montrer les noms » remet tout.</dd>
         <dt>Quiz · Retrouver</dt><dd>Un nom s’affiche, clique le bon organe dans le modèle. Les noms sont cachés pendant le quiz.</dd>
         <dt>Quiz · Questions</dt><dd>Bouton « Questions » dans le quiz : un extrait de fiche avec le nom caché, et 4 réponses au choix.</dd>
         <dt>Suivi des révisions</dt><dd>Le quiz retient tes réponses : les organes ratés reviennent plus souvent, ceux qui sont réussis plusieurs fois sont « maîtrisés ». La barre du quiz et le pourcentage du menu montrent ta progression. « Effacer » repart de zéro pour la section.</dd>
@@ -973,7 +981,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026120912"></script>
+<script type="module" src="app.js?v=2026120922"></script>
 <script src="pwa.js" defer></script>
 
 </body></html>
