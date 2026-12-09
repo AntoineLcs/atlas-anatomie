@@ -469,21 +469,6 @@ input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(-
 .part .dot { width: 9px; height: 9px; }
 .part:hover { border-color: var(--accent); }
 .part[aria-pressed="true"] { background: var(--accent); color: var(--panel-solid); border-color: var(--accent); }
-.msel { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
-.msel li { border-top: 1px solid var(--line); padding-top: 8px; }
-.mhead { display: flex; align-items: center; gap: 6px; }
-.mopen { flex: 1; display: flex; align-items: flex-start; gap: 8px; background: none; border: 0; padding: 2px 0; cursor: pointer; text-align: left; color: inherit; font: inherit; }
-.mopen .dot { margin-top: 5px; flex: none; }
-.mopen b { display: block; font-size: 14px; }
-.mopen small { display: block; color: var(--muted); font-size: 12px; }
-.mopen:hover b { color: var(--accent); }
-.mdel { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel-solid); color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1; }
-.mdel:hover { color: var(--bad); border-color: var(--bad); }
-.mparts { margin: 6px 0 0 17px; display: flex; flex-wrap: wrap; gap: 4px; font-size: 11.5px; line-height: 1.3; }
-.mparts > span:first-child { color: var(--muted); margin-right: 2px; }
-.mp { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 99px; border: 1px solid var(--line); }
-.mp .dot { width: 7px; height: 7px; }
-.mmore { background: none; color: var(--accent); cursor: pointer; font: inherit; font-weight: 600; }
 .tip small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 1px; }
 /* Flèches vers les parties d'un organe */
 .callouts { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
@@ -616,6 +601,7 @@ dl div:nth-child(even) { background: var(--tint); }
         <dt>Repères</dt><dd>Affiche le squelette et le diaphragme en transparence pour situer les organes.</dd>
         <dt>Homme / Femme</dt><dd>Dans les sections concernées, passe au modèle féminin (bassin, organes génitaux) ou masculin.</dd>
         <dt>Battements</dt><dd>Dans Cœur et vaisseaux, le cœur bat en rythme avec un tracé ECG. Le bouton pause (ou la touche Espace) fige le cycle, et tu peux glisser la barre rouge de l’ECG (souris ou doigt) pour voir le cœur à n’importe quel moment du cycle.</dd>
+        <dt class="devonly" hidden>Légendes du cours</dt><dd class="devonly" hidden>Dans Reproducteur, en modèle Homme, le bouton « Légendes » tourne l’atlas de côté, l’avant à droite, comme la coupe sagittale du cours (CM 11, diapo 37), et flèche en même temps tous ses termes : vésicule séminale, ampoule du conduit déférent, conduit éjaculateur, prostate, épididyme, testicule, corps caverneux et spongieux, urètre spongieux, gland, couronne, prépuce, ostium externe. Clique une étiquette pour ouvrir la fiche de l’organe.</dd>
         <dt class="devonly" hidden>Cycle hormonal</dt><dd class="devonly" hidden>Dans Reproducteur, en modèle Femme, le bouton « Cycle » montre les 28 jours du cycle : courbes de FSH, LH, œstrogènes et progestérone, et les phases (règles, folliculaire, ovulation, lutéale). Glisse la barre rouge ou mets en pause (Espace) : la coupe agrandie de l’ovaire et de l’utérus suit le jour choisi (follicule qui grossit, ovulation, corps jaune, endomètre qui s’épaissit puis se détache).</dd>
         <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : affiche-le, masque-le, règle sa transparence. Tu peux aussi chercher un organe, cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
       </dl>
@@ -629,7 +615,6 @@ dl div:nth-child(even) { background: var(--tint); }
         <dt>Faire glisser et zoomer</dt><dd>Clic droit ou Maj + bouton du milieu fait glisser la vue. La molette zoome là où est le curseur. Sur téléphone, pince avec deux doigts.</dd>
         <dt>Éclater, Écarter, Assembler</dt><dd>Éclater sépare tous les organes, le curseur Écarter règle l’écart, Assembler remet tout en place. Dans Corps entier, les systèmes se rangent d’abord en colonnes.</dd>
         <dt>Annuler</dt><dd>Un organe bougé par erreur ? Le bouton Annuler (flèche retour, tout à gauche de la barre du bas, grisé tant qu’il n’y a rien à annuler) le remet où il était, un déplacement à la fois. Sur ordinateur, Ctrl + Z (Cmd + Z sur Mac) fait pareil. Marche aussi dans le puzzle et après Assembler.</dd>
-        <dt class="g-multi">Sélection multiple</dt><dd class="g-multi">Pour choisir plusieurs organes à la fois. Ordinateur : Ctrl + clic (Cmd + clic sur Mac, ou Maj + clic) sur les organes ou dans la liste. Téléphone : allume le bouton Multi dans la barre du bas, puis touche chaque organe ; touche-le à nouveau pour le retirer. Les organes choisis restent bien visibles et se colorent par parties ; la fiche les liste avec leur composition. Tire l’un d’eux et tout le groupe bouge ensemble (Annuler le remet en place en une fois). « Isoler la sélection » ne montre plus qu’eux, « Masquer » les cache, Échap ou × désélectionne tout.</dd>
         <dt>Recentrer</dt><dd>Remet la vue de face, bien cadrée.</dd>
         <dt>Panneaux</dt><dd>Les petites flèches replient la liste, la fiche, le titre et la barre du bas pour laisser plus de place au modèle.</dd>
       </dl>
@@ -700,8 +685,6 @@ dl div:nth-child(even) { background: var(--tint); }
 <div class="dock glass" id="dock" role="toolbar" aria-label="Commandes">
   <button class="btn" id="bUndo" type="button" title="Annuler le dernier déplacement (Ctrl+Z)" disabled>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="lbl">Annuler</span></button>
-  <button class="btn exp" id="bMulti" type="button" title="Sélection multiple : chaque organe touché s’ajoute à la sélection (sur ordinateur, Ctrl + clic fait pareil)" aria-pressed="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="11" height="11" rx="2"/><path d="M18 9h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-1"/><path d="M8.5 6.5v4M6.5 8.5h4"/></svg><span class="lbl">Multi</span></button>
   <button class="btn exp" id="bAssemble" type="button" title="Remettre les organes en place">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg><span class="lbl">Assembler</span></button>
   <label class="slider exp" for="explode"><span>Écarter</span><input type="range" id="explode" min="0" max="100" value="0" aria-label="Écarter les organes"></label>
@@ -720,6 +703,8 @@ dl div:nth-child(even) { background: var(--tint); }
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 3 10 2-5h7"/></svg><span class="lbl">Battements</span></button>
   <button class="btn" id="bCycle" type="button" title="Cycle hormonal de la femme sur 28 jours" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18c2-9 4-9 6 0s3-12 5-12 3 9 5 9 1.5-3 2-3"/></svg><span class="lbl">Cycle</span></button>
+  <button class="btn" id="bLegende" type="button" title="Flécher tous les termes de la figure du cours, vus comme sur la diapo" aria-pressed="false" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="3"/><path d="M11 12h4M13 6h8M13 18h8M15 12h6M10.5 10l3-4M10.5 14l3 4"/></svg><span class="lbl">Légendes</span></button>
   <button class="btn" id="bSexe" type="button" title="Passer au modèle féminin ou masculin" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g id="icF"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></g><g id="icH" hidden><circle cx="10" cy="14" r="5"/><path d="M13.5 10.5 20 4M15 4h5v5"/></g></svg><span class="lbl" id="lSexe">Femme</span></button>
   <button class="btn" id="bReset" type="button" title="Recentrer la vue">
@@ -733,7 +718,7 @@ dl div:nth-child(even) { background: var(--tint); }
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026120605"></script>
+<script type="module" src="app.js?v=2026120702"></script>
 <script src="pwa.js" defer></script>
 
 </body></html>

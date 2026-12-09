@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120605';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120701';
 import * as CY from './cycle.js?v=2026120401';
-import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120605';
+import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120701';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
 traduireObjet(SYSTEMES); traduireObjet(BIENTOT); traduireObjet(CY); observer();
@@ -48,14 +48,6 @@ const organs = {};          // id -> mesh
 let pickables = [];
 const beat = { on: false, t: 0, pause: false, scrub: false };   // cœur qui bat : voir « Cœur qui bat » plus bas
 let hovered = null, selected = null;
-// Sélection multiple : plusieurs organes choisis ensemble (Ctrl / Cmd / Maj + clic, ou le bouton « Multi » au doigt).
-// `selected` reste l'organe seul ; dès qu'il y en a deux ou plus, ils sont dans `multi` et `selected` est vide.
-const multi = new Set();
-let multiMode = false;
-// En test : la sélection multiple n'est active que sur le site de développement (?dev). Pour la publier, mets true.
-const MULTI_OK = DEV;
-const addKey = (e) => MULTI_OK && (multiMode || e.ctrlKey || e.metaKey || e.shiftKey);
-const isPicked = (m) => selected === m || multi.has(m);
 let press = null;           // état du clic en cours
 let showReperes = false;
 
@@ -67,8 +59,8 @@ function pick(e) {
   setNdc(e);
   raycaster.setFromCamera(ndc, camera);
   const hits = raycaster.intersectObjects(activePickables(), false);
-  // organes choisis : ils passent devant les autres, qui sont estompés (on les attrape même s'ils sont derrière)
-  const hit = (multi.size || selected) && !puzzle.on && !quiz.on && !exam.on ? hits.find((h) => isPicked(h.object)) || hits[0] : hits[0];
+  // organe choisi : il passe devant les autres, qui sont estompés (on l'attrape même s'il est derrière)
+  const hit = selected && !puzzle.on && !quiz.on && !exam.on ? hits.find((h) => h.object === selected) || hits[0] : hits[0];
   if (hit || !puzzle.on) return hit || null;
   // Puzzle : les pièces fines ou en anneau (duodénum, appendice, conduit) se saisissent aussi près de leur centre
   let best = null, bestD = Infinity;
@@ -95,8 +87,6 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
     press.grab = hit.point.clone().sub(hit.object.position);
     renderer.domElement.setPointerCapture(e.pointerId);
     if (puzzle.on) puzzle.lastGrab = hit.object;
-    // organe faisant partie d'une sélection multiple : tout le groupe suit
-    if (!puzzle.on && multi.size > 1 && multi.has(hit.object)) press.group = [...multi].filter((m) => m.parent).map((m) => ({ m, d0: m.userData.drag.clone() }));
   }
 });
 
@@ -104,9 +94,9 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   if (press && press.plane) {
     if (!press.dragging && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 4) {
       press.dragging = true; host.style.cursor = 'grabbing'; setTip(null);
-      const ms = press.group ? press.group.map((g) => g.m) : [press.hit.object];
-      for (const dm of ms) { dm.renderOrder = 10; dm.material.depthTest = false; }
-      pushUndo(ms);   // un seul pas d'annulation pour tout le groupe
+      const dm = press.hit.object;
+      dm.renderOrder = 10; dm.material.depthTest = false;
+      pushUndo([dm]);
     }
     if (press.dragging) {
       setNdc(e); raycaster.setFromCamera(ndc, camera);
@@ -116,10 +106,6 @@ renderer.domElement.addEventListener('pointermove', (e) => {
         m.userData.drag.copy(p.sub(press.grab)).sub(basePosition(m));
         m.userData.dragTarget.copy(m.userData.drag);
         if (puzzle.on) puzzleDragUpdate(m);
-        if (press.group) {
-          const g0 = press.group.find((g) => g.m === m), dd = m.userData.drag.clone().sub(g0.d0);
-          for (const g of press.group) if (g.m !== m) { g.m.userData.drag.copy(g.d0).add(dd); g.m.userData.dragTarget.copy(g.m.userData.drag); }
-        }
       }
       return;
     }
@@ -132,11 +118,11 @@ window.addEventListener('pointerup', (e) => {
   const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y);
   if (!press.dragging && moved < 5) {
     const m = press.hit && !press.hit.object.userData.repere ? press.hit.object : null;
-    onOrganClick(m, addKey(e));
+    onOrganClick(m);
   }
   if (press.dragging) {
     const dm = press.hit.object;
-    for (const x of press.group ? press.group.map((g) => g.m) : [dm]) { x.renderOrder = 0; x.material.depthTest = true; }
+    dm.renderOrder = 0; dm.material.depthTest = true;
     if (puzzle.on) puzzleDrop(dm);
   }
   if (press.plane && renderer.domElement.hasPointerCapture?.(press.id)) renderer.domElement.releasePointerCapture(press.id);
@@ -181,7 +167,7 @@ async function loadData(url) {
 }
 
 const root = new THREE.Group(); scene.add(root);
-let SYS_CENTER = new THREE.Vector3();
+let SYS_CENTER = new THREE.Vector3(), SYS_DATA = null;
 
 // Modèle masculin (BodyParts3D) ou féminin (bassin déformé, appareil génital schématique) : les pièces marquées « sexe » ne s'affichent que pour lui
 let SEXE = 'h';
@@ -338,11 +324,10 @@ function setTip(m, e, pi = -1) {
   tip.hidden = false;
 }
 
-function onOrganClick(m, add = false) {
+function onOrganClick(m) {
   if (puzzle.on) return;
   if (quiz.on) { if (m && quiz.mode === 'trouver') quizAnswer(m.userData.id); return; }
   if (exam.on) { exClic(m); return; }
-  if (add) { if (m) toggleMulti(m.userData.id); return; }   // clic dans le vide en mode multiple : on garde la sélection
   select(m ? m.userData.id : null);
 }
 
@@ -351,11 +336,10 @@ function releaseSel() {
   if (selected && selected.userData.parts) selected.userData.sepTarget = 0;
 }
 function paintItems() {
-  document.querySelectorAll('.item').forEach((b) => { const m = organs[b.dataset.id]; b.setAttribute('aria-pressed', String(!!m && isPicked(m))); });
+  document.querySelectorAll('.item').forEach((b) => { const m = organs[b.dataset.id]; b.setAttribute('aria-pressed', String(!!m && m === selected)); });
 }
 function select(id, focus = true) {
   releaseSel();
-  multi.clear();
   selected = id ? organs[id] : null;
   paintItems();
   renderCard(id);
@@ -363,32 +347,6 @@ function select(id, focus = true) {
   if (selected && focus) focusTarget = worldPos(selected);
   if (!selected && focus) focusTarget = HOME_TARGET.clone();
 }
-// Ajoute ou retire un organe de la sélection multiple
-function toggleMulti(id) {
-  const m = organs[id]; if (!m || puzzle.on || quiz.on || exam.on) return;
-  if (selected) multi.add(selected);
-  if (multi.has(m)) multi.delete(m); else multi.add(m);
-  applyMulti();
-}
-function applyMulti(focus = true) {
-  for (const m of [...multi]) if (!m.parent || m.userData.hidden) multi.delete(m);
-  if (multi.size <= 1) { const only = [...multi][0]; select(only ? only.userData.id : null, focus); return; }
-  releaseSel(); selected = null;
-  paintItems(); renderMultiCard();
-  if (focus) { followSel = true; focusTarget = groupCenter(); }
-}
-function groupCenter() {
-  const c = new THREE.Vector3(); for (const m of multi) c.add(worldPos(m));
-  return c.divideScalar(multi.size || 1);
-}
-function setMultiMode(v = !multiMode) {
-  multiMode = v;
-  $('bMulti').classList.toggle('on', v); $('bMulti').setAttribute('aria-pressed', String(v));
-  if (v) { stopIntro(); if (!multi.size) renderCard(selected ? selected.userData.id : null); }
-  else if (multi.size) select(null);   // on éteint Multi : la sélection de groupe se défait (les organes ne bougent plus ensemble)
-}
-$('bMulti').addEventListener('click', () => setMultiMode());
-if (!MULTI_OK) { $('bMulti').remove(); document.querySelectorAll('.g-multi').forEach((el) => el.remove()); }
 
 // centre de l'organe, ou de la sous-partie choisie dans sa composition
 function worldPos(m) {
@@ -426,8 +384,8 @@ function renderCard(id) {
         <li><span class="ic">${ICON.layers}</span><div><b>Composition</b><span>Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une.</span></div></li>
         <li><span class="ic">${ICON.split}</span><div><b>Écarter</b><span>Bouton Éclater, ou le curseur en bas.</span></div></li>
         <li><span class="ic">${ICON.grab}</span><div><b>Déplacer</b><span>${tactile ? 'Attrape un organe et tire-le où tu veux.' : 'Clic gauche sur un organe et tire-le où tu veux. Le clic gauche ne fait jamais tourner la vue.'}</span></div></li>
-        ${MULTI_OK ? '' : '<!--'}<li><span class="ic">${ICON.layers}</span><div><b>Plusieurs à la fois</b><span>${tactile ? 'Allume « Multi » en bas, puis touche les organes à réunir : ils bougent ensemble.' : 'Ctrl + clic (Cmd + clic sur Mac) pour choisir plusieurs organes : ils bougent ensemble.'}</span></div></li>${MULTI_OK ? '' : '-->'}
-        <li><span class="ic">${ICON.click}</span><div><b>Apprendre</b><span>Clique sur un organe pour voir sa fiche.</span></div></li>
+        <li><span class="ic">${ICON.click}</span><div><b>Apprendre</b><span>Clique sur un organe pour voir sa fiche.</span></div></li>${legendeOK() ? `
+        <li><span class="ic">${ICON.layers}</span><div><b>Légendes</b><span>Le bouton Légendes montre l’atlas de côté avec tous les termes de la coupe sagittale du cours (diapo 37).</span></div></li>` : ''}
       </ul>
       <p class="credit">Textes : ${SYS_ID === 'oreille' ? 'cours CM 1, CM 2.1, CM 3, CM 5 et CM 8, complétés par l’anatomie classique' : 'résumés des cours ' + SYS.cours}. Modèles 3D : BodyParts3D, Z-Anatomy et autres, licences Creative Commons · <a href="#g-sources" data-guide="g-sources">Sources et licences</a> · Atlas créé par Antoine L. · <a href="#g-contact" data-guide="g-contact">Contact</a></p>`;
     return;
@@ -450,32 +408,6 @@ function renderCard(id) {
   bindCompo(id);
   card.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.act === 'isoler') isolate([id]); else { setHidden(id, true); select(null); }
-  }));
-  card.scrollTop = 0;
-}
-function renderMultiCard() {
-  const ms = [...multi];
-  card.classList.remove('welcome');
-  card.innerHTML = `
-    <button class="close" type="button" aria-label="Tout désélectionner">×</button>
-    <div class="eyebrow">Sélection multiple</div>
-    <h3>${ms.length} organes</h3>
-    <p class="lead">${tactile ? 'Attrape l’un d’eux : toute la sélection bouge ensemble. Touche un organe (bouton Multi allumé) pour l’ajouter ou le retirer.' : 'Tire l’un d’eux : toute la sélection bouge ensemble. Ctrl + clic (Cmd + clic sur Mac) ajoute ou retire un organe.'}</p>
-    <div class="row acts"><button class="btn ghost" type="button" data-act="isoler">Isoler la sélection</button><button class="btn ghost" type="button" data-act="masquer">Masquer</button><button class="btn ghost" type="button" data-act="vider">Désélectionner</button></div>
-    <ul class="msel">${ms.map((m) => {
-      const id = m.userData.id, o = ORG[id], P = m.userData.parts;
-      return `<li><div class="mhead"><button type="button" class="mopen" data-id="${id}" title="Ouvrir la fiche"><span class="dot" style="background:${o.couleur}"></span><span><b>${esc(o.nom)}</b><small>${esc(o.role)}</small></span></button><button type="button" class="mdel" data-id="${id}" aria-label="Retirer ${esc(o.nom)} de la sélection">×</button></div>
-        ${P ? `<p class="mparts"><span>${m.userData.zones ? 'Zones' : 'Composition'} :</span> ${P.map(([nom], i) => `<span class="mp"${i >= 8 ? ' hidden' : ''}><span class="dot" style="background:#${m.userData.partCols[i].getHexString()}"></span>${esc(nom)}</span>`).join('')}${P.length > 8 ? `<button type="button" class="mp mmore">+ ${P.length - 8} autres</button>` : ''}</p>` : ''}</li>`;
-    }).join('')}</ul>`;
-  card.querySelector('.close').addEventListener('click', () => select(null));
-  card.querySelectorAll('.mopen').forEach((b) => b.addEventListener('click', () => select(b.dataset.id)));
-  card.querySelectorAll('.mmore').forEach((b) => b.addEventListener('click', () => { b.parentElement.querySelectorAll('.mp[hidden]').forEach((x) => { x.hidden = false; }); b.remove(); }));
-  card.querySelectorAll('.mdel').forEach((b) => b.addEventListener('click', () => toggleMulti(b.dataset.id)));
-  card.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
-    const ids = [...multi].map((m) => m.userData.id);
-    if (b.dataset.act === 'isoler') isolate(ids);
-    else if (b.dataset.act === 'masquer') { for (const id of ids) organs[id].userData.hidden = true; select(null); refreshLayers(); }
-    else select(null);
   }));
   card.scrollTop = 0;
 }
@@ -568,7 +500,6 @@ function buildLayers() {
   nav.querySelectorAll('.vis').forEach((b) => b.addEventListener('click', () => {
     const L = layers[b.dataset.sys]; L.on = !L.on; b.setAttribute('aria-pressed', String(L.on)); layoutColumns();
     if (!L.on && selected && ORG[selected.userData.id].sys === b.dataset.sys) select(null);
-    if (!L.on && [...multi].some((m) => ORG[m.userData.id].sys === b.dataset.sys)) { for (const m of [...multi]) if (ORG[m.userData.id].sys === b.dataset.sys) multi.delete(m); applyMulti(false); }
   }));
   nav.querySelectorAll('.open').forEach((b) => b.addEventListener('click', () => {
     const ul = b.closest('.sys').querySelector('ul'); ul.hidden = !ul.hidden; b.setAttribute('aria-expanded', String(!ul.hidden));
@@ -580,7 +511,6 @@ function buildLayers() {
     if (quiz.on) return;
     if (organs[id].userData.hidden) setHidden(id, false);
     const L = layers[ORG[id].sys]; if (!L.on) { L.on = true; refreshLayers(); layoutColumns(); }
-    if (addKey(e)) return toggleMulti(id);
     select(selected && selected.userData.id === id ? null : id);
   }));
   $('lsearch').addEventListener('input', (e) => filterLayers(e.target.value));
@@ -634,10 +564,9 @@ function refreshLayers() {
 function setHidden(id, h) {
   organs[id].userData.hidden = h;
   if (h && selected === organs[id]) select(null);
-  if (h && multi.has(organs[id])) { multi.delete(organs[id]); applyMulti(false); }
   refreshLayers();
 }
-// Isoler un organe, ou toute une sélection : on ne voit plus qu'eux
+// Isoler un organe : on ne voit plus que lui
 function isolate(ids) {
   const keep = new Set(ids.map((id) => organs[id]));
   for (const m of pickables) m.userData.hidden = !keep.has(m);
@@ -647,8 +576,7 @@ function isolate(ids) {
     layoutColumns();
   }
   refreshLayers();
-  if (ids.length === 1) select(ids[0]);
-  else { multi.clear(); for (const m of keep) multi.add(m); applyMulti(); }
+  select(ids[0]);
 }
 function resetLayers() {
   for (const m of pickables) m.userData.hidden = false;
@@ -682,7 +610,6 @@ function buildList() {
     if (ORG[id].groupe === 'repere' && !showReperes) toggleReperes(true);
     if (quiz.on || puzzle.on) return;  // pas de triche pendant le quiz ou le puzzle
     if (organs[id].userData.hidden) setHidden(id, false);
-    if (addKey(e) && !organs[id].userData.repere) return toggleMulti(id);
     select(selected && selected.userData.id === id ? null : id);
   }));
   refreshLayers();
@@ -848,6 +775,7 @@ const puzzle = { on: false, narrow: false, done: false, start: 0, end: 0, errors
 function isShown(m) {
   // hors Corps entier : une pièce masquée revient pendant le puzzle, le quiz et l'examen (toutes les pièces y servent)
   if (cyc.on && m === cyc.mesh) return true;   // cycle hormonal : la coupe utérus-ovaire reste visible
+  if (leg.on && !puzzle.on && !quiz.on && !exam.on && SYS.LEGENDE?.cacher?.includes(m.userData.id)) return false;   // légendes du cours : les coupes agrandies boucheraient la vue
   if (!SYS.composite) return puzzle.on || quiz.on || exam.on || !m.userData.hidden;
   const L = layers[ORG[m.userData.id].sys];
   return L.on && !m.userData.hidden;
@@ -1104,15 +1032,14 @@ function fitView(k) {
     // mais on laisse la place des étiquettes fléchées de chaque côté
     if (u.parts && showArrows && u.focusPart == null && !narrow) zoom = Math.max(Math.min(1.6, fw / (mw / unitsPerPx)), Math.min(zoom, Math.max(140, fw - 480) / ((u.half.x * 2 * selected.scale.x) / unitsPerPx)));
   }
-  else if (multi.size && !puzzle.on) {   // sélection multiple : on cadre le groupe
-    const c = groupCenter(); let sz = 0;
-    for (const m of multi) sz = Math.max(sz, worldPos(m).distanceTo(c) * 2 + m.userData.size * m.scale.x);
-    zoom *= Math.min(SYS.zoomMax ?? 2.2, Math.max(1, 0.8 / sz));
-  }
   if (beat.on && !selected && organs.coeur) zoom *= Math.min(3.2, Math.max(1, 0.9 / organs.coeur.userData.size));   // cœur qui bat : on s'approche du cœur
   if (cyc.on && !selected && cyc.mesh) {   // cycle : on s'approche de la coupe utérus-ovaire, sans la couper sur les côtés
     const u = cyc.mesh.userData;
     zoom = Math.min(zoom * Math.min(4, Math.max(1, 2.2 / (u.size * cyc.mesh.scale.x))), Math.max(zoom, 0.92 * fw / ((u.half.x * 2 * cyc.mesh.scale.x) / unitsPerPx)));
+  }
+  if (legActive() && !selected && leg.ext) {   // légendes du cours : on s'approche des organes légendés, en gardant la place des étiquettes
+    const side = narrow ? 210 : 440;
+    zoom = Math.max(zoom, Math.min(zoom * 4, Math.max(fw * 0.42, fw - side) / (leg.ext.w / unitsPerPx), (fh - 30) / (leg.ext.h / unitsPerPx)));
   }
   const cx = (l + r) / 2, cy = (t + b) / 2;
   if (!frame.init) { Object.assign(frame, { cx, cy, zoom, init: true }); }
@@ -1151,10 +1078,10 @@ function tick() {
     const sc = !puzzle.on || u.placed || grabbed ? 1 : u.pzScale;
     m.scale.setScalar(m.scale.x + (sc - m.scale.x) * k);
     if (u.ghost) updateGhost(m, dt, grabbed);
-    const isSel = isPicked(m), isHov = hovered === m;
+    const isSel = selected === m, isHov = hovered === m;
     m.visible = isShown(m);
-    const base = (ORG[u.id].opacite ?? 1) * (SYS.composite ? layers[ORG[u.id].sys].op : 1) * (beat.on && u.id === 'coeur' ? 0.35 : 1);
-    const dim = selected || multi.size ? (isSel ? 1 : Math.min(base, 0.22)) : base;
+    const base = (ORG[u.id].opacite ?? 1) * (SYS.composite ? layers[ORG[u.id].sys].op : 1) * (beat.on && u.id === 'coeur' ? 0.35 : 1) * (legActive() && SYS.LEGENDE.translucides?.includes(u.id) ? 0.4 : 1);
+    const dim = selected ? (isSel ? 1 : Math.min(base, 0.22)) : base;
     u.opacity += (dim - u.opacity) * k;
     m.material.opacity = u.opacity;
     m.material.depthWrite = u.opacity > 0.95;
@@ -1171,11 +1098,10 @@ function tick() {
   if (beat.on) stepBeat(dt);
   if (cyc.on) stepCycle(dt);
   if (selected && followSel) focusTarget = worldPos(selected);
-  else if (multi.size && followSel) focusTarget = groupCenter();
   updateCompositions();
   if (focusTarget) {
     controls.target.lerp(focusTarget, k * 0.6);
-    if (controls.target.distanceTo(focusTarget) < 1e-3 && !selected && !multi.size) focusTarget = null;
+    if (controls.target.distanceTo(focusTarget) < 1e-3 && !selected) focusTarget = null;
   }
   if (camAnim) {
     camAnim.t = Math.min(1, camAnim.t + dt * 1.6);
@@ -1200,7 +1126,7 @@ function clearScene() {
     if (!m.userData.isGhost) m.geometry?.dispose();
   }
   for (const k of Object.keys(organs)) delete organs[k];
-  pickables = []; hovered = null; selected = null; multi.clear(); flashes.clear(); setTip(null);
+  pickables = []; hovered = null; selected = null; flashes.clear(); setTip(null);
   clearUndo();
 }
 // Menu déroulant des sections, tout à gauche : il ne recouvre la scène que lorsqu'on l'ouvre
@@ -1233,12 +1159,13 @@ async function showSystem(id) {
     SYS = SYSTEMES[id]; ORG = SYS.ORGANES; SYS_ID = id;
     document.body.classList.toggle('composite', !!SYS.composite);
     clearScene();
-    buildMeshes(data);
+    buildMeshes(data); SYS_DATA = data;
     $('subtitle').textContent = `${SYS.nom} · ${pickables.length} pièces anatomiques`;
     if (cyc.on) { cyc.mesh = null; setCycle(false); }
     if (beat.on) setBeat(false);
     $('bBeat').hidden = !SYS.battement;
-    buildList(); paintSexe(); paintCycleBtn(); paintRev(); select(null, false); toggleReperes(false); paintFold('list');
+    if (leg.on) setLegende(false);
+    buildList(); paintSexe(); paintCycleBtn(); paintLegendeBtn(); paintRev(); select(null, false); toggleReperes(false); paintFold('list');
     explodeT = reduceMotion ? 0 : 0.9; setExplode(0);
     camera.position.copy(HOME_CAM); controls.target.copy(HOME_TARGET); focusTarget = null; camAnim = null;
     controls.autoRotate = !reduceMotion;
@@ -1607,7 +1534,7 @@ function updateCompositions() {
   const near = !puzzle.on && camera.position.distanceTo(controls.target) < COMPO_DIST && frame.zoom > 0;
   for (const m of pickables) {
     const u = m.userData; if (!u.parts) continue;
-    const on = !puzzle.on && !quiz.on && (isPicked(m) || (near && !selected && hovered === m));
+    const on = !puzzle.on && !quiz.on && (m === selected || (near && !selected && hovered === m));
     if (on !== u.compo) { u.compo = on; if (!on) { u.hiPart = -1; } paintParts(m); }
   }
 }
@@ -1666,9 +1593,11 @@ function updateSeparation(k) {
 }
 const callouts = $('callouts'), cSvg = callouts.querySelector('svg'), cBox = callouts.querySelector('.clabels');
 let calloutFor = null;
+const arrowHead = (id, col) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6 0.8L9.4 5L0.6 9.2z" fill="${col}" stroke="#fff" stroke-width="0.9" stroke-linejoin="round"/></marker>`;
 function buildCallouts(m) {
   calloutFor = m;
   cSvg.innerHTML = ''; cBox.innerHTML = '';
+  if (m === 'legende') { buildLegende(); return; }
   if (!m) return;
   const u = m.userData;
   const court = matchMedia('(max-width: 860px)').matches ? ORG[u.id]?.courts : null;   // téléphone : noms courts sur les étiquettes (schémas très légendés)
@@ -1680,7 +1609,7 @@ function buildCallouts(m) {
     const col = '#' + u.partStrong[i].getHexString();
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('stroke', col); path.setAttribute('marker-end', `url(#cArrow${i})`);
-    heads.push(`<marker id="cArrow${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6 0.8L9.4 5L0.6 9.2z" fill="${col}" stroke="#fff" stroke-width="0.9" stroke-linejoin="round"/></marker>`);
+    heads.push(arrowHead(`cArrow${i}`, col));
     cSvg.append(path);
     const el = document.createElement('button');
     el.type = 'button'; el.className = 'clabel'; el.style.setProperty('--c', col);
@@ -1703,20 +1632,32 @@ function buildCallouts(m) {
 }
 const _a = new THREE.Vector3();
 function drawCallouts() {
-  const m = selected && selected.userData.compo && showArrows && !puzzle.on && !quiz.on && !exam.on && selected.visible ? selected : null;
+  const sel = selected && selected.userData.compo && showArrows && !puzzle.on && !quiz.on && !exam.on && selected.visible ? selected : null;
+  const m = sel || (legActive() && !selected ? 'legende' : null);
   if (m !== calloutFor) buildCallouts(m);
   callouts.hidden = !m;
   if (!m) return;
-  const u = m.userData, W = host.clientWidth, narrow = W <= 860;
-  const pts = u.partAnchors.map((a, i) => toPx(_a.copy(a).addScaledVector(u.partOffs[i], u.sep * SEP).multiplyScalar(m.scale.x).add(m.position)));
-  for (const mk of u.marks) {
-    _a.copy(mk.p); if (mk.part >= 0) _a.addScaledVector(u.partOffs[mk.part], u.sep * SEP);
-    pts.push(toPx(_a.multiplyScalar(m.scale.x).add(m.position)));
-  }
-  const xs = pts.map((p) => p.x), cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const W = host.clientWidth, narrow = W <= 860;
   const labels = [...cBox.children], paths = [...cSvg.querySelectorAll('path[marker-end]')];
   const L = [], R = [];
-  pts.forEach((p, i) => ((p.x < cx ? L : R).push(i)));
+  let pts, u = null;
+  if (m === 'legende') {   // légendes du cours : une flèche par terme, sur la pièce de chaque organe (qui suit l'organe si on le déplace)
+    pts = leg.items.map((it) => { const o = organs[it.id]; return toPx(_a.copy(it.p).multiplyScalar(o.scale.x).add(o.position)); });
+    leg.items.forEach((it, i) => {
+      const vis = organs[it.id].visible; labels[i].hidden = !vis; paths[i].style.display = vis ? '' : 'none';
+      if (vis) (it.cote === 'g' ? L : R).push(i);
+    });
+  } else {
+    u = m.userData;
+    pts = u.partAnchors.map((a, i) => toPx(_a.copy(a).addScaledVector(u.partOffs[i], u.sep * SEP).multiplyScalar(m.scale.x).add(m.position)));
+    for (const mk of u.marks) {
+      _a.copy(mk.p); if (mk.part >= 0) _a.addScaledVector(u.partOffs[mk.part], u.sep * SEP);
+      pts.push(toPx(_a.multiplyScalar(m.scale.x).add(m.position)));
+    }
+    const xs = pts.map((p) => p.x), cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+    pts.forEach((p, i) => ((p.x < cx ? L : R).push(i)));
+  }
+  const hiOf = (i) => (u ? u.hiPart === i || u.focusPart === i : leg.hi === i);
   const top = (frame.t ?? 0) + 6, bot = (frame.b ?? host.clientHeight) - 6;
   const gap = narrow ? 18 : 21;
   for (const [side, ids] of [['l', L], ['r', R]]) {
@@ -1727,19 +1668,77 @@ function drawCallouts() {
     const over = ys.length ? ys[ys.length - 1] - (bot - gap / 2) : 0;
     if (over > 0) for (let j = ys.length - 1; j >= 0; j--) ys[j] = Math.min(ys[j] - (j === ys.length - 1 ? over : 0), j < ys.length - 1 ? ys[j + 1] - gap : Infinity);
     if (ys.length && ys[0] < top + gap / 2) { const sh = top + gap / 2 - ys[0]; for (let j = 0; j < ys.length; j++) ys[j] += sh; }
+    if (!ids.length) continue;
     const edge = side === 'l' ? Math.min(...ids.map((i) => pts[i].x)) - (narrow ? 26 : 48) : Math.max(...ids.map((i) => pts[i].x)) + (narrow ? 26 : 48);
     ids.forEach((i, j) => {
       const el = labels[i], y = ys[j];
       let x = side === 'l' ? Math.max((frame.l ?? 0) + 4 + el.offsetWidth, edge) : Math.min((frame.r ?? W) - 4 - el.offsetWidth, edge);
       el.classList.toggle('r', side === 'r');
       el.style.left = (side === 'l' ? x - el.offsetWidth : x) + 'px'; el.style.top = y + 'px';
-      el.classList.toggle('hi', u.hiPart === i || u.focusPart === i);
+      el.classList.toggle('hi', hiOf(i));
       const p = pts[i], sx = side === 'l' ? x + 2 : x - 2, mx = sx + (side === 'l' ? 10 : -10);
       paths[i].setAttribute('d', `M${sx} ${y}L${mx} ${y}L${p.x} ${p.y}`);
-      paths[i].classList.toggle('hi', u.hiPart === i || u.focusPart === i);
+      paths[i].classList.toggle('hi', hiOf(i));
     });
   }
 }
+
+// ---------- Légendes du cours (bouton « Légendes ») ----------
+// Tous les termes d'une figure du cours fléchés en même temps, vus comme la figure (Reproducteur : coupe sagittale de
+// l'homme, CM 11 diapo 37). Les étiquettes restent du côté où elles sont sur la diapo ; clic = fiche de l'organe.
+const leg = { on: false, items: [], hi: -1, ext: null };
+const legendeOK = () => !!SYS?.LEGENDE && !SYS.composite && pourSexe(SYS.LEGENDE);
+const legActive = () => leg.on && !puzzle.on && !quiz.on && !exam.on;
+function paintLegendeBtn() { $('bLegende').hidden = !legendeOK(); }
+function legPoint(q) {   // mm patient -> repère de la section (comme les sommets), puis par rapport au centre de l'organe
+  const c = SYS_DATA.center, s = SYS_DATA.scale;
+  return new THREE.Vector3((q[0] - c[0]) / s, (q[2] - c[1]) / s, (-q[1] - c[2]) / s);
+}
+function setLegende(v) {
+  leg.on = v && legendeOK();
+  $('bLegende').classList.toggle('on', leg.on); $('bLegende').setAttribute('aria-pressed', String(leg.on));
+  calloutFor = null;
+  if (!leg.on) { if (!selected) { focusTarget = HOME_TARGET.clone(); camAnim = { from: camera.position.clone(), to: HOME_CAM.clone(), t: 0 }; } return; }
+  if (cyc.on) setCycle(false);
+  if (beat.on) setBeat(false);
+  setExplode(0); select(null, false);
+  const L = SYS.LEGENDE;
+  leg.items = L.items.filter(([, id]) => organs[id]).map(([nom, id, part, q, cote]) => ({ nom, id, part, cote, p: legPoint(q).sub(organs[id].userData.home) }));
+  const box = new THREE.Box3(); for (const it of leg.items) box.expandByPoint(it.p.clone().add(organs[it.id].userData.home));
+  const sz = box.getSize(new THREE.Vector3()), dir = new THREE.Vector3(...L.vue).normalize();
+  leg.ext = { w: Math.hypot(sz.z * dir.x, sz.x * dir.z) * 1.05 + 0.04, h: sz.y * 1.05 + 0.04 };   // largeur vue de côté ≈ profondeur avant-arrière
+  const target = box.getCenter(new THREE.Vector3());
+  focusTarget = target; followSel = false;
+  camAnim = { from: camera.position.clone(), to: target.clone().add(dir.multiplyScalar(camera.position.distanceTo(controls.target))), t: 0 };
+  controls.autoRotate = false;
+  if (matchMedia('(max-width: 860px)').matches && !foldState.card) { foldState.card = true; paintFold('card'); }   // téléphone : la fiche se range pour laisser voir les légendes
+}
+function buildLegende() {
+  const court = matchMedia('(max-width: 860px)').matches ? SYS.LEGENDE.courts : null;
+  const heads = [];
+  leg.items.forEach((it, i) => {
+    const o = organs[it.id], pi = it.part && o.userData.parts ? o.userData.parts.findIndex(([n]) => n === it.part) : -1;
+    const col = '#' + (pi >= 0 ? o.userData.partStrong[pi] : new THREE.Color(ORG[it.id].couleur).offsetHSL(0, 0.05, -0.12)).getHexString();
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('stroke', col); path.setAttribute('marker-end', `url(#lArrow${i})`);
+    heads.push(arrowHead(`lArrow${i}`, col));
+    cSvg.append(path);
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'clabel'; el.style.setProperty('--c', col);
+    el.textContent = court?.[it.nom] ?? it.nom; if (court?.[it.nom]) el.title = it.nom;
+    el.addEventListener('pointerenter', () => { leg.hi = i; hovered = o; });
+    el.addEventListener('pointerleave', () => { leg.hi = -1; if (hovered === o) hovered = null; });
+    el.addEventListener('click', () => {
+      select(it.id);
+      const b = pi >= 0 && card.querySelector(`.part[data-i="${pi}"]`); if (b) b.click();
+    });
+    cBox.append(el);
+  });
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+  defs.innerHTML = heads.join(''); cSvg.prepend(defs);
+}
+$('bLegende').addEventListener('click', () => { stopIntro(); if (puzzle.on || quiz.on || exam.on) return; setLegende(!leg.on); });
+for (const b of ['bPuzzle', 'bQuiz', 'bExam', 'bBeat', 'bCycle', 'bExplode']) $(b).addEventListener('click', () => { if (leg.on) setLegende(false); }, true);
 
 // ---------- Boussole de navigation (comme le gizmo de Blender) ----------
 // Les 3 axes du corps vus depuis la caméra : G/D (gauche/droite du patient), H/B (haut/bas), A/P (avant/arrière).
@@ -1906,7 +1905,7 @@ function exTic() {
 function exNettoyer() {
   const m = selected;
   if (m) { m.userData.focusPart = null; if (m.userData.parts) paintParts(m); }
-  selected = null; multi.clear(); followSel = false;
+  selected = null; followSel = false;
 }
 async function exQuestion() {
   exNettoyer();

@@ -10,7 +10,7 @@ import * as lymphatique from './lymphatique.js';
 import * as oreille from './oreille.js';
 import * as tissus from './tissus.js';
 import * as urinaire from './urinaire.js?v=2026120605';
-import * as reproducteur from './reproducteur.js';
+import * as reproducteur from './reproducteur.js?v=2026120701';
 
 export const SYSTEMES = {
   digestif: {
@@ -75,7 +75,7 @@ export const SYSTEMES = {
   },
   reproducteur: {
     couleur: '#d98fa8',
-    court: 'Reproducteur', nom: 'Appareil reproducteur', data: 'data/reproducteur.json?v=2026120602', cours: 'CM 11',
+    court: 'Reproducteur', nom: 'Appareil reproducteur', data: 'data/reproducteur.json?v=2026120701', cours: 'CM 11',
     titre: 'Explore l’appareil reproducteur',
     cadre: { h: 1.2, w: 2.1, he: 0.4, we: 0.6, dy: 0 },
     zoomMax: 5, pzMax: 3,   // petites pièces (glandes bulbo-urétrales, follicules)
