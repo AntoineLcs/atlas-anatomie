@@ -2,7 +2,7 @@
 // Un espace plein écran, à part de l'atlas, avec son propre menu : Accueil, Fiches, Quiz, Examen blanc, Erreurs.
 // - Choix des CM à réviser (en haut, gardé sur l'appareil) : chaque section est rattachée aux CM de son champ « cours ».
 // - Fiches : le résumé du cours de chaque pièce, avec une petite vue 3D de la pièce seule (ou dans le corps) et un bouton
-//   pour l'ouvrir dans l'atlas ; mode « cartes » pour se tester (recto : le modèle, verso : la fiche).
+//   pour l'ouvrir dans l'atlas ; deux paquets de cartes pour se tester : questions courtes, ou reconnaître la pièce.
 // - Quiz : correction immédiate. Examen blanc : chrono, correction à la fin.
 // - Erreurs à revoir : chaque erreur reste dans la liste jusqu'à 2 bonnes réponses d'affilée (revision.js).
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
@@ -222,7 +222,7 @@ function vueAccueil() {
       <span class="etprogn"><span class="dot" style="background:${SEC_COUL(s)}"></span>${SYSTEMES[s].court}<small>${esc(SYSTEMES[s].cours)}</small></span>
       <span class="etbar"><i class="ok" style="width:${(100 * st.ok) / st.n}%"></i><i class="mid" style="width:${(100 * (st.vu - st.ok - st.ko)) / st.n}%"></i><i class="ko" style="width:${(100 * st.ko) / st.n}%"></i></span>
       <span class="etprogc"><b>${st.ok}</b> / ${st.n}</span></button>${st.vu || nErrSec(s) ? `<button type="button" class="lreset etraz" data-raz="${s}" title="Remettre à zéro la progression de cette section">Remettre à zéro</button>` : '<span class="etraz"></span>'}</div>`; }).join('')}</div>
-      <p class="etaide"><span class="etleg ok"></span>maîtrisées <span class="etleg mid"></span>en cours <span class="etleg ko"></span>à revoir. Une pièce est maîtrisée après 3 bonnes réponses d’affilée (quiz, examen ou cartes).</p>`
+      <p class="etaide"><span class="etleg ok"></span>maîtrisées <span class="etleg mid"></span>en cours <span class="etleg ko"></span>à revoir. Une pièce est maîtrisée après 3 bonnes réponses d’affilée (quiz, examen ou cartes « Reconnaître les pièces »).</p>`
       : '<p class="etvide">Choisis les CM à réviser en haut.</p>'}
     ${h.length ? `<h3 class="etlab">Examens blancs</h3>${histo(h)}<p class="etaide"><button type="button" class="lreset etraz" data-razexam>Effacer l’historique des examens</button></p>` : ''}
   </div>`;
@@ -242,7 +242,8 @@ const nErrSec = (sec) => Object.keys(ERR).filter((k) => k.startsWith(sec + '.'))
 function razSection(sec) {
   for (const k of Object.keys(REV)) if (k.startsWith(sec + '.')) delete REV[k];
   for (const k of Object.keys(ERR)) if (k.startsWith(sec + '.')) delete ERR[k];
-  saveRev(); saveErr();
+  for (const k of Object.keys(CQ)) if (k.startsWith(sec + '|')) delete CQ[k];
+  saveRev(); saveErr(); ecrire(CQ_KEY, CQ);
 }
 function histo(h) {
   const L = h.slice(-12);
@@ -276,7 +277,7 @@ function vueFiches() {
         <input type="search" class="etsearch" placeholder="Chercher une pièce" value="${esc(fi.q)}" aria-label="Chercher une pièce">
         <div class="etchips small">${FILTRES.map(([k, t]) => `<button type="button" class="exchip" data-f="${k}" aria-pressed="${fi.filtre === k}">${t}</button>`).join('')}</div>
         ${fi.filtreSec ? `<div class="etchips small"><button type="button" class="exchip" data-fs aria-pressed="true"><span class="dot" style="background:${SEC_COUL(fi.filtreSec)}"></span>${SYSTEMES[fi.filtreSec].court} ×</button></div>` : ''}
-        <button type="button" class="btn primary etcartesbtn" data-x="cartes" ${L.length ? '' : 'disabled'}>Réviser en cartes (${Math.min(20, L.length)})</button>
+        <div class="etcartesbtns"><button type="button" class="btn primary etcartesbtn" data-x="cartes" ${L.length ? '' : 'disabled'}>Cartes questions</button><button type="button" class="btn etcartesbtn" data-x="cartesp" ${L.length ? '' : 'disabled'}>Reconnaître les pièces</button></div>
       </div>
       <div class="etitems">${grouperListe(L)}</div>
     </aside>
@@ -286,7 +287,8 @@ function vueFiches() {
   s.addEventListener('input', () => { fi.q = s.value; main.querySelector('.etitems').innerHTML = grouperListe(listeFiches()); lierItems(); });
   main.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { fi.filtre = b.dataset.f; vueFiches(); }));
   main.querySelector('[data-fs]')?.addEventListener('click', () => { fi.filtreSec = null; vueFiches(); });
-  main.querySelector('[data-x="cartes"]').addEventListener('click', () => demarrerCartes(L));
+  main.querySelector('[data-x="cartes"]').addEventListener('click', () => demarrerCartes(L, 'q'));
+  main.querySelector('[data-x="cartesp"]').addEventListener('click', () => demarrerCartes(L, 'p'));
   lierItems();
   if (fi.id) ouvrirFiche(fi.sec, fi.id); else main.querySelector('#etfiche').innerHTML = `<div class="etvide etficheaide">${ICO.fiches}<p>Choisis une pièce dans la liste pour lire sa fiche et tourner son modèle 3D.</p></div>`;
 }
@@ -371,37 +373,112 @@ function ouvrirFiche(s, id) {
 }
 function marquer(s, id) { main.querySelectorAll('.etitem').forEach((x) => x.setAttribute('aria-current', String(x.dataset.k === `${s}|${id}`))); }
 
-// Cartes : recto = le modèle 3D seul (nom et fiche cachés), verso = la fiche ; « Je savais » / « À revoir » comptent comme une réponse.
-function demarrerCartes(L) {
-  const restant = L.map(([s, id]) => cle(s, id)), paquet = [];
-  while (paquet.length < 20 && restant.length) { const k = tirer(restant); paquet.push(k); restant.splice(restant.indexOf(k), 1); }
-  fi.cartes = { paquet, i: 0, verso: false, sus: 0 }; fi.vue = 'seul'; vueCartes();
+// Cartes, deux paquets :
+// - « questions » (data/cartes.json, outils/cartes/<section>.py) : une question précise au recto (« Tubule contourné
+//   proximal : il réabsorbe quoi ? »), une réponse courte au verso. Suivi par carte (atlas-etude-cartes, boîtes 0 à 4 comme
+//   les pièces) ; une carte ratée met aussi sa pièce dans les erreurs, une carte sue fait avancer une pièce déjà en erreur.
+// - « reconnaître » : recto = le modèle 3D seul, verso = le nom, le rôle et « À retenir » (la fiche entière se déplie).
+//   « Je savais » / « À revoir » comptent comme une réponse de quiz pour la pièce.
+const CQ_KEY = 'atlas-etude-cartes';
+const CQ = lire(CQ_KEY, {});
+const cq = { data: null };
+async function chargerCartes() {
+  if (!cq.data) cq.data = await fetch('data/cartes.json?v=2026120910').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  return cq.data;
+}
+// Cartes dont une pièce est dans la liste L ([[section, id]]) ; la pièce montrée = la 1re de la carte présente dans L
+function cartesPour(L) {
+  const dans = new Set(L.map(([s, id]) => cle(s, id))), out = [];
+  for (const [s, C] of Object.entries(cq.data || {})) {
+    if (!SECS.includes(s)) continue;
+    for (const [p, q, r] of C) { const id = p.find((x) => dans.has(cle(s, x))); if (id) out.push({ k: `${s}|${q}`, s, id, q, r }); }
+  }
+  return out;
+}
+const cqPoids = (k) => { const r = CQ[k]; return r ? [9, 5, 2.5, 1, 0.5][r.b] : 6; };
+function tirerCartes(C, n = 20) {
+  const reste = [...C], out = [];
+  while (out.length < n && reste.length) {
+    const w = reste.map((c) => cqPoids(c.k)); let x = Math.random() * w.reduce((a, b) => a + b, 0), i = 0;
+    for (; i < reste.length - 1; i++) { x -= w[i]; if (x <= 0) break; }
+    out.push(reste.splice(i, 1)[0]);
+  }
+  return out;
+}
+async function demarrerCartes(L, type = 'q') {
+  if (type === 'q') {
+    await chargerCartes();
+    fi.cartes = { type, paquet: tirerCartes(cartesPour(L)), i: 0, verso: false, sus: 0, L };
+  } else {
+    const restant = L.map(([s, id]) => cle(s, id)), paquet = [];
+    while (paquet.length < 20 && restant.length) { const k = tirer(restant); paquet.push(k); restant.splice(restant.indexOf(k), 1); }
+    fi.cartes = { type, paquet, i: 0, verso: false, sus: 0, L };
+  }
+  fi.vue = 'seul'; vueCartes();
 }
 function vueCartes() {
   const c = fi.cartes;
   if (c.i >= c.paquet.length) {
-    main.innerHTML = `<div class="etpage etcentre"><h3 class="ettitre">Paquet terminé</h3><p class="etgros"><b>${c.sus}</b> / ${c.paquet.length} sues</p>
-      <div class="exbtns"><button class="btn" type="button" data-x="fin">Retour aux fiches</button><button class="btn primary" type="button" data-x="encore">Nouveau paquet</button></div></div>`;
+    main.innerHTML = `<div class="etpage etcentre"><h3 class="ettitre">${c.paquet.length ? 'Paquet terminé' : 'Pas encore de cartes ici'}</h3>${c.paquet.length ? `<p class="etgros"><b>${c.sus}</b> / ${c.paquet.length} sues</p>` : '<p class="etaide">Les cartes questions de ces pièces arrivent bientôt. Essaie « Reconnaître les pièces ».</p>'}
+      <div class="exbtns"><button class="btn" type="button" data-x="fin">Retour aux fiches</button>${c.paquet.length ? '<button class="btn primary" type="button" data-x="encore">Nouveau paquet</button>' : ''}</div></div>`;
     main.querySelector('[data-x="fin"]').addEventListener('click', () => { fi.cartes = null; vueFiches(); });
-    main.querySelector('[data-x="encore"]').addEventListener('click', () => { fi.cartes = null; demarrerCartes(listeFiches()); });
+    main.querySelector('[data-x="encore"]')?.addEventListener('click', () => { fi.cartes = null; demarrerCartes(c.L, c.type); });
     return;
   }
-  const [s, id] = deCle(c.paquet[c.i]);
-  main.innerHTML = `<div class="etpage etcarte">
-    <div class="exhead"><span class="exnum">Carte ${c.i + 1} / ${c.paquet.length}</span><button class="btn" type="button" data-x="quitter">Arrêter</button></div>
-    <div class="exbar"><i style="width:${(100 * c.i) / c.paquet.length}%"></i></div>
-    <div class="etcartebox${c.verso ? '' : ' cartecache'}">${htmlFiche(s, id, { cacher: !c.verso, nav: false })}</div>
-    <div class="exbtns">${c.verso
-      ? '<button class="btn etko" type="button" data-x="non">À revoir</button><button class="btn primary etok" type="button" data-x="oui">Je savais</button>'
-      : '<p class="etaide">Nomme la pièce et récite ce que tu sais d’elle, puis retourne la carte.</p><button class="btn primary" type="button" data-x="retourner">Retourner la carte</button>'}</div>
-  </div>`;
-  lierFiche(main.querySelector('.etcartebox'), s, id, { cacher: !c.verso });
+  const tete = `<div class="exhead"><span class="exnum">Carte ${c.i + 1} / ${c.paquet.length}</span><button class="btn" type="button" data-x="quitter">Arrêter</button></div>
+    <div class="exbar"><i style="width:${(100 * c.i) / c.paquet.length}%"></i></div>`;
+  const boutons = (aide, quoi) => `<div class="exbtns">${c.verso
+    ? '<button class="btn etko" type="button" data-x="non">À revoir</button><button class="btn primary etok" type="button" data-x="oui">Je savais</button>'
+    : `<p class="etaide">${aide}</p><button class="btn primary" type="button" data-x="retourner">${quoi}</button>`}</div>`;
+  if (c.type === 'q') {
+    const k = c.paquet[c.i], o = O(k.s)[k.id];
+    main.innerHTML = `<div class="etpage etcarte etcarteq">${tete}
+      <div class="etcartebox">
+        <div class="eyebrow"><span class="dot" style="background:${SEC_COUL(k.s)}"></span>${pts(esc(SYSTEMES[k.s].court), esc(o.nom))}</div>
+        <h3 class="etcq" translate="no">${esc(k.q)}</h3>
+        ${c.verso ? `<p class="etcr" translate="no">${esc(k.r)}</p>` : ''}
+        <div class="etv3dwrap"><div class="etv3dhote"></div></div>
+      </div>
+      ${boutons('Réponds dans ta tête, puis retourne la carte.', 'Voir la réponse')}
+    </div>`;
+    const v = placerVue(main.querySelector('.etv3dhote')); v.partie = null;
+    v.afficher({ sec: k.s, id: k.id, mode: 'seul' });
+  } else {
+    const [s, id] = deCle(c.paquet[c.i]), o = O(s)[id];
+    main.innerHTML = `<div class="etpage etcarte">${tete}
+      <div class="etcartebox${c.verso ? '' : ' cartecache'}">${c.verso ? htmlCourte(s, id) : htmlFiche(s, id, { cacher: true, nav: false })}</div>
+      ${boutons('Nomme la pièce et dis à quoi elle sert, puis retourne la carte.', 'Retourner la carte')}
+    </div>`;
+    lierFiche(main.querySelector('.etcartebox'), s, id, { cacher: !c.verso });
+    main.querySelector('[data-x="plus"]')?.addEventListener('click', (e) => { e.currentTarget.hidden = true; main.querySelector('.etplus').hidden = false; });
+  }
   main.querySelector('[data-x="quitter"]').addEventListener('click', () => { fi.cartes = null; vueFiches(); });
   main.querySelector('[data-x="retourner"]')?.addEventListener('click', () => { c.verso = true; vueCartes(); });
-  const rep = (ok) => { noter(c.paquet[c.i], ok, { type: 'carte', rep: null }); if (ok) c.sus++; c.i++; c.verso = false; vueCartes(); };
+  const rep = (ok) => {
+    if (c.type === 'q') {
+      const k = c.paquet[c.i], r = CQ[k.k] || (CQ[k.k] = { b: 0, n: 0 });
+      r.n++; r.b = ok ? Math.min(4, r.b + 1) : 0; r.t = Date.now(); ecrire(CQ_KEY, CQ);
+      const kp = cle(k.s, k.id);
+      if (!ok) noter(kp, false, { type: 'carte', rep: null }); else if (ERR[kp]) noter(kp, true, { type: 'carte', rep: null });
+    } else noter(c.paquet[c.i], ok, { type: 'carte', rep: null });
+    if (ok) c.sus++; c.i++; c.verso = false; badges(); vueCartes();
+  };
   main.querySelector('[data-x="oui"]')?.addEventListener('click', () => rep(true));
   main.querySelector('[data-x="non"]')?.addEventListener('click', () => rep(false));
 }
+// Verso court d'une carte « reconnaître » : nom, rôle, à retenir ; le reste de la fiche se déplie
+function htmlCourte(s, id) {
+  const o = O(s)[id], f = htmlFiche(s, id, { nav: false });
+  const i = f.indexOf('<p class="lead">'), j = f.indexOf('<p class="key">'), k = f.indexOf('</p>', j) + 4;
+  return f.slice(0, i) + f.slice(j, k) + '<button type="button" class="lreset" data-x="plus">Lire toute la fiche ›</button><div class="etplus" hidden>' + f.slice(i, j) + '</div>' + f.slice(k);
+}
+// Espace / Entrée : retourner la carte ; 1 ou ← : à revoir ; 2 ou → : je savais
+addEventListener('keydown', (e) => {
+  if (!fi.cartes || !main?.querySelector('.etcarte') || e.target.closest?.('input, textarea')) return;
+  const b = (x) => main.querySelector(`[data-x="${x}"]`);
+  const x = (e.key === ' ' || e.key === 'Enter') ? b('retourner') : (e.key === '1' || e.key === 'ArrowLeft') ? b('non') : (e.key === '2' || e.key === 'ArrowRight') ? b('oui') : null;
+  if (x) { e.preventDefault(); x.click(); }
+});
 
 // ---------- Quiz (correction immédiate) ----------
 const qz = { on: false, types: lire('atlas-etude-types', ['fiche', 'nommer', 'legende', 'retrouver']), source: 'cm', q: null, rep: null, score: 0, n: 0, deja: new Set(), ratees: [], pool: [] };
@@ -658,7 +735,7 @@ function vueErreurs() {
   main.innerHTML = `<div class="etpage">
     <h3 class="ettitre">Erreurs à revoir</h3>
     <p class="etaide">Chaque pièce ratée en quiz, en examen ou en cartes arrive ici. Elle repart toute seule après 2 bonnes réponses d’affilée.</p>
-    ${L.length ? `<div class="exbtns etgauche"><button class="btn primary" type="button" data-x="quiz">Refaire mes erreurs en quiz (${L.length})</button><button class="btn" type="button" data-x="cartes">Revoir en cartes</button></div>
+    ${L.length ? `<div class="exbtns etgauche"><button class="btn primary" type="button" data-x="quiz">Refaire mes erreurs en quiz (${L.length})</button><button class="btn" type="button" data-x="cartes">Revoir en cartes questions</button></div>
     <ol class="exerr eterrliste">${L.map((k) => {
       const [s, id] = deCle(k), o = O(s)[id], e = ERR[k];
       const rep = e.rep == null ? '' : e.type === 'legende' ? esc(e.rep) : esc(O(s)[e.rep]?.nom || '');
@@ -671,7 +748,7 @@ function vueErreurs() {
   lierErreursQ();
   main.querySelectorAll('[data-retirer]').forEach((b) => b.addEventListener('click', () => { retirerErreur(b.dataset.retirer); badges(); vueErreurs(); }));
   main.querySelector('[data-x="quiz"]')?.addEventListener('click', quizErreurs);
-  main.querySelector('[data-x="cartes"]')?.addEventListener('click', () => { fi.cartes = null; aller('fiches'); demarrerCartes(L.map(deCle)); });
+  main.querySelector('[data-x="cartes"]')?.addEventListener('click', () => { fi.cartes = null; aller('fiches'); demarrerCartes(L.map(deCle), 'q'); });
 }
 
 // ---------- Cours : lecture pure, CM par CM et slide par slide (data/cours.json) ----------
