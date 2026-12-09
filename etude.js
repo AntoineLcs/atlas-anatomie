@@ -770,7 +770,7 @@ function vueErreurs() {
 const co = { data: null, cm: lire('atlas-etude-cours', null), q: '', cache: lire('atlas-etude-cache', '') };
 const CACHES = [['', 'Tout voir'], ['titre', 'Cacher les titres'], ['texte', 'Cacher le texte']];
 async function chargerCours() {
-  if (!co.data) co.data = await fetch('data/cours.json?v=' + (window.ATLAS_COURS_V || '2026120903')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (!co.data) co.data = await fetch('data/cours.json?v=' + (window.ATLAS_COURS_V || '2026121001')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   if (!co.m3d) co.m3d = await fetch('data/cours3d.json?v=2026120905').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   return co.data;
 }
@@ -792,7 +792,9 @@ function texteHTML(t) {
     if (m) { if (!ul) { ul = []; out.push(ul); } ul.push(m[1]); continue; }
     ul = null; if (l.trim()) out.push(l.trim());
   }
-  return out.map((x) => (Array.isArray(x) ? `<ul>${x.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>` : `<p>${esc(x)}</p>`)).join('');
+  // « Cascade (texte du schéma) : » etc. : texte repris d'une image de la slide → petite étiquette ; étapes « 1. », « 5a. », « → » en retrait.
+  const cls = (x) => (/^(Cascades?|Schémas?|Tableau|Graphique|Spirogramme|Détail du schéma)\b[^:]*\(texte d/.test(x) ? ' class="etimg"' : /^(\d+[a-c]?(-\d+)?\.|→)\s/.test(x) ? ' class="etpas"' : '');
+  return out.map((x) => (Array.isArray(x) ? `<ul>${x.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>` : `<p${cls(x)}>${esc(x)}</p>`)).join('');
 }
 async function vueCours() {
   main.innerHTML = '<p class="etvide">Chargement du cours…</p>';

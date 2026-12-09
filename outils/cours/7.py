@@ -117,5 +117,8 @@ Quand une artère coronaire est bouchée, on peut faire un pontage coronarien.""
 - un cycle dure environ 0,8 s (environ 75 par minute) ;
 - succession : systole auriculaire (environ 0,1 s), systole ventriculaire (environ 0,3 s), diastole (relaxation, environ 0,4 s) ;
 - la contraction des ventricules (systole) suit le complexe QRS. Elle s’accompagne d’une hausse de la pression dans le ventricule et d’une baisse de son volume (de 130 ml en fin de diastole à 60 ml en fin de systole) ;
-- la fermeture des valves AV donne le 1er bruit (B1), puis la fermeture des valves sigmoïdes donne le 2e bruit (B2)."""),
+- la fermeture des valves AV donne le 1er bruit (B1), puis la fermeture des valves sigmoïdes donne le 2e bruit (B2).
+Cascade du schéma (événements mécaniques, dans l’ordre) :
+systole auriculaire → contraction isovolumétrique (fermeture des valves AV : B1) → ouverture de la valve aortique → éjection ventriculaire → fermeture de la valve aortique (B2) → relaxation isovolumétrique → ouverture des valves AV → remplissage ventriculaire → nouvelle systole auriculaire.
+Sur l’ECG : P (avant la systole auriculaire) → QRS (avant la systole ventriculaire) → T (avant la diastole)."""),
 ]

@@ -45,11 +45,18 @@ Formes des muscles squelettiques :
 - circulaires : les fibres forment des cercles, comme les sphincters (exemple : l’orbiculaire de l’œil) ;
 - triangulaires ou convergents : les fibres convergent vers un tendon central (exemple : le grand pectoral)."""),
 ("14", "Les muscles produisent de l’ATP (énergie)", """- Aérobie : l’ATP est produit par la dégradation de précurseurs en présence d’oxygène. Très efficace.
-- Anaérobie (glycolyse) : l’ATP est produit sans oxygène. Moins efficace ; produit de l’acide lactique (douleur)."""),
+- Anaérobie (glycolyse) : l’ATP est produit sans oxygène. Moins efficace ; produit de l’acide lactique (douleur).
+Schéma (texte de l’image) : sources d’énergie du muscle au travail
+- Anaérobie : glucides → pyruvate → lactate, avec ADP + Pi → ATP.
+- Aérobie : acides gras, glucides et acides aminés ramifiés + O₂ → CO₂ + H₂O, avec production d’ATP."""),
 ("15-18", "Les types de muscles squelettiques", """- Fibres I : muscles oxydatifs lents (contraction lente, slow twitch). Aérobie, endurance, exercice long.
 - Fibres IIa : muscles oxydatifs rapides (contraction intermédiaire). Production d’ATP aérobie, mais passage facile à la glycolyse (anaérobie lactique). Durée et force modérées.
 - Fibres IIb : muscles glycolytiques (contraction rapide, fast twitch). Production d’ATP anaérobie (anaérobie alactique). Activités de haute intensité et de haute puissance, mais courtes (sprint).
-Tous les muscles squelettiques sont une combinaison de ces types."""),
+Tous les muscles squelettiques sont une combinaison de ces types.
+Tableau (texte de l’image), de l’exercice intense et court à l’exercice peu intense et long :
+- Métabolisme anaérobie alactique (fibres IIb) : puissance très élevée (épuisement en 7 s) ; capacité très faible (épuisement en 15 s).
+- Métabolisme anaérobie lactique (fibres IIa) : puissance élevée (épuisement en 25-45 s) ; capacité faible (2-3 minutes).
+- Métabolisme aérobie (fibres I) : intensité faible (épuisement en 3 à 7-8 minutes) ; capacité élevée (plusieurs heures)."""),
 ("19", "Myocytes de type I et de type II", """- Myocyte de type I : fibre rouge, petite ; contraction lente, résistante à la fatigue (posture). Enzymes oxydatives, mitochondries (beaucoup d’ATP) et myoglobine abondantes ; peu de glycogène.
 - Myocyte de type II : fibre blanche, grande ; contraction rapide, vite fatigable (mouvements des membres). Peu de mitochondries et de myoglobine ; beaucoup de glycogène.
 - Entre les deux : les fibres intermédiaires."""),
@@ -70,12 +77,27 @@ Ces cloisons conjonctives permettent la ramification des vaisseaux et des nerfs 
 - La myosine et l’actine s’interpénètrent."""),
 ("31-34", "Actine et myosine", """- Les filaments d’actine portent des complexes de troponine et de tropomyosine.
 - Les filaments de myosine portent des « têtes ».
-- Les têtes de myosine peuvent former des ponts croisés avec l’actine (au niveau du complexe de troponine)."""),
+- Les têtes de myosine peuvent former des ponts croisés avec l’actine (au niveau du complexe de troponine).
+Schémas (texte des images) :
+- Filament mince = actine F : diamètre 5 nm, longueur 1 µm ; 2 chaînes tressées de monomères d’actine G.
+- Troponine : fixe le Ca²⁺, fixe la tropomyosine, et inhibe la fixation actine-myosine (au repos).
+- Au repos, le site de liaison de la myosine sur l’actine est recouvert par la tropomyosine.
+- Filament épais = myosine : une queue et une tête bilobée (fixation de l’ATP et de l’actine) ; 300 à 400 molécules, diamètre 15 nm, 600 ponts d’union."""),
 ("35-43", "Le modèle des filaments glissants", """La contraction musculaire vient du glissement des filaments minces (actine) sur les filaments épais (myosine), par la formation de complexes actine-myosine. Un cycle en 4 étapes :
 1. La tête de myosine forme un pont croisé avec l’actine (cela utilise de l’énergie).
 2. La perte de l’ADP et du phosphate fait basculer la tête de myosine, qui tire le filament d’actine.
 3. En fin de course, la tête de myosine se détache de l’actine, parce qu’elle fixe une nouvelle molécule d’ATP.
-4. L’hydrolyse de l’ATP ramène la tête dans sa configuration de départ."""),
+4. L’hydrolyse de l’ATP ramène la tête dans sa configuration de départ.
+Cascade (texte des schémas) :
+myofilaments → myofibrilles → sarcomère. Au repos comme en contraction, la bande A (sombre, myosine) garde sa longueur ; les bandes I (claires) et la zone H se raccourcissent : les filaments fins glissent le long des filaments épais.
+Cycle de contraction (environ 5 fois par seconde) :
+1. Les têtes de myosine hydrolysent l’ATP (ADP + P restent fixés), changent d’orientation et adoptent une configuration de haute énergie.
+2. Les têtes forment des ponts d’union avec l’actine.
+3. La libération de l’ADP et du P donne la force motrice : les têtes basculent et font glisser les filaments fins vers le centre du sarcomère.
+4. Quand les têtes de myosine lient un nouvel ATP, les ponts d’union se détachent de l’actine ; les têtes retrouvent leur configuration de basse énergie.
+→ Le cycle continue tant que de l’ATP est disponible et que le Ca²⁺ du sarcoplasme est élevé.
+Courbe tension-longueur : la tension est maximale (100 %) pour une longueur optimale du sarcomère d’environ 2,2 µm ; elle baisse si le sarcomère est trop court (sous-étirement, 1,8 µm et moins) ou trop étiré (étirement excessif ; à 3,8 µm, les filaments ne se chevauchent plus et la tension est nulle).
+Muscle au repos → contraction partielle → contraction maximale : les lignes Z se rapprochent, la zone H puis les bandes I disparaissent presque."""),
 ("44", "Le contrôle de la contraction", """- La troponine et la tropomyosine contrôlent la contraction : au repos, elles recouvrent les sites de liaison de l’actine et empêchent le complexe actine-myosine.
 - Quand les ions calcium sont présents, ils se lient à la troponine, et la tropomyosine découvre les sites de liaison de l’actine.
 - Les niveaux de Ca sont contrôlés par la transmission nerveuse (via la plaque motrice)."""),

@@ -5,7 +5,7 @@ import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120922';
 import * as CY from './cycle.js?v=2026120401';
 import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120923';
 import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=2026120902';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026120923';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121001';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
 traduireObjet(SYSTEMES); traduireObjet(BIENTOT); traduireObjet(CY); observer();
