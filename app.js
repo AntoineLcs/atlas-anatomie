@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120701';
 import * as CY from './cycle.js?v=2026120401';
-import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120904';
+import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120910';
 import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=2026120902';
 import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026120910';
 
