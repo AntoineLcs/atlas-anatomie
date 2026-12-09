@@ -122,11 +122,32 @@ L[np.isin(L, (5, 6, 7)) & sinus] = 8   # calices 3D retirés du sinus
 L[(L == 8) & (X[..., 1] < y0 + 3.0)] = 0   # fond du sinus en retrait (et sans les calices 3D) : seul l'arbre blanc ressort
 L[(ARBRE > 0) & ~np.isin(L, (3, 4)) & ~pyr & (sinus | (L == 7))] = ARBRE[(ARBRE > 0) & ~np.isin(L, (3, 4)) & ~pyr & (sinus | (L == 7))]
 for lab in (12, 11): L[VAS[lab] & ~pyr] = lab   # vaisseaux après la coupe : continus, devant les calices, jamais sur les pyramides
+# Petit néphron dessiné sur la coupe, comme la diapo 3/60 : dans la pyramide du haut, glomérule et tubules contournés dans le
+# cortex, anse de Henlé qui descend dans la pyramide, puis tube rénal collecteur et tubule rénal droit jusqu'à la papille.
+A6, ax6 = apex[6], axes[6]
+n6 = np.cross(ax6, [0, 1.0, 0]); n6 /= np.linalg.norm(n6)
+yn = np.array([0, y0 - 0.5 - S[1], 0])     # un peu devant la coupe : dessiné par-dessus, comme au cours
+def pt(t, n): return A6 + yn + ax6 * t + n6 * n
+def chemin(pts, r):
+    m = np.zeros(M.shape, bool)
+    for a, b in zip(pts[:-1], pts[1:]): m |= tube(pt(*a), pt(*b), r, r)
+    return m
+tp6 = next(tq for tq in np.arange(0, 12, 0.3) if L[tuple(np.round((A6 + ax6 * tq - org) / P).astype(int) * [1, 0, 1] + [0, jc, 0])] in (3, 4))
+NEPH = ell(pt(21.4, 3.2), np.array([1.25, 1.25, 1.25]))                                    # glomérule (corpuscule rénal)
+NEPH |= chemin([(22.4, 3.6), (23.0, 4.6), (21.8, 5.0), (20.8, 4.4), (20.2, 3.4), (19.0, 2.6)], 0.65)       # tubule contourné proximal
+NEPH |= chemin([(19.0, 2.6), (16.0, 2.3), (7.0, 2.1), (5.8, 1.1), (7.0, 0.1), (18.4, 0.3)], 0.65)   # anse de Henlé (descend puis remonte)
+NEPH |= chemin([(18.4, 0.3), (19.8, 1.0), (21.0, -0.4), (20.8, -1.8), (21.6, -3.1)], 0.65)    # tubule contourné distal -> collecteur
+L[NEPH & M] = 13
+L[chemin([(23.0, -3.2), (13.6, -2.8)], 0.8) & M] = 14                                           # tube rénal collecteur
+L[chemin([(14.6, -2.8), (tp6 + 0.6, -0.4)], 0.8) & M] = 15                                      # tubule rénal droit de la pyramide
 
-NOMS = {1: 'capsule', 2: 'cortex', 9: 'colonnes', 3: 'pyramides', 4: 'papilles', 5: 'calices_min', 6: 'calices_maj', 7: 'bassinet', 8: 'sinus', 11: 'artere', 12: 'veine'}
-CIBLE = {1: 5000, 2: 10000, 9: 6000, 3: 8000, 4: 2500, 5: 3000, 6: 3000, 7: 2500, 8: 4000, 11: 3000, 12: 3000}
-for lab, nom in NOMS.items():
-    m = ndimage.gaussian_filter((L == lab).astype(np.float32), 0.7)
+NOMS = {1: 'capsule', 2: 'cortex', 9: 'colonnes', 3: 'pyramides', 4: 'papilles', 5: 'calices_min', 6: 'calices_maj', 7: 'bassinet', 8: 'sinus', 11: 'artere', 12: 'veine', 13: 'nephron', 14: 'collecteur', 15: 'droit'}
+CIBLE = {1: 5000, 2: 10000, 9: 6000, 3: 8000, 4: 2500, 5: 3000, 6: 3000, 7: 2500, 8: 4000, 11: 3000, 12: 3000, 13: 3000, 14: 800, 15: 800}
+SUITE = {13: 14, 14: 15}                   # néphron -> tube collecteur -> tubule droit : chaque partie déborde d'un voxel dans la
+for lab, nom in NOMS.items():              # suivante, sinon le lissage laisse un petit trou entre deux tubes qui se suivent
+    masque = L == lab
+    if lab in SUITE: masque = masque | (ndimage.binary_dilation(masque, iterations=2) & (L == SUITE[lab]))
+    m = ndimage.gaussian_filter(masque.astype(np.float32), 0.7)
     if m.max() < 0.5: print('vide', nom, file=sys.stderr); continue
     v, f, _, _ = measure.marching_cubes(m, 0.5)
     v = org + v * P
