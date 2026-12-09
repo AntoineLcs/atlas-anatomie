@@ -663,7 +663,7 @@ function vueErreurs() {
 // Dans « texte », une ligne qui commence par « - » est une puce ; une ligne vide sépare deux paragraphes.
 const co = { data: null, cm: lire('atlas-etude-cours', null), q: '' };
 async function chargerCours() {
-  if (!co.data) co.data = await fetch('data/cours.json?v=' + (window.ATLAS_COURS_V || '1')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (!co.data) co.data = await fetch('data/cours.json?v=' + (window.ATLAS_COURS_V || '2026120903')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   return co.data;
 }
 function texteHTML(t) {
