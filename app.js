@@ -1591,7 +1591,14 @@ function updateSeparation(k) {
 }
 const callouts = $('callouts'), cSvg = callouts.querySelector('svg'), cBox = callouts.querySelector('.clabels');
 let calloutFor = null;
-const arrowHead = (id, col) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6 0.8L9.4 5L0.6 9.2z" fill="${col}" stroke="#fff" stroke-width="0.9" stroke-linejoin="round"/></marker>`;
+const arrowHead = (id, col) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6 0.8L9.4 5L0.6 9.2z" fill="${col}" stroke="#111" stroke-width="0.9" stroke-linejoin="round"/></marker>`;
+// Couleur d'une flèche : les parties très claires (testicule, épididyme, os…) donnaient des flèches blanches sur un organe blanc.
+// On garde la teinte mais on l'assombrit, et l'étiquette prend la même couleur (le code couleur reste le même des deux côtés).
+const lum = (hex) => { const c = new THREE.Color(hex); return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; };
+function arrowCol(c) {
+  const hsl = c.getHSL({}); if (lum('#' + c.getHexString()) < 0.3) return '#' + c.getHexString();
+  return '#' + new THREE.Color().setHSL(hsl.h, Math.min(1, hsl.s * 1.3 + 0.1), Math.min(hsl.l, 0.34)).getHexString();
+}
 function buildCallouts(m) {
   calloutFor = m;
   cSvg.innerHTML = ''; cBox.innerHTML = '';
@@ -1604,7 +1611,7 @@ function buildCallouts(m) {
   const same = sides.size === 1 ? [...sides][0] : '';   // toutes du même côté : inutile de le répéter sur chaque étiquette
   u.parts.forEach(([nom], i) => {
     if (same) nom = nom.slice(0, -same.length);
-    const col = '#' + u.partStrong[i].getHexString();
+    const col = arrowCol(u.partStrong[i]);
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('stroke', col); path.setAttribute('marker-end', `url(#cArrow${i})`);
     heads.push(arrowHead(`cArrow${i}`, col));
@@ -1625,7 +1632,7 @@ function buildCallouts(m) {
     const el = document.createElement('span'); el.className = 'clabel mark'; el.textContent = court?.[nom] ?? nom; cBox.append(el);
   });
   const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-  defs.innerHTML = heads.join('') + '<marker id="cArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6 0.8L9.4 5L0.6 9.2z" fill="currentColor" stroke="#fff" stroke-width="0.9" stroke-linejoin="round"/></marker>';
+  defs.innerHTML = heads.join('') + '<marker id="cArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6 0.8L9.4 5L0.6 9.2z" fill="currentColor" stroke="#111" stroke-width="0.9" stroke-linejoin="round"/></marker>';
   cSvg.prepend(defs);
 }
 const _a = new THREE.Vector3();
@@ -1716,7 +1723,7 @@ function buildLegende() {
   const heads = [];
   leg.items.forEach((it, i) => {
     const o = organs[it.id], pi = it.part && o.userData.parts ? o.userData.parts.findIndex(([n]) => n === it.part) : -1;
-    const col = '#' + (pi >= 0 ? o.userData.partStrong[pi] : new THREE.Color(ORG[it.id].couleur).offsetHSL(0, 0.05, -0.12)).getHexString();
+    const col = arrowCol(pi >= 0 ? o.userData.partStrong[pi] : new THREE.Color(ORG[it.id].couleur).offsetHSL(0, 0.05, -0.12));
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('stroke', col); path.setAttribute('marker-end', `url(#lArrow${i})`);
     heads.push(arrowHead(`lArrow${i}`, col));
