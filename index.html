@@ -831,7 +831,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
   <button class="guidebtn glass" id="bGuide" type="button" title="Toutes les fonctionnalités de l’atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span class="flbl2">Guide</span></button>
   <button class="guidebtn etudebtn glass" id="bEtude" type="button" title="Espace Étude : fiches, quiz, examen blanc, erreurs à revoir" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5 12 4l10 4.5-10 4.5z"/><path d="M6 10.5V16c2.5 2 9.5 2 12 0v-5.5M22 8.5V14"/></svg><span class="flbl2">Étude</span><span class="etsoon">bientôt</span></button>
 </header>
-<div class="etpop glass" id="etBientot" role="status" hidden><strong>Espace Étude · bientôt</strong><p>Les cours slide par slide, les fiches, les cartes questions, le quiz et l’examen blanc vont être réunis dans un même espace. En attendant, Quiz et Examen restent dans la barre du bas.</p></div>
+<div class="etpop glass" id="etBientot" role="status" hidden><strong>Espace Étude · bientôt</strong><p>Les cours slide par slide, les fiches, les cartes questions, le quiz et l’examen blanc vont être réunis dans un même espace.</p></div>
 
 <nav class="list glass" id="list" aria-label="Organes"></nav>
 
@@ -882,11 +882,11 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
       <dl>
         <dt class="devonly" hidden>Espace Étude</dt><dd class="devonly" hidden>Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran, qui remplace ici les boutons Quiz et Examen. En haut, choisis les CM à réviser ; « Replier » réduit ensuite cette barre à une ligne pour laisser la place à la fiche (« Modifier » la rouvre). Accueil : ta progression par section et tes dernières notes. Cours : le texte de chaque CM, slide par slide, avec une recherche dans tous les cours ; pour te tester, « Cacher les titres » ou « Cacher le texte » floute cette partie (clique dessus pour la voir). Sur ordi, la colonne de droite suit ta lecture : le sommaire avec la slide en cours et une petite vue 3D de la pièce dont parle la slide. Sur l’accueil, « Remettre à zéro » efface la progression d’une section. Fiches : le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps (fais-le tourner, clique une partie de sa composition), et « Voir dans l’atlas » pour l’ouvrir dans l’atlas ; pour te tester, « Cartes questions » pose une question précise par carte (« Tubule contourné proximal : il réabsorbe quoi ? ») avec une réponse courte au dos, et « Reconnaître les pièces » montre le modèle seul : trouve son nom. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.</dd>
         <dt>Cacher les noms</dt><dd>Quand un organe ou une coupe est fléché, le bouton « Cacher les noms » (en bas, au milieu) floute toutes les étiquettes et les noms de la composition : clique une étiquette pour dévoiler ce nom. « Montrer les noms » remet tout.</dd>
-        <dt>Quiz · Retrouver</dt><dd>Un nom s’affiche, clique le bon organe dans le modèle. Les noms sont cachés pendant le quiz.</dd>
-        <dt>Quiz · Questions</dt><dd>Bouton « Questions » dans le quiz : un extrait de fiche avec le nom caché, et 4 réponses au choix.</dd>
+        <dt hidden>Quiz · Retrouver</dt><dd hidden>Un nom s’affiche, clique le bon organe dans le modèle. Les noms sont cachés pendant le quiz.</dd>
+        <dt hidden>Quiz · Questions</dt><dd hidden>Bouton « Questions » dans le quiz : un extrait de fiche avec le nom caché, et 4 réponses au choix.</dd>
         <dt>Suivi des révisions</dt><dd>Le quiz retient tes réponses : les organes ratés reviennent plus souvent, ceux qui sont réussis plusieurs fois sont « maîtrisés ». La barre du quiz et le pourcentage du menu montrent ta progression. « Effacer » repart de zéro pour la section.</dd>
         <dt>Puzzle</dt><dd>Les pièces sont posées sur le côté : glisse chacune sur sa silhouette grise, elle s’aimante quand tu es assez près.</dd>
-        <dt>Examen blanc</dt><dd>Bouton Examen : choisis les sections et 10, 20 ou 40 questions, avec ou sans chrono (1 min par question). Questions mélangées (extraits de fiches, pièce à nommer, partie à légender, organe à retrouver), aucune correction avant la fin, puis une note et le détail des erreurs. Tes 5 derniers examens sont affichés.</dd>
+        <dt hidden>Examen blanc</dt><dd hidden>Bouton Examen : choisis les sections et 10, 20 ou 40 questions, avec ou sans chrono (1 min par question). Questions mélangées (extraits de fiches, pièce à nommer, partie à légender, organe à retrouver), aucune correction avant la fin, puis une note et le détail des erreurs. Tes 5 derniers examens sont affichés.</dd>
       </dl>
     </section>
     <section id="g-pratique">
@@ -981,7 +981,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026120922"></script>
+<script type="module" src="app.js?v=2026120923"></script>
 <script src="pwa.js" defer></script>
 
 </body></html>

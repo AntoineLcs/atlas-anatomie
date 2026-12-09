@@ -3,9 +3,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120922';
 import * as CY from './cycle.js?v=2026120401';
-import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120922';
+import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120923';
 import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=2026120902';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026120922';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026120923';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
 traduireObjet(SYSTEMES); traduireObjet(BIENTOT); traduireObjet(CY); observer();
@@ -2073,12 +2073,14 @@ initEtude({
     else if (versAtlas) location.hash = dernierSys;
   },
 });
+// L'ancien Quiz et l'ancien Examen de l'atlas ne sont plus proposés (9 décembre 2026) : l'Espace Étude les remplace.
+$('bQuiz').hidden = true; $('bExam').hidden = true;
 if (DEV) {
-  $('bEtude').hidden = false; $('bEtudeDock').hidden = false; $('bQuiz').hidden = true; $('bExam').hidden = true;
+  $('bEtude').hidden = false; $('bEtudeDock').hidden = false;
   for (const b of ['bEtude', 'bEtudeDock']) $(b).addEventListener('click', () => { location.hash = 'etude'; });
 } else {
   // Site principal : l'Espace Étude n'est pas encore publié. Le bouton (en haut sur ordi) annonce qu'il arrive bientôt ;
-  // Quiz et Examen restent dans la barre du bas. Pour le publier : supprimer ce bloc et retirer la condition DEV ci-dessus et dans route().
+  // Pour le publier : supprimer ce bloc et retirer la condition DEV ci-dessus et dans route().
   const b = $('bEtude'), pop = $('etBientot');
   b.hidden = false; b.classList.add('bientot'); b.title = 'Espace Étude : bientôt disponible';
   let tPop = 0;
