@@ -684,6 +684,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
 .etsearch { height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-solid); color: var(--ink); font: inherit; font-size: 14px; }
 .etchips.small .exchip { padding: 4px 9px; font-size: 12px; }
 .etcartesbtn { justify-content: center; }
+.etcartesbtns { display: flex; gap: 6px; } .etcartesbtns .btn { flex: 1; padding-left: 8px; padding-right: 8px; } .etcartesbtns .btn:not(.primary) { border: 1px solid var(--line); }
 .etitems { overflow: auto; padding: 6px 8px 20px; flex: 1; }
 .etlsec { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; padding: 12px 6px 4px; }
 .etlgr { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 8px 6px 3px; }
@@ -723,6 +724,11 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
 .etcarte { max-width: 820px; }
 .etcartebox { margin-top: 6px; }
 .cartecache .etv3dhote { height: 420px; }
+/* Cartes questions : question en gros, réponse courte, petit modèle de la pièce dessous */
+.etcartebox h3.etcq { font-size: 34px; line-height: 1.12; margin: 10px 0 14px; }
+.etcr { font-size: 22px; line-height: 1.35; font-weight: 600; color: var(--ink); margin: 0 0 16px; padding: 14px 18px; border-radius: 12px; background: color-mix(in srgb, var(--good) 12%, transparent); border-left: 4px solid var(--good); }
+.etcarteq .etv3dhote { height: 260px; }
+.etplus { margin-top: 10px; }
 .etcache { color: var(--muted); }
 .etok { background: var(--good) !important; color: #fff !important; } .etko { border: 1px solid var(--bad); color: var(--bad); }
 .etcarte .exbtns { align-items: center; } .etcarte .exbtns .etaide { margin: 0 auto 0 0; }
@@ -781,6 +787,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
   .etfiche { padding: 14px 14px 40px; }
   .etfiche h3, .etcartebox h3 { font-size: 34px; }
   .etv3dhote { height: 280px; } .cartecache .etv3dhote { height: 50vh; }
+  .etcartebox h3.etcq { font-size: 26px; } .etcr { font-size: 19px; padding: 12px 14px; } .etcarteq .etv3dhote { height: 30vh; }
   .etq { grid-template-columns: 1fr; grid-template-rows: 42vh auto; height: auto; }
   .etq.sansvue { grid-template-rows: auto; }
   .etqpan { border-left: 0; border-top: 1px solid var(--line); padding: 14px 14px 30px; overflow: visible; }
@@ -854,7 +861,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
     <section id="g-tester">
       <h3><span>3</span>Se tester</h3>
       <dl>
-        <dt class="devonly" hidden>Espace Étude</dt><dd class="devonly" hidden>Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran, qui remplace ici les boutons Quiz et Examen. En haut, choisis les CM à réviser. Accueil : ta progression par section et tes dernières notes. Cours : le texte de chaque CM, slide par slide, avec une recherche dans tous les cours ; pour te tester, « Cacher les titres » ou « Cacher le texte » floute cette partie (clique dessus pour la voir). Sur ordi, la colonne de droite suit ta lecture : le sommaire avec la slide en cours et une petite vue 3D de la pièce dont parle la slide. Sur l’accueil, « Remettre à zéro » efface la progression d’une section. Fiches : le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps (fais-le tourner, clique une partie de sa composition), et « Voir dans l’atlas » pour l’ouvrir dans l’atlas ; « Réviser en cartes » cache le nom et la fiche pour te tester. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.</dd>
+        <dt class="devonly" hidden>Espace Étude</dt><dd class="devonly" hidden>Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran, qui remplace ici les boutons Quiz et Examen. En haut, choisis les CM à réviser. Accueil : ta progression par section et tes dernières notes. Cours : le texte de chaque CM, slide par slide, avec une recherche dans tous les cours ; pour te tester, « Cacher les titres » ou « Cacher le texte » floute cette partie (clique dessus pour la voir). Sur ordi, la colonne de droite suit ta lecture : le sommaire avec la slide en cours et une petite vue 3D de la pièce dont parle la slide. Sur l’accueil, « Remettre à zéro » efface la progression d’une section. Fiches : le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps (fais-le tourner, clique une partie de sa composition), et « Voir dans l’atlas » pour l’ouvrir dans l’atlas ; pour te tester, « Cartes questions » pose une question précise par carte (« Tubule contourné proximal : il réabsorbe quoi ? ») avec une réponse courte au dos, et « Reconnaître les pièces » montre le modèle seul : trouve son nom. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.</dd>
         <dt>Quiz · Retrouver</dt><dd>Un nom s’affiche, clique le bon organe dans le modèle. Les noms sont cachés pendant le quiz.</dd>
         <dt>Quiz · Questions</dt><dd>Bouton « Questions » dans le quiz : un extrait de fiche avec le nom caché, et 4 réponses au choix.</dd>
         <dt>Suivi des révisions</dt><dd>Le quiz retient tes réponses : les organes ratés reviennent plus souvent, ceux qui sont réussis plusieurs fois sont « maîtrisés ». La barre du quiz et le pourcentage du menu montrent ta progression. « Effacer » repart de zéro pour la section.</dd>
@@ -953,7 +960,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026120905"></script>
+<script type="module" src="app.js?v=2026120910"></script>
 <script src="pwa.js" defer></script>
 
 </body></html>
