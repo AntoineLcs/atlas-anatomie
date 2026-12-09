@@ -2705,6 +2705,8 @@ export const EN = {
 "Vésicule sémin.": "Seminal vesicle",
 "Coupe sagittale du cours (diapo 37)": "Sagittal section from the course (slide 37)",
 "Les deux corps caverneux (sur le dos) et le corps spongieux (dessous, autour de l’urètre spongieux) forment le corps du pénis ; le corps spongieux se termine par le gland, recouvert par le prépuce.": "The two corpora cavernosa (on the dorsal side) and the corpus spongiosum (underneath, around the spongy urethra) form the body of the penis; the corpus spongiosum ends in the glans, covered by the prepuce.",
+"Tube rénal collecteur": "Collecting duct",
+"Tubule rénal droit d’une pyramide rénale": "Straight tubule of a renal pyramid",
 "Atlas anatomique 3D": "3D anatomical atlas",
 "Vue 3D de l’appareil digestif": "3D view of the digestive system",
 "Chargement des organes…": "Loading organs…",
