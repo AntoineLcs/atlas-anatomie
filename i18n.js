@@ -4,10 +4,8 @@
 // - traduireObjet() traduit les données des sections (noms, fiches, quiz) au démarrage ;
 // - observer() traduit tout le texte de la page au fil des changements (boutons, fiches, flèches, quiz…) ;
 // - les nombres variables sont gérés par des clés à trous : « {0} pièces maîtrisées sur {1} ».
-// En test : l'anglais n'est proposé que sur le site de développement (?dev).
-const DEV = (() => { try { return new URLSearchParams(location.search).has('dev'); } catch { return false; } })();
 const lu = (() => { try { return localStorage.getItem('atlas-lang'); } catch { return null; } })();
-export const LANG = DEV && lu === 'en' ? 'en' : 'fr';
+export const LANG = lu === 'en' ? 'en' : 'fr';
 export function choisirLangue(l) { try { localStorage.setItem('atlas-lang', l); } catch { /* navigation privée */ } location.reload(); }
 
 let D = null, VALEURS = null;
@@ -36,7 +34,7 @@ const MOTIFS = [
   [/^[^.:;]+, [^.:;]+$/, (r) => { const p = r[0].split(', ').map((x) => cherche(x)); return p.includes(null) ? null : p.join(', '); }],   // liste de noms
 ];
 if (LANG === 'en') {
-  const m = await import('./i18n-en.js?v=2026120912');
+  const m = await import('./i18n-en.js?v=2026120922');
   D = new Map(Object.entries(m.EN));
   VALEURS = new Set(D.values());
   document.documentElement.lang = 'en';

@@ -119,7 +119,7 @@ export const SYSTEMES = {
 const TOUTES = ['corps', 'tissus', 'digestif', 'respiratoire', 'squelette', 'articulations', 'coeur', 'lymphatique', 'endocrine', 'urinaire', 'reproducteur', 'oreille', 'muscles'];
 // Sections en cours de vérification : affichées seulement dans la version de développement (adresse avec ?dev).
 // Ailleurs, elles restent dans le menu en « bientôt ». Pour en publier une, retire-la de EN_DEV.
-const EN_DEV = ['urinaire', 'reproducteur'];
+const EN_DEV = [];   // urinaire et reproducteur publiés le 9 décembre 2026
 export const DEV = (() => { try { return new URLSearchParams(location.search).has('dev'); } catch { return false; } })();
 export const BIENTOT = (DEV ? [] : EN_DEV).map((id) => ({ id, court: SYSTEMES[id].court, cours: SYSTEMES[id].cours, couleur: SYSTEMES[id].couleur }));
 for (const { id } of BIENTOT) delete SYSTEMES[id];
