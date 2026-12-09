@@ -569,6 +569,31 @@ dl div:nth-child(even) { background: var(--tint); }
 .etslide.vise { background: var(--accent-soft); }
 .etcache { margin: 4px 0 4px; }
 .etcacheaide { margin: 0 0 6px; }
+.etlecgrid { display: flex; flex-direction: column; }
+.etlec3d { display: none; }
+@media (min-width: 1180px) {
+  .ettoc a[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  #etlecture > .etlecgrid { max-width: 1240px; }
+  .etlecgrid { display: grid; grid-template-columns: minmax(0, 760px) minmax(300px, 400px); gap: 0 32px; align-items: start; }
+  .etleccol { grid-column: 1; grid-row: 1; }
+  .etlecside { grid-column: 2; grid-row: 1; align-self: stretch; }
+  .etlecsticky { position: sticky; top: 8px; display: flex; flex-direction: column; max-height: calc(100vh - 96px); padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-solid); }
+  .etlecsticky .etcache { margin: 0 0 4px; }
+  .etlecsticky .etcacheaide { font-size: 12px; }
+  .etlec3d { display: block; flex: none; margin: 6px 0 10px; }
+  .etlec3dhote { height: clamp(200px, 32vh, 300px); border-radius: 8px; background: var(--accent-soft); overflow: hidden; }
+  .etlec3dbar { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; font-size: 12.5px; }
+  .etlec3dcap { flex: 1; font-weight: 600; line-height: 1.3; }
+  .etlec3dbar .lreset { flex: none; font-size: 12px; color: var(--accent); }
+  .etlec3dvide { display: none; margin: 0; font-size: 12.5px; color: var(--muted); }
+  .etlec3d.sans .etlec3dhote, .etlec3d.sans .etlec3dbar { display: none; }
+  .etlec3d.sans .etlec3dvide { display: block; }
+  .etlecsticky .ettoc { margin: 0; padding: 6px 4px; min-height: 0; overflow: auto; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; font-size: 12.5px; align-content: start; }
+  .etlecsticky .ettoc a { font-size: 12.5px; padding: 3px 6px; }
+  .etlecsticky .ettoc a span { min-width: 36px; font-size: 11px; }
+  #etlecture[data-cache="titre"] .etlec3dcap { filter: blur(6px); user-select: none; }
+}
+
 .ettoc a em { font-style: normal; }
 #etlecture[data-cache="titre"] .ettoc .etct, #etlecture[data-cache="titre"] .etslide .etct:not(.montre),
 #etlecture[data-cache="texte"] .etslide .etcx:not(.montre) { filter: blur(7px); user-select: none; }
@@ -829,7 +854,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
     <section id="g-tester">
       <h3><span>3</span>Se tester</h3>
       <dl>
-        <dt class="devonly" hidden>Espace Étude</dt><dd class="devonly" hidden>Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran, qui remplace ici les boutons Quiz et Examen. En haut, choisis les CM à réviser. Accueil : ta progression par section et tes dernières notes. Cours : le texte de chaque CM, slide par slide, avec une recherche dans tous les cours ; pour te tester, « Cacher les titres » ou « Cacher le texte » floute cette partie (clique dessus pour la voir). Sur l’accueil, « Remettre à zéro » efface la progression d’une section. Fiches : le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps (fais-le tourner, clique une partie de sa composition), et « Voir dans l’atlas » pour l’ouvrir dans l’atlas ; « Réviser en cartes » cache le nom et la fiche pour te tester. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.</dd>
+        <dt class="devonly" hidden>Espace Étude</dt><dd class="devonly" hidden>Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran, qui remplace ici les boutons Quiz et Examen. En haut, choisis les CM à réviser. Accueil : ta progression par section et tes dernières notes. Cours : le texte de chaque CM, slide par slide, avec une recherche dans tous les cours ; pour te tester, « Cacher les titres » ou « Cacher le texte » floute cette partie (clique dessus pour la voir). Sur ordi, la colonne de droite suit ta lecture : le sommaire avec la slide en cours et une petite vue 3D de la pièce dont parle la slide. Sur l’accueil, « Remettre à zéro » efface la progression d’une section. Fiches : le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps (fais-le tourner, clique une partie de sa composition), et « Voir dans l’atlas » pour l’ouvrir dans l’atlas ; « Réviser en cartes » cache le nom et la fiche pour te tester. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.</dd>
         <dt>Quiz · Retrouver</dt><dd>Un nom s’affiche, clique le bon organe dans le modèle. Les noms sont cachés pendant le quiz.</dd>
         <dt>Quiz · Questions</dt><dd>Bouton « Questions » dans le quiz : un extrait de fiche avec le nom caché, et 4 réponses au choix.</dd>
         <dt>Suivi des révisions</dt><dd>Le quiz retient tes réponses : les organes ratés reviennent plus souvent, ceux qui sont réussis plusieurs fois sont « maîtrisés ». La barre du quiz et le pourcentage du menu montrent ta progression. « Effacer » repart de zéro pour la section.</dd>
@@ -928,7 +953,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026120904"></script>
+<script type="module" src="app.js?v=2026120905"></script>
 <script src="pwa.js" defer></script>
 
 </body></html>

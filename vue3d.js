@@ -8,7 +8,7 @@ import { SYSTEMES } from './systemes.js?v=2026120701';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const sexe = () => { try { return localStorage.getItem('atlas-sexe') === 'f' ? 'f' : 'h'; } catch { return 'h'; } };
-export const pourSexe = (o) => !o.sexe || o.sexe === sexe();
+export const pourSexe = (o, sx = sexe()) => !o.sexe || o.sexe === sx;
 // Une pièce a une « composition » utile si ses parties ne sont pas juste côté droit / côté gauche du même muscle
 export const nomsParties = (parts) => [...new Set((parts || []).map(([n]) => n))];
 const utile = (parts) => parts && new Set(parts.map(([n]) => n.replace(/ · côté \w+$/, ''))).size > 1;
@@ -89,7 +89,7 @@ export class Vue3D {
     const hit = ray.intersectObjects([...this.meshes.values()].filter((m) => m.visible && m.userData.pickable), false)[0];
     return hit?.object.userData.id || null;
   }
-  // opts : { sec, id, mode: 'seul' | 'contexte' | 'legende' | 'choisir', part, onPick, tourne }
+  // opts : { sec, id | ids, sexe (sinon celui de l'atlas), mode: 'seul' | 'contexte' | 'legende' | 'choisir' | 'tout', part, onPick, tourne }
   async afficher(opts) {
     const jeton = ++this.jeton; this.opts = opts;
     if (this.canvas.parentNode !== this.hote) this.hote.prepend(this.canvas);
@@ -101,8 +101,8 @@ export class Vue3D {
     this.vider();
     const O = SYSTEMES[opts.sec].ORGANES, seul = opts.mode === 'seul' || opts.mode === 'legende';
     for (const [id, d] of geos) {
-      const o = O[id]; if (!o || !pourSexe(o)) continue;
-      if (seul && id !== opts.id) continue;
+      const o = O[id]; if (!o || !pourSexe(o, opts.sexe)) continue;
+      if (seul && !this.vise(id)) continue;
       const repere = o.groupe === 'repere';
       if (repere && !o.toujours) continue;
       const mat = new THREE.MeshPhysicalMaterial({ color: o.couleur, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.35, sheen: 0.3, sheenRoughness: 0.6, transparent: true, emissive: new THREE.Color(o.couleur), emissiveIntensity: 0, side: id.endsWith('diaphragme') ? THREE.DoubleSide : THREE.FrontSide });
@@ -121,7 +121,7 @@ export class Vue3D {
     const { mode, id } = this.opts, O = SYSTEMES[this.opts.sec].ORGANES;
     for (const m of this.meshes.values()) {
       const u = m.userData, o = O[u.id], mat = m.material, a = m.geometry.attributes.color;
-      const cible = u.id === id;
+      const cible = this.vise(u.id);
       let op = 1; mat.emissiveIntensity = 0; mat.depthWrite = true; m.renderOrder = 0; mat.vertexColors = false; mat.color.set(o.couleur);
       if (u.repere) { op = o.opacite ?? 0.3; mat.depthWrite = false; m.renderOrder = 2; }
       else if (mode === 'contexte') {
@@ -144,16 +144,20 @@ export class Vue3D {
       mat.opacity = op; mat.transparent = op < 1; mat.needsUpdate = true;
     }
   }
+  // pièce(s) visée(s) : opts.ids (plusieurs, cours) ou opts.id
+  vise(id) { return this.opts.ids ? this.opts.ids.includes(id) : id === this.opts.id; }
   choisir(id) { this.choix = id; this.peindre(); }
   montrerPartie(i) { this.partie = i; this.peindre(); }
   // Cadre la pièce visée (ou tout) : de face, un peu de trois quarts
   cadrer(net = false) {
     const box = new THREE.Box3(), { mode, id } = this.opts;
-    const cible = (mode === 'contexte') ? [this.meshes.get(id)].filter(Boolean) : [...this.meshes.values()].filter((m) => !m.userData.repere);
+    const tout = [...this.meshes.values()].filter((m) => !m.userData.repere);
+    let cible = (mode === 'contexte') ? tout.filter((m) => this.vise(m.userData.id)) : tout;
+    if (!cible.length) cible = tout;
     for (const m of cible) { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox.clone().translate(m.position)); }
     if (box.isEmpty()) return;
     const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
-    const r = Math.max(s.length() / 2, 0.01) * (mode === 'contexte' ? 2.2 : 1);
+    const r = Math.max(s.length() / 2, 0.01) * (mode === 'contexte' ? (this.opts.marge ?? 2.2) : 1);
     const d = r / Math.sin(THREE.MathUtils.degToRad(this.camera.fov / 2)) * 1.05;
     this.controls.target.copy(c);
     this.camera.position.copy(c).add(new THREE.Vector3(0.28, 0.12, 1).normalize().multiplyScalar(d));

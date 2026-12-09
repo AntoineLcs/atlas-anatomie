@@ -10,7 +10,7 @@
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120701';
 import { LANG } from './i18n.js?v=2026120904';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=2026120902';
-import { Vue3D, pourSexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=2026120902';
+import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=2026120905';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -681,7 +681,19 @@ const co = { data: null, cm: lire('atlas-etude-cours', null), q: '', cache: lire
 const CACHES = [['', 'Tout voir'], ['titre', 'Cacher les titres'], ['texte', 'Cacher le texte']];
 async function chargerCours() {
   if (!co.data) co.data = await fetch('data/cours.json?v=' + (window.ATLAS_COURS_V || '2026120903')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (!co.m3d) co.m3d = await fetch('data/cours3d.json?v=2026120905').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   return co.data;
+}
+// Slide → pièces de l'atlas (data/cours3d.json : « section:id1,id2 » ou « section »), filtrées pour le sexe choisi.
+function pieces3D(cm, n) {
+  const v = co.m3d?.[cm]?.[String(n)]; if (!v) return null;
+  const [sec, l] = v.split(':'), S = SYSTEMES[sec]; if (!S || !ORDRE.includes(sec)) return null;
+  const tous = (l ? l.split(',') : []).filter((id) => S.ORGANES[id]);
+  // pièces d'un seul sexe (utérus, prostate…) : montrées avec le modèle de ce sexe, même si l'atlas est réglé sur l'autre
+  let sx = sexe(), ids = tous.filter((id) => pourSexe(S.ORGANES[id], sx));
+  if (tous.length && !ids.length) { sx = sx === 'f' ? 'h' : 'f'; ids = tous.filter((id) => pourSexe(S.ORGANES[id], sx)); }
+  const noms = [...new Set(ids.map((id) => S.ORGANES[id].nom.replace(/ (droite?|gauche)$/, '').replace(/ \((droit|gauche)\)$/, '')))];
+  return { sec, sx, ids: ids.length ? ids : null, cle: sx + sec + ':' + ids.join(','), nom: ids.length ? noms.join(', ') : S.nom };
 }
 function texteHTML(t) {
   const out = []; let ul = null;
@@ -730,10 +742,13 @@ function lecture(i) {
   box.innerHTML = `<button type="button" class="lreset etretliste" data-x="liste">‹ Cours</button>
     <div class="eyebrow">CM ${esc(co.cm)}</div><h3 translate="no">${esc(C.titre)}</h3>
     ${LANG === 'en' ? '<p class="etcoursnote">The course text stays in French, as in the slides.</p>' : ''}
+    <div class="etlecgrid"><aside class="etlecside"><div class="etlecsticky">
     <div class="etchips small etcache" role="group" aria-label="Se tester">${CACHES.map(([k, t]) => `<button type="button" class="exchip" data-cache="${k}" aria-pressed="${co.cache === k}">${t}</button>`).join('')}</div>
     <p class="etaide etcacheaide"${co.cache ? '' : ' hidden'}>Clique sur une partie floutée pour la voir.</p>
+    <div class="etlec3d"><div class="etlec3dhote"></div><div class="etlec3dbar"><span class="etlec3dcap" translate="no"></span><button type="button" class="lreset" data-x="lec3datlas">Voir dans l’atlas</button></div><p class="etlec3dvide">Pas de modèle 3D pour cette slide.</p></div>
     <nav class="ettoc" translate="no">${C.slides.map((sl, k) => `<a href="#" data-k="${k}"><span>${esc(String(sl.n))}</span><em class="etct">${esc(sl.titre)}</em></a>`).join('')}</nav>
-    ${C.slides.map((sl, k) => `<section class="etslide" id="etsl${k}"><div class="etsln">Slide ${esc(String(sl.n))}</div><div translate="no"><h4 class="etct">${esc(sl.titre)}</h4><div class="etcx">${texteHTML(sl.texte)}</div></div></section>`).join('')}`;
+    </div></aside><div class="etleccol">
+    ${C.slides.map((sl, k) => `<section class="etslide" id="etsl${k}"><div class="etsln">Slide ${esc(String(sl.n))}</div><div translate="no"><h4 class="etct">${esc(sl.titre)}</h4><div class="etcx">${texteHTML(sl.texte)}</div></div></section>`).join('')}</div></div>`;
   const appliquerCache = () => {
     box.dataset.cache = co.cache;
     box.querySelectorAll('.montre').forEach((x) => x.classList.remove('montre'));
@@ -752,4 +767,39 @@ function lecture(i) {
   const aller2 = (k) => { const t = box.querySelector('#etsl' + k); if (!t) return; t.scrollIntoView({ block: 'start' }); t.classList.add('vise'); setTimeout(() => t.classList.remove('vise'), 1600); };
   box.scrollTop = 0;
   if (i != null) requestAnimationFrame(() => aller2(i));
+  suivreLecture(box, C);
+}
+// Ordi : la slide lue est surlignée dans le sommaire de droite, et la petite vue 3D montre la pièce dont elle parle.
+const LARGE = matchMedia('(min-width: 1180px)');
+function suivreLecture(box, C) {
+  const toc = box.querySelector('.ettoc'), liens = [...toc.querySelectorAll('[data-k]')], slides = [...box.querySelectorAll('.etslide')];
+  const z = box.querySelector('.etlec3d'), cap = z.querySelector('.etlec3dcap'), bAtlas = z.querySelector('[data-x="lec3datlas"]');
+  let cur = -1, cle = null, minuterie = 0, vu = null;
+  const montrer3D = (k) => {
+    if (!LARGE.matches) return;
+    const p = pieces3D(co.cm, C.slides[k].n);
+    z.classList.toggle('sans', !p); if (!p) { cle = null; return; }
+    cap.textContent = p.nom; vu = p;
+    if (p.cle === cle) return; cle = p.cle;
+    clearTimeout(minuterie);
+    minuterie = setTimeout(() => {
+      if (!box.isConnected || cle !== p.cle) return;
+      const v = placerVue(z.querySelector('.etlec3dhote')); v.choix = null; v.partie = null;
+      v.afficher({ sec: p.sec, ids: p.ids, sexe: p.sx, mode: !p.ids ? 'tout' : SYSTEMES[p.sec].horsCorps ? 'seul' : 'contexte', marge: 1.5 });
+    }, 250);
+  };
+  bAtlas.addEventListener('click', () => { if (!vu) return; fermerEtude(); hooks.allerAtlas(vu.sec, vu.ids?.[0]); });
+  const maj = () => {
+    const haut = box.getBoundingClientRect().top + 90;
+    let k = 0; for (let j = 0; j < slides.length; j++) { if (slides[j].getBoundingClientRect().top <= haut) k = j; else break; }
+    if (box.scrollTop + box.clientHeight >= box.scrollHeight - 4) k = slides.length - 1;
+    if (k === cur) return; cur = k;
+    liens.forEach((a, j) => a.toggleAttribute('aria-current', j === k));
+    if (LARGE.matches) { const a = liens[k], h = toc.clientHeight; if (a.offsetTop < toc.scrollTop + 20 || a.offsetTop > toc.scrollTop + h - 40) toc.scrollTop = a.offsetTop - h / 3; }
+    montrer3D(k);
+  };
+  let rq = 0;
+  box.addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; maj(); }); }, { passive: true });
+  LARGE.addEventListener('change', () => { if (box.isConnected) { cur = -1; cle = null; maj(); } });
+  requestAnimationFrame(maj);
 }
