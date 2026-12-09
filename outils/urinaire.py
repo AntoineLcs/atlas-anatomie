@@ -1,7 +1,7 @@
 """Appareil urinaire (CM 11) : rein droit en coupe frontale (et uretère droit raccourci).
 Usage : python3 urinaire.py <dossier_stl_bodyparts3d>
 Le rein droit de BodyParts3D (FMA7204) est plein. On le remplit de structures internes posées à l'œil d'après la
-coupe frontale du cours (capsule, cortex, colonnes, pyramides, papilles, calices, bassinet, graisse du sinus),
+coupe frontale du cours (capsule, cortex, colonnes, pyramides, papilles, calices, bassinet, sinus clair, petits lobules de graisse, branches de l'artère et de la veine rénales),
 puis on garde sa moitié postérieure pour montrer la coupe de face. Travail en voxels (0,6 mm), surfaces par
 marching cubes. Coordonnées patient en mm : x vers la gauche, y vers l'arrière, z vers le haut."""
 import sys, numpy as np, trimesh, fast_simplification as fs
@@ -44,7 +44,7 @@ sinus = (ell(S, R) | tube(S, H + LAT * 1, 9, 8)) & M
 L = np.zeros(M.shape, np.uint8)
 L[M] = 2                                   # cortex
 L[M & (dist > 7.5)] = 9                    # colonnes rénales (cortex entre les pyramides)
-L[sinus] = 8                               # graisse du sinus
+L[sinus] = 8                               # sinus rénal
 # Pyramides : cônes dont la pointe (papille) avance dans le sinus
 axes = []
 for th in (-110, -80, -50, -18, 18, 50, 80, 110):
@@ -73,14 +73,36 @@ for J in (Jh, Jb): L[tube(J, B, 2.6, 4.0)] = 6
 L[tube(B, H + (H - S) * 0.15, 5.5, 4.5) | ell(B, np.array([6.0, 5.5, 8.0]))] = 7
 Hx = H + (H - S) * 0.25
 L[tube(H + (H - S) * 0.15, Hx, 4.5, 4.0) | tube(Hx, U, 4.0, 2.4)] = 7   # bassinet qui sort par le hile et rejoint l'uretère
+# Comme la coupe du cours : le sinus est clair (tissu conjonctif blanc-gris), la graisse n'y forme que quelques petits lobules
+# jaunes entre les calices et près du hile, et les branches de l'artère (rouge) et de la veine rénales (bleu) y passent puis
+# montent dans les colonnes rénales (artères et veines interlobaires). Avant, toute la graisse du sinus était jaune.
+y0 = (K.bounds[0][1] + K.bounds[1][1]) / 2   # plan de la coupe frontale
+yv = np.array([0, y0 - 0.3 - S[1], 0])     # vaisseaux centrés sur le plan de coupe : à moitié devant, comme dessinés sur le schéma
+def dirv(th): a = np.radians(th); return np.cos(a) * LAT + np.sin(a) * UP
+def rayon(d): return 1 / np.sqrt(((d / R) ** 2).sum())
+VAS = {}
+for lab, porte, sous, angles in ((11, H + UP * 8, (40, -10), (-67, 0, 67, 128)), (12, H - UP * 4, (-40, 10), (-88, -35, 35, 94))):
+    porte = porte + yv; tronc = porte + (S - H) * 0.45
+    vas = tube(porte + (H - S) * 0.4, porte, 2.8, 2.8) | tube(porte, tronc, 2.8, 2.3)
+    for th in sous:                          # 2 branches courtes dans le sinus (elles passent ensuite derrière les calices)
+        d = dirv(th); vas |= tube(tronc, S + yv + d * rayon(d) * 0.5, 2.0, 1.6)
+    for th in angles:                        # artères / veines interlobaires : dans les colonnes (angles mesurés sur la coupe), entre deux pyramides
+        d = dirv(th); r = rayon(d); vas |= tube(S + yv + d * r * 0.95, S + yv + d * (r + 13), 1.0, 0.75)
+    VAS[lab] = vas & ndimage.binary_dilation(M, iterations=6)
+# Petits lobules de graisse, dans le sinus seulement
+for th, f, rr in ((-140, .55, 3.0), (130, .55, 2.6), (-35, .85, 2.4), (25, .85, 2.4), (-80, .8, 2.2), (75, .8, 2.2), (175, .3, 3.2), (-175, .45, 2.8)):
+    d = dirv(th); c = S + d * rayon(d) * f + yv
+    L[ell(c, np.array([rr, rr * 1.4, rr])) & (L == 8)] = 10
 L[(dist > 0) & (dist <= 1.5)] = 1                      # capsule fibreuse
 # Coupe frontale : on garde la moitié postérieure
-y0 = (K.bounds[0][1] + K.bounds[1][1]) / 2
+bande = (X[..., 1] >= y0) & (X[..., 1] < y0 + 0.7)   # pyramides sur le plan de coupe : les vaisseaux n'y passent pas
+pyr = (np.isin(L, (3, 4)) & bande).any(1, keepdims=True)
 L[(X[..., 1] < y0) & ndimage.binary_dilation(M, iterations=2)] = 0   # hors du rein, le bassinet reste entier
 L[(L == 1) & (X[..., 1] < y0 + 1.2)] = 0   # capsule un peu en retrait : liseré net autour de la coupe
+for lab in (12, 11): L[VAS[lab] & ~pyr] = lab   # vaisseaux après la coupe : continus, devant les calices, jamais sur les pyramides
 
-NOMS = {1: 'capsule', 2: 'cortex', 9: 'colonnes', 3: 'pyramides', 4: 'papilles', 5: 'calices_min', 6: 'calices_maj', 7: 'bassinet', 8: 'graisse'}
-CIBLE = {1: 5000, 2: 10000, 9: 6000, 3: 8000, 4: 2500, 5: 3000, 6: 3000, 7: 2500, 8: 4000}
+NOMS = {1: 'capsule', 2: 'cortex', 9: 'colonnes', 3: 'pyramides', 4: 'papilles', 5: 'calices_min', 6: 'calices_maj', 7: 'bassinet', 8: 'sinus', 10: 'graisse', 11: 'artere', 12: 'veine'}
+CIBLE = {1: 5000, 2: 10000, 9: 6000, 3: 8000, 4: 2500, 5: 3000, 6: 3000, 7: 2500, 8: 4000, 10: 2500, 11: 3000, 12: 3000}
 for lab, nom in NOMS.items():
     m = ndimage.gaussian_filter((L == lab).astype(np.float32), 0.7)
     if m.max() < 0.5: print('vide', nom, file=sys.stderr); continue
