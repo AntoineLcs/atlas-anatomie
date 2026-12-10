@@ -11,6 +11,10 @@ for l in open(os.path.join(os.path.dirname(SRC.rstrip('/')), 'parts_list_e.txt')
     if len(a) == 2: NOMS[a[0].strip('"')] = a[1]
 # Pièces tirées de Z-Anatomy (CC BY-SA 4.0), extraites et calées par zanatomy.py : identifiant ZA<slug> -> nom français
 ZNOMS = {
+ 'ZAv_azygos': 'Veine azygos', 'ZAv_hemiazygos': 'Veine hémi-azygos', 'ZAv_hemiazygos_acc': 'Veine hémi-azygos accessoire',
+ 'ZAv_porte': 'Veine porte hépatique', 'ZAv_splenique': 'Veine splénique', 'ZAv_mes_sup': 'Veine mésentérique supérieure', 'ZAv_mes_inf': 'Veine mésentérique inférieure',
+ 'ZAv_hepatiques': 'Veines hépatiques', 'SYNv_testic_d': 'Veine testiculaire · côté droit', 'SYNv_testic_g': 'Veine testiculaire · côté gauche',
+ 'SYNv_ovarique_d': 'Veine ovarique · côté droit', 'SYNv_ovarique_g': 'Veine ovarique · côté gauche',
  'SYNuretere_d_f': 'Uretère droit', 'SYNuretere_g_f': 'Uretère gauche',
  'SYNvessie_f': 'Vessie',
  'SYNvulve_mont': 'Mont du pubis', 'SYNvulve_grandes': 'Grandes lèvres', 'SYNvulve_petites': 'Petites lèvres', 'SYNvulve_clitoris': 'Clitoris',
@@ -265,13 +269,19 @@ SYSTEMES = {  # pièce -> (identifiants FMA, nombre de faces visé par fichier)
   'coeur':(['ZAatrium_d','ZAventricule_d','ZAatrium_g','ZAventricule_g'],20000), 'aortique':(['ZAsig_ao_d','ZAsig_ao_g','ZAsig_ao_nc'],1500), 'tricuspide':(['7234'],5000), 'mitrale':(['7235'],5000), 'pulmonaire':(['7246'],3000),
   'papillaires':(['7260','7261','7262','7266','9352nsn'],4000),
   'coronaire_d':(['3802','3818','3840nsn','76994','71669'],6000), 'coronaire_g':(['4685','3862nsn','3895','71670'],6000),
-  'veines_coeur':(['4706','76751'],4000),
+  'veines_coeur':(['4706','4707','4713','76751'],5000),
   'aorte_asc':(['3736'],3000), 'crosse':(['3768'],4000), 'aorte_desc':(['3784'],6000),
   'troncs_supra':(['3932nsn','3941','4058','3953','4694'],6000),
   'art_visc':(['50737','14749','14750','14752','14753'],7000),
   'iliaques':(['14765','14766','18806','18807','18809','18810'],6000),
   'vcs':(['4720'],3000), 'vbc':(['4751','4761','4754','4762','4755','4763'],6000), 'vci':(['10951'],5000),
   'veines_bas':(['21387','21388','18885','18886','18887','18888','14335','14336'],7000),
+  # veines importantes du cours tirées de Z-Anatomy (zanatomy.py --seulement v_…) ; veines ovariques : veines_gonades.py
+  'azygos':(['ZAv_azygos','ZAv_hemiazygos','ZAv_hemiazygos_acc'],4000),
+  'porte':(['ZAv_porte','ZAv_splenique','ZAv_mes_sup','ZAv_mes_inf'],6000),
+  'v_hepatiques':(['ZAv_hepatiques'],1500),
+  'foie':(ZFOIE,6000),   # repère transparent : la veine porte y entre, les veines hépatiques en sortent
+  'v_testic':(['SYNv_testic_d','SYNv_testic_g'],4000), 'v_ovar':(['SYNv_ovarique_d','SYNv_ovarique_g'],3000),
   'art_pulm':(['66326'],14000), 'veines_pulm':(['66643'],10000),
   'poumons':(['7333','7383','7337','7370','7371'],12000),
   'squelette':(['7486','7487','7488','16202','16586','16587','12525','10037','10059','10081','13072','13073','13074','13075','13076']+RIBS,1800),
@@ -563,7 +573,7 @@ for k, (ids, t) in SYSTEMES[SYS].items():
         for nom, (v, f) in pieces:
             vs.append(v); fs_.append(f + off)
             pr.append([nom, off, len(v), nf, len(f)]); off += len(v); nf += len(f)
-    if len(pr) > 1 and k != 'squelette': parts[k] = pr
+    if len(pr) > 1 and k != 'squelette' and not (SYS == 'coeur' and k == 'foie'): parts[k] = pr   # repère d'un seul tenant
     v = np.concatenate(vs); f = np.concatenate(fs_)
     v = np.stack([v[:,0], v[:,2], -v[:,1]], 1)   # patient (X gauche, -Y avant, Z haut) -> three (x, y haut, z vers l'observateur)
     meshes[k] = (v, f); print(k, len(v), len(f), file=sys.stderr)

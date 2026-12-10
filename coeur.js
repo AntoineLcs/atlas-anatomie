@@ -5,7 +5,7 @@ export const GROUPES = [
   { id: 'coeur', nom: 'Le cœur' },
   { id: 'coro', nom: 'Vaisseaux du cœur' },
   { id: 'art', nom: 'Aorte et ses branches' },
-  { id: 'vein', nom: 'Veines caves' },
+  { id: 'vein', nom: 'Veines' },
   { id: 'pulm', nom: 'Petite circulation' },
   { id: 'repere', nom: 'Repères' },
 ];
@@ -116,13 +116,14 @@ export const ORGANES = {
     retenir: 'IVA + circonflexe = coronaire gauche.',
   },
   veines_coeur: {
-    nom: 'Sinus coronaire', groupe: 'coro', couleur: '#5d78b0', role: 'Draine le cœur',
-    accroche: 'Collecteur des veines du cœur, à l’arrière, qui se jette dans l’atrium droit.',
+    nom: 'Veines du cœur', groupe: 'coro', couleur: '#5d78b0', role: 'Draine le cœur',
+    accroche: 'Les veines du cœur se réunissent dans le sinus coronaire, à l’arrière, qui se jette dans l’atrium droit.',
     fiches: [
-      ['Veines', 'Grande veine du cœur, petite veine du cœur, veines postérieures du ventricule gauche.'],
+      ['Veines', 'Grande veine du cœur (dans le sillon interventriculaire antérieur), veine moyenne du cœur (sillon postérieur), veines postérieures du ventricule gauche. La petite veine du cœur, très fine, n’est pas modélisée.'],
       ['Terminaison', 'Le sinus coronaire s’ouvre dans l’atrium droit.'],
     ],
     retenir: 'Le sang du muscle cardiaque revient au cœur droit par le sinus coronaire.',
+    courts: { 'Grande veine du cœur': 'Grande veine', 'Veine moyenne du cœur': 'Veine moyenne', 'Veines postérieures du ventricule · côté gauche': 'Veines post. VG' },
   },
   aorte_asc: {
     nom: 'Aorte ascendante', groupe: 'art', couleur: '#c8413f', role: 'Sortie du ventricule gauche',
@@ -223,6 +224,60 @@ export const ORGANES = {
     ],
     retenir: 'Le sang du tube digestif ne passe pas directement dans la VCI : il traverse d’abord le foie par la veine porte.',
   },
+  azygos: {
+    nom: 'Système azygos', groupe: 'vein', couleur: '#6a86c4', role: 'Draine la paroi du thorax',
+    accroche: 'Veines le long de la colonne, dans le médiastin postérieur, qui se jettent dans la veine cave supérieure.',
+    fiches: [
+      ['Veine azygos', 'Monte à droite de la colonne vertébrale, puis fait une crosse au-dessus du pédicule du poumon droit pour se jeter dans la VCS.'],
+      ['Côté gauche', 'Veines hémi-azygos (en bas) et hémi-azygos accessoire (en haut) : elles croisent la colonne pour rejoindre l’azygos.'],
+      ['Territoire', 'Veines intercostales (paroi du thorax), œsophage, bronches.'],
+      ['Rapports', 'À droite de la trachée et du poumon droit, la crosse de l’azygos ; derrière, l’œsophage.'],
+    ],
+    retenir: 'L’azygos relie les deux veines caves : une voie de secours si la VCI est bouchée.',
+    courts: { 'Veine azygos': 'Azygos', 'Veine hémi-azygos': 'Hémi-azygos', 'Veine hémi-azygos accessoire': 'Hémi-azygos acc.' },
+  },
+  porte: {
+    nom: 'Système porte hépatique', groupe: 'vein', couleur: '#7b5fb0', role: 'Sang du tube digestif vers le foie',
+    accroche: 'La veine porte amène au foie le sang de l’estomac, de la rate, du pancréas, de l’intestin et du côlon.',
+    fiches: [
+      ['Formation', 'Veine splénique + veine mésentérique supérieure (+ veine mésentérique inférieure, qui rejoint la splénique) → veine porte hépatique.'],
+      ['Veine splénique', 'Rate, estomac, pancréas.'],
+      ['Mésentérique supérieure', 'Jéjuno-iléon, côlon droit, pancréas, duodénum.'],
+      ['Mésentérique inférieure', 'Côlon gauche et rectum.'],
+      ['Foie', 'Entre par le hile. Elle est fonctionnelle (apporte le sang de l’intestin) ; l’artère hépatique est trophique (nourrit le foie).'],
+    ],
+    retenir: 'Tube digestif → veine porte → foie → veines hépatiques → VCI.',
+    courts: { 'Veine porte hépatique': 'V. porte', 'Veine splénique': 'V. splénique', 'Veine mésentérique supérieure': 'V. mésent. sup.', 'Veine mésentérique inférieure': 'V. mésent. inf.' },
+  },
+  v_hepatiques: {
+    nom: 'Veines hépatiques', groupe: 'vein', couleur: '#4d6fb5', role: 'Sortie du sang du foie',
+    accroche: 'Veines (sus-)hépatiques : elles ramènent le sang du foie à la veine cave inférieure, juste sous le diaphragme.',
+    fiches: [
+      ['Origine', 'Veines centrales des lobules hépatiques, qui se rejoignent dans le foie.'],
+      ['Terminaison', 'Veine cave inférieure, juste sous le diaphragme.'],
+    ],
+    retenir: 'Le sang de l’intestin rejoint la VCI seulement après avoir traversé le foie.',
+  },
+  v_testic: {
+    nom: 'Veines testiculaires', groupe: 'vein', sexe: 'h', couleur: '#5f86c0', role: 'Retour des testicules',
+    accroche: 'Elles remontent du testicule, par le cordon spermatique, jusqu’à la veine cave et la veine rénale.',
+    fiches: [
+      ['Origine', 'Plexus pampiniforme, dans le cordon spermatique (avec le conduit déférent et l’artère testiculaire).'],
+      ['Terminaison', 'Droite : veine cave inférieure. Gauche : veine rénale gauche.'],
+      ['Section', 'Coupées à l’entrée du bassin ici : la fin du trajet (cordon, testicule) est dans la section Reproducteur.'],
+    ],
+    retenir: 'Droite → VCI, gauche → veine rénale gauche.',
+  },
+  v_ovar: {
+    nom: 'Veines ovariques', groupe: 'vein', sexe: 'f', couleur: '#5f86c0', role: 'Retour des ovaires',
+    accroche: 'Elles remontent de l’ovaire, par le ligament suspenseur, jusqu’à la veine cave et la veine rénale.',
+    fiches: [
+      ['Trajet', 'Ligament suspenseur de l’ovaire, puis le long du muscle psoas, derrière le péritoine.'],
+      ['Terminaison', 'Droite : veine cave inférieure. Gauche : veine rénale gauche.'],
+      ['Modèle', 'Tracé schématique (même trajet que les veines testiculaires au-dessus du bassin).'],
+    ],
+    retenir: 'Droite → VCI, gauche → veine rénale gauche.',
+  },
   art_pulm: {
     nom: 'Artères pulmonaires', groupe: 'pulm', couleur: '#5b7fc4', role: 'Petite circulation',
     accroche: 'Le tronc pulmonaire part du ventricule droit et envoie le sang désaturé vers les poumons.',
@@ -249,6 +304,12 @@ export const ORGANES = {
     fiches: [['Repère', 'Voir la section Respiratoire pour le détail des lobes.']],
     retenir: 'Le cœur creuse l’incisure cardiaque du poumon gauche.',
   },
+  foie: {
+    nom: 'Foie', groupe: 'repere', couleur: '#b5674e', role: 'Repère', opacite: 0.2, toujours: true,
+    accroche: 'Affiché en transparence pour voir la veine porte entrer dans le foie et les veines hépatiques en sortir.',
+    fiches: [['Repère', 'Voir la section Digestif pour le détail du foie (8 segments).']],
+    retenir: 'Hile du foie : veine porte, artère hépatique, conduit hépatique.',
+  },
   squelette: {
     nom: 'Squelette', groupe: 'repere', couleur: '#e9e2d3', role: 'Repères osseux', opacite: 0.35,
     accroche: 'Cage thoracique, colonne et bassin.',
@@ -265,6 +326,7 @@ export const ECLATE = {
   aorte_asc: [0.42, 0.06, 0.05], crosse: [0.45, 0.14, 0.05], troncs_supra: [0.55, 0.24, 0], aorte_desc: [0.5, 0.02, 0.05],
   art_visc: [0.55, -0.12, 0.05], iliaques: [0.55, -0.24, 0.05],
   vcs: [-0.42, 0.06, 0.05], vbc: [-0.6, 0.24, 0], vci: [-0.48, 0.02, 0.05], veines_bas: [-0.55, -0.22, 0.05],
+  azygos: [-0.7, 0.1, -0.2], porte: [-0.75, -0.08, 0.15], v_hepatiques: [-0.62, 0.0, 0.1], v_testic: [-0.7, -0.3, 0.05], v_ovar: [-0.7, -0.3, 0.05], foie: [-0.75, -0.05, 0.1],
   art_pulm: [-0.95, -0.15, 0], veines_pulm: [1.0, -0.15, 0],
 };
 

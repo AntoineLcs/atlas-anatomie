@@ -60,6 +60,10 @@ OBJ = {  # slug -> nom de l'objet dans le FBX
  'lcm_sup_d': 'Superficial part of tibial collateral ligament.r', 'lcm_prof_d': 'Deep part of tibial collateral ligament.r', 'lcl_d': 'Fibular collateral ligament.r',
  'lcm_sup_g': 'Superficial part of tibial collateral ligament.l', 'lcm_prof_g': 'Deep part of tibial collateral ligament.l', 'lcl_g': 'Fibular collateral ligament.l',
  'atrium_d': 'Right atrium', 'ventricule_d': 'Right ventricle', 'atrium_g': 'Left atrium', 'ventricule_g': 'Left ventricle',
+ # veines importantes du cours (CM 3, 8, 9, 11) : système azygos, système porte, veines hépatiques, veines testiculaires
+ 'v_azygos': 'Azygos vein', 'v_hemiazygos': 'Hemi-azygos vein', 'v_hemiazygos_acc': 'Accessory hemi-azygos vein',
+ 'v_porte': 'Hepatic portal vein', 'v_splenique': 'Splenic vein', 'v_mes_sup': 'Superior mesenteric vein', 'v_mes_inf': 'Inferior mesenteric vein',
+ 'v_hepatiques': 'Hepatic veins', 'v_testic_d': 'Right testicular vein', 'v_testic_g': 'Left testicular vein',
 }
 REPERES = {  # pièce de l'atlas -> [(nom français, objet repère .j, slugs de la pièce)]
  'foie': [('Lobe caudé (segment I)', 'Caudate lobe.j'), ('Lobe carré (dans le segment IV)', 'Quadrate lobe.j'), ('Hile du foie', 'Porta hepatis.j')],
@@ -74,6 +78,9 @@ DECALE.update({'rein_d': (-7.9, 18.0, 6.2), 'bassinet_d': (-7.9, 18.0, 6.2), 're
 GENOU_D, GENOU_G = (-2.07, 0.78, 9.0), (0.17, 0.74, 8.91)
 for k in OBJ:
     if k.startswith(('menisque', 'lc')): DECALE[k] = GENOU_D if k.endswith('_d') else GENOU_G
+# --seulement a,b : n'écrit que ces slugs (sans les repères), par exemple pour ajouter quelques vaisseaux
+SEUL = set(sys.argv[sys.argv.index('--seulement') + 1].split(',')) if '--seulement' in sys.argv else None
+if SEUL: OBJ = {k: v for k, v in OBJ.items() if k in SEUL}; REPERES = {}
 mesh = {}
 for f in ['VisceralSystem100.fbx', 'CardioVascular41.fbx', 'Joints100.fbx']:
     for n, v, fa in load(f'{SRC}/{f}'): mesh.setdefault(n, (v, fa))
