@@ -100,7 +100,7 @@ export const SYSTEMES = {
   },
   peau: {
     couleur: '#e2a08a', horsCorps: true,   // bloc de peau agrandi : pas dans le corps entier
-    court: 'Peau', nom: 'Peau (système tégumentaire)', data: 'data/peau.json?v=2026121002', cours: 'CM 12',
+    court: 'Peau', nom: 'Peau (système tégumentaire)', data: 'data/peau.json?v=2026121003', cours: 'CM 12',
     titre: 'Explore la peau',
     cadre: { h: 1.6, w: 2.2, he: 0.45, we: 0.5, dy: 0 },
     zoomMax: 4,
