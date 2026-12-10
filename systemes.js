@@ -2,7 +2,7 @@
 import * as digestif from './organes.js';
 import * as respiratoire from './respiratoire.js';
 import * as squelette from './squelette.js';
-import * as coeur from './coeur.js';
+import * as coeur from './coeur.js?v=2026121016';
 import * as endocrine from './endocrine.js';
 import * as muscles from './muscles.js';
 import * as articulations from './articulations.js';
@@ -45,7 +45,7 @@ export const SYSTEMES = {
   },
   coeur: {
     couleur: '#b9524e',
-    court: 'Cœur', nom: 'Cœur et vaisseaux', battement: true, data: 'data/coeur.json', cours: 'CM 7 et CM 9',
+    court: 'Cœur', nom: 'Cœur et vaisseaux', battement: true, data: 'data/coeur.json?v=2026121016', cours: 'CM 7 et CM 9',
     titre: 'Explore le cœur et les vaisseaux',
     cadre: { h: 2.05, w: 0.9, he: 0.4, we: 2.3, dy: 0 },
     ...coeur,

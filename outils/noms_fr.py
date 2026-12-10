@@ -47,7 +47,7 @@ BASE = {
  'anterior interventricular branch of coronary artery, nsn': 'Artère interventriculaire antérieure', 'circumflex branch of coronary artery': 'Artère circonflexe',
  'marginal branch of coronary artery': 'Branche marginale', 'posterior interventricular branch of coronary artery, nsn': 'Artère interventriculaire postérieure',
  'posterolateral branch of coronary artery': 'Branche postéro-latérale', 'set of interventricular septal branches of coronary artery': 'Branches septales',
- 'stem of coronary artery': 'Tronc de la coronaire', 'trunk of coronary artery': 'Tronc de la coronaire', 'coronary sinus': 'Sinus coronaire',
+ 'stem of coronary artery': 'Tronc de la coronaire', 'trunk of coronary artery': 'Tronc de la coronaire', 'coronary sinus': 'Sinus coronaire', 'great cardiac vein': 'Grande veine du cœur', 'middle cardiac vein': 'Veine moyenne du cœur',
  'set of posterior veins of ventricle': 'Veines postérieures du ventricule', 'anterior papillary muscle of ventricle': 'Muscle papillaire antérieur',
  'posterior papillary muscle of ventricle': 'Muscle papillaire postérieur', 'septal papillary muscle of ventricle': 'Muscle papillaire septal',
  'papillary muscle of ventricle, nsn': 'Muscles papillaires',
