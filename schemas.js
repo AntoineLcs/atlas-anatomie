@@ -2,12 +2,12 @@
 // montrées à côté de la vue 3D. Ordi : panneau à droite. Téléphone : le panneau prend la place de la 3D (bouton « Schéma » / « 3D »).
 // La diapo suit la section ouverte et, si une pièce est choisie, ses diapos à elle passent d'abord.
 // Les images appartiennent aux enseignants : bouton montré seulement dans la version de développement (?dev).
-import { LANG } from './i18n.js?v=2026121016';
-const V = '2026121001';
+import { LANG } from './i18n.js?v=2026121017';
+const V = '2026121001', VJ = '2026121002';   // V : images ; VJ : liste data/schemas.json
 const DIAPO = LANG === 'en' ? 'slide' : 'diapo';
 let DATA = null, charge = null;
 export function chargerSchemas() {
-  if (!charge) charge = fetch('data/schemas.json?v=' + V).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => (DATA = d));
+  if (!charge) charge = fetch('data/schemas.json?v=' + VJ).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => (DATA = d));
   return charge;
 }
 export const urlDiapo = (cm, n) => `schemas/${cm}/${n}.webp?v=${V}`;
@@ -111,7 +111,10 @@ function peindre() {
   cap.innerHTML = `<b>CM ${esc(e.cm)} · ${DIAPO} ${e.n}</b>${e.titre ? ' — ' + esc(e.titre) : ''}`;
 }
 img.addEventListener('load', () => img.classList.remove('charge'));
-img.addEventListener('click', () => { const e = st.liste[st.i]; if (e) ouvrirGrand(urlDiapo(e.cm, e.n), img.alt); });
+img.addEventListener('click', () => {   // plein écran : les flèches y passent aux diapos voisines (celles de la pièce si le filtre est mis)
+  const L = st.filtre ? st.parPiece.map((k) => st.liste[k]) : st.liste, e = st.liste[st.i];
+  if (e) ouvrirListe(L, Math.max(0, L.indexOf(e)), (x) => { st.i = st.liste.indexOf(x); peindre(); });
+});
 sel.addEventListener('change', () => { st.i = +sel.value; if (st.filtre && !st.parPiece.includes(st.i)) st.filtre = false; peindre(); });
 pan.querySelector('.schprec').addEventListener('click', () => aller(-1));
 pan.querySelector('.schsuiv').addEventListener('click', () => aller(1));
@@ -119,7 +122,7 @@ pan.querySelector('.schferme').addEventListener('click', () => setSchema(false))
 addEventListener('keydown', (ev) => {
   if (!st.on) return;
   if (ev.target.closest?.('input, select, textarea') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-  if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); aller(ev.key === 'ArrowLeft' ? -1 : 1); if (!grand.hidden) ouvrirGrand(urlDiapo(st.liste[st.i].cm, st.liste[st.i].n), img.alt); }
+  if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); aller(ev.key === 'ArrowLeft' ? -1 : 1); }
 });
 
 export function setSchema(v) {
@@ -131,7 +134,7 @@ export function setSchema(v) {
 // ---------- Agrandissement : plein écran, molette ou pincer pour zoomer, glisser pour se déplacer ----------
 const grand = document.createElement('div');
 grand.className = 'schgrand'; grand.hidden = true; grand.setAttribute('role', 'dialog'); grand.setAttribute('aria-label', 'Diapo agrandie');
-grand.innerHTML = `<img alt="" draggable="false"><div class="schgbar"><button class="btn" type="button" data-z="-1" aria-label="Dézoomer">−</button><button class="btn" type="button" data-z="1" aria-label="Zoomer">+</button><button class="btn" type="button" data-z="0">Fermer</button></div>`;
+grand.innerHTML = `<img alt="" draggable="false"><div class="schgnav" hidden><button class="btn" type="button" data-g="-1" aria-label="Diapo précédente">‹</button><span class="schgcap" translate="no"></span><button class="btn" type="button" data-g="1" aria-label="Diapo suivante">›</button></div><div class="schgbar"><button class="btn" type="button" data-z="-1" aria-label="Dézoomer">−</button><button class="btn" type="button" data-z="1" aria-label="Zoomer">+</button><button class="btn" type="button" data-z="0">Fermer</button></div>`;
 document.body.append(grand);
 const gi = grand.querySelector('img'), z = { s: 1, x: 0, y: 0 }, pts = new Map();
 let pinch = null, bouge = false;
@@ -142,7 +145,28 @@ const zoomer = (f, cx = innerWidth / 2, cy = innerHeight / 2) => {
   if (s === 1) { z.x = 0; z.y = 0; }
   appliquer();
 };
-export function ouvrirGrand(src, alt = '') {
+// Plusieurs diapos (ex. celles d'une pièce, depuis l'Étude) : flèches ‹ › et ← → pour passer de l'une à l'autre
+const gl = { liste: null, i: 0, suite: null };
+export function ouvrirListe(liste, i = 0, suite = null) {
+  if (!liste?.length) return;
+  Object.assign(gl, { liste, i, suite });
+  const e = liste[i];
+  ouvrirGrand(urlDiapo(e.cm, e.n), `CM ${e.cm}, ${DIAPO} ${e.n}${e.titre ? ' : ' + e.titre : ''}`, true);
+  const nav = grand.querySelector('.schgnav'); nav.hidden = false;
+  nav.querySelector('.schgcap').innerHTML = `<b>CM ${esc(e.cm)} · ${DIAPO} ${e.n}</b>${e.titre ? ' — ' + esc(e.titre) : ''}${liste.length > 1 ? ` <span>${i + 1} / ${liste.length}</span>` : ''}`;
+  nav.querySelectorAll('[data-g]').forEach((b) => { b.hidden = liste.length < 2; });
+  suite?.(e);
+}
+const glAller = (pas) => { if (gl.liste) ouvrirListe(gl.liste, (gl.i + pas + gl.liste.length) % gl.liste.length, gl.suite); };
+grand.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); glAller(+b.dataset.g); }));
+// Diapos d'une pièce (Étude) : les siennes d'après cours3d.json, sinon celles de sa section. null si rien (ou liste pas encore chargée).
+export function diaposPour(sec, id) {
+  const L = (DATA?.sections?.[sec] || []).map((e) => ({ cm: e[0], n: e[1], titre: e[2], ids: e[3] || [] }));
+  const p = L.filter((e) => e.ids.includes(id));
+  return p.length ? p : L.length ? L : null;
+}
+export function ouvrirGrand(src, alt = '', liste = false) {
+  if (!liste) { gl.liste = null; grand.querySelector('.schgnav').hidden = true; }
   if (gi.getAttribute('src') !== src) { gi.src = src; Object.assign(z, { s: 1, x: 0, y: 0 }); appliquer(); }
   gi.alt = alt; grand.hidden = false; grand.querySelector('[data-z="0"]').focus();
 }
@@ -169,4 +193,10 @@ const lacher = (ev) => {
   if (seul && !bouge && ev.type === 'pointerup') { if (ev.target === gi) zoomer(z.s > 1 ? 1 / z.s : 2.5, ev.clientX, ev.clientY); else fermerGrand(); }
 };
 grand.addEventListener('pointerup', lacher); grand.addEventListener('pointercancel', lacher);
-addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !grand.hidden) { ev.stopImmediatePropagation(); fermerGrand(); } }, true);
+// Plein écran ouvert : il garde le clavier pour lui (Échap ferme, ← → changent de diapo), rien ne passe à l'atlas ou à l'Étude derrière.
+addEventListener('keydown', (ev) => {
+  if (grand.hidden || ev.key === 'Tab') return;
+  ev.stopImmediatePropagation();
+  if (ev.key === 'Escape') fermerGrand();
+  else if (gl.liste && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) { ev.preventDefault(); glAller(ev.key === 'ArrowLeft' ? -1 : 1); }
+}, true);

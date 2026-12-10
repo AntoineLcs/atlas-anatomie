@@ -607,6 +607,13 @@ dl div:nth-child(even) { background: var(--tint); }
 .etcoursnote { font-size: 13px; color: var(--muted); margin: 4px 0 10px; }
 .etsln { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .etsln { display: flex; align-items: center; gap: 10px; }
+.etsch { display: inline-flex; align-items: center; gap: 5px; }   /* « Schéma du cours » dans l'Étude (version de développement) */
+.etsch svg { flex: none; }
+.etcartebox > .etsch, .etfiche .key + .etsch, .etcarte .key + .etsch { margin: 8px 0 2px; font-size: 13px; }
+.etcorr .etlacts, .exerr .etlacts { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.schgnav { position: absolute; left: 12px; right: 12px; margin: 0 auto; width: fit-content; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px); padding: 6px; border-radius: 12px; background: rgba(255, 255, 255, .92); color: #13232a; }
+.schgnav .btn { min-width: 40px; justify-content: center; font-size: 20px; background: transparent; color: inherit; }
+.schgcap { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; text-align: center; } .schgcap span { color: #5a6c73; white-space: nowrap; }
 .etsln .etdiapo { margin-left: auto; font-size: 11.5px; text-transform: none; letter-spacing: 0; }
 .etdiapos { display: grid; gap: 8px; margin: 10px 0 4px; }
 .etdiapos img { display: block; width: 100%; max-width: 720px; height: auto; aspect-ratio: 4 / 3; border-radius: 10px; background: #000; cursor: zoom-in; }
@@ -632,7 +639,7 @@ dl div:nth-child(even) { background: var(--tint); }
   .etdock .lbl { display: inline !important; }
   .etdock:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
 }
-body.etude-on > :not(.etude):not(script) { visibility: hidden; }
+body.etude-on > :not(.etude):not(.schgrand):not(script) { visibility: hidden; }
 .etude { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font-family: var(--font-ui); padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
 .ethead { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel-solid); }
 .ethead h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1; }
@@ -909,7 +916,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
         <dt>Battements</dt><dd>Dans Cœur et vaisseaux, le cœur bat en rythme avec un tracé ECG. Le bouton pause (ou la touche Espace) fige le cycle, et tu peux glisser la barre rouge de l’ECG (souris ou doigt) pour voir le cœur à n’importe quel moment du cycle. Le système de conduction (nœud sino-atrial, nœud atrio-ventriculaire, faisceau de His, branches, fibres de Purkinje) s’allume en jaune vif au passage de l’influx, en phase avec l’ECG.</dd>
         <dt>Légendes du cours</dt><dd>Dans Reproducteur, en modèle Homme, le bouton « Légendes » tourne l’atlas de côté, l’avant à droite, comme la coupe sagittale du cours (CM 11, diapo 37), et flèche en même temps tous ses termes : vésicule séminale, ampoule du conduit déférent, conduit éjaculateur, prostate, épididyme, testicule, corps caverneux et spongieux, urètre spongieux, gland, couronne, prépuce, ostium externe. Dans Peau, il montre le bloc de face comme le schéma du cours (CM 12, diapo 9), avec ses 22 termes. Dans Cœur et vaisseaux, il montre le cœur de face, transparent, avec le système de conduction du schéma du cours (CM 7, diapo 24). Clique une étiquette pour ouvrir la fiche de l’organe.</dd>
         <dt>Cycle hormonal</dt><dd>Dans Reproducteur, en modèle Femme, le bouton « Cycle » montre les 28 jours du cycle : courbes de FSH, LH, œstrogènes et progestérone, et les phases (règles, folliculaire, ovulation, lutéale). Glisse la barre rouge ou mets en pause (Espace) : la coupe agrandie de l’ovaire et de l’utérus suit le jour choisi (follicule qui grossit, ovulation, corps jaune, endomètre qui s’épaissit puis se détache).</dd>
-        <dt class="devonly" hidden>Schéma du cours</dt><dd class="devonly" hidden>Le bouton « Schéma » (barre du bas) montre les diapos du cours de la section. Sur ordinateur, la diapo s’ouvre à droite de la 3D (la fiche se range, sa flèche la remet) ; sur téléphone, le même bouton passe de la 3D à la diapo et « 3D » revient au modèle. Les flèches (ou ← et → du clavier) et la liste passent d’une diapo à l’autre. Choisis une pièce : ses diapos à elle passent d’abord, « Voir toutes les diapos » revient à toute la section. Clique ou touche la diapo pour l’agrandir, puis zoome avec la molette, en pinçant ou en cliquant. Dans l’Espace Étude, « Voir la diapo » ouvre aussi la diapo sous chaque slide du Cours. Version de développement seulement : les diapos appartiennent aux enseignants.</dd>
+        <dt class="devonly" hidden>Schéma du cours</dt><dd class="devonly" hidden>Le bouton « Schéma » (barre du bas) montre les diapos du cours de la section. Sur ordinateur, la diapo s’ouvre à droite de la 3D (la fiche se range, sa flèche la remet) ; sur téléphone, le même bouton passe de la 3D à la diapo et « 3D » revient au modèle. Les flèches (ou ← et → du clavier) et la liste passent d’une diapo à l’autre. Choisis une pièce : ses diapos à elle passent d’abord, « Voir toutes les diapos » revient à toute la section. Clique ou touche la diapo pour l’agrandir, puis zoome avec la molette, en pinçant ou en cliquant. Dans l’Espace Étude, « Voir la diapo » ouvre aussi la diapo sous chaque slide du Cours, et un petit bouton « Schéma du cours » ouvre les diapos de la pièce dans les fiches, au dos des cartes, après la réponse au quiz, dans la correction de l’examen et dans les erreurs. Version de développement seulement : les diapos appartiennent aux enseignants.</dd>
         <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : affiche-le, masque-le, règle sa transparence. Tu peux aussi chercher un organe, cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
       </dl>
     </section>
@@ -1032,7 +1039,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026121016"></script>
+<script type="module" src="app.js?v=2026121017"></script>
 <script src="pwa.js" defer></script>
 
 </body></html>

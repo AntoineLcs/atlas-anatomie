@@ -176,7 +176,7 @@ Section « Peau » (`peau.js`, `data/peau.json`), qui remplace l’onglet « Pea
 Bouton « Schéma » (barre du bas, seulement avec `?dev`) : la diapo du CM s'ouvre à droite de la 3D sur ordinateur (la fiche se range
 et revient à la fermeture), et prend la place de la 3D sur téléphone (le bouton devient « 3D »). Flèches, liste des diapos et touches ← →.
 Quand une pièce est choisie, ses diapos (d'après `data/cours3d.json`) passent d'abord. Clic sur la diapo = plein écran, zoom molette / pincer / clic.
-Dans l'Espace Étude, chaque slide du Cours a « Voir la diapo ». Code : `schemas.js` (panneau, plein écran) ; images `schemas/<CM>/<page>.webp`
+Dans l'Espace Étude, chaque slide du Cours a « Voir la diapo ». Ailleurs dans l'Étude, un petit bouton « Schéma du cours » (`btnSch` dans etude.js) ouvre en plein écran les diapos de la pièce (sinon de sa section), avec ‹ › : fiches, dos des cartes, après la réponse au quiz, correction de l'examen, erreurs. Jamais avant la réponse. Code : `schemas.js` (panneau, plein écran) ; images `schemas/<CM>/<page>.webp`
 (1200 px, WebP qualité 58, ~28 Mo pour 525 diapos) et liste `data/schemas.json`, faites par `python3 outils/schemas.py <dossier des PDF>`
 (pymupdf + pillow). Les sections de chaque CM et les plages de pages (CM 9, CM 11) sont en tête du script.
 **Les diapos appartiennent aux enseignants** : elles restent sur la version de développement tant qu'ils n'ont pas donné leur accord

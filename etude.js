@@ -8,8 +8,8 @@
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026121016';
-import { LANG } from './i18n.js?v=2026121016';
-import { diaposDe, urlDiapo, ouvrirGrand } from './schemas.js?v=2026121016';
+import { LANG } from './i18n.js?v=2026121017';
+import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe } from './schemas.js?v=2026121017';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=2026120902';
 import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=2026121016';
 
@@ -152,7 +152,16 @@ const ICO = {
 };
 const ONGLETS = [['accueil', 'Accueil'], ['cours', 'Cours'], ['fiches', 'Fiches'], ['quiz', 'Quiz'], ['examen', 'Examen blanc'], ['erreurs', 'Erreurs']];
 
+// « Schéma du cours » (version de développement : les diapos appartiennent aux enseignants) : petit bouton qui ouvre en plein écran
+// les diapos de la pièce (d'après cours3d.json), sinon celles de sa section. Jamais avant la réponse : il donnerait la solution.
+const ICO_SCH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="m3 15 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>';
+const btnSch = (s, id) => (DEV && diaposPour(s, id) ? `<button type="button" class="lreset etsch" data-sch="${esc(s)}|${esc(id)}">${ICO_SCH}<span>Schéma du cours</span></button>` : '');
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('[data-sch]'); if (!b) return;
+  const [s, id] = b.dataset.sch.split('|'); ouvrirListe(diaposPour(s, id));
+});
 function construire() {
+  if (DEV) chargerSchemas();
   el = document.createElement('div');
   el.id = 'etude'; el.className = 'etude'; el.hidden = true;
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Espace Étude');
@@ -352,7 +361,7 @@ function htmlFiche(s, id, { cacher = false, nav = true } = {}) {
     ${cacher ? '' : `
     <p class="lead">${esc(o.accroche)}</p>
     <dl class="etdl">${(o.fiches || []).map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
-    <p class="key"><b>À retenir.</b> ${esc(o.retenir)}</p>
+    <p class="key"><b>À retenir.</b> ${esc(o.retenir)}</p>${btnSch(s, id)}
     ${o.note ? `<p class="note">Note sur le modèle : ${esc(o.note)}</p>` : ''}
     <p class="etstatut">${e === 'ok' ? '<span class="etleg ok"></span>Maîtrisée' : e === 'ko' ? '<span class="etleg ko"></span>À revoir' : e ? '<span class="etleg mid"></span>En cours' : 'Pas encore vue en quiz'}${err ? ` · <span>ratée ${err.n} fois, dernière erreur le</span> <span>${dateCourte(err.t)}</span>` : ''}</p>`}`;
 }
@@ -459,7 +468,7 @@ function vueCartes() {
       <div class="etcartebox">
         <div class="eyebrow"><span class="dot" style="background:${SEC_COUL(k.s)}"></span>${pts(esc(SYSTEMES[k.s].court), esc(o.nom))}</div>
         <h3 class="etcq" translate="no">${esc(k.q)}</h3>
-        ${c.verso ? `<p class="etcr" translate="no">${esc(k.r)}</p>` : ''}
+        ${c.verso ? `<p class="etcr" translate="no">${esc(k.r)}</p>${btnSch(k.s, k.id)}` : ''}
         <div class="etv3dwrap"><div class="etv3dhote"></div></div>
       </div>
       ${boutons('Réponds dans ta tête, puis retourne la carte.', 'Voir la réponse')}
@@ -590,7 +599,7 @@ function repondreQuiz(r) {
   c.innerHTML = `<b class="etverdict">${ok ? 'Bonne réponse !' : r == null ? 'Passée.' : 'Non.'}</b>
     ${ok ? '' : `<span><span>La réponse était :</span> ${libAttendu(q)}${q.type === 'retrouver' ? ' (en couleur sur le modèle)' : ''}</span>`}
     <p class="key"><b>À retenir.</b> ${esc(o.retenir)}</p>
-    <button type="button" class="lreset" data-x="fiche">Voir la fiche ›</button>`;
+    <div class="etlacts"><button type="button" class="lreset" data-x="fiche">Voir la fiche ›</button>${btnSch(q.sec, q.id)}</div>`;
   c.querySelector('[data-x="fiche"]').addEventListener('click', () => voirFiche(q.sec, q.id));
   main.querySelector('.etscore').textContent = `${qz.score} / ${qz.n}`;
   corps.querySelector('[data-x="passer"]').hidden = true;
@@ -611,7 +620,7 @@ function listeErreursQ(L) {
   return `<ol class="exerr">${L.map(({ q, r, i }) => `<li><div class="exe1"><span class="exnum">${pts(i != null ? `Q${i + 1}` : '', TYPES[q.type], esc(SYSTEMES[q.sec].court))}</span> ${libAttendu(q)}</div>
     <div class="exe2"><span>Ta réponse :</span> ${libReponse(q, r)}</div>
     <div class="exe3"><b>À retenir.</b> ${esc(O(q.sec)[q.id].retenir || '')}</div>
-    <button type="button" class="lreset" data-fiche="${q.sec}|${q.id}">Voir la fiche ›</button></li>`).join('')}</ol>`;
+    <div class="etlacts"><button type="button" class="lreset" data-fiche="${q.sec}|${q.id}">Voir la fiche ›</button>${btnSch(q.sec, q.id)}</div></li>`).join('')}</ol>`;
 }
 function lierErreursQ() { main.querySelectorAll('[data-fiche]').forEach((b) => b.addEventListener('click', () => { const [s, id] = b.dataset.fiche.split('|'); voirFiche(s, id); })); }
 function voirFiche(s, id) {
@@ -765,7 +774,7 @@ function vueErreurs() {
       return `<li><div class="exe1"><span class="dot" style="background:${SEC_COUL(s)}"></span><b>${esc(o.nom)}</b> <span class="exnum">${esc(SYSTEMES[s].court)}</span></div>
         <div class="exe2">${pts(`Ratée ${e.n} fois`, `<span>dernière fois le</span> <span>${dateCourte(e.t)}</span>`, TYPES[e.type] || (e.type === 'carte' ? 'Cartes' : ''), rep ? `<span>ta réponse :</span> <span>${rep}</span>` : '', e.suite ? `${e.suite} bonne réponse depuis` : '')}</div>
         <div class="exe3"><b>À retenir.</b> ${esc(o.retenir || '')}</div>
-        <div class="etlacts"><button type="button" class="lreset" data-fiche="${s}|${id}">Voir la fiche ›</button><button type="button" class="lreset" data-retirer="${k}">Retirer de la liste</button></div></li>`;
+        <div class="etlacts"><button type="button" class="lreset" data-fiche="${s}|${id}">Voir la fiche ›</button>${btnSch(s, id)}<button type="button" class="lreset" data-retirer="${k}">Retirer de la liste</button></div></li>`;
     }).join('')}</ol>` : '<p class="etvide">Aucune erreur en attente. Fais un quiz ou un examen blanc : les pièces ratées apparaîtront ici.</p>'}
   </div>`;
   lierErreursQ();
