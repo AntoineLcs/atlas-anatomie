@@ -24,8 +24,8 @@ ZB = -6.0         # face arrière
 X0, X1 = -10.0, 10.0
 rng = np.random.default_rng(12)
 
-C = dict(cornee='#efe2c2', claire='#f8f1de', gran='#c86a7c', epin='#eaa7aa', germ='#a94f6c', pap='#efa293', reti='#f5c7b5',
-         fibre='#e9a99a', hypo='#f6dfc8', graisse='#f7e2a0', tige='#4b3328', racine='#74503a', gaine='#ead0b6', bulbe='#8e5a3c',
+C = dict(cornee='#e6bf98', claire='#fdf9f0', gran='#a2507a', epin='#e98f9c', germ='#7f3558', pap='#f3b6a8', reti='#f4c9bb',
+         fibre='#e4a090', hypo='#f4d9b8', graisse='#efb95a', tige='#4b3328', racine='#74503a', gaine='#ead0b6', bulbe='#8e5a3c',
          papille='#d6505a', seb='#eec25a', arr='#9c4a3c', mero='#6f9fd3', apo='#8c79c7', pore='#2f4f7a', meiss='#e0802f',
          pacini='#f1c79b', ruff='#c8874a', libre='#e2b01a', merkel='#9a5fb3', plexus='#d9a326', nerf='#dcaa14',
          art='#c8362e', vei='#3c5fa6', cap='#d9473f', os='#efe6d0', ongle='#f3d6cf', lunule='#fbf3ee', matrice='#c76f84')
@@ -142,7 +142,7 @@ class Piece:
 
 # ---------- Bloc de peau ----------
 def eb(x, z):   # base de l'épiderme : crêtes épidermiques (creux) et papilles du derme (bosses), parallèles comme sur la diapo
-    return -1.9 + 0.45 * np.sin(2 * np.pi * x / 2.4) + 0.12 * np.sin(2 * np.pi * z / 3.0)
+    return -1.95 + 0.45 * (0.8 + 0.3 * np.sin(0.9 * x + 1.0)) * np.sin(2 * np.pi * x / 2.4) + 0.12 * np.sin(2 * np.pi * z / 3.0)
 cst = lambda v: (lambda X, Z: np.full_like(X, v))
 plat = dict(nx=2, nz=2)          # couche plane : 8 sommets suffisent
 onde = dict(nx=110, nz=18)       # couche limitée par les crêtes épidermiques
@@ -152,11 +152,29 @@ F = ZF   # z des structures en relief
 pieces = {}
 
 ep = Piece()
-ep.add('Couche cornée', 'cornee', slab(cst(0.0), cst(-0.45), **plat), ancre=[-8.4, -0.2, ZF])
-ep.add('Couche claire', 'claire', slab(cst(-0.45), cst(-0.6), **plat), ancre=[-8.0, -0.53, ZF])
-ep.add('Couche granuleuse', 'gran', slab(cst(-0.6), cst(-0.85), **plat), ancre=[-7.6, -0.73, ZF])
-ep.add('Couche épineuse', 'epin', slab(cst(-0.85), lambda X, Z: eb(X, Z) + 0.3, **onde), ancre=[-8.4, -1.25, ZF])
-ep.add('Couche germinative (basale)', 'germ', slab(lambda X, Z: eb(X, Z) + 0.3, eb, **onde), ancre=[-7.8, eb(-7.8, ZF) + 0.15, ZF])
+# 5 couches bien séparées (épaisseurs exagérées pour les voir) : cornée, claire, granuleuse, épineuse, basale
+Y_CL, Y_GR, Y_EP = -0.42, -0.66, -0.95
+ep.add('Couche cornée', 'cornee', slab(cst(0.0), cst(Y_CL), **plat), ancre=[-8.4, -0.2, ZF])
+ep.add('Couche claire', 'claire', slab(cst(Y_CL), cst(Y_GR), **plat), ancre=[-8.0, (Y_CL + Y_GR) / 2, ZF])
+ep.add('Couche granuleuse', 'gran', slab(cst(Y_GR), cst(Y_EP), **plat), ancre=[-7.6, (Y_GR + Y_EP) / 2, ZF])
+ep.add('Couche épineuse', 'epin', slab(cst(Y_EP), lambda X, Z: eb(X, Z) + 0.24, **onde), ancre=[-8.4, -1.3, ZF])
+ep.add('Couche germinative (basale)', 'germ', slab(lambda X, Z: eb(X, Z) + 0.24, eb, **onde), ancre=[-7.8, eb(-7.8, ZF) + 0.12, ZF])
+# texture sur la coupe : écailles de kératine (cornée), grains sombres (granuleuse), cellules (épineuse), rangée de cellules (basale)
+tx = {'cornee': [], 'gran': [], 'epin': [], 'germ': []}
+for x in np.arange(X0 + 0.3, X1 - 0.2, 0.55):
+    for y in (-0.12, -0.3):
+        tx['cornee'].append(ell([x + rng.uniform(-.1, .1) + (0.27 if y < -0.2 else 0), y, ZF], [0.26, 0.05, 0.03], 1))
+for x in np.arange(X0 + 0.15, X1 - 0.1, 0.3):
+    for y in (-0.74, -0.87):
+        tx['gran'].append(ell([x + rng.uniform(-.06, .06), y + rng.uniform(-.03, .03), ZF], [0.05, 0.04, 0.03], 1))
+for x in np.arange(X0 + 0.25, X1 - 0.2, 0.42):
+    yb = eb(x, ZF) + 0.24
+    for y in np.arange(Y_EP - 0.2, yb + 0.12, -0.32):
+        tx['epin'].append(ell([x + rng.uniform(-.05, .05), y, ZF], [0.17, 0.13, 0.035], 1))
+for x in np.arange(X0 + 0.15, X1 - 0.1, 0.24):
+    tx['germ'].append(ell([x, eb(x, ZF) + 0.12, ZF], [0.1, 0.1, 0.035], 1))
+noms = {'cornee': 'Couche cornée', 'gran': 'Couche granuleuse', 'epin': 'Couche épineuse', 'germ': 'Couche germinative (basale)'}
+for k, ms in tx.items(): ep.add(noms[k], k, *ms)   # même couleur que la couche : le relief dessine les cellules
 ep.mark('Crête épidermique', [6.6, eb(6.6, ZF) + 0.12, ZF])
 pieces['epiderme'] = ep
 
@@ -164,10 +182,14 @@ de = Piece()
 de.add('Derme papillaire', 'pap', slab(eb, cst(Y_PAP), **onde), ancre=[-8.2, -2.75, ZF])
 fib = []   # fibres de collagène du derme réticulaire, en relief léger sur la coupe
 for k in range(7):
-    y = Y_PAP - 0.5 - k * 0.55; ph = rng.uniform(0, 6)
-    xs = np.linspace(X0 + 0.2, X1 - 0.2, 70)
-    pts = np.stack([xs, y + 0.18 * np.sin(xs * 1.3 + ph), np.full_like(xs, ZF - 0.02)], -1)
-    fib.append(sweep(pts, 0.07, 6))
+    y = Y_PAP - 0.5 - k * 0.55
+    x = X0 + 0.2
+    while x < X1 - 0.8:   # faisceaux ondulés de longueur variable, légèrement inclinés
+        L = rng.uniform(1.6, 3.4); ph = rng.uniform(0, 6); pente = rng.uniform(-0.12, 0.12); y0 = y + rng.uniform(-0.15, 0.15)
+        xs = np.linspace(x, min(x + L, X1 - 0.2), 40)
+        pts = np.stack([xs, y0 + pente * (xs - x) + 0.13 * np.sin(xs * 2.2 + ph), np.full_like(xs, ZF - 0.02)], -1)
+        fib.append(sweep(pts, np.concatenate([np.linspace(0.02, 0.065, 8), np.full(24, 0.065), np.linspace(0.065, 0.02, 8)]), 6))
+        x += L + rng.uniform(0.15, 0.5)
 de.add('Derme réticulaire', 'reti', slab(cst(Y_PAP), cst(Y_RET), **plat), ancre=[-8.3, -6.4, ZF])
 de.add('Fibres de collagène', 'fibre', *fib, ancre=[-8.75, Y_PAP - 0.5 - 3 * 0.55 + 0.18 * np.sin(-8.75 * 1.3), ZF + 0.05])
 de.mark('Papille du derme', [3.0, eb(3.0, ZF) - 0.2, ZF])
@@ -175,17 +197,19 @@ pieces['derme'] = de
 
 hy = Piece()
 hy.add('Tissu conjonctif lâche', 'hypo', slab(cst(Y_RET), cst(Y_HYP), **plat), ancre=[9.4, -7.55, ZF])
-lob = []
-for i, y in enumerate(np.arange(Y_RET - 0.75, Y_HYP + 0.4, -1.45)):
-    for x in np.arange(X0 + 0.8 + (i % 2) * 0.8, X1 - 0.5, 1.6):
-        if abs(x - 6.2) < 1.6 and y < -9: continue   # place du corpuscule lamelleux
-        r = rng.uniform(0.62, 0.78); dx = rng.uniform(-.15, .15)
-        if abs(x + 2.0) < 1.5 and y > -9.6: continue   # place du bulbe pileux
-        lob.append(ell([x + dx, y, ZF - r + 0.28], [r * 1.05, r * 0.9, r], 2))
+lob = []; lobc = []
+for i, y in enumerate(np.arange(Y_RET - 0.42, Y_HYP + 0.25, -0.64)):   # grappes serrées de petits globules, comme la diapo 9
+    for x in np.arange(X0 + 0.35 + (i % 2) * 0.35, X1 - 0.3, 0.7):
+        r = rng.uniform(0.34, 0.46); dx, dy = rng.uniform(-.12, .12, 2)
+        if abs(x - 6.2) < 1.7 and y < -9: continue   # place du corpuscule lamelleux
+        if abs(x + 2.0) < 1.4 and y > -9.6: continue   # place du bulbe pileux
+        if np.hypot((x + 8.2) / 1.5, (y + 8.1) / 1.0) < 1: continue   # place de la glande apocrine
+        lob.append(ell([x + dx, y + dy, ZF - r + 0.2], [r * 1.05, r * 0.92, r], 2)); lobc.append([x + dx, y + dy, ZF + 0.2])
 for y in np.arange(Y_RET - 0.8, Y_HYP + 0.4, -1.5):   # lobules aussi sur la face droite
     for z in np.arange(ZF - 1.0, ZB + 0.5, -1.6):
         r = rng.uniform(0.62, 0.75); lob.append(ell([X1 - r + 0.28, y, z], [r, r * 0.9, r * 1.05], 2))
-hy.add('Tissu adipeux (lobules)', 'graisse', *lob, ancre=[-7.6, -8.0, ZF + 0.26])
+LOB_A = min(lobc, key=lambda q: np.hypot(q[0] + 5.6, q[1] + 9.4))   # pointe sur un vrai lobule
+hy.add('Tissu adipeux (lobules)', 'graisse', *lob, ancre=LOB_A)
 pieces['hypoderme'] = hy
 
 # Poil : la tige sort de la peau penchée vers la gauche ; le follicule descend en oblique jusqu'au bulbe, dans le derme profond.
@@ -232,18 +256,26 @@ arr = sweep(spline([Q0 + [0, 0, 0.05], (Q0 + Q1) / 2 + [0.1, -0.45, 0.1], Q1], 3
 pieces['arrecteur'] = Piece(); pieces['arrecteur'].add('Muscle arrecteur du poil', 'arr', arr, ancre=(Q0 + Q1) / 2 + [0.1, -0.45, 0.4])
 
 
-def peloton(c, rx, ry, tours=5, n=260, rz=0.3):
-    t = np.linspace(0, tours * 2 * np.pi, n)
-    return np.stack([c[0] + rx * np.cos(t) + 0.35 * rx * np.cos(2.3 * t), c[1] + ry * np.sin(t) + 0.3 * ry * np.sin(3.1 * t),
-                     c[2] + rz * np.sin(1.7 * t)], -1)
+def peloton(c, rx, ry, tours=5, n=420, rz=0.3):
+    """Tube enroulé en pelote (diapo 9) : un ressort serré dont l'axe tourne et se replie sur lui-même."""
+    t = np.linspace(0, 1, n)
+    ph = abs(c[0]) % 1.7
+    ax = np.stack([c[0] + rx * 0.62 * np.sin(2 * np.pi * (1.25 * t) + ph) * np.cos(2 * np.pi * 0.35 * t),
+                   c[1] + ry * 0.55 * np.sin(2 * np.pi * (0.9 * t) + 1.3 + ph),
+                   c[2] + rz * 0.5 * np.cos(2 * np.pi * 1.6 * t)], -1)
+    T = np.gradient(ax, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]
+    U = np.cross(T, [0, 0, 1.0]); U /= np.linalg.norm(U, axis=1)[:, None] + 1e-9; W = np.cross(T, U)
+    th = 2 * np.pi * tours * 3.2 * t; rr = 0.3 * min(rx, ry) * (1 + 0.25 * np.sin(2 * np.pi * 3 * t))
+    pts = ax + rr[:, None] * (np.cos(th)[:, None] * U + np.sin(th)[:, None] * W)
+    return np.vstack([pts, spline([pts[-1], [c[0] + 0.1 * rx, c[1] + ry * 0.95, c[2]]], 8)[1:]])
 
 
 # Glande sudoripare mérocrine : peloton dans le derme profond, canal qui monte et s'ouvre par un pore à la surface
 C_MER = np.array([1.3, -6.5, F])
-pel = peloton(C_MER, 0.85, 0.55)
+pel = peloton(C_MER, 0.95, 0.6, tours=6)
 canal = spline([pel[-1], C_MER + [0.1, 1.2, 0], [1.0, -4.0, F], [1.5, -3.0, F], [1.1, -2.2, F], [1.7, -1.6, F], [1.2, -1.0, F], [1.7, -0.5, F - 0.1], [1.45, -0.05, F - 0.45]], 120)
 me = Piece()
-me.add('Portion sécrétrice (peloton)', 'mero', sweep(pel, 0.19, 10), ancre=C_MER + [0.75, -0.15, 0.4])
+me.add('Portion sécrétrice (peloton)', 'mero', sweep(pel, 0.11, 8), ancre=C_MER + [0.75, -0.15, 0.4])
 me.add('Canal sudoripare', 'mero', sweep(canal, 0.13, 10), ancre=[1.0, -4.0, F + 0.13])
 pores = [trimesh.creation.torus(0.2, 0.07, 16, 8) for _ in range(5)]
 for p, (x, z) in zip(pores, [(1.45, F - 0.45), (-6.0, 1.0), (4.5, -1.6), (8.0, 2.5), (-1.2, -2.0)]):
@@ -255,10 +287,10 @@ for k, v in me_cols.items(): me.p[k][0] = v
 
 # Glande sudoripare apocrine : plus grosse, plus profonde, son canal s'ouvre dans le follicule pileux (au-dessus de la glande sébacée)
 C_APO = np.array([-8.2, -8.1, F])
-pel = peloton(C_APO, 1.05, 0.7, tours=4)
+pel = peloton(C_APO, 1.2, 0.8, tours=6)
 canal = spline([pel[-1], C_APO + [0.3, 1.3, 0], [-8.4, -5.0, F], [-8.3, -3.2, F + 0.05], [-7.6, -1.85, F + 0.12], [-6.4, -1.7, F + 0.15], P_SEB + NG * 1.15 + [-0.8, 0.45, 0.15], P_SEB + NG * 1.15 + [-0.35, 0.2, 0.05]], 100)   # passe au-dessus du muscle arrecteur et s'abouche sur la glande sébacée, près du follicule (« vers glande », diapo 9)
 ap = Piece()
-ap.add('Portion sécrétrice (apocrine)', '#8c79c7', sweep(pel, 0.27, 10), ancre=C_APO + [0.95, -0.2, 0.45])
+ap.add('Portion sécrétrice (apocrine)', '#8c79c7', sweep(pel, 0.16, 8), ancre=C_APO + [0.95, -0.2, 0.45])
 ap.add('Canal (s’ouvre dans le follicule)', '#b3a6e0', sweep(canal, 0.17, 10), ancre=[-8.3, -5.0, F + 0.15])
 pieces['sud_apocrine'] = ap
 
@@ -293,7 +325,8 @@ E1 = np.cross(D, [0, 0, 1.0]); E1 /= np.linalg.norm(E1)
 hel = np.array([at(tt) + [0, 0, -0.3] + 0.7 * (np.cos(a) * E1 + np.sin(a) * np.array([0, 0, 1.0])) for tt, a in zip(t, th)])
 pieces['plexus'] = Piece(); pieces['plexus'].add('Plexus de la racine du poil', 'plexus', sweep(hel, 0.06, 6), ancre=at(0.67) + [0, 0, 0.42])
 # Nerf sensitif : tronc dans le derme profond, une branche vers chaque récepteur
-ner = [sweep([[X1 - 0.05, Y_N, F], [-6.5, Y_N + 0.1, F]], 0.32, 12)]
+xs = np.linspace(X1 - 0.05, -6.5, 60)
+ner = [sweep(np.stack([xs, Y_N + 0.12 * np.sin(xs * 0.9) + 0.05 * np.sin(xs * 2.3), np.full_like(xs, F)], -1), 0.26, 12)]
 br = [
     [[X_MEI - 0.3, Y_N, F], [X_MEI - 0.2, -5.5, F], [X_MEI + 0.1, -3.2, F], [X_MEI, eb(X_MEI, F) - 0.95, F]],
     [[C_PAC[0] - 1.5, Y_N, F], [C_PAC[0] - 1.45, -9.6, F], C_PAC + [-1.2, 0, 0.1]],
@@ -302,22 +335,36 @@ br = [
     [[X_MK - 0.1, Y_N, F], [X_MK + 0.2, -5.0, F], [X_MK, eb(X_MK, F) - 0.05, F]],
     [[-1.6, Y_N, F], [-2.0, -7.6, F], at(0.7) + 0.7 * E1 + [0, 0, 0]],
 ]
-for b in br: ner.append(sweep(spline(b, 30), 0.12, 8))
+def ondule(b, n=40, a=0.09):
+    c = spline(b, n); t = np.linspace(0, 1, len(c)); g = rng.uniform(0, 6)
+    c[:, 0] += a * np.sin(t * 9 + g) * np.sin(np.pi * t); return c
+for b in br: ner.append(sweep(ondule(b), np.linspace(0.11, 0.07, 10), 8))
 pieces['nerf'] = Piece(); pieces['nerf'].add('Nerf sensitif', 'nerf', *ner, ancre=[-4.5, Y_N + 0.08, F + 0.32])
 
 # Vaisseaux : artère et veine dans l'hypoderme, branches montantes, réseau sous la papille et capillaires en boucle dans les papilles
 Y_A, Y_V, Y_SA, Y_SV = -9.75, -10.5, -3.0, -3.3
 va = Piece()
-art = [sweep([[X0 + 0.05, Y_A, F], [X1 - 0.05, Y_A, F]], 0.36, 12), sweep([[X0 + 0.05, Y_SA, F], [X1 - 0.05, Y_SA, F]], 0.13, 8)]
-vei = [sweep([[X0 + 0.05, Y_V, F - 0.05], [X1 - 0.05, Y_V, F - 0.05]], 0.42, 12), sweep([[X0 + 0.05, Y_SV, F - 0.04], [X1 - 0.05, Y_SV, F - 0.04]], 0.15, 8)]
+ya = lambda x: Y_A + 0.18 * np.sin(0.7 * x + 0.5) + 0.06 * np.sin(2.1 * x)       # vaisseaux sinueux, pas des tubes droits
+yv = lambda x: Y_V + 0.15 * np.sin(0.6 * x + 2.0) + 0.06 * np.sin(1.9 * x + 1)
+ysa = lambda x: Y_SA + 0.1 * np.sin(1.1 * x + 0.3)
+ysv = lambda x: Y_SV + 0.1 * np.sin(1.0 * x + 1.4)
+def ligne(f, r, z, n=90, x0=X0 + 0.05, x1=X1 - 0.05):
+    xs = np.linspace(x0, x1, n); return sweep(np.stack([xs, f(xs), np.full_like(xs, z)], -1), r, 10)
+art = [ligne(ya, 0.3, F), ligne(ysa, 0.11, F)]
+vei = [ligne(yv, 0.34, F - 0.05), ligne(ysv, 0.13, F - 0.04)]
 for x in (-5.6, 2.4, 8.6):
-    art.append(sweep(spline([[x, Y_A, F], [x + 0.25, -6.5, F], [x - 0.1, Y_SA, F]], 30), 0.16, 8))
-    vei.append(sweep(spline([[x + 0.6, Y_V, F - 0.05], [x + 0.85, -6.6, F - 0.05], [x + 0.55, Y_SV, F - 0.04]], 30), 0.19, 8))
-art.append(sweep(spline([[-2.3, Y_A, F], [-2.0, -9.35, F + 0.1], BC + 0.45 * D + [0.05, -0.35, 0.35]], 14), 0.09, 6))   # vers la papille du poil
+    # branche montante sinueuse + petits rameaux latéraux
+    ca = spline([[x, ya(x), F], [x + 0.35, -8.0, F], [x - 0.15, -6.5, F], [x + 0.3, -4.8, F], [x - 0.1, ysa(x - 0.1), F]], 50)
+    cv = spline([[x + 0.6, yv(x + 0.6), F - 0.05], [x + 0.95, -8.3, F - 0.05], [x + 0.5, -6.6, F - 0.05], [x + 0.9, -4.9, F - 0.05], [x + 0.55, ysv(x + 0.55), F - 0.04]], 50)
+    art.append(sweep(ca, np.linspace(0.17, 0.11, 8), 8)); vei.append(sweep(cv, np.linspace(0.2, 0.13, 8), 8))
+    for k, sg in ((18, -1), (30, 1)):
+        p0 = ca[k]; art.append(sweep(spline([p0, p0 + [sg * 0.6, 0.35, 0.02], p0 + [sg * 1.1, 0.4 + rng.uniform(0, .3), 0.03]], 14), np.linspace(0.08, 0.04, 5), 6))
+        p0 = cv[k + 4]; vei.append(sweep(spline([p0, p0 + [-sg * 0.55, 0.3, 0.02], p0 + [-sg * 1.0, 0.5, 0.03]], 14), np.linspace(0.09, 0.045, 5), 6))
+art.append(sweep(spline([[-2.3, ya(-2.3), F], [-2.0, -9.35, F + 0.1], BC + 0.45 * D + [0.05, -0.35, 0.35]], 14), 0.09, 6))   # vers la papille du poil
 caps = []
 for x in (-9.0, -6.6, -1.8, 0.6, 7.8):
     top = eb(x, F) - 0.28
-    caps.append(sweep(spline([[x - 0.22, Y_SA, F + 0.02], [x - 0.22, top - 0.35, F + 0.03], [x, top, F + 0.03], [x + 0.22, top - 0.35, F + 0.03], [x + 0.22, Y_SV, F + 0.02]], 30), 0.085, 6))
+    caps.append(sweep(spline([[x - 0.22, ysa(x - 0.22), F + 0.02], [x - 0.24, top - 0.4, F + 0.03], [x - 0.05, top, F + 0.03], [x + 0.2, top - 0.3, F + 0.03], [x + 0.22, ysv(x + 0.22), F + 0.02]], 30), 0.08, 6))
 va.add('Artère', 'art', *art, ancre=[-8.0, Y_A, F + 0.36])
 va.add('Veine', 'vei', *vei, ancre=[-6.9, Y_V, F + 0.37])
 va.add('Capillaires en boucle', 'cap', *caps, ancre=[-1.8, eb(-1.8, F) - 0.3, F + 0.1])
@@ -479,13 +526,17 @@ LEG = [
     ('Glande sudoripare apocrine', 'sud_apocrine', 'Portion sécrétrice (apocrine)', C_APO + [0.95, -0.2, 0.45], 'g'),
     ('Corpuscule lamelleux', 'pacini', None, C_PAC + [-0.4, 0.25, 0.72], 'g'),
     ('Nerf sensitif', 'nerf', None, [-4.5, Y_N + 0.08, F + 0.32], 'g'),
-    ('Tissu adipeux', 'hypoderme', 'Tissu adipeux (lobules)', [-7.6, -8.0, ZF + 0.26], 'g'),
-    ('Épiderme', 'epiderme', 'Couche épineuse', [9.0, -1.0, F], 'd'),
+    ('Tissu adipeux', 'hypoderme', 'Tissu adipeux (lobules)', LOB_A, 'g'),
+    ('Couche cornée', 'epiderme', 'Couche cornée', [9.55, -0.21, F + 0.03], 'd'),
+    ('Couche claire', 'epiderme', 'Couche claire', [9.55, (Y_CL + Y_GR) / 2, F], 'd'),
+    ('Couche granuleuse', 'epiderme', 'Couche granuleuse', [9.55, (Y_GR + Y_EP) / 2, F], 'd'),
+    ('Couche épineuse', 'epiderme', 'Couche épineuse', [9.55, (Y_EP + eb(9.55, F) + 0.24) / 2, F + 0.03], 'd'),
+    ('Couche basale (germinative)', 'epiderme', 'Couche germinative (basale)', [8.4, eb(8.4, F) + 0.12, F + 0.03], 'd'),
     ('Derme papillaire', 'derme', 'Derme papillaire', [9.6, -2.75, F], 'd'),
     ('Derme réticulaire', 'derme', 'Derme réticulaire', [9.6, -5.6, F], 'd'),
     ('Hypoderme (fascia superficiel)', 'hypoderme', 'Tissu conjonctif lâche', [9.4, -7.55, F], 'd'),
-    ('Veine', 'vaisseaux', 'Veine', [9.4, Y_V, F + 0.37], 'd'),
-    ('Artère', 'vaisseaux', 'Artère', [9.4, Y_A, F + 0.36], 'd'),
+    ('Veine', 'vaisseaux', 'Veine', [9.4, yv(9.4), F + 0.3], 'd'),
+    ('Artère', 'vaisseaux', 'Artère', [9.4, ya(9.4), F + 0.28], 'd'),
 ]
 print('LEGENDE items :')
 for nom, id_, part, p, cote in LEG:
