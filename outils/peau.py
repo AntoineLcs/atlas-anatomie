@@ -25,7 +25,7 @@ X0, X1 = -10.0, 10.0
 rng = np.random.default_rng(12)
 
 C = dict(cornee='#efe2c2', claire='#f8f1de', gran='#c86a7c', epin='#eaa7aa', germ='#a94f6c', pap='#efa293', reti='#f5c7b5',
-         fibre='#e9a99a', hypo='#f6dfc8', graisse='#f7e2a0', tige='#4b3328', racine='#74503a', gaine='#ead0b6', bulbe='#b9866a',
+         fibre='#e9a99a', hypo='#f6dfc8', graisse='#f7e2a0', tige='#4b3328', racine='#74503a', gaine='#ead0b6', bulbe='#8e5a3c',
          papille='#d6505a', seb='#eec25a', arr='#9c4a3c', mero='#6f9fd3', apo='#8c79c7', pore='#2f4f7a', meiss='#e0802f',
          pacini='#f1c79b', ruff='#c8874a', libre='#e2b01a', merkel='#9a5fb3', plexus='#d9a326', nerf='#dcaa14',
          art='#c8362e', vei='#3c5fa6', cap='#d9473f', os='#efe6d0', ongle='#f3d6cf', lunule='#fbf3ee', matrice='#c76f84')
@@ -179,8 +179,9 @@ lob = []
 for i, y in enumerate(np.arange(Y_RET - 0.75, Y_HYP + 0.4, -1.45)):
     for x in np.arange(X0 + 0.8 + (i % 2) * 0.8, X1 - 0.5, 1.6):
         if abs(x - 6.2) < 1.6 and y < -9: continue   # place du corpuscule lamelleux
-        r = rng.uniform(0.62, 0.78)
-        lob.append(ell([x + rng.uniform(-.15, .15), y, ZF - r + 0.28], [r * 1.05, r * 0.9, r], 2))
+        r = rng.uniform(0.62, 0.78); dx = rng.uniform(-.15, .15)
+        if abs(x + 2.0) < 1.5 and y > -9.6: continue   # place du bulbe pileux
+        lob.append(ell([x + dx, y, ZF - r + 0.28], [r * 1.05, r * 0.9, r], 2))
 for y in np.arange(Y_RET - 0.8, Y_HYP + 0.4, -1.5):   # lobules aussi sur la face droite
     for z in np.arange(ZF - 1.0, ZB + 0.5, -1.6):
         r = rng.uniform(0.62, 0.75); lob.append(ell([X1 - r + 0.28, y, z], [r, r * 0.9, r * 1.05], 2))
@@ -188,7 +189,7 @@ hy.add('Tissu adipeux (lobules)', 'graisse', *lob, ancre=[-7.6, -8.0, ZF + 0.26]
 pieces['hypoderme'] = hy
 
 # Poil : la tige sort de la peau penchée vers la gauche ; le follicule descend en oblique jusqu'au bulbe, dans le derme profond.
-A = np.array([-4.6, 0.0, F]); BC = np.array([-2.2, -8.3, F])
+A = np.array([-4.6, 0.0, F]); BC = np.array([-2.3, -7.3, F])
 D = (BC - A) / np.linalg.norm(BC - A)
 NG = np.array([-D[1], D[0], 0]) * -1   # côté « dessous » du poil (en bas à gauche) : glande sébacée et muscle arrecteur
 if NG[0] > 0: NG = -NG
@@ -202,8 +203,21 @@ po.add('Tige du poil', 'tige', tige, *autres, ancre=A + [-1.6, 3.5, 0.45])
 po.add('Racine du poil', 'racine', sweep([at(-0.01) + [0, 0, 0.17], at(0.86) + [0, 0, 0.17]], 0.29), ancre=at(0.42) + [0, 0, 0.46])
 po.add('Follicule pileux', 'gaine', sweep([at(0.0) + [0, 0, -0.3], at(0.84) + [0, 0, -0.3]], 0.62), ancre=at(0.62) + [0.45, -0.1, 0.25])
 R = rot_y_to(D)
-po.add('Bulbe pileux', 'bulbe', ell(BC + [0, 0, -0.3], [0.95, 1.05, 0.95], 3, R), ancre=BC + [0.75, 0.4, 0.5])
-po.add('Papille du poil', 'papille', ell(BC + 0.45 * D + [0, 0, 0.28], [0.42, 0.55, 0.42], 3, R), ancre=BC + 0.45 * D + [0, 0, 0.7])
+# Bulbe pileux (diapo 18) : renflement en oignon au bas du follicule, creusé par-dessous en cupule où entre la papille du poil.
+# Profil (rayon, hauteur le long de l'axe du poil, vers le bas) tourné autour de l'axe, puis coupé au ras de la face avant
+# pour montrer la papille dans sa cupule, comme une coupe.
+prof = [(0.0, -1.9), (0.6, -1.9), (0.82, -1.3), (1.12, -0.5), (1.22, 0.25), (1.08, 0.95), (0.72, 1.35), (0.4, 1.35),
+        (0.43, 0.9), (0.41, 0.3), (0.27, -0.02), (0.0, -0.12)]
+bul = trimesh.creation.revolve(np.array(prof), sections=96)
+Rx = np.array([[1, 0, 0], [0, 0, 1.0], [0, -1.0, 0]])   # axe z du profil → axe y
+T = np.eye(4); T[:3, :3] = rot_y_to(D) @ Rx; bul.apply_transform(T)   # hauteur positive = vers le bas, le long du poil
+bul.apply_translation(BC + [0, 0, 0.1])
+coupe_av = trimesh.creation.box(extents=[6, 6, 6]); coupe_av.apply_translation(BC + [0, 0, -3 + 0.22])
+bul = trimesh.boolean.intersection([bul, coupe_av], engine='manifold')
+PP = BC + 0.6 * D
+po.add('Bulbe pileux', 'bulbe', plat_(bul) if False else bul, ancre=BC - 0.55 * D + np.array([-D[1], D[0], 0]) * 0.85 + [0, 0, 0.32])
+pap = [ell(PP + [0, 0, 0.1], [0.41, 0.7, 0.41], 3, R), sweep([PP + 0.4 * D + [0, 0, 0.1], PP + 1.25 * D + [0, 0, 0.1]], 0.26, 12)]
+po.add('Papille du poil', 'papille', *pap, ancre=PP + [0, 0, 0.35])
 pieces['poil'] = po
 
 # Glande sébacée : dans l'angle entre le follicule et le muscle arrecteur, elle verse le sébum dans le follicule
@@ -242,7 +256,7 @@ for k, v in me_cols.items(): me.p[k][0] = v
 # Glande sudoripare apocrine : plus grosse, plus profonde, son canal s'ouvre dans le follicule pileux (au-dessus de la glande sébacée)
 C_APO = np.array([-8.2, -8.1, F])
 pel = peloton(C_APO, 1.05, 0.7, tours=4)
-canal = spline([pel[-1], C_APO + [0.3, 1.3, 0], [-8.3, -5.0, F], [-7.9, -3.6, F - 0.15], [-6.6, -1.75, F - 0.15], [-5.3, -1.2, F - 0.1], at(0.13) + [-0.2, 0, -0.05]], 100)
+canal = spline([pel[-1], C_APO + [0.3, 1.3, 0], [-8.3, -5.0, F], [-7.9, -3.6, F - 0.15], [-6.9, -2.0, F - 0.15], [-5.9, -1.75, F - 0.1], at(0.2) + NG * 0.95 + [0, 0.15, -0.1], at(0.22) + NG * 0.45 + [0, 0, -0.1]], 100)   # s'ouvre dans le follicule, juste au-dessus de la glande sébacée (« vers glande », diapo 9)
 ap = Piece()
 ap.add('Portion sécrétrice (apocrine)', '#8c79c7', sweep(pel, 0.27, 10), ancre=C_APO + [0.95, -0.2, 0.45])
 ap.add('Canal (s’ouvre dans le follicule)', '#b3a6e0', sweep(canal, 0.15, 10), ancre=[-8.3, -5.0, F + 0.15])
@@ -286,7 +300,7 @@ br = [
     [[C_RUF[0] - 1.2, Y_N, F], [C_RUF[0] - 1.35, -7.0, F], C_RUF + [-0.85, 0, 0]],
     [[X_LIB + 0.4, Y_N, F], [X_LIB + 0.1, -6.0, F], [X_LIB, -2.7, F + 0.04]],
     [[X_MK - 0.1, Y_N, F], [X_MK + 0.2, -5.0, F], [X_MK, eb(X_MK, F) - 0.05, F]],
-    [[-1.6, Y_N, F], [-2.0, -7.6, F], at(0.8) + 0.7 * E1 + [0, 0, 0]],
+    [[-1.6, Y_N, F], [-2.0, -7.6, F], at(0.7) + 0.7 * E1 + [0, 0, 0]],
 ]
 for b in br: ner.append(sweep(spline(b, 30), 0.12, 8))
 pieces['nerf'] = Piece(); pieces['nerf'].add('Nerf sensitif', 'nerf', *ner, ancre=[-4.5, Y_N + 0.08, F + 0.32])
@@ -414,7 +428,7 @@ cp = Piece()
 couches = [('Gaine de tissu conjonctif', '#f0c6b0', 2.05, 0.7), ('Gaine épithéliale externe', '#d98c98', 1.7, 1.2), ('Gaine épithéliale interne', '#c46a86', 1.35, 1.7),
            ('Cuticule', '#a0734f', 1.0, 2.2), ('Cortex', '#6e4b33', 0.85, 2.7), ('Médulla', '#2f2018', 0.38, 3.2)]
 for nom, col, r, h in couches:
-    cyl = plat_(cylinder(radius=r, height=h, sections=48)); cyl.apply_translation([0, 0, h / 2 - 1.6])
+    cyl = plat_(cylinder(radius=r, height=h, sections=96)); cyl.apply_translation([0, 0, h / 2 - 1.6])
     T = np.eye(4); T[:3, :3] = RT @ rot_y_to([0, 0, 1.0]).T; cyl.apply_transform(T); cyl.apply_translation(CP)
     ax = RT @ np.array([0, 1.0, 0]) if False else None
     cp.add(nom, col, cyl)
