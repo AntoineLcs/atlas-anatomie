@@ -10,7 +10,7 @@ export const GROUPES = [
   { id: 'repere', nom: 'Repères' },
 ];
 
-export const ABSENTS = ['Péricarde', 'Système de conduction', 'Capillaires et lymphatiques'];
+export const ABSENTS = ['Péricarde', 'Capillaires et lymphatiques'];
 
 const PAROI_ART = 'Paroi en 3 tuniques : intima (endothélium), média (muscle lisse et fibres élastiques), adventice.';
 const VEINE = 'Veines : paroi mince à média fine, basse pression (0 à 15 mmHg), valvules anti-reflux, grand calibre. Elles servent de réservoir de sang.';
@@ -77,6 +77,25 @@ export const ORGANES = {
       ['Rôle', 'En se contractant avec le ventricule, ils tendent les cordages et empêchent les cuspides de se retourner dans l’atrium.'],
     ],
     retenir: 'Ils ne font pas s’ouvrir les valves : ce sont les différences de pression qui le font.',
+  },
+  conduction: {
+    nom: 'Système de conduction', groupe: 'coeur', couleur: '#f0c63a', role: 'Commande les battements',
+    accroche: 'Tissu nodal : cellules cardiaques spécialisées qui fabriquent et conduisent l’influx électrique, du nœud sino-atrial jusqu’aux fibres de Purkinje.',
+    fiches: [
+      ['Voie de conduction', 'Nœud sino-atrial (SA) → nœud atrio-ventriculaire (AV) → faisceau de His → branches droite et gauche → fibres de Purkinje.'],
+      ['Nœud sino-atrial (SA)', 'Dans la paroi de l’atrium droit, à l’arrivée de la veine cave supérieure. Environ 100 par minute : c’est le pacemaker principal. Son influx gagne les deux atriums (onde P de l’ECG).'],
+      ['Nœud atrio-ventriculaire (AV)', 'Dans le bas du septum interatrial, juste au-dessus de la valve tricuspide. Environ 50 par minute. Seul passage de l’influx des atriums vers les ventricules : il le retarde un peu, le temps que les atriums finissent de remplir les ventricules.'],
+      ['Faisceau de His et branches', 'Le faisceau de His descend dans le haut du septum interventriculaire puis se divise en branche droite (vers le ventricule droit) et branche gauche (vers le ventricule gauche), de chaque côté du septum.'],
+      ['Fibres de Purkinje', 'Réseau sous l’endocarde des deux ventricules (tissu sous-endocardique), de la pointe vers la base. Conduction rapide : les ventricules se dépolarisent ensemble (complexe QRS) et se contractent de la pointe vers les valves.'],
+      ['Tissu nodal', 'Cardiomyocytes modifiés, dans le myocarde (nœuds SA et AV) et le tissu sous-endocardique (fibres de Purkinje). Dépolarisation spontanée (automaticité) : pacemaker endogène. Ces cellules se dépolarisent seules, produisent un potentiel d’action et déclenchent la contraction.'],
+      ['Activité du nœud SA', 'Le potentiel monte lentement depuis −60 mV (potentiel entraîneur, dépolarisation spontanée) puis déclenche un potentiel d’action (jusqu’à environ +10 mV), à peu près toutes les 0,8 s.'],
+    ],
+    retenir: 'SA (100/min, pacemaker) → AV (50/min) → His → branches droite et gauche → Purkinje. Onde P = atriums, QRS = ventricules.',
+    note: 'Dessiné pour l’atlas d’après le schéma du cours (CM 7, diapo 24), posé dans les 4 cavités : il n’existe pas dans BodyParts3D ni Z-Anatomy. Le cœur devient transparent quand tu le choisis. Avec le bouton Battements, l’influx s’allume en jaune vif au rythme de l’ECG. Le trait entre les deux nœuds (voie internodale) est celui du schéma du cours.',
+    courts: {
+      'Nœud sino-atrial (SA)': 'Nœud SA', 'Nœud atrio-ventriculaire (AV)': 'Nœud AV', 'Voie internodale': 'Voie internod.',
+      'Faisceau de His': 'His', 'Branche droite': 'Branche D', 'Branche gauche': 'Branche G', 'Fibres de Purkinje': 'Purkinje',
+    },
   },
   coronaire_d: {
     nom: 'Artère coronaire droite', groupe: 'coro', couleur: '#d9603f', role: 'Nourrit le cœur',
@@ -240,10 +259,29 @@ export const ORGANES = {
 
 export const ECLATE = {
   coeur: [0, 0, 0.15],
+  conduction: [-0.42, -0.62, 0.45],
   tricuspide: [-0.15, -0.38, 0.45], mitrale: [0.08, -0.4, 0.45], pulmonaire: [-0.05, -0.33, 0.5], aortique: [0.25, -0.35, 0.5], papillaires: [0.05, -0.62, 0.4],
   coronaire_d: [-0.2, -0.85, 0.35], coronaire_g: [0.1, -0.85, 0.35], veines_coeur: [-0.05, -1.0, 0.4],
   aorte_asc: [0.42, 0.06, 0.05], crosse: [0.45, 0.14, 0.05], troncs_supra: [0.55, 0.24, 0], aorte_desc: [0.5, 0.02, 0.05],
   art_visc: [0.55, -0.12, 0.05], iliaques: [0.55, -0.24, 0.05],
   vcs: [-0.42, 0.06, 0.05], vbc: [-0.6, 0.24, 0], vci: [-0.48, 0.02, 0.05], veines_bas: [-0.55, -0.22, 0.05],
   art_pulm: [-0.95, -0.15, 0], veines_pulm: [1.0, -0.15, 0],
+};
+
+// Bouton Légendes : le cœur de face, transparent, avec les termes du schéma du cours (CM 7, diapo 24, système de conduction).
+// Points en mm patient, imprimés par outils/conduction.py (mêmes points que les flèches de la pièce).
+export const LEGENDE = {
+  nom: 'Schéma du cours (diapo 24)',
+  aide: 'Le bouton Légendes montre le cœur de face, transparent, avec les termes du schéma du cours (CM 7, diapo 24) : le système de conduction.',
+  vue: [0, 0.05, 1],
+  translucides: ['coeur', 'coronaire_d', 'coronaire_g', 'veines_coeur', 'papillaires', 'tricuspide', 'mitrale', 'pulmonaire', 'aortique'],
+  items: [
+    ['Nœud sino-atrial (SA)', 'conduction', 'Nœud sino-atrial (SA)', [-28.8, -122.3, 1283.2], 'g'],
+    ['Nœud atrio-ventriculaire (AV)', 'conduction', 'Nœud atrio-ventriculaire (AV)', [1.2, -118.3, 1247.9], 'g'],
+    ['Faisceau de His', 'conduction', 'Faisceau de His', [11.9, -123.3, 1239.3], 'g'],
+    ['Branche droite', 'conduction', 'Branche droite', [30.5, -145.9, 1221.3], 'g'],
+    ['Branche gauche', 'conduction', 'Branche gauche', [40.1, -141.1, 1227.0], 'd'],
+    ['Fibres de Purkinje', 'conduction', 'Fibres de Purkinje', [54.6, -155.6, 1217.2], 'd'],
+  ],
+  courts: { 'Nœud sino-atrial (SA)': 'Nœud SA', 'Nœud atrio-ventriculaire (AV)': 'Nœud AV', 'Faisceau de His': 'His', 'Branche droite': 'Branche D', 'Branche gauche': 'Branche G', 'Fibres de Purkinje': 'Purkinje' },
 };

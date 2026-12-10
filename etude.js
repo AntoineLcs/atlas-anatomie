@@ -406,7 +406,7 @@ const CQ_KEY = 'atlas-etude-cartes';
 const CQ = lire(CQ_KEY, {});
 const cq = { data: null };
 async function chargerCartes() {
-  if (!cq.data) cq.data = await fetch('data/cartes.json?v=2026121010').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (!cq.data) cq.data = await fetch('data/cartes.json?v=2026121015').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   return cq.data;
 }
 // Cartes dont une pièce est dans la liste L ([[section, id]]) ; la pièce montrée = la 1re de la carte présente dans L
@@ -781,7 +781,7 @@ const co = { data: null, cm: lire('atlas-etude-cours', null), q: '', cache: lire
 const CACHES = [['', 'Tout voir'], ['titre', 'Cacher les titres'], ['texte', 'Cacher le texte']];
 async function chargerCours() {
   if (!co.data) co.data = await fetch('data/cours.json?v=' + (window.ATLAS_COURS_V || '2026121010')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  if (!co.m3d) co.m3d = await fetch('data/cours3d.json?v=2026121010').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (!co.m3d) co.m3d = await fetch('data/cours3d.json?v=2026121015').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   return co.data;
 }
 // Slide → pièces de l'atlas (data/cours3d.json : « section:id1,id2 » ou « section »), filtrées pour le sexe choisi.

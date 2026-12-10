@@ -338,6 +338,7 @@ html[lang="en"] .item[data-rv="ko"]::after { content: "to review"; }
 .ecgtxt { font-size: 13px; line-height: 1.4; margin-top: 6px; }
 .ecgtxt strong { font-size: 15px; margin-right: 8px; } .ecgtxt span { color: #d0443a; font-weight: 600; }
 .ecgtxt p { margin: 3px 0 4px; min-height: 2.8em; } .ecgtxt small { color: var(--muted); font-size: 11.5px; }
+.ecgtxt p.ecginf { min-height: 0; margin-top: 0; padding-left: 8px; border-left: 3px solid #e2b628; color: var(--ink); }
 @media (max-width: 860px) { .ecg { top: 112px; left: 10px; right: 10px; transform: none; width: auto; min-width: 0; } .ecgtxt p { min-height: 0; } }
 /* Cycle hormonal (28 jours) : même panneau que l'ECG */
 .ecg.cyc { width: min(520px, calc(100% - 640px)); }
@@ -905,8 +906,8 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
         <dt>Masquer des organes</dt><dd>Dans toutes les sections, l’œil à côté de chaque nom enlève l’organe de la vue (il redevient visible si tu cliques son nom). Le bouton « Tout masquer » en haut de la liste enlève tout d’un coup, puis devient « Tout afficher ». Dans la fiche, « Isoler » ne garde que l’organe choisi. Le puzzle, le quiz et l’examen utilisent toujours toutes les pièces.</dd>
         <dt>Repères</dt><dd>Affiche le squelette et le diaphragme en transparence pour situer les organes.</dd>
         <dt>Homme / Femme</dt><dd>Dans les sections concernées, passe au modèle féminin (bassin, organes génitaux) ou masculin.</dd>
-        <dt>Battements</dt><dd>Dans Cœur et vaisseaux, le cœur bat en rythme avec un tracé ECG. Le bouton pause (ou la touche Espace) fige le cycle, et tu peux glisser la barre rouge de l’ECG (souris ou doigt) pour voir le cœur à n’importe quel moment du cycle.</dd>
-        <dt>Légendes du cours</dt><dd>Dans Reproducteur, en modèle Homme, le bouton « Légendes » tourne l’atlas de côté, l’avant à droite, comme la coupe sagittale du cours (CM 11, diapo 37), et flèche en même temps tous ses termes : vésicule séminale, ampoule du conduit déférent, conduit éjaculateur, prostate, épididyme, testicule, corps caverneux et spongieux, urètre spongieux, gland, couronne, prépuce, ostium externe. Dans Peau, il montre le bloc de face comme le schéma du cours (CM 12, diapo 9), avec ses 22 termes. Clique une étiquette pour ouvrir la fiche de l’organe.</dd>
+        <dt>Battements</dt><dd>Dans Cœur et vaisseaux, le cœur bat en rythme avec un tracé ECG. Le bouton pause (ou la touche Espace) fige le cycle, et tu peux glisser la barre rouge de l’ECG (souris ou doigt) pour voir le cœur à n’importe quel moment du cycle. Le système de conduction (nœud sino-atrial, nœud atrio-ventriculaire, faisceau de His, branches, fibres de Purkinje) s’allume en jaune vif au passage de l’influx, en phase avec l’ECG.</dd>
+        <dt>Légendes du cours</dt><dd>Dans Reproducteur, en modèle Homme, le bouton « Légendes » tourne l’atlas de côté, l’avant à droite, comme la coupe sagittale du cours (CM 11, diapo 37), et flèche en même temps tous ses termes : vésicule séminale, ampoule du conduit déférent, conduit éjaculateur, prostate, épididyme, testicule, corps caverneux et spongieux, urètre spongieux, gland, couronne, prépuce, ostium externe. Dans Peau, il montre le bloc de face comme le schéma du cours (CM 12, diapo 9), avec ses 22 termes. Dans Cœur et vaisseaux, il montre le cœur de face, transparent, avec le système de conduction du schéma du cours (CM 7, diapo 24). Clique une étiquette pour ouvrir la fiche de l’organe.</dd>
         <dt>Cycle hormonal</dt><dd>Dans Reproducteur, en modèle Femme, le bouton « Cycle » montre les 28 jours du cycle : courbes de FSH, LH, œstrogènes et progestérone, et les phases (règles, folliculaire, ovulation, lutéale). Glisse la barre rouge ou mets en pause (Espace) : la coupe agrandie de l’ovaire et de l’utérus suit le jour choisi (follicule qui grossit, ovulation, corps jaune, endomètre qui s’épaissit puis se détache).</dd>
         <dt class="devonly" hidden>Schéma du cours</dt><dd class="devonly" hidden>Le bouton « Schéma » (barre du bas) montre les diapos du cours de la section. Sur ordinateur, la diapo s’ouvre à droite de la 3D (la fiche se range, sa flèche la remet) ; sur téléphone, le même bouton passe de la 3D à la diapo et « 3D » revient au modèle. Les flèches (ou ← et → du clavier) et la liste passent d’une diapo à l’autre. Choisis une pièce : ses diapos à elle passent d’abord, « Voir toutes les diapos » revient à toute la section. Clique ou touche la diapo pour l’agrandir, puis zoome avec la molette, en pinçant ou en cliquant. Dans l’Espace Étude, « Voir la diapo » ouvre aussi la diapo sous chaque slide du Cours. Version de développement seulement : les diapos appartiennent aux enseignants.</dd>
         <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : affiche-le, masque-le, règle sa transparence. Tu peux aussi chercher un organe, cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
@@ -1031,7 +1032,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026121014"></script>
+<script type="module" src="app.js?v=2026121015"></script>
 <script src="pwa.js" defer></script>
 
 </body></html>

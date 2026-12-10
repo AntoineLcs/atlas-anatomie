@@ -52,7 +52,7 @@ M = {
        '55': 'muscles:biceps', '56': 'muscles'},
  '7': {'9-10': 'coeur', '11': 'coeur:coeur', '12': 'coeur:coeur', '13': 'coeur:coeur', '14': 'coeur:tricuspide,pulmonaire,art_pulm,vcs,vci',
        '15': 'coeur:mitrale,aortique,aorte_asc,veines_pulm', '16': 'coeur', '17': 'coeur:' + VALVES, '18-19': 'coeur:' + VALVES,
-       '20-21': 'coeur:' + VALVES, '22': 'coeur:' + VALVES, '23': 'coeur:coeur', '24': 'coeur:coeur', '25': 'coeur:coeur', '26-28': 'coeur:coeur',
+       '20-21': 'coeur:' + VALVES, '22': 'coeur:' + VALVES, '23': 'coeur:coeur,conduction', '24': 'coeur:conduction', '25': 'coeur:conduction', '26-28': 'coeur:coeur,conduction',
        '29': 'tissus:m_card', '30': 'tissus:m_card', '31': 'coeur:coeur', '32': 'coeur:coronaire_d,coronaire_g,veines_coeur', '33': 'coeur:coeur'},
  '8': {'2': 'digestif', '3': 'digestif', '4': 'digestif:bouche,levres,langue,palais', '5': 'digestif:palais_osseux,palais', '6': 'digestif:langue',
        '7': 'digestif:salivaires', '8-9': 'digestif:pharynx', '10': 'digestif:oesophage', '11': 'digestif', '14-16': 'digestif:estomac',
