@@ -77,6 +77,14 @@ M = {
         '45': 'reproducteur:caverneux,spongieux', '46-47': 'reproducteur', '48': 'reproducteur:ovaires,coupe_uterus',
         '49': 'reproducteur:uterus,col,coupe_uterus', '50': 'reproducteur:uterus,coupe_uterus', '51': 'reproducteur:ovaires,uterus',
         '52': 'reproducteur:ovaires,uterus', '53': 'reproducteur:uterus', '54': 'reproducteur:ovaires,trompes'},
+ '12': {'1-2': 'peau', '3': 'peau:epiderme', '4': 'peau:epiderme,derme', '5': 'peau:derme', '6': 'peau:epiderme', '7': 'peau:epiderme_cellules',
+        '8': 'peau:epiderme_cellules', '9': 'peau', '10': 'peau:derme', '11': 'peau:derme', '12': 'peau:derme,hypoderme',
+        '13': 'peau:meissner,pacini,ruffini,libres,merkel,plexus,nerf', '14': 'peau:sud_merocrine,sud_apocrine', '15': 'peau:sud_merocrine',
+        '16': 'peau:sebacee', '17': 'peau:poil', '18': 'peau:poil,coupe_poil', '19': 'peau:arrecteur', '20': 'peau:poil', '21': 'peau:poil',
+        '22': 'peau:ongle', '23': 'peau:epiderme', '24': 'peau:epiderme,epiderme_cellules', '25': 'peau:meissner,pacini,ruffini,libres,merkel,plexus',
+        '26': 'peau:vaisseaux,sud_merocrine', '27': 'peau:vaisseaux,sud_merocrine', '28': 'peau:epiderme', '29': 'peau:epiderme', '30': 'peau:sud_merocrine',
+        '31': 'peau:epiderme', '32': 'peau:epiderme,derme,vaisseaux', '33': 'peau:epiderme,derme', '34': 'peau:epiderme,derme,hypoderme',
+        '36-37': 'peau:epiderme,derme'},
 }
 racine = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 with open(os.path.join(racine, 'data', 'cours3d.json'), 'w') as f: json.dump(M, f, ensure_ascii=False, separators=(',', ':'))

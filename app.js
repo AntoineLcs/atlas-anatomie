@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120922';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026121001';
 import * as CY from './cycle.js?v=2026120401';
-import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026120923';
+import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026121010';
 import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=2026120902';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121001';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121010';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
 traduireObjet(SYSTEMES); traduireObjet(BIENTOT); traduireObjet(CY); observer();
@@ -387,7 +387,7 @@ function renderCard(id) {
         <li><span class="ic">${ICON.split}</span><div><b>Écarter</b><span>Bouton Éclater, ou le curseur en bas.</span></div></li>
         <li><span class="ic">${ICON.grab}</span><div><b>Déplacer</b><span>${tactile ? 'Attrape un organe et tire-le où tu veux.' : 'Clic gauche sur un organe et tire-le où tu veux. Le clic gauche ne fait jamais tourner la vue.'}</span></div></li>
         <li><span class="ic">${ICON.click}</span><div><b>Apprendre</b><span>Clique sur un organe pour voir sa fiche.</span></div></li>${legendeOK() ? `
-        <li><span class="ic">${ICON.layers}</span><div><b>Légendes</b><span>Le bouton Légendes montre l’atlas de côté avec tous les termes de la coupe sagittale du cours (diapo 37).</span></div></li>` : ''}
+        <li><span class="ic">${ICON.layers}</span><div><b>Légendes</b><span>${SYS.LEGENDE.aide || 'Le bouton Légendes montre l’atlas de côté avec tous les termes de la coupe sagittale du cours (diapo 37).'}</span></div></li>` : ''}
       </ul>
       <p class="credit">Textes : ${SYS_ID === 'oreille' ? 'cours CM 1, CM 2.1, CM 3, CM 5 et CM 8, complétés par l’anatomie classique' : 'résumés des cours ' + SYS.cours}. Modèles 3D : BodyParts3D, Z-Anatomy et autres, licences Creative Commons · <a href="#g-sources" data-guide="g-sources">Sources et licences</a> · Atlas créé par Antoine L. · <a href="#g-contact" data-guide="g-contact">Contact</a></p>`;
     return;
@@ -1133,8 +1133,7 @@ if (DEV) { $('devTag').hidden = false; document.querySelectorAll('.devonly').for
 function buildTabs() {
   $('tabs').innerHTML = ORDRE.map((id) =>
     `<button class="tab" type="button" data-sys="${id}" aria-selected="false"><span class="dot" style="background:${SEC_COUL(id)}"></span>${SYSTEMES[id].court}<span class="rv" hidden></span><small>${SYSTEMES[id].cours}</small></button>`).join('') +
-    BIENTOT.map((s) => `<span class="tab soon" title="Section en cours de vérification"><span class="dot" style="background:${s.couleur}"></span>${s.court}<small>${s.cours} · bientôt</small></span>`).join('') +
-    '<span class="tab soon" title="Le cours arrive bientôt"><span class="dot" style="background:#e2b9a0"></span>Peau<small>bientôt</small></span>';
+    BIENTOT.map((s) => `<span class="tab soon" title="Section en cours de vérification"><span class="dot" style="background:${s.couleur}"></span>${s.court}<small>${s.cours} · bientôt</small></span>`).join('');
   $('tabs').querySelectorAll('[data-sys]').forEach((b) => b.addEventListener('click', () => { setMenu(false); location.hash = b.dataset.sys; }));
 }
 function setMenu(v) { $('tabs').hidden = !v; $('secBtn').setAttribute('aria-expanded', String(v)); }
