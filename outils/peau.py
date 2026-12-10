@@ -256,10 +256,10 @@ for k, v in me_cols.items(): me.p[k][0] = v
 # Glande sudoripare apocrine : plus grosse, plus profonde, son canal s'ouvre dans le follicule pileux (au-dessus de la glande sébacée)
 C_APO = np.array([-8.2, -8.1, F])
 pel = peloton(C_APO, 1.05, 0.7, tours=4)
-canal = spline([pel[-1], C_APO + [0.3, 1.3, 0], [-8.3, -5.0, F], [-7.9, -3.6, F - 0.15], [-6.9, -2.0, F - 0.15], [-5.9, -1.75, F - 0.1], at(0.2) + NG * 0.95 + [0, 0.15, -0.1], at(0.22) + NG * 0.45 + [0, 0, -0.1]], 100)   # s'ouvre dans le follicule, juste au-dessus de la glande sébacée (« vers glande », diapo 9)
+canal = spline([pel[-1], C_APO + [0.3, 1.3, 0], [-8.4, -5.0, F], [-8.3, -3.2, F + 0.05], [-7.6, -1.85, F + 0.12], [-6.4, -1.7, F + 0.15], P_SEB + NG * 1.15 + [-0.8, 0.45, 0.15], P_SEB + NG * 1.15 + [-0.35, 0.2, 0.05]], 100)   # passe au-dessus du muscle arrecteur et s'abouche sur la glande sébacée, près du follicule (« vers glande », diapo 9)
 ap = Piece()
 ap.add('Portion sécrétrice (apocrine)', '#8c79c7', sweep(pel, 0.27, 10), ancre=C_APO + [0.95, -0.2, 0.45])
-ap.add('Canal (s’ouvre dans le follicule)', '#b3a6e0', sweep(canal, 0.15, 10), ancre=[-8.3, -5.0, F + 0.15])
+ap.add('Canal (s’ouvre dans le follicule)', '#b3a6e0', sweep(canal, 0.17, 10), ancre=[-8.3, -5.0, F + 0.15])
 pieces['sud_apocrine'] = ap
 
 # Récepteurs et nerfs (diapo 13)
