@@ -5,7 +5,7 @@ import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026121004';
 import * as CY from './cycle.js?v=2026120401';
 import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026121012';
 import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=2026120902';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121014';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121015';
 import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=2026121001';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
@@ -240,6 +240,7 @@ function buildMeshes(data) {
     m.userData = { ...m.userData, id, repere, hidden: false, size: Math.max(size.x, size.y, size.z), placed: false, snapped: false, pzScale: 1, hintT: 0, slot: new THREE.Vector3(), home: c.clone(), drag: new THREE.Vector3(), dragTarget: new THREE.Vector3(), explode: new THREE.Vector3(), half: size.clone().multiplyScalar(0.5), opacity: 1 };
     if (repere) { m.renderOrder = 2; mat.depthWrite = false; m.visible = !!info.toujours; }
     m.position.copy(c);
+    if (d.activ) { m.userData.activ = b64(d.activ, Uint8Array); m.userData.suit = b64(d.suit, Uint8Array); }   // système de conduction : instant d'arrivée de l'influx et cavité suivie, par sommet
     root.add(m); organs[id] = m;
     if (!repere) {   // silhouette « fantôme » qui montre l'emplacement en mode puzzle
       const gh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: GHOST, transparent: true, opacity: 0.1, depthWrite: false }));
@@ -1082,7 +1083,7 @@ function tick() {
     if (u.ghost) updateGhost(m, dt, grabbed);
     const isSel = selected === m, isHov = hovered === m;
     m.visible = isShown(m);
-    const base = (ORG[u.id].opacite ?? 1) * (SYS.composite ? layers[ORG[u.id].sys].op : 1) * (beat.on && u.id === 'coeur' ? 0.35 : 1) * (legActive() && SYS.LEGENDE.translucides?.includes(u.id) ? 0.4 : 1);
+    const base = (ORG[u.id].opacite ?? 1) * (SYS.composite ? layers[ORG[u.id].sys].op : 1) * (beat.on && organs.conduction && /^(coronaire_|veines_coeur)/.test(u.id) ? 0.45 : 1) * (beat.on && u.id === 'coeur' ? 0.35 : 1) * (legActive() && SYS.LEGENDE.translucides?.includes(u.id) ? 0.4 : 1);
     const dim = selected ? (isSel ? 1 : Math.min(base, 0.22)) : base;
     u.opacity += (dim - u.opacity) * k;
     m.material.opacity = u.opacity;
@@ -1322,7 +1323,7 @@ function buildEcg() {
   const bands = PHASES.map(([a, b], i) => `<rect x="${a / CYCLE * W}" y="0" width="${(b - a) / CYCLE * W}" height="${H}" class="band b${i}"/>`).join('');
   $('ecg').innerHTML = `<div class="ecgbar"><button class="btn ecgpause" id="ecgPause" type="button"></button>
     <svg id="ecgSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${bands}<polyline points="${pts.join(' ')}"/><line id="ecgCur" x1="0" x2="0" y1="0" y2="${H}"/></svg></div>
-    <div class="ecgtxt"><strong id="ecgPh"></strong><span id="ecgSnd"></span><p id="ecgTx"></p><small>Ralenti 2 fois · vert : valve ouverte, rouge : fermée · glisse la barre rouge pour parcourir le cycle</small></div>`;
+    <div class="ecgtxt"><strong id="ecgPh"></strong><span id="ecgSnd"></span><p id="ecgTx"></p><p id="ecgInf" class="ecginf" hidden></p><small>Ralenti 2 fois · vert : valve ouverte, rouge : fermée${organs.conduction ? ' · jaune vif : influx électrique' : ''} · glisse la barre rouge pour parcourir le cycle</small></div>`;
   $('ecgPause').addEventListener('click', () => setBeatPause(!beat.pause));
   const svg = $('ecgSvg');
   const scrubTo = (e) => { const r = svg.getBoundingClientRect(); beat.t = Math.min(0.9999, Math.max(0, (e.clientX - r.left) / r.width)) * CYCLE * LENT; };
@@ -1343,6 +1344,42 @@ addEventListener('keydown', (e) => {
   if (!beat.on || e.code !== 'Space' || e.repeat || e.target.closest('input, textarea, select, button, [contenteditable]')) return;
   e.preventDefault(); setBeatPause(!beat.pause);
 });
+// Influx électrique (système de conduction, CM 7 diapos 24-25) : instants en secondes du cycle, alignés sur l'ECG ci-dessus
+const INFLUX = [
+  [0, 0.03, 'Influx : le nœud sino-atrial se dépolarise et l’onde gagne les atriums (onde P).'],
+  [0.03, 0.09, 'Influx : ralenti dans le nœud atrio-ventriculaire, le temps que les atriums se vident.'],
+  [0.09, 0.12, 'Influx : faisceau de His, puis branches droite et gauche le long du septum.'],
+  [0.12, 0.16, 'Influx : fibres de Purkinje, les ventricules se dépolarisent ensemble (QRS).'],
+  [0.16, 0.40, 'Les ventricules restent dépolarisés puis se repolarisent (onde T).'],
+  [0.40, 0.80, 'Le nœud sino-atrial se recharge lentement (potentiel entraîneur) avant le prochain battement.'],
+];
+const C_DIM = new THREE.Color('#7a6218'), C_VIF = new THREE.Color('#fff176'), _ci = new THREE.Color(), _co = new THREE.Vector3();
+function stepInflux(p, sAtr, sVen) {
+  const k = organs.conduction, m = organs.coeur;
+  if (!k?.userData.activ || !k.userData.parts) return;
+  const u = k.userData, A = u.activ, S = u.suit, col = k.geometry.attributes.color.array, arr = k.geometry.attributes.position.array, base = u.basePos;
+  k.material.color.set(0xffffff);
+  const cs = m?.userData.partBoxes ? m.userData.partBoxes.map((b) => b.getCenter(new THREE.Vector3())) : null;
+  const off = _co.copy(u.home).sub(m ? m.userData.home : u.home);   // repère du cœur = repère de la conduction + off
+  for (let j = 0, n = A.length; j < n; j++) {
+    const t = A[j] / 255 * 0.2, d = p - t;
+    const g = d >= 0 && d < 0.1 ? Math.pow(1 - d / 0.1, 1.5) : 0;   // s'allume à l'arrivée de l'influx puis s'éteint
+    _ci.copy(C_DIM).lerp(C_VIF, g);
+    col[j * 3] = _ci.r; col[j * 3 + 1] = _ci.g; col[j * 3 + 2] = _ci.b;
+    if (cs) {   // suit la contraction de sa cavité (atrium droit ou ventricule)
+      const c = cs[S[j]], s = S[j] === 0 || S[j] === 2 ? sAtr : sVen;
+      for (let a = 0; a < 3; a++) { const o = off.getComponent(a), cc = c.getComponent(a); arr[j * 3 + a] = cc + (base[j * 3 + a] + o - cc) * s - o; }
+    }
+  }
+  k.geometry.attributes.color.needsUpdate = true; k.geometry.attributes.position.needsUpdate = true;
+  const i = INFLUX.findIndex(([a, b]) => p >= a && p < b), el = $('ecgInf');
+  if (el) { el.hidden = k.userData.hidden; if (el.dataset.i !== String(i)) { el.dataset.i = String(i); el.textContent = INFLUX[i]?.[2] ?? ''; } }
+}
+function resetInflux() {
+  const k = organs.conduction; if (!k?.userData.parts) return;
+  k.geometry.attributes.position.array.set(k.userData.basePos); k.geometry.attributes.position.needsUpdate = true;
+  paintParts(k);
+}
 let lastPh = -1;
 function stepBeat(dt) {
   if (!beat.pause && !beat.scrub) beat.t += dt;
@@ -1353,10 +1390,11 @@ function stepBeat(dt) {
     lastPh = ph; $('ecgPh').textContent = PHASES[ph][2]; $('ecgTx').textContent = PHASES[ph][3];
     $('ecgSnd').textContent = ph === 1 ? 'B1 « boum »' : ph === 3 ? 'B2 « ta »' : '';
   }
-  if (!m || !m.userData.parts) return;
-  const u = m.userData, arr = m.geometry.attributes.position.array, base = u.basePos;
   const sAtr = p < 0.10 ? 1 - 0.07 * Math.sin(Math.PI * p / 0.10) : 1;
   const sVen = p >= 0.10 && p < 0.45 ? 1 - 0.09 * Math.sin(Math.PI * Math.min(1, (p - 0.10) / 0.32)) : 1;
+  stepInflux(p, sAtr, sVen);
+  if (!m || !m.userData.parts) return;
+  const u = m.userData, arr = m.geometry.attributes.position.array, base = u.basePos;
   u.parts.forEach(([nom, v0, nv], i) => {
     const s = /^Atrium/.test(nom) ? sAtr : sVen, c = u.partBoxes[i].getCenter(_bc);
     for (let j = v0; j < v0 + nv; j++) for (let a = 0; a < 3; a++) arr[j * 3 + a] = c.getComponent(a) + (base[j * 3 + a] - c.getComponent(a)) * s;
@@ -1371,9 +1409,11 @@ function setBeat(v) {
   if (v) {
     buildEcg(); setExplode(0); select(null, false); if (organs.coeur) focusTarget = worldPos(organs.coeur);
     const m = organs.coeur; if (m?.userData.parts) { m.userData.sepTarget = 0; m.userData.sep = 0; }
+    const k = organs.conduction; if (k?.userData.parts) { k.userData.sepTarget = 0; k.userData.sep = 0; k.userData.compo = false; k.userData.focusPart = null; }
   } else {
     const m = organs.coeur;
     if (m?.userData.parts) { m.geometry.attributes.position.array.set(m.userData.basePos); m.geometry.attributes.position.needsUpdate = true; }
+    resetInflux();
     for (const id of Object.keys(VALVES)) if (organs[id]) { organs[id].material.emissive.set(ORG[id].couleur); organs[id].material.color.set(ORG[id].couleur); }
     if (!selected) focusTarget = HOME_TARGET.clone();
   }

@@ -2972,3 +2972,34 @@ CM 12	CM 12
 Système tégumentaire	Integumentary system
 Couche basale (germinative)	Stratum basale (germinative layer)
 Couche basale	Stratum basale
+Commande les battements	Drives the heartbeat
+Tissu nodal : cellules cardiaques spécialisées qui fabriquent et conduisent l’influx électrique, du nœud sino-atrial jusqu’aux fibres de Purkinje.	Nodal tissue: specialised heart cells that generate and conduct the electrical impulse, from the sinoatrial node to the Purkinje fibres.
+Voie de conduction	Conduction pathway
+Nœud sino-atrial (SA) → nœud atrio-ventriculaire (AV) → faisceau de His → branches droite et gauche → fibres de Purkinje.	Sinoatrial (SA) node → atrioventricular (AV) node → bundle of His → right and left bundle branches → Purkinje fibres.
+Nœud sino-atrial (SA)	Sinoatrial (SA) node
+Dans la paroi de l’atrium droit, à l’arrivée de la veine cave supérieure. Environ 100 par minute : c’est le pacemaker principal. Son influx gagne les deux atriums (onde P de l’ECG).	In the wall of the right atrium, where the superior vena cava enters. About 100 per minute: it is the main pacemaker. Its impulse spreads through both atria (P wave of the ECG).
+Nœud atrio-ventriculaire (AV)	Atrioventricular (AV) node
+Dans le bas du septum interatrial, juste au-dessus de la valve tricuspide. Environ 50 par minute. Seul passage de l’influx des atriums vers les ventricules : il le retarde un peu, le temps que les atriums finissent de remplir les ventricules.	In the lower interatrial septum, just above the tricuspid valve. About 50 per minute. The only route for the impulse from the atria to the ventricles: it delays it slightly, while the atria finish filling the ventricles.
+Faisceau de His et branches	Bundle of His and branches
+Le faisceau de His descend dans le haut du septum interventriculaire puis se divise en branche droite (vers le ventricule droit) et branche gauche (vers le ventricule gauche), de chaque côté du septum.	The bundle of His runs down the upper interventricular septum, then divides into the right branch (to the right ventricle) and the left branch (to the left ventricle), on each side of the septum.
+Fibres de Purkinje	Purkinje fibres
+Réseau sous l’endocarde des deux ventricules (tissu sous-endocardique), de la pointe vers la base. Conduction rapide : les ventricules se dépolarisent ensemble (complexe QRS) et se contractent de la pointe vers les valves.	Network under the endocardium of both ventricles (subendocardial tissue), from the apex towards the base. Fast conduction: the ventricles depolarise together (QRS complex) and contract from the apex towards the valves.
+Tissu nodal	Nodal tissue
+Cardiomyocytes modifiés, dans le myocarde (nœuds SA et AV) et le tissu sous-endocardique (fibres de Purkinje). Dépolarisation spontanée (automaticité) : pacemaker endogène. Ces cellules se dépolarisent seules, produisent un potentiel d’action et déclenchent la contraction.	Modified cardiomyocytes, in the myocardium (SA and AV nodes) and the subendocardial tissue (Purkinje fibres). Spontaneous depolarisation (automaticity): endogenous pacemaker. These cells depolarise on their own, produce an action potential and trigger contraction.
+Activité du nœud SA	SA node activity
+Le potentiel monte lentement depuis −60 mV (potentiel entraîneur, dépolarisation spontanée) puis déclenche un potentiel d’action (jusqu’à environ +10 mV), à peu près toutes les 0,8 s.	The potential rises slowly from −60 mV (pacemaker potential, spontaneous depolarisation), then fires an action potential (up to about +10 mV), roughly every 0.8 s.
+SA (100/min, pacemaker) → AV (50/min) → His → branches droite et gauche → Purkinje. Onde P = atriums, QRS = ventricules.	SA (100/min, pacemaker) → AV (50/min) → His → right and left branches → Purkinje. P wave = atria, QRS = ventricles.
+Dessiné pour l’atlas d’après le schéma du cours (CM 7, diapo 24), posé dans les 4 cavités : il n’existe pas dans BodyParts3D ni Z-Anatomy. Le cœur devient transparent quand tu le choisis. Avec le bouton Battements, l’influx s’allume en jaune vif au rythme de l’ECG. Le trait entre les deux nœuds (voie internodale) est celui du schéma du cours.	Drawn for the atlas from the course diagram (CM 7, slide 24), placed in the 4 chambers: it does not exist in BodyParts3D or Z-Anatomy. The heart becomes transparent when you select it. With the Heartbeat button, the impulse lights up bright yellow in time with the ECG. The line between the two nodes (internodal pathway) is the one in the course diagram.
+Voie internodale	Internodal pathway
+Faisceau de His	Bundle of His
+Branche droite	Right bundle branch
+Branche gauche	Left bundle branch
+Nœud SA	SA node
+Nœud AV	AV node
+Voie internod.	Internodal path.
+His	His
+Branche D	Right branch
+Branche G	Left branch
+Purkinje	Purkinje
+Schéma du cours (diapo 24)	Course diagram (slide 24)
+Le bouton Légendes montre le cœur de face, transparent, avec les termes du schéma du cours (CM 7, diapo 24) : le système de conduction.	The Labels button shows the heart from the front, transparent, with the terms of the course diagram (CM 7, slide 24): the conduction system.
