@@ -2969,6 +2969,8 @@ export const EN = {
 "Explore la peau": "Explore the skin",
 "CM 12": "CM 12",
 "Système tégumentaire": "Integumentary system",
+"Couche basale (germinative)": "Stratum basale (germinative layer)",
+"Couche basale": "Stratum basale",
 "Atlas anatomique 3D": "3D anatomical atlas",
 "Vue 3D de l’appareil digestif": "3D view of the digestive system",
 "Chargement des organes…": "Loading organs…",
