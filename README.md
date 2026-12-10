@@ -168,6 +168,17 @@ Section « Peau » (`peau.js`, `data/peau.json`), qui remplace l’onglet « Pea
 - Reconstruire : `python3 outils/peau.py data/peau.json` (Python avec numpy, trimesh, manifold3d, shapely ; pas de fichiers BodyParts3D). Les faces planes ont des sommets séparés (arêtes vives), sinon l’atlas lisse les normales.
 - Espace Étude : CM 12 dans `CMS` d’`etude.js` (un CM nouveau est coché d’office, clé `atlas-etude-cm-connus`), cours `outils/cours/12.py` (texte des schémas compris), cartes `outils/cartes/peau.py`, slides → pièces dans `outils/cours3d.py`.
 
+## Schémas du cours à côté de la 3D (version de développement, 10 décembre 2026)
+Bouton « Schéma » (barre du bas, seulement avec `?dev`) : la diapo du CM s'ouvre à droite de la 3D sur ordinateur (la fiche se range
+et revient à la fermeture), et prend la place de la 3D sur téléphone (le bouton devient « 3D »). Flèches, liste des diapos et touches ← →.
+Quand une pièce est choisie, ses diapos (d'après `data/cours3d.json`) passent d'abord. Clic sur la diapo = plein écran, zoom molette / pincer / clic.
+Dans l'Espace Étude, chaque slide du Cours a « Voir la diapo ». Code : `schemas.js` (panneau, plein écran) ; images `schemas/<CM>/<page>.webp`
+(1200 px, WebP qualité 58, ~28 Mo pour 525 diapos) et liste `data/schemas.json`, faites par `python3 outils/schemas.py <dossier des PDF>`
+(pymupdf + pillow). Les sections de chaque CM et les plages de pages (CM 9, CM 11) sont en tête du script.
+**Les diapos appartiennent aux enseignants** : elles restent sur la version de développement tant qu'ils n'ont pas donné leur accord
+(`robots.txt` demande de ne pas indexer `schemas/`, mais les fichiers restent accessibles à qui connaît l'adresse).
+Pour les publier : retirer `!DEV ||` dans `paintSchemaBtn` (app.js) et les classes `devonly` de l'entrée « Schéma du cours » du Guide.
+
 ## Version de développement (4 décembre 2026)
 - 9 décembre 2026 : tout l'atlas est publié sur le site normal (Urinaire, Reproducteur, cycle hormonal, Légendes du cours, Cacher les noms, anglais). Seul l'Espace Étude reste réservé à `?dev` (voir plus bas).
 - Version de développement, avec tout : ajouter `?dev` à l'adresse, par exemple https://antoinelcs.github.io/atlas-anatomie/?dev (une étiquette « Développement » s'affiche à côté du titre).

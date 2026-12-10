@@ -3,9 +3,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026121004';
 import * as CY from './cycle.js?v=2026120401';
-import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026121011';
+import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026121012';
 import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=2026120902';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121013';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121014';
+import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=2026121001';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
 traduireObjet(SYSTEMES); traduireObjet(BIENTOT); traduireObjet(CY); observer();
@@ -345,6 +346,7 @@ function select(id, focus = true) {
   selected = id ? organs[id] : null;
   paintItems();
   renderCard(id);
+  schemasPiece(id);
   followSel = !!(selected && focus);
   if (selected && focus) focusTarget = worldPos(selected);
   if (!selected && focus) focusTarget = HOME_TARGET.clone();
@@ -1004,12 +1006,14 @@ function fitView(k) {
   const rect = (id) => { const el = $(id); return el && !el.hidden && !el.classList.contains('folded') && el.getClientRects().length ? el.getBoundingClientRect() : null; };
   const list = rect('list'), cardR = rect('card') || rect('exam'), dock = rect('dock'), top = $('top').getBoundingClientRect();
   let l = 0, r = W, t = top.bottom + 8, b = dock ? dock.top - 8 : H;
+  const sch = narrow ? null : rect('schema');   // schéma du cours à droite (ordi) : la 3D se range à sa gauche
   if (narrow) {
     if (list) t = list.bottom + 6;
     if (cardR) b = Math.min(b, cardR.top - 6);
   } else {
     if (list) l = list.right + 8;
     if (cardR) r = cardR.left - 8;
+    if (sch) r = Math.min(r, sch.left - 8);
     t = 20 + (top.bottom - 12) * explodeT;   // vue éclatée : on garde la place des étiquettes sous l'en-tête
   }
   if (beat.on) t = Math.max(t, $('ecg').getBoundingClientRect().bottom + 8);   // cœur qui bat : sous le tracé ECG
@@ -1162,6 +1166,7 @@ async function showSystem(id) {
     if (beat.on) setBeat(false);
     $('bBeat').hidden = !SYS.battement;
     if (leg.on) setLegende(false);
+    schemasSection(id, !!SYS.composite);
     buildList(); paintSexe(); paintCycleBtn(); paintLegendeBtn(); paintRev(); select(null, false); toggleReperes(false); paintFold('list');
     explodeT = reduceMotion ? 0 : 0.9; setExplode(0);
     camera.position.copy(HOME_CAM); controls.target.copy(HOME_TARGET); focusTarget = null; camAnim = null;
@@ -2068,7 +2073,7 @@ initEtude({
     if (organs[id]) { if (organs[id].userData.hidden) setHidden(id, false); select(id); }
   },
   surOuverture(v, versAtlas) {
-    if (v) { if (puzzle.on) stopPuzzle(); if (quiz.on) setQuiz(false); if (exam.on || !$('exam').hidden) exFermer(); if (beat.on) setBeat(false); if (cyc.on) setCycle(false); stopIntro(); setGuide(false); }
+    if (v) { if (schemaOuvert()) setSchema(false); if (puzzle.on) stopPuzzle(); if (quiz.on) setQuiz(false); if (exam.on || !$('exam').hidden) exFermer(); if (beat.on) setBeat(false); if (cyc.on) setCycle(false); stopIntro(); setGuide(false); }
     else if (versAtlas) location.hash = dernierSys;
   },
 });
@@ -2087,6 +2092,27 @@ if (DEV) {
   b.addEventListener('click', (e) => { e.stopPropagation(); montrer(pop.hidden); });
   addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && e.target !== b && !b.contains(e.target)) montrer(false); });
 }
+// ---------- Schémas du cours (schemas.js) ----------
+// Version de développement seulement : les diapos appartiennent aux enseignants (pas sur le site principal sans leur accord).
+// Ordi : panneau à droite de la 3D (la fiche se range pour laisser la place, et revient à la fermeture). Téléphone : bascule 3D / diapo.
+let ficheRangeeParSchema = false;
+const paintSchemaBtn = () => {
+  const b = $('bSchema'); b.hidden = !DEV || !schemasDispo();
+  b.classList.toggle('on', schemaOuvert()); b.setAttribute('aria-pressed', String(schemaOuvert()));
+  b.querySelector('.lbl').textContent = schemaOuvert() && matchMedia('(max-width: 860px)').matches ? '3D' : 'Schéma';
+};
+initSchemas({
+  nom: (k) => ORG?.[k]?.nom || k,
+  change() {
+    paintSchemaBtn();
+    const large = !matchMedia('(max-width: 860px)').matches;
+    if (schemaOuvert() && large && innerWidth < 1700 && !foldState.card) { foldState.card = true; paintFold('card'); ficheRangeeParSchema = true; }
+    else if (!schemaOuvert() && ficheRangeeParSchema) { ficheRangeeParSchema = false; foldState.card = false; paintFold('card'); }
+  },
+});
+$('bSchema').addEventListener('click', () => { stopIntro(); setSchema(!schemaOuvert()); });
+addEventListener('resize', paintSchemaBtn);
+
 const route = () => {
   const h = (location.hash || '').slice(1);
   if (DEV && h.startsWith('etude')) { ouvrirEtude(h.split('/')[1]); return; }
