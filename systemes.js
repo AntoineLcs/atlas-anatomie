@@ -11,6 +11,7 @@ import * as oreille from './oreille.js';
 import * as tissus from './tissus.js';
 import * as urinaire from './urinaire.js?v=2026120605';
 import * as reproducteur from './reproducteur.js?v=2026120701';
+import * as peau from './peau.js?v=2026121001';
 
 export const SYSTEMES = {
   digestif: {
@@ -97,6 +98,14 @@ export const SYSTEMES = {
     zoomMax: 4,
     ...tissus,
   },
+  peau: {
+    couleur: '#e2a08a', horsCorps: true,   // bloc de peau agrandi : pas dans le corps entier
+    court: 'Peau', nom: 'Peau (système tégumentaire)', data: 'data/peau.json?v=2026121001', cours: 'CM 12',
+    titre: 'Explore la peau',
+    cadre: { h: 1.6, w: 2.2, he: 0.45, we: 0.5, dy: 0 },
+    zoomMax: 4,
+    ...peau,
+  },
   muscles: {
     couleur: '#a8413f',
     court: 'Muscles', nom: 'Muscles', data: 'data/muscles.json', cours: 'CM 6',
@@ -116,7 +125,7 @@ export const SYSTEMES = {
     GROUPES: [], ORGANES: {}, ABSENTS: [], ECLATE: {},
   },
 };
-const TOUTES = ['corps', 'tissus', 'digestif', 'respiratoire', 'squelette', 'articulations', 'coeur', 'lymphatique', 'endocrine', 'urinaire', 'reproducteur', 'oreille', 'muscles'];
+const TOUTES = ['corps', 'tissus', 'digestif', 'respiratoire', 'squelette', 'articulations', 'coeur', 'lymphatique', 'endocrine', 'urinaire', 'reproducteur', 'oreille', 'muscles', 'peau'];
 // Sections en cours de vérification : affichées seulement dans la version de développement (adresse avec ?dev).
 // Ailleurs, elles restent dans le menu en « bientôt ». Pour en publier une, retire-la de EN_DEV.
 const EN_DEV = [];   // urinaire et reproducteur publiés le 9 décembre 2026

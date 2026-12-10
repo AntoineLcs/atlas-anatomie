@@ -7,10 +7,10 @@
 // - Erreurs à revoir : chaque erreur reste dans la liste jusqu'à 2 bonnes réponses d'affilée (revision.js).
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026120922';
-import { LANG } from './i18n.js?v=2026120923';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026121001';
+import { LANG } from './i18n.js?v=2026121010';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=2026120902';
-import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=2026120905';
+import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=2026121010';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -27,6 +27,7 @@ const CMS = [
   ['1', 'Introduction et ostéologie'], ['2.1', 'Histologie'], ['2.2', 'Histologie (suite)'], ['3', 'Appareil respiratoire'],
   ['4', 'Glandes endocrines'], ['5', 'Arthrologie'], ['6', 'Myologie'], ['7', 'Angiologie (partie 1)'], ['8', 'Appareil digestif (partie 1)'],
   ['9', 'Angiologie (partie 2)'], ['10', 'Appareil digestif (partie 2)'], ['11', 'Appareil urinaire et reproducteur'],
+  ['12', 'Système tégumentaire'],
 ];
 const SECS = ORDRE.filter((s) => !SYSTEMES[s].composite);
 const cmsDe = (s) => [...(SYSTEMES[s]?.cours || '').matchAll(/CM ?(\d+(?:\.\d+)?)/g)].map((m) => m[1]);
@@ -38,6 +39,14 @@ const cmsDispo = () => CMS.filter(([cm]) => secsDuCM(cm).length);
 // Barre des CM repliée : par défaut dès qu'un choix a déjà été enregistré ; ensuite, on garde le dernier état choisi
 let cmPlie = lire(CM_PLIE_KEY, Array.isArray(choixCM));
 if (!Array.isArray(choixCM)) choixCM = cmsDispo().map(([cm]) => cm);
+// Un CM qui vient d'arriver (CM 12 le 10 décembre 2026) est coché d'office, même si un choix était déjà enregistré
+const CM_CONNUS_KEY = 'atlas-etude-cm-connus';
+{
+  const connus = lire(CM_CONNUS_KEY, ['1', '2.1', '2.2', '3', '4', '5', '6', '7', '8', '9', '10', '11']), dispo = cmsDispo().map(([cm]) => cm);
+  const neufs = dispo.filter((cm) => !connus.includes(cm) && !choixCM.includes(cm));
+  if (neufs.length) { choixCM = [...choixCM, ...neufs]; ecrire(CM_KEY, choixCM); }
+  ecrire(CM_CONNUS_KEY, [...new Set([...connus, ...dispo])]);
+}
 const secsActives = () => SECS.filter((s) => cmsDe(s).some((cm) => choixCM.includes(cm)));
 
 // ---------- Pièces ----------
@@ -396,7 +405,7 @@ const CQ_KEY = 'atlas-etude-cartes';
 const CQ = lire(CQ_KEY, {});
 const cq = { data: null };
 async function chargerCartes() {
-  if (!cq.data) cq.data = await fetch('data/cartes.json?v=2026120910').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (!cq.data) cq.data = await fetch('data/cartes.json?v=2026121010').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   return cq.data;
 }
 // Cartes dont une pièce est dans la liste L ([[section, id]]) ; la pièce montrée = la 1re de la carte présente dans L
@@ -770,8 +779,8 @@ function vueErreurs() {
 const co = { data: null, cm: lire('atlas-etude-cours', null), q: '', cache: lire('atlas-etude-cache', '') };
 const CACHES = [['', 'Tout voir'], ['titre', 'Cacher les titres'], ['texte', 'Cacher le texte']];
 async function chargerCours() {
-  if (!co.data) co.data = await fetch('data/cours.json?v=' + (window.ATLAS_COURS_V || '2026121001')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  if (!co.m3d) co.m3d = await fetch('data/cours3d.json?v=2026120905').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (!co.data) co.data = await fetch('data/cours.json?v=' + (window.ATLAS_COURS_V || '2026121010')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (!co.m3d) co.m3d = await fetch('data/cours3d.json?v=2026121010').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   return co.data;
 }
 // Slide → pièces de l'atlas (data/cours3d.json : « section:id1,id2 » ou « section »), filtrées pour le sexe choisi.
