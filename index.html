@@ -605,6 +605,10 @@ dl div:nth-child(even) { background: var(--tint); }
 #etlecture[data-cache="titre"] .etslide .etct, #etlecture[data-cache="texte"] .etslide .etcx { cursor: pointer; transition: filter .2s; }
 .etcoursnote { font-size: 13px; color: var(--muted); margin: 4px 0 10px; }
 .etsln { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.etsln { display: flex; align-items: center; gap: 10px; }
+.etsln .etdiapo { margin-left: auto; font-size: 11.5px; text-transform: none; letter-spacing: 0; }
+.etdiapos { display: grid; gap: 8px; margin: 10px 0 4px; }
+.etdiapos img { display: block; width: 100%; max-width: 720px; height: auto; aspect-ratio: 4 / 3; border-radius: 10px; background: #000; cursor: zoom-in; }
 .etslide h4 { margin: 2px 0 6px; font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.15; }
 .etslide p { margin: 0 0 8px; }
 .etslide ul { margin: 0 0 8px; padding-left: 20px; }
@@ -614,6 +618,7 @@ dl div:nth-child(even) { background: var(--tint); }
 .etudebtn { color: var(--accent); font-weight: 600; }
 .etdock { display: none; }
 .etudebtn.bientot { color: var(--muted); font-weight: 500; }
+.etudebtn:not(.bientot) .etsoon { display: none; }   /* version de développement : l'Étude est ouverte, pas de badge « bientôt » */
 .etsoon { margin-left: 6px; padding: 2px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font: 600 10.5px/1.2 var(--font-ui); letter-spacing: .03em; text-transform: uppercase; }
 .etpop { position: fixed; z-index: 15; top: 64px; right: 16px; width: 290px; padding: 12px 14px; border-radius: 14px; font: 13.5px/1.45 var(--font-ui); color: var(--ink); }
 .etpop strong { display: block; margin-bottom: 4px; font-size: 14px; }
@@ -813,6 +818,46 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
   .etqpan { border-left: 0; border-top: 1px solid var(--line); padding: 14px 14px 30px; overflow: visible; }
   .etqvue { height: 42vh; }
 }
+
+/* Schéma du cours (schemas.js, version de développement) : ordi = panneau à droite de la 3D ; téléphone = à la place de la 3D */
+.schema {
+  --schw: clamp(340px, 38vw, 660px);
+  position: fixed; z-index: 5; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(16px + env(safe-area-inset-top, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: var(--schw); box-sizing: border-box; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; overflow: auto;
+}
+body.schema-on { --schw: clamp(340px, 38vw, 660px); }
+body.schema-on .card { right: calc(var(--schw) + 28px + env(safe-area-inset-right, 0px)); }
+body.schema-on .card.folded { top: calc(72px + env(safe-area-inset-top, 0px)); }   /* sous l'en-tête, qui s'étend jusqu'au panneau */
+body.schema-on .gizmo { right: calc(var(--schw) + 28px + env(safe-area-inset-right, 0px)) !important; top: calc(116px + env(safe-area-inset-top, 0px)) !important; }
+body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); transform: translateX(-50%); max-width: calc(100% - var(--schw) - 60px); }
+.schtete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.schema .eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); }
+.schferme { height: 32px; padding: 0 10px; } .schferme .sch3d { display: none; } .schferme .schx { font-size: 20px; line-height: 1; }
+.schpiece { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft); font-size: 12.5px; }
+.schpiece .schpn { font-weight: 600; color: var(--accent); }
+.schpiece b { font-variant-numeric: tabular-nums; }
+.schpiece .lreset { margin-left: auto; font-size: 12px; }
+.schnav { display: flex; align-items: center; gap: 6px; }
+.schnav .btn { flex: none; width: 38px; padding: 0; justify-content: center; } .schnav svg { width: 18px; height: 18px; }
+.schchoix { flex: 1; min-width: 0; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-solid); color: var(--ink); font: inherit; font-size: 13px; padding: 0 8px; }
+.schnum { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 52px; text-align: center; }
+.schimg { margin: 0; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.schimg img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 10px; background: #000; cursor: zoom-in; transition: opacity .2s; }
+.schimg img.charge { opacity: .35; }
+.schimg figcaption { font-size: 12.5px; line-height: 1.4; color: var(--muted); } .schimg figcaption b { color: var(--ink); font-weight: 600; }
+.schaide, .schvide { margin: 0; font-size: 12px; color: var(--muted); }
+#bSchema.on { background: var(--accent); color: var(--panel-solid); }
+.schgrand { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .88); display: grid; place-items: center; overflow: hidden; touch-action: none; }
+.schgrand img { max-width: 100vw; max-height: 100vh; transform-origin: center; cursor: zoom-in; user-select: none; -webkit-user-select: none; }
+.schgbar { position: absolute; right: max(14px, env(safe-area-inset-right, 0px)); top: calc(14px + env(safe-area-inset-top, 0px)); display: flex; gap: 6px; }
+.schgbar .btn { background: rgba(255, 255, 255, .92); color: #13232a; min-width: 40px; justify-content: center; font-size: 16px; }
+@media (max-width: 860px) {
+  .schema { left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); width: auto; top: calc(58px + env(safe-area-inset-top, 0px)); bottom: calc(70px + env(safe-area-inset-bottom, 0px)); z-index: 6; padding: 12px; }
+  body.schema-on .card, body.schema-on .list, body.schema-on .callouts, body.schema-on .cachenomsbtn { visibility: hidden; }
+  body.schema-on .dock { left: 0; right: 0; margin: 0 auto; transform: none; max-width: calc(100% - 32px); }
+  .schferme .sch3d { display: inline; } .schferme .schx { display: none; }
+  .schaide { display: none; }
+}
 </style>
 </head>
 <body>
@@ -863,6 +908,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
         <dt>Battements</dt><dd>Dans Cœur et vaisseaux, le cœur bat en rythme avec un tracé ECG. Le bouton pause (ou la touche Espace) fige le cycle, et tu peux glisser la barre rouge de l’ECG (souris ou doigt) pour voir le cœur à n’importe quel moment du cycle.</dd>
         <dt>Légendes du cours</dt><dd>Dans Reproducteur, en modèle Homme, le bouton « Légendes » tourne l’atlas de côté, l’avant à droite, comme la coupe sagittale du cours (CM 11, diapo 37), et flèche en même temps tous ses termes : vésicule séminale, ampoule du conduit déférent, conduit éjaculateur, prostate, épididyme, testicule, corps caverneux et spongieux, urètre spongieux, gland, couronne, prépuce, ostium externe. Dans Peau, il montre le bloc de face comme le schéma du cours (CM 12, diapo 9), avec ses 22 termes. Clique une étiquette pour ouvrir la fiche de l’organe.</dd>
         <dt>Cycle hormonal</dt><dd>Dans Reproducteur, en modèle Femme, le bouton « Cycle » montre les 28 jours du cycle : courbes de FSH, LH, œstrogènes et progestérone, et les phases (règles, folliculaire, ovulation, lutéale). Glisse la barre rouge ou mets en pause (Espace) : la coupe agrandie de l’ovaire et de l’utérus suit le jour choisi (follicule qui grossit, ovulation, corps jaune, endomètre qui s’épaissit puis se détache).</dd>
+        <dt class="devonly" hidden>Schéma du cours</dt><dd class="devonly" hidden>Le bouton « Schéma » (barre du bas) montre les diapos du cours de la section. Sur ordinateur, la diapo s’ouvre à droite de la 3D (la fiche se range, sa flèche la remet) ; sur téléphone, le même bouton passe de la 3D à la diapo et « 3D » revient au modèle. Les flèches (ou ← et → du clavier) et la liste passent d’une diapo à l’autre. Choisis une pièce : ses diapos à elle passent d’abord, « Voir toutes les diapos » revient à toute la section. Clique ou touche la diapo pour l’agrandir, puis zoome avec la molette, en pinçant ou en cliquant. Dans l’Espace Étude, « Voir la diapo » ouvre aussi la diapo sous chaque slide du Cours. Version de développement seulement : les diapos appartiennent aux enseignants.</dd>
         <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : affiche-le, masque-le, règle sa transparence. Tu peux aussi chercher un organe, cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
       </dl>
     </section>
@@ -970,6 +1016,8 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18c2-9 4-9 6 0s3-12 5-12 3 9 5 9 1.5-3 2-3"/></svg><span class="lbl">Cycle</span></button>
   <button class="btn" id="bLegende" type="button" title="Flécher tous les termes de la figure du cours, vus comme sur la diapo" aria-pressed="false" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="3"/><path d="M11 12h4M13 6h8M13 18h8M15 12h6M10.5 10l3-4M10.5 14l3 4"/></svg><span class="lbl">Légendes</span></button>
+  <button class="btn" id="bSchema" type="button" title="Schéma du cours : la diapo du CM à côté de la 3D" aria-pressed="false" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="m3 15 5-5 4 4 3-3 6 6M8 21h8"/><circle cx="15.5" cy="8.5" r="1.5"/></svg><span class="lbl">Schéma</span></button>
   <button class="btn" id="bSexe" type="button" title="Passer au modèle féminin ou masculin" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g id="icF"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></g><g id="icH" hidden><circle cx="10" cy="14" r="5"/><path d="M13.5 10.5 20 4M15 4h5v5"/></g></svg><span class="lbl" id="lSexe">Femme</span></button>
   <button class="btn" id="bReset" type="button" title="Recentrer la vue">
@@ -983,7 +1031,7 @@ body.etude-on > :not(.etude):not(script) { visibility: hidden; }
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026121013"></script>
+<script type="module" src="app.js?v=2026121014"></script>
 <script src="pwa.js" defer></script>
 
 </body></html>

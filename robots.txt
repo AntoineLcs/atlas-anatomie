@@ -1,0 +1,3 @@
+User-agent: *
+# Diapos des cours (version de développement) : propriété des enseignants, à ne pas indexer
+Disallow: /schemas/

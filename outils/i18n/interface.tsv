@@ -476,3 +476,28 @@ Quand un organe ou une coupe est fléché, le bouton « Cacher les noms » (en b
 Espace Étude : bientôt disponible	Study space: coming soon
 Espace Étude · bientôt	Study space · coming soon
 Les cours slide par slide, les fiches, les cartes questions, le quiz et l’examen blanc vont être réunis dans un même espace.	Course notes slide by slide, revision cards, question cards, the quiz and the mock exam will soon be brought together in one space.
+# Schémas du cours (schemas.js, version de développement)
+Schéma du cours	Lecture slide
+Schéma	Slide
+Schéma du cours : la diapo du CM à côté de la 3D	Lecture slide: the course slide next to the 3D view
+Fermer le schéma	Close the slide
+Diapo précédente (←)	Previous slide (←)
+Diapo suivante (→)	Next slide (→)
+Diapo précédente	Previous slide
+Diapo suivante	Next slide
+Choisir une diapo	Choose a slide
+Clique la diapo pour l’agrandir.	Click the slide to enlarge it.
+Pas de schéma du cours pour cette section.	No lecture slide for this section.
+Diapos de cette pièce	Slides about this piece
+Toutes les diapos	All slides
+Voir toutes les diapos	See all slides
+Seulement cette pièce	Only this piece
+Pas de diapo propre à cette pièce.	No slide specific to this piece.
+Diapo agrandie	Enlarged slide
+Dézoomer	Zoom out
+Zoomer	Zoom in
+Voir la diapo	See the slide
+Voir les diapos	See the slides
+Cacher la diapo	Hide the slide
+Cacher les diapos	Hide the slides
+Le bouton « Schéma » (barre du bas) montre les diapos du cours de la section. Sur ordinateur, la diapo s’ouvre à droite de la 3D (la fiche se range, sa flèche la remet) ; sur téléphone, le même bouton passe de la 3D à la diapo et « 3D » revient au modèle. Les flèches (ou ← et → du clavier) et la liste passent d’une diapo à l’autre. Choisis une pièce : ses diapos à elle passent d’abord, « Voir toutes les diapos » revient à toute la section. Clique ou touche la diapo pour l’agrandir, puis zoome avec la molette, en pinçant ou en cliquant. Dans l’Espace Étude, « Voir la diapo » ouvre aussi la diapo sous chaque slide du Cours. Version de développement seulement : les diapos appartiennent aux enseignants.	The “Slide” button (bottom bar) shows the lecture slides of the section. On a computer, the slide opens to the right of the 3D view (the card folds away, its arrow brings it back); on a phone, the same button switches from the 3D view to the slide and “3D” goes back to the model. The arrows (or the ← and → keys) and the list move from one slide to another. Choose a piece: its own slides come first, “See all slides” goes back to the whole section. Click or tap the slide to enlarge it, then zoom with the mouse wheel, by pinching or by clicking. In the Study space, “See the slide” also opens the slide under each slide of the Course. Development version only: the slides belong to the teachers.

@@ -8,7 +8,8 @@
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026121004';
-import { LANG } from './i18n.js?v=2026121011';
+import { LANG } from './i18n.js?v=2026121012';
+import { diaposDe, urlDiapo, ouvrirGrand } from './schemas.js?v=2026121001';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=2026120902';
 import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=2026121013';
 
@@ -871,6 +872,30 @@ function lecture(i) {
   box.scrollTop = 0;
   if (i != null) requestAnimationFrame(() => aller2(i));
   suivreLecture(box, C);
+  ajouterDiapos(box, C);
+}
+// « Voir la diapo » : l'image de la slide du cours (schemas/<CM>/<page>.webp), sous le texte ; clic = plein écran avec zoom.
+async function ajouterDiapos(box, C) {
+  const cm = co.cm;
+  for (const [k, sl] of C.slides.entries()) {
+    const ps = await diaposDe(cm, sl.n), sec = box.querySelector('#etsl' + k);
+    if (co.cm !== cm || !box.isConnected) return;
+    if (!ps.length || !sec) continue;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'lreset etdiapo'; b.textContent = ps.length > 1 ? 'Voir les diapos' : 'Voir la diapo'; b.setAttribute('aria-expanded', 'false');
+    b.onclick = () => {
+      let f = sec.querySelector('.etdiapos');
+      if (!f) {
+        f = document.createElement('div'); f.className = 'etdiapos'; f.hidden = true;
+        f.innerHTML = ps.map((p) => `<img loading="lazy" decoding="async" src="${urlDiapo(cm, p)}" alt="CM ${esc(cm)}, diapo ${p}">`).join('');
+        f.onclick = (e) => { if (e.target.tagName === 'IMG') ouvrirGrand(e.target.getAttribute('src'), e.target.alt); };
+        sec.append(f);
+      }
+      f.hidden = !f.hidden; b.setAttribute('aria-expanded', String(!f.hidden));
+      b.textContent = f.hidden ? (ps.length > 1 ? 'Voir les diapos' : 'Voir la diapo') : (ps.length > 1 ? 'Cacher les diapos' : 'Cacher la diapo');
+    };
+    sec.querySelector('.etsln').append(b);
+  }
 }
 // Ordi : la slide lue est surlignée dans le sommaire de droite, et la petite vue 3D montre la pièce dont elle parle.
 const LARGE = matchMedia('(min-width: 1180px)');
