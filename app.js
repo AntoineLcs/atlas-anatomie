@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026121016';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026121104';
 import * as CY from './cycle.js?v=2026120401';
 import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026121017';
 import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=2026120902';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121103';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121104';
 import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=2026121103';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
