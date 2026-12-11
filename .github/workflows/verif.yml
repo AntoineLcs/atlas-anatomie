@@ -1,4 +1,4 @@
-# Vérifie à chaque PR que les versions ?v= des fichiers sont à jour (outils/versions.py).
+# Vérifie à chaque PR que les modèles .bin et les versions ?v= sont à jour (outils/binaire.py, outils/versions.py).
 name: Vérification
 on:
   pull_request:
@@ -9,4 +9,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: pip install numpy
+      - run: python3 outils/binaire.py --verifier
       - run: python3 outils/versions.py --verifier

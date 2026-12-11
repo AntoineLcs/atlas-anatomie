@@ -7,11 +7,11 @@
 // - Erreurs à revoir : chaque erreur reste dans la liste jusqu'à 2 bonnes réponses d'affilée (revision.js).
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
-import { SYSTEMES, ORDRE, BIENTOT } from './systemes.js?v=60c28f9376';
+import { SYSTEMES, ORDRE, BIENTOT } from './systemes.js?v=82325ee40e';
 import { LANG } from './i18n.js?v=1adf77ffe5';
 import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=22902221df';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=f53ac12004';
-import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=a2518f1f4a';
+import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=58a18dde5a';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
