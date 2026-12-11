@@ -177,8 +177,10 @@ Bouton « Schéma » (barre du bas, seulement avec `?dev`) : la diapo du CM s'ou
 et revient à la fermeture), et prend la place de la 3D sur téléphone (le bouton devient « 3D »). Flèches, liste des diapos et touches ← →.
 Quand une pièce est choisie, ses diapos (d'après `data/cours3d.json`) passent d'abord. Clic sur la diapo = plein écran, zoom molette / pincer / clic.
 Dans l'Espace Étude, chaque slide du Cours a « Voir la diapo ». Ailleurs dans l'Étude, un petit bouton « Schéma du cours » (`btnSch` dans etude.js) ouvre en plein écran les diapos de la pièce (sinon de sa section), avec ‹ › : fiches, dos des cartes, après la réponse au quiz, correction de l'examen, erreurs. Jamais avant la réponse. Code : `schemas.js` (panneau, plein écran) ; images `schemas/<CM>/<page>.webp`
-(1200 px, WebP qualité 58, ~28 Mo pour 525 diapos) et liste `data/schemas.json`, faites par `python3 outils/schemas.py <dossier des PDF>`
-(pymupdf + pillow). Les sections de chaque CM et les plages de pages (CM 9, CM 11) sont en tête du script.
+(1200 px, WebP qualité 58, ~10 Mo pour 162 diapos) et liste `data/schemas.json`, faites par `python3 outils/schemas.py <dossier des PDF>`
+(pymupdf + pillow), depuis les PDF **vierges** (sans notes). Seuls les schémas importants sont gardés : liste `GARDEES` par CM en tête du script
+(CM 12 choisi par l'étudiante, les autres sur ce modèle), avec les sections de chaque CM et les plages de pages (CM 9, CM 11).
+Pour changer la sélection : modifier `GARDEES`, supprimer `schemas/`, relancer.
 **Les diapos appartiennent aux enseignants** : elles restent sur la version de développement tant qu'ils n'ont pas donné leur accord
 (`robots.txt` demande de ne pas indexer `schemas/`, mais les fichiers restent accessibles à qui connaît l'adresse).
 Pour les publier : retirer `!DEV ||` dans `paintSchemaBtn` (app.js) et les classes `devonly` de l'entrée « Schéma du cours » du Guide.
