@@ -288,7 +288,7 @@ for k, v in me_cols.items(): me.p[k][0] = v
 # Glande sudoripare apocrine : plus grosse, plus profonde, son canal s'ouvre dans le follicule pileux (au-dessus de la glande sébacée)
 C_APO = np.array([-8.2, -8.1, F])
 pel = peloton(C_APO, 1.2, 0.8, tours=6)
-canal = spline([pel[-1], C_APO + [0.3, 1.3, 0], [-8.4, -5.0, F], [-8.3, -3.2, F + 0.05], [-7.6, -1.85, F + 0.12], [-6.4, -1.7, F + 0.15], P_SEB + NG * 1.15 + [-0.8, 0.45, 0.15], P_SEB + NG * 1.15 + [-0.35, 0.2, 0.05]], 100)   # passe au-dessus du muscle arrecteur et s'abouche sur la glande sébacée, près du follicule (« vers glande », diapo 9)
+canal = spline([pel[-1], C_APO + [0.5, 1.2, 0.1], [-7.0, -6.0, F + 0.2], [-6.1, -4.6, F + 0.35], [-5.6, -3.8, F + 0.55], P_SEB + NG * 1.15 + [-0.3, -0.25, 0.25]], 100)   # monte en diagonale depuis le bas, passe devant le muscle arrecteur et entre dans la glande sébacée par dessous (« vers glande », diapo 9)
 ap = Piece()
 ap.add('Portion sécrétrice (apocrine)', '#8c79c7', sweep(pel, 0.16, 8), ancre=C_APO + [0.95, -0.2, 0.45])
 ap.add('Canal (s’ouvre dans le follicule)', '#b3a6e0', sweep(canal, 0.17, 10), ancre=[-8.3, -5.0, F + 0.15])
@@ -313,7 +313,8 @@ pieces['ruffini'] = Piece(); pieces['ruffini'].add('Corpuscule de Ruffini', 'ruf
 X_LIB = 7.7
 lib = []
 for dx, h in [(-0.35, -0.95), (0.0, -0.7), (0.4, -1.05)]:
-    lib.append(sweep(spline([[X_LIB, -2.7, F + 0.04], [X_LIB + dx * 0.5, eb(X_LIB, F) + 0.1, F + 0.05], [X_LIB + dx, h, F + 0.05]], 16), 0.065, 6))
+    lib.append(sweep(spline([[X_LIB + 0.05, -2.75, F + 0.04], [X_LIB + dx * 0.5, eb(X_LIB, F) + 0.1, F + 0.05], [X_LIB + dx, h, F + 0.05]], 16), [0.03, 0.065, 0.065, 0.065], 6))
+# terminaison « libre » : courte fibre sans capsule, isolée dans le derme papillaire et l'épiderme (pas reliée au tronc nerveux du bas)
 pieces['libres'] = Piece(); pieces['libres'].add('Terminaisons nerveuses libres', 'libre', *lib, ancre=[X_LIB + 0.4, -1.15, F + 0.1])
 X_MK = 9.25
 mk = Piece()
@@ -331,7 +332,6 @@ br = [
     [[X_MEI - 0.3, Y_N, F], [X_MEI - 0.2, -5.5, F], [X_MEI + 0.1, -3.2, F], [X_MEI, eb(X_MEI, F) - 0.95, F]],
     [[C_PAC[0] - 1.5, Y_N, F], [C_PAC[0] - 1.45, -9.6, F], C_PAC + [-1.2, 0, 0.1]],
     [[C_RUF[0] - 1.2, Y_N, F], [C_RUF[0] - 1.35, -7.0, F], C_RUF + [-0.85, 0, 0]],
-    [[X_LIB + 0.4, Y_N, F], [X_LIB + 0.1, -6.0, F], [X_LIB, -2.7, F + 0.04]],
     [[X_MK - 0.1, Y_N, F], [X_MK + 0.2, -5.0, F], [X_MK, eb(X_MK, F) - 0.05, F]],
     [[-1.6, Y_N, F], [-2.0, -7.6, F], at(0.7) + 0.7 * E1 + [0, 0, 0]],
 ]
