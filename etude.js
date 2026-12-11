@@ -7,7 +7,7 @@
 // - Erreurs à revoir : chaque erreur reste dans la liste jusqu'à 2 bonnes réponses d'affilée (revision.js).
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026121105';
+import { SYSTEMES, ORDRE, BIENTOT } from './systemes.js?v=2026121105';
 import { LANG } from './i18n.js?v=2026121107';
 import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=2026121107';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=2026120902';
@@ -155,13 +155,13 @@ const ONGLETS = [['accueil', 'Accueil'], ['cours', 'Cours'], ['fiches', 'Fiches'
 // « Schéma du cours » (version de développement : les diapos appartiennent aux enseignants) : petit bouton qui ouvre en plein écran
 // les diapos de la pièce (d'après cours3d.json), sinon celles de sa section. Jamais avant la réponse : il donnerait la solution.
 const ICO_SCH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="m3 15 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>';
-const btnSch = (s, id) => (DEV && diaposPour(s, id) ? `<button type="button" class="lreset etsch" data-sch="${esc(s)}|${esc(id)}">${ICO_SCH}<span>Schéma du cours</span></button>` : '');
+const btnSch = (s, id) => (diaposPour(s, id) ? `<button type="button" class="lreset etsch" data-sch="${esc(s)}|${esc(id)}">${ICO_SCH}<span>Schéma du cours</span></button>` : '');
 document.addEventListener('click', (e) => {
   const b = e.target.closest?.('[data-sch]'); if (!b) return;
   const [s, id] = b.dataset.sch.split('|'); ouvrirListe(diaposPour(s, id));
 });
 function construire() {
-  if (DEV) chargerSchemas();
+  chargerSchemas();
   el = document.createElement('div');
   el.id = 'etude'; el.className = 'etude'; el.hidden = true;
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Espace Étude');
