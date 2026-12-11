@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=60c28f9376';
+import { chargerMaillages } from './maillages.js?v=af333df417';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=82325ee40e';
 import * as CY from './cycle.js?v=d28a66b798';
 import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=1adf77ffe5';
 import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=f53ac12004';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=bd7ce4fd8d';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=ff76e00a1d';
 import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=22902221df';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
@@ -152,28 +153,9 @@ controls.addEventListener('start', () => { focusTarget = null; followSel = false
 
 function stopIntro() { controls.autoRotate = false; }
 
-// ---------- Chargement des maillages ----------
-function b64(str, Type) {
-  const bin = atob(str); const u8 = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-  return new Type(u8.buffer);
-}
-
-const cache = {};
-async function loadData(url, progres = (f) => { $('loadbar').style.width = Math.min(100, f * 100) + '%'; }) {
-  if (cache[url]) return cache[url];
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const total = +res.headers.get('content-length') || 2200000;
-  const reader = res.body.getReader(); const chunks = []; let got = 0;
-  for (;;) {
-    const { done, value } = await reader.read(); if (done) break;
-    chunks.push(value); got += value.length;
-    progres(Math.min(1, got / total));
-  }
-  progres(1);
-  return (cache[url] = JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer())));
-}
+// ---------- Chargement des maillages (format .bin décodé par maillages.js, partagé avec l'Espace Étude) ----------
+const b64 = (str, Type) => { const bin = atob(str), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new Type(u8.buffer); };   // petits tableaux restés en texte (conduction cardiaque)
+const loadData = (url, progres = (f) => { $('loadbar').style.width = Math.min(100, f * 100) + '%'; }) => chargerMaillages(url, progres);
 
 const root = new THREE.Group(); scene.add(root);
 let SYS_CENTER = new THREE.Vector3(), SYS_DATA = null;
@@ -199,11 +181,11 @@ $('bSexe').addEventListener('click', () => {
 function buildMeshes(data) {
   for (const [id, d] of Object.entries(data.meshes)) {
     const info = ORG[id]; if (!info || !pourSexe(info)) continue;
-    const q = b64(d.pos, Int16Array);
+    const q = d.pos;
     const pos = new Float32Array(q.length), xf = d.xf;
     if (xf) for (let i = 0; i < q.length; i++) { const a = i % 3; pos[i] = ((q[i] / 32767) * xf.s + xf.c[a] - xf.gc[a]) / xf.gs; }
     else for (let i = 0; i < q.length; i++) pos[i] = q[i] / 32767;
-    const idx = d.i32 ? b64(d.idx, Uint32Array) : b64(d.idx, Uint16Array);
+    const idx = d.idx;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setIndex(new THREE.BufferAttribute(idx, 1));

@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { SYSTEMES } from './systemes.js?v=60c28f9376';
+import { chargerMaillages } from './maillages.js?v=af333df417';
+import { SYSTEMES } from './systemes.js?v=82325ee40e';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const sexe = () => { try { return localStorage.getItem('atlas-sexe') === 'f' ? 'f' : 'h'; } catch { return 'h'; } };
@@ -14,18 +15,17 @@ export const nomsParties = (parts) => [...new Set((parts || []).map(([n]) => n))
 const utile = (parts) => parts && new Set(parts.map(([n]) => n.replace(/ · côté \w+$/, ''))).size > 1;
 
 // ---------- Données : chaque section est téléchargée et décodée une seule fois ----------
-const b64 = (str, Type) => { const bin = atob(str), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new Type(u8.buffer); };
 const sections = new Map();
 export function chargerSection(sec) {
   if (!sections.has(sec)) {
-    const p = fetch(SYSTEMES[sec].data).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then((data) => {
+    const p = chargerMaillages(SYSTEMES[sec].data).then((data) => {   // même téléchargement que l'atlas
       const out = new Map();
       for (const [id, d] of Object.entries(data.meshes)) {
-        const q = b64(d.pos, Int16Array), pos = new Float32Array(q.length);
+        const q = d.pos, pos = new Float32Array(q.length);
         for (let i = 0; i < q.length; i++) pos[i] = q[i] / 32767;
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        g.setIndex(new THREE.BufferAttribute(d.i32 ? b64(d.idx, Uint32Array) : b64(d.idx, Uint16Array), 1));
+        g.setIndex(new THREE.BufferAttribute(d.idx, 1));
         g.computeBoundingBox();
         const c = g.boundingBox.getCenter(new THREE.Vector3());
         g.translate(-c.x, -c.y, -c.z); g.computeVertexNormals(); g.computeBoundingSphere();

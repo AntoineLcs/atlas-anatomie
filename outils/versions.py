@@ -18,7 +18,7 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VERIFIER = '--verifier' in sys.argv
 
 # Une adresse locale entre guillemets : './app.js', "app.js?v=123", 'data/coeur.json?v=…'
-REF = re.compile(r'''(?P<q>["'])(?P<chemin>(?:\./)?(?:[\w-]+/)*[\w.-]+\.(?:js|json))(?:\?v=[\w-]*)?(?P=q)''')
+REF = re.compile(r'''(?P<q>["'])(?P<chemin>(?:\./)?(?:[\w-]+/)*[\w.-]+\.(?:js|json|bin))(?:\?v=[\w-]*)?(?P=q)''')
 # Politique de sécurité (CSP) d'index.html : le seul script écrit dans la page (l'importmap) est autorisé par son empreinte,
 # qui change dès que l'importmap change (par exemple quand la version de three.js change).
 IMPORTMAP = re.compile(r'<script type="importmap">(.*?)</script>', re.S)
@@ -30,7 +30,7 @@ IMAGES = re.compile(r"(const V = ')[\w-]*(')")
 def fichiers_texte():
     """Fichiers du site qui contiennent des adresses : index.html et les .js de la racine."""
     noms = ['index.html'] + sorted(f for f in os.listdir(RACINE) if f.endswith('.js'))
-    return [n for n in noms if n != 'i18n-en.js']   # gros dictionnaire sans adresse
+    return [n for n in noms if n != 'i18n-en.js'] + ['vendor/fflate/browser.js']   # i18n-en.js : gros dictionnaire sans adresse
 
 
 def empreinte(octets):
