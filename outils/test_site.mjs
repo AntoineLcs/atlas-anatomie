@@ -50,7 +50,7 @@ try {
   // 1. Ordinateur, en français : corps entier puis chaque section
   const p = await page({ viewport: { width: 1400, height: 850 } });
   etape = 'corps entier';
-  await p.goto(BASE);
+  await p.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await charge(p);
   verifier(await pieces(p) > 100, 'le corps entier affiche trop peu de pièces : ' + await p.textContent('#subtitle'));
   const sections = await p.$$eval('#tabs [data-sys]', (bs) => bs.map((b) => b.dataset.sys));
@@ -73,20 +73,22 @@ try {
   await p.waitForFunction(() => document.querySelector('.v3dcanvas'), null, { timeout: 60000 });
   await p.waitForTimeout(2000);
   console.log('ok  espace étude (fiches 3D)');
+  await p.context().close();   // une seule page à la fois : sans carte graphique, le rendu 3D est lent
 
   // 3. Mode anglais
   etape = 'anglais';
   const en = await page({ viewport: { width: 1400, height: 850 } }, () => localStorage.setItem('atlas-lang', 'en'));
-  await en.goto(BASE);
+  await en.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await charge(en);
   const st = await en.textContent('#subtitle');
   verifier(/anatomical pieces/.test(st), 'sous-titre pas traduit : ' + st);
   console.log('ok  anglais : ' + st);
+  await en.context().close();
 
   // 4. Téléphone
   etape = 'téléphone';
   const tel = await page({ ...devices['iPhone 13'] });
-  await tel.goto(BASE);
+  await tel.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await charge(tel);
   verifier(await pieces(tel) > 100, 'corps entier incomplet sur téléphone');
   console.log('ok  téléphone : ' + await tel.textContent('#subtitle'));
