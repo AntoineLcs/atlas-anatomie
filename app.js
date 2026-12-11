@@ -5,7 +5,7 @@ import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026121105';
 import * as CY from './cycle.js?v=2026120401';
 import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026121107';
 import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=2026120902';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121107';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121108';
 import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=2026121107';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
@@ -2119,25 +2119,15 @@ initEtude({
 });
 // L'ancien Quiz et l'ancien Examen de l'atlas ne sont plus proposés (9 décembre 2026) : l'Espace Étude les remplace.
 $('bQuiz').hidden = true; $('bExam').hidden = true;
-if (DEV) {
-  $('bEtude').hidden = false; $('bEtudeDock').hidden = false;
-  for (const b of ['bEtude', 'bEtudeDock']) $(b).addEventListener('click', () => { location.hash = 'etude'; });
-} else {
-  // Site principal : l'Espace Étude n'est pas encore publié. Le bouton (en haut sur ordi) annonce qu'il arrive bientôt ;
-  // Pour le publier : supprimer ce bloc et retirer la condition DEV ci-dessus et dans route().
-  const b = $('bEtude'), pop = $('etBientot');
-  b.hidden = false; b.classList.add('bientot'); b.title = 'Espace Étude : bientôt disponible';
-  let tPop = 0;
-  const montrer = (v) => { pop.hidden = !v; b.setAttribute('aria-expanded', String(v)); clearTimeout(tPop); if (v) tPop = setTimeout(() => montrer(false), 7000); };
-  b.addEventListener('click', (e) => { e.stopPropagation(); montrer(pop.hidden); });
-  addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && e.target !== b && !b.contains(e.target)) montrer(false); });
-}
+// Espace Étude publié sur le site principal le 11 décembre 2026.
+$('bEtude').hidden = false; $('bEtudeDock').hidden = false;
+for (const b of ['bEtude', 'bEtudeDock']) $(b).addEventListener('click', () => { location.hash = 'etude'; });
 // ---------- Schémas du cours (schemas.js) ----------
-// Version de développement seulement : les diapos appartiennent aux enseignants (pas sur le site principal sans leur accord).
+// Publiés sur le site principal le 11 décembre 2026 (accord d'Antoine).
 // Ordi : panneau à droite de la 3D (la fiche se range pour laisser la place, et revient à la fermeture). Téléphone : bascule 3D / diapo.
 let ficheRangeeParSchema = false;
 const paintSchemaBtn = () => {
-  const b = $('bSchema'); b.hidden = !DEV || !schemasDispo();
+  const b = $('bSchema'); b.hidden = !schemasDispo();
   b.classList.toggle('on', schemaOuvert()); b.setAttribute('aria-pressed', String(schemaOuvert()));
   b.querySelector('.lbl').textContent = schemaOuvert() && matchMedia('(max-width: 860px)').matches ? '3D' : 'Schéma';
 };
@@ -2155,7 +2145,7 @@ addEventListener('resize', paintSchemaBtn);
 
 const route = () => {
   const h = (location.hash || '').slice(1);
-  if (DEV && h.startsWith('etude')) { ouvrirEtude(h.split('/')[1]); return; }
+  if (h.startsWith('etude')) { ouvrirEtude(h.split('/')[1]); return; }
   fermerEtude(); dernierSys = h; showSystem(h);
 };
 addEventListener('hashchange', route);
