@@ -1,43 +1,43 @@
 // Sections de l'atlas : un système à la fois, pour ne pas tout afficher d'un coup.
-import * as digestif from './organes.js';
-import * as respiratoire from './respiratoire.js';
-import * as squelette from './squelette.js';
-import * as coeur from './coeur.js?v=2026121016';
-import * as endocrine from './endocrine.js';
-import * as muscles from './muscles.js';
-import * as articulations from './articulations.js';
-import * as lymphatique from './lymphatique.js';
-import * as oreille from './oreille.js';
-import * as tissus from './tissus.js';
-import * as urinaire from './urinaire.js?v=2026120605';
-import * as reproducteur from './reproducteur.js?v=2026120701';
-import * as peau from './peau.js?v=2026121004';
+import * as digestif from './organes.js?v=7da25792fb';
+import * as respiratoire from './respiratoire.js?v=cb625fd0f2';
+import * as squelette from './squelette.js?v=a1c50f4f40';
+import * as coeur from './coeur.js?v=e88e1c9fc9';
+import * as endocrine from './endocrine.js?v=6c5f4230cf';
+import * as muscles from './muscles.js?v=491409d54d';
+import * as articulations from './articulations.js?v=3fcac74e25';
+import * as lymphatique from './lymphatique.js?v=b167c1d155';
+import * as oreille from './oreille.js?v=c37d977561';
+import * as tissus from './tissus.js?v=4becd27caa';
+import * as urinaire from './urinaire.js?v=3f345e1ff4';
+import * as reproducteur from './reproducteur.js?v=ca9ead33d1';
+import * as peau from './peau.js?v=3050a49e50';
 
 export const SYSTEMES = {
   digestif: {
     couleur: '#c98a5a',
-    court: 'Digestif', nom: 'Appareil digestif', data: 'data/digestif.json', cours: 'CM 8 et CM 10',
+    court: 'Digestif', nom: 'Appareil digestif', data: 'data/digestif.json?v=d72f45c7c5', cours: 'CM 8 et CM 10',
     titre: 'Explore le tube digestif',
     cadre: { h: 2.1, w: 0.9, he: 0.75, we: 1.4 },
     ...digestif,
   },
   respiratoire: {
     couleur: '#d98c95',
-    court: 'Respiratoire', nom: 'Appareil respiratoire', data: 'data/respiratoire.json', cours: 'CM 3 et CM 2.2',
+    court: 'Respiratoire', nom: 'Appareil respiratoire', data: 'data/respiratoire.json?v=32fee4c544', cours: 'CM 3 et CM 2.2',
     titre: 'Explore les voies respiratoires',
     cadre: { h: 2.0, w: 1.0, he: 1.9, we: 2.0, dy: 0.8 },
     ...respiratoire,
   },
   squelette: {
     couleur: '#d8cdb6',
-    court: 'Squelette', nom: 'Squelette', data: 'data/squelette.json', cours: 'CM 1 et CM 5',
+    court: 'Squelette', nom: 'Squelette', data: 'data/squelette.json?v=25d877a58f', cours: 'CM 1 et CM 5',
     titre: 'Explore le squelette',
     cadre: { h: 2.05, w: 0.85, he: 0.85, we: 1.45, dy: 0.08 },
     ...squelette,
   },
   articulations: {
     couleur: '#c9a35f',
-    court: 'Articulations', nom: 'Articulations', data: 'data/articulations.json', cours: 'CM 5',
+    court: 'Articulations', nom: 'Articulations', data: 'data/articulations.json?v=e36d24af4d', cours: 'CM 5',
     titre: 'Explore les articulations',
     cadre: { h: 2.05, w: 0.85, he: 0.85, we: 1.45, dy: 0.08 },
     zoomMax: 5, pzMax: 3,   // capsules et ligaments petits : on zoome plus fort
@@ -45,14 +45,14 @@ export const SYSTEMES = {
   },
   coeur: {
     couleur: '#b9524e',
-    court: 'Cœur', nom: 'Cœur et vaisseaux', battement: true, data: 'data/coeur.json?v=2026121016', cours: 'CM 7 et CM 9',
+    court: 'Cœur', nom: 'Cœur et vaisseaux', battement: true, data: 'data/coeur.json?v=9b3c24a954', cours: 'CM 7 et CM 9',
     titre: 'Explore le cœur et les vaisseaux',
     cadre: { h: 2.05, w: 0.9, he: 0.4, we: 2.3, dy: 0 },
     ...coeur,
   },
   lymphatique: {
     couleur: '#7fb07a',
-    court: 'Lymphatique', nom: 'Système lymphatique', data: 'data/lymphatique.json', cours: 'CM 9',
+    court: 'Lymphatique', nom: 'Système lymphatique', data: 'data/lymphatique.json?v=4161c1c897', cours: 'CM 9',
     titre: 'Explore le système lymphatique',
     cadre: { h: 2.05, w: 0.85, he: 0.55, we: 1.2, dy: 0 },
     zoomMax: 4,
@@ -60,7 +60,7 @@ export const SYSTEMES = {
   },
   oreille: {
     couleur: '#c77d6a',
-    court: 'Oreille', nom: 'Oreille', data: 'data/oreille.json', cours: 'CM 1 + hors cours',
+    court: 'Oreille', nom: 'Oreille', data: 'data/oreille.json?v=4e4de31b83', cours: 'CM 1 + hors cours',
     titre: 'Explore l’oreille',
     cadre: { h: 2.05, w: 0.9, he: 0.6, we: 1.4, dy: 0 },
     zoomMax: 4, pzMax: 3,   // osselets minuscules
@@ -68,7 +68,7 @@ export const SYSTEMES = {
   },
   urinaire: {
     couleur: '#d8b25f',
-    court: 'Urinaire', nom: 'Appareil urinaire', data: 'data/urinaire.json?v=2026120605', cours: 'CM 11',
+    court: 'Urinaire', nom: 'Appareil urinaire', data: 'data/urinaire.json?v=f7503d7484', cours: 'CM 11',
     titre: 'Explore l’appareil urinaire',
     cadre: { h: 2.05, w: 0.8, he: 0.4, we: 1.2, dy: 0 },
     zoomMax: 4,
@@ -76,7 +76,7 @@ export const SYSTEMES = {
   },
   reproducteur: {
     couleur: '#d98fa8',
-    court: 'Reproducteur', nom: 'Appareil reproducteur', data: 'data/reproducteur.json?v=2026120701', cours: 'CM 11',
+    court: 'Reproducteur', nom: 'Appareil reproducteur', data: 'data/reproducteur.json?v=1d9b045a8a', cours: 'CM 11',
     titre: 'Explore l’appareil reproducteur',
     cadre: { h: 1.2, w: 2.1, he: 0.4, we: 0.6, dy: 0 },
     zoomMax: 5, pzMax: 3,   // petites pièces (glandes bulbo-urétrales, follicules)
@@ -84,7 +84,7 @@ export const SYSTEMES = {
   },
   endocrine: {
     couleur: '#d06d8f',
-    court: 'Endocrine', nom: 'Système endocrinien', data: 'data/endocrine.json', cours: 'CM 4',
+    court: 'Endocrine', nom: 'Système endocrinien', data: 'data/endocrine.json?v=6c30212f61', cours: 'CM 4',
     titre: 'Explore les glandes endocrines',
     cadre: { h: 2.05, w: 0.7, he: 0.1, we: 0.75, dy: 0 },
     zoomMax: 4, pzMax: 3,   // glandes minuscules : on zoome plus fort et on les grossit dans le bac du puzzle
@@ -92,7 +92,7 @@ export const SYSTEMES = {
   },
   tissus: {
     couleur: '#b06a9e', horsCorps: true,   // échelle microscopique : pas dans le corps entier
-    court: 'Tissus', nom: 'Tissus (histologie)', data: 'data/tissus.json', cours: 'CM 2.1 et CM 2.2',
+    court: 'Tissus', nom: 'Tissus (histologie)', data: 'data/tissus.json?v=d79d9492d3', cours: 'CM 2.1 et CM 2.2',
     titre: 'Explore les tissus',
     cadre: { h: 1.8, w: 2.2, he: 0.45, we: 0.5, dy: 0 },
     zoomMax: 4,
@@ -100,7 +100,7 @@ export const SYSTEMES = {
   },
   peau: {
     couleur: '#e2a08a', horsCorps: true,   // bloc de peau agrandi : pas dans le corps entier
-    court: 'Peau', nom: 'Peau (système tégumentaire)', data: 'data/peau.json?v=2026121102', cours: 'CM 12',
+    court: 'Peau', nom: 'Peau (système tégumentaire)', data: 'data/peau.json?v=128f0fe585', cours: 'CM 12',
     titre: 'Explore la peau',
     cadre: { h: 1.6, w: 2.2, he: 0.45, we: 0.5, dy: 0 },
     zoomMax: 4,
@@ -108,7 +108,7 @@ export const SYSTEMES = {
   },
   muscles: {
     couleur: '#a8413f',
-    court: 'Muscles', nom: 'Muscles', data: 'data/muscles.json', cours: 'CM 6',
+    court: 'Muscles', nom: 'Muscles', data: 'data/muscles.json?v=140cf768a0', cours: 'CM 6',
     titre: 'Explore les muscles',
     cadre: { h: 2.05, w: 0.85, he: 0.4, we: 1.45, dy: 0 },
     ...muscles,

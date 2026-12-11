@@ -2,17 +2,17 @@
 // montrées à côté de la vue 3D. Ordi : panneau à droite. Téléphone : le panneau prend la place de la 3D (bouton « Schéma » / « 3D »).
 // La diapo suit la section ouverte et, si une pièce est choisie, ses diapos à elle passent d'abord.
 // Les images appartiennent aux enseignants : bouton montré seulement dans la version de développement (?dev).
-import { LANG } from './i18n.js?v=2026121111';
-const V = '2026121101', VJ = '2026121101', VL = '2026121101';   // V : images ; VJ : liste data/schemas.json ; VL : data/legendes.json
+import { LANG } from './i18n.js?v=1adf77ffe5';
+const V = 'd2396e7d79';   // version des images schemas/ (calculée par outils/versions.py)
 const DIAPO = LANG === 'en' ? 'slide' : 'diapo';
 let DATA = null, charge = null;
 export function chargerSchemas() {
-  if (!charge) charge = fetch('data/schemas.json?v=' + VJ).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => (DATA = d));
+  if (!charge) charge = fetch('data/schemas.json?v=7c123bc761').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => (DATA = d));
   return charge;
 }
 // Légendes au bout des flèches (data/legendes.json, faite par outils/legendes.py) : { "<CM>-<page>": [[x, y, l, h] en millièmes] }
 let LEG = null, chargeLeg = null;
-const chargerLegendes = () => (chargeLeg ||= fetch('data/legendes.json?v=' + VL).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((d) => (LEG = d)));
+const chargerLegendes = () => (chargeLeg ||= fetch('data/legendes.json?v=6f3b75b2a8').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((d) => (LEG = d)));
 const cleDe = (src) => { const m = /schemas\/([\d.]+)\/(\d+)\.webp/.exec(src || ''); return m ? m[1] + '-' + m[2] : null; };
 let cacher = localStorage.getItem('atlas-schemas-cacher') === '1';
 const boutonsCacher = new Set(), calques = new Set();

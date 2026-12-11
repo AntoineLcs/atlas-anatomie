@@ -1,0 +1,12 @@
+# Vérifie à chaque PR que les versions ?v= des fichiers sont à jour (outils/versions.py).
+name: Vérification
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 outils/versions.py --verifier

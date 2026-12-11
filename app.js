@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026121105';
-import * as CY from './cycle.js?v=2026120401';
-import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026121111';
-import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=2026120902';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121111';
-import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=2026121111';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=60c28f9376';
+import * as CY from './cycle.js?v=d28a66b798';
+import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=1adf77ffe5';
+import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=f53ac12004';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=bd7ce4fd8d';
+import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=22902221df';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
 traduireObjet(SYSTEMES); traduireObjet(BIENTOT); traduireObjet(CY); observer();
@@ -160,7 +160,7 @@ function b64(str, Type) {
 }
 
 const cache = {};
-async function loadData(url) {
+async function loadData(url, progres = (f) => { $('loadbar').style.width = Math.min(100, f * 100) + '%'; }) {
   if (cache[url]) return cache[url];
   const res = await fetch(url);
   if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -169,8 +169,9 @@ async function loadData(url) {
   for (;;) {
     const { done, value } = await reader.read(); if (done) break;
     chunks.push(value); got += value.length;
-    $('loadbar').style.width = Math.min(100, (got / total) * 100) + '%';
+    progres(Math.min(1, got / total));
   }
+  progres(1);
   return (cache[url] = JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer())));
 }
 
@@ -1194,10 +1195,17 @@ async function showSystem(id) {
 async function loadComposite(C) {
   const ids = ORDRE.filter((s) => !SYSTEMES[s].composite && !SYSTEMES[s].horsCorps);   // les tissus (échelle microscopique) n'ont pas de place dans le corps
   const all = {};
-  for (const [i, s] of ids.entries()) {
-    $('loadtxt').textContent = `Chargement du corps entier : ${SYSTEMES[s].nom.toLowerCase()} (${i + 1}/${ids.length})…`;
-    try { all[s] = await loadData(SYSTEMES[s].data); } catch (e) { console.warn('Section non chargée :', s, e); }   // une section en panne n'empêche pas le reste
-  }
+  // Toutes les sections sont téléchargées en même temps (bien plus rapide qu'une par une) ; la barre suit la moyenne.
+  const part = ids.map(() => 0); let finies = 0;
+  const afficher = () => {
+    $('loadtxt').textContent = `Chargement du corps entier : ${finies}/${ids.length} sections…`;
+    $('loadbar').style.width = (part.reduce((a, b) => a + b, 0) / ids.length) * 100 + '%';
+  };
+  afficher();
+  await Promise.all(ids.map((s, i) => loadData(SYSTEMES[s].data, (f) => { part[i] = f; afficher(); })
+    .then((d) => { all[s] = d; })
+    .catch((e) => { part[i] = 1; console.warn('Section non chargée :', s, e); })   // une section en panne n'empêche pas le reste
+    .finally(() => { finies++; afficher(); })));
   if (C.ready) return C.data;
   const G = all[C.repereGlobal] || Object.values(all)[0];
   const meshes = {};

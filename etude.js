@@ -7,11 +7,11 @@
 // - Erreurs à revoir : chaque erreur reste dans la liste jusqu'à 2 bonnes réponses d'affilée (revision.js).
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
-import { SYSTEMES, ORDRE, BIENTOT } from './systemes.js?v=2026121105';
-import { LANG } from './i18n.js?v=2026121111';
-import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=2026121111';
-import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=2026120902';
-import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=2026121105';
+import { SYSTEMES, ORDRE, BIENTOT } from './systemes.js?v=60c28f9376';
+import { LANG } from './i18n.js?v=1adf77ffe5';
+import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=22902221df';
+import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=f53ac12004';
+import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=a2518f1f4a';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -415,7 +415,7 @@ const CQ_KEY = 'atlas-etude-cartes';
 const CQ = lire(CQ_KEY, {});
 const cq = { data: null };
 async function chargerCartes() {
-  if (!cq.data) cq.data = await fetch('data/cartes.json?v=2026121016').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (!cq.data) cq.data = await fetch('data/cartes.json?v=417a2521b8').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   return cq.data;
 }
 // Cartes dont une pièce est dans la liste L ([[section, id]]) ; la pièce montrée = la 1re de la carte présente dans L
@@ -789,8 +789,8 @@ function vueErreurs() {
 const co = { data: null, cm: lire('atlas-etude-cours', null), q: '', cache: lire('atlas-etude-cache', '') };
 const CACHES = [['', 'Tout voir'], ['titre', 'Cacher les titres'], ['texte', 'Cacher le texte']];
 async function chargerCours() {
-  if (!co.data) co.data = await fetch('data/cours.json?v=' + (window.ATLAS_COURS_V || '2026121010')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  if (!co.m3d) co.m3d = await fetch('data/cours3d.json?v=2026121016').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (!co.data) co.data = await fetch('data/cours.json?v=a3b7c92486').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (!co.m3d) co.m3d = await fetch('data/cours3d.json?v=cb4335f1e5').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   return co.data;
 }
 // Slide → pièces de l'atlas (data/cours3d.json : « section:id1,id2 » ou « section »), filtrées pour le sexe choisi.
