@@ -3,10 +3,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026121105';
 import * as CY from './cycle.js?v=2026120401';
-import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026121017';
+import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026121106';
 import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=2026120902';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121105';
-import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=2026121103';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121106';
+import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=2026121106';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
 traduireObjet(SYSTEMES); traduireObjet(BIENTOT); traduireObjet(CY); observer();
@@ -392,7 +392,7 @@ function renderCard(id) {
         <li><span class="ic">${ICON.click}</span><div><b>Apprendre</b><span>Clique sur un organe pour voir sa fiche.</span></div></li>${legendeOK() ? `
         <li><span class="ic">${ICON.layers}</span><div><b>Légendes</b><span>${SYS.LEGENDE.aide || 'Le bouton Légendes montre l’atlas de côté avec tous les termes de la coupe sagittale du cours (diapo 37).'}</span></div></li>` : ''}
       </ul>
-      <p class="credit">Textes : ${SYS_ID === 'oreille' ? 'cours CM 1, CM 2.1, CM 3, CM 5 et CM 8, complétés par l’anatomie classique' : 'résumés des cours ' + SYS.cours}. Modèles 3D : BodyParts3D, Z-Anatomy et autres, licences Creative Commons · <a href="#g-sources" data-guide="g-sources">Sources et licences</a> · Atlas créé par Antoine L. · <a href="#g-contact" data-guide="g-contact">Contact</a></p>`;
+      <p class="credit">Textes : ${SYS_ID === 'oreille' ? 'cours CM 1, CM 2.1, CM 3, CM 5 et CM 8, complétés par l’anatomie classique' : 'résumés des cours ' + SYS.cours}. Modèles 3D : BodyParts3D, Z-Anatomy et autres, licences Creative Commons · <a href="#g-sources" data-guide="g-sources">Sources et licences</a> · © 2026 Antoine L., tous droits réservés · <a href="#g-contact" data-guide="g-contact">Contact</a></p>`;
     return;
   }
   const o = ORG[id];

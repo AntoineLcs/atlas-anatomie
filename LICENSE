@@ -1,0 +1,103 @@
+Atlas anatomique 3D
+Copyright (c) 2026 Antoine L. Tous droits réservés. / All rights reserved.
+
+──────────────────────────────────────────────────────────────────────
+FRANÇAIS
+──────────────────────────────────────────────────────────────────────
+
+1. Ce qui appartient à l'auteur (tous droits réservés)
+
+Sauf mention contraire au point 2, tout le contenu de ce dépôt est la
+propriété exclusive d'Antoine L. : le code source (HTML, CSS, JavaScript,
+scripts Python et autres outils du dossier outils/), l'interface et son
+design, l'organisation des sections, les textes, fiches, questions de quiz
+et d'examen, les traductions, les icônes et l'aperçu.
+
+Aucune licence n'est accordée sur ces éléments. Il est interdit, sans
+l'autorisation écrite préalable de l'auteur, de les copier, reproduire,
+modifier, adapter, publier, héberger, distribuer, vendre ou utiliser dans
+un autre projet, en tout ou en partie, à titre gratuit ou commercial.
+
+Le fait que ce dépôt soit public sur GitHub permet seulement de le
+consulter et d'utiliser le site en ligne pour étudier. Les conditions
+d'utilisation de GitHub autorisent aussi l'affichage et la copie
+(« fork ») du dépôt sur GitHub même ; cela ne donne aucun droit de
+réutiliser le contenu ailleurs.
+
+2. Éléments de tiers (restent sous leur propre licence)
+
+Les éléments suivants ne sont pas couverts par le point 1. Ils restent
+sous la licence de leurs auteurs, qui s'applique à eux et à leurs
+versions modifiées :
+
+- Modèles 3D BodyParts3D, © The Database Center for Life Science,
+  licence CC BY-SA 2.1 Japon
+  (https://creativecommons.org/licenses/by-sa/2.1/jp/).
+- Modèles 3D Z-Anatomy (https://www.z-anatomy.com), licence CC BY-SA 4.0
+  (https://creativecommons.org/licenses/by-sa/4.0/).
+- Modèle du rein de lissiecowley, via Z-Anatomy, licence CC BY-NC 4.0
+  (https://creativecommons.org/licenses/by-nc/4.0/).
+- Les modèles 3D simplifiés, recalés, adaptés ou dessinés pour l'atlas
+  et contenus dans data/*.json sont partagés sous licence CC BY-SA 4.0,
+  comme l'impose la clause « partage dans les mêmes conditions » des
+  modèles dont ils dérivent. Seules les données 3D sont concernées, pas
+  le code ni les textes rangés dans les mêmes fichiers.
+- Three.js (vendor/three/), licence MIT, voir vendor/three/LICENSE.
+- Les diapositives des cours (dossier schemas/, data/schemas.json,
+  data/legendes.json) et le contenu des cours magistraux appartiennent
+  à leurs enseignants. Ils sont reproduits pour un usage d'étude et ne
+  peuvent pas être réutilisés sans leur accord.
+
+La liste détaillée des sources est dans le README et dans la partie
+« Sources et licences » du Guide du site.
+
+3. Contact
+
+Pour toute demande d'autorisation : voir la partie « Contact » du Guide
+du site, ou https://github.com/AntoineLcs.
+
+──────────────────────────────────────────────────────────────────────
+ENGLISH
+──────────────────────────────────────────────────────────────────────
+
+1. Owned by the author (all rights reserved)
+
+Unless stated otherwise in section 2, all content in this repository is
+the exclusive property of Antoine L.: the source code (HTML, CSS,
+JavaScript, Python scripts and other tools in outils/), the interface and
+its design, the structure of the sections, the texts, cards, quiz and
+exam questions, translations, icons and preview image.
+
+No licence is granted for these. Copying, reproducing, modifying,
+adapting, publishing, hosting, distributing, selling or using them in
+another project, in whole or in part, free or commercially, is
+prohibited without the author's prior written permission.
+
+This repository being public on GitHub only allows viewing it and using
+the online site to study. GitHub's Terms of Service also allow viewing
+and forking it on GitHub itself; this grants no right to reuse the
+content anywhere else.
+
+2. Third-party material (remains under its own licence)
+
+The following are not covered by section 1 and remain under their
+authors' licences, which apply to them and to their modified versions:
+
+- BodyParts3D 3D models, © The Database Center for Life Science,
+  CC BY-SA 2.1 Japan.
+- Z-Anatomy 3D models (https://www.z-anatomy.com), CC BY-SA 4.0.
+- Kidney model by lissiecowley, via Z-Anatomy, CC BY-NC 4.0.
+- The 3D models simplified, aligned, adapted or drawn for the atlas and
+  stored in data/*.json are shared under CC BY-SA 4.0, as required by
+  the share-alike clause of the models they derive from. This covers
+  only the 3D data, not the code or texts stored in the same files.
+- Three.js (vendor/three/), MIT licence, see vendor/three/LICENSE.
+- The course slides (schemas/, data/schemas.json, data/legendes.json)
+  and the content of the lectures belong to their teachers. They are
+  reproduced for study purposes and may not be reused without their
+  consent.
+
+3. Contact
+
+For permission requests: see the "Contact" part of the site's Guide, or
+https://github.com/AntoineLcs.
