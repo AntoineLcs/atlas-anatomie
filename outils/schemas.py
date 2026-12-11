@@ -4,8 +4,11 @@ schemas/<CM>/<page>.webp, et data/schemas.json dit à quelles sections de l'atla
 Lancer : python3 outils/schemas.py /mnt/project-files   (dossier qui contient les PDF « CM ... .pdf »)
 Demande : pip install pymupdf pillow
 
-- Diapo retenue : elle porte une image d'au moins 8 % de la page, sans compter les images du modèle
-  (logos, page de titre « Anatomie humaine systématique », photo de « Questions ? ») qu'on retrouve dans plusieurs CM.
+- Diapos retenues : seulement les schémas importants (GARDEES ci-dessous). CM 12 choisi par l'étudiante,
+  les autres sur le même modèle : vrais schémas anatomiques ou histologiques, une diapo par notion,
+  pas de photos, de dessins humoristiques, de pages de texte ni de doublons. Modifier la liste puis relancer.
+- Les PDF doivent être les versions vierges (sans notes manuscrites). Supprimer schemas/ avant de relancer :
+  une image déjà présente n'est pas refaite.
 - Section : celle du CM (SECTIONS ci-dessous, par plages de pages quand un CM couvre deux sections),
   plus celle de data/cours3d.json si la diapo y est rattachée à une autre section (ex. CM 2.2 diapo 20 → Squelette).
 - Pièces : celles de data/cours3d.json pour cette section ; l'atlas ouvre d'abord les diapos de la pièce choisie.
@@ -15,7 +18,7 @@ import glob, json, os, re, sys, collections
 import pymupdf as fitz
 from PIL import Image
 
-LARGEUR, QUALITE, SEUIL = 1200, 58, 0.08
+LARGEUR, QUALITE = 1200, 58
 # CM → [(première page, section)] : la section vaut jusqu'à la plage suivante
 SECTIONS = {
     '1': [(1, 'squelette')], '2.1': [(1, 'tissus')], '2.2': [(1, 'tissus')], '3': [(1, 'respiratoire')],
@@ -23,8 +26,22 @@ SECTIONS = {
     '8': [(1, 'digestif')], '9': [(1, 'coeur'), (27, 'lymphatique')], '10': [(1, 'digestif')],
     '11': [(1, 'urinaire'), (37, 'reproducteur')], '12': [(1, 'peau')],
 }
-# Pages sans schéma utile : titre du cours, organisation (UCLouvain), page de partie
-EXCLUES = {'1': range(1, 7), '2.1': [1], '2.2': [1, 18]}
+# Schémas importants par CM (numéros de page du PDF)
+GARDEES = {
+    '1': [14, 15, 17, 19, 22, 24, 34, 35, 49, 52, 53, 54, 55, 56],
+    '2.1': [6, 13, 19, 20, 27, 30, 39, 42, 49, 53, 58],
+    '2.2': [19, 21, 22, 23, 24, 25, 27],
+    '3': [2, 4, 6, 9, 11, 16, 17, 18, 31, 32, 34, 35, 40, 43, 47, 50, 56, 67, 70],
+    '4': [1, 11, 13, 15, 19, 24, 26, 27, 39, 40, 44, 47],
+    '5': [5, 12, 18, 33, 44, 46, 48, 49, 50, 53, 54, 56, 57, 58],
+    '6': [5, 7, 11, 20, 22, 27, 29, 31, 41, 43, 45, 55, 56],
+    '7': [10, 12, 14, 15, 17, 23, 24, 27, 31, 32, 33],
+    '8': [2, 6, 7, 8, 10, 12, 15, 17, 18, 22, 29, 32, 36, 42],
+    '9': [7, 8, 12, 13, 14, 15, 16, 17, 20, 29, 30, 31],
+    '10': [3, 5, 6, 13, 17, 18, 19, 20, 22, 25],
+    '11': [1, 3, 4, 6, 8, 21, 22, 28, 32, 37, 39, 40, 43, 46, 48, 49, 52],
+    '12': [3, 7, 9, 13, 18, 22, 31, 33],
+}
 racine = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = sys.argv[1] if len(sys.argv) > 1 else '/mnt/project-files'
 
@@ -39,29 +56,14 @@ assert len(pdfs) == len(SECTIONS), sorted(pdfs)
 cours = json.load(open(os.path.join(racine, 'data', 'cours.json')))
 m3d = json.load(open(os.path.join(racine, 'data', 'cours3d.json')))
 
-# 1) images du modèle : présentes dans plusieurs CM, ou sur 3 pages ou plus d'un même CM
 docs = {cm: fitz.open(f) for cm, f in pdfs.items()}
-infos, cms_par_image = {}, collections.defaultdict(set)
-for cm, d in docs.items():
-    P = d[0].rect.width * d[0].rect.height
-    par_page, compte = {}, collections.Counter()
-    for i, p in enumerate(d):
-        L = []
-        for info in p.get_image_info(hashes=True):
-            b = fitz.Rect(info['bbox']) & p.rect
-            if not b.is_empty: L.append((info['digest'], b.width * b.height / P))
-        par_page[i + 1] = L
-        for h in {h for h, _ in L}: compte[h] += 1; cms_par_image[h].add(cm)
-    infos[cm] = (par_page, compte)
 
 sections, pages, total = collections.defaultdict(list), {}, 0
 for cm in sorted(docs, key=lambda c: [float(x) for x in c.split('.')]):
-    d = docs[cm]; par_page, compte = infos[cm]
+    d = docs[cm]
     os.makedirs(os.path.join(racine, 'schemas', cm), exist_ok=True)
     gardees = []
-    for n, L in par_page.items():
-        grande = max([a for h, a in L if compte[h] < 3 and len(cms_par_image[h]) < 2] or [0])
-        if grande < SEUIL or n in EXCLUES.get(cm, ()): continue
+    for n in GARDEES[cm]:
         sec = [s for debut, s in SECTIONS[cm] if n >= debut][-1]
         titre = next((sl['titre'] for sl in cours.get(cm, {}).get('slides', []) if plage(sl['n'])[0] <= n <= plage(sl['n'])[1]), '')
         lien = next((v for k, v in m3d.get(cm, {}).items() if plage(k)[0] <= n <= plage(k)[1]), None)
