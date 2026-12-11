@@ -33,7 +33,7 @@ export function installer(ATLAS) {
   $('bUndo').addEventListener('click', undo);
   addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z' && !e.target.closest('input, textarea, [contenteditable]')) {
-      if (!undoStack.length || ATLAS.exam.on) return;
+      if (!undoStack.length) return;
       e.preventDefault(); undo();
     }
   });

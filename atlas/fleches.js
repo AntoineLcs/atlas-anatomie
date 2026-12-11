@@ -88,7 +88,7 @@ export function installer(ATLAS) {
   }
   const _a = new THREE.Vector3();
   function drawCallouts() {
-    const sel = ATLAS.selected && ATLAS.selected.userData.compo && ATLAS.showArrows && !ATLAS.puzzle.on && !ATLAS.quiz.on && !ATLAS.exam.on && ATLAS.selected.visible ? ATLAS.selected : null;
+    const sel = ATLAS.selected && ATLAS.selected.userData.compo && ATLAS.showArrows && !ATLAS.puzzle.on && ATLAS.selected.visible ? ATLAS.selected : null;
     const m = sel || (ATLAS.legActive() && !ATLAS.selected ? 'legende' : null);
     if (m !== ATLAS.calloutFor) buildCallouts(m);
     callouts.hidden = !m;

@@ -9,10 +9,10 @@ export function installer(ATLAS) {
   const PUZZLE_CAM = new THREE.Vector3(0, 0, 3.9);
   const puzzle = { on: false, narrow: false, done: false, start: 0, end: 0, errors: 0, hints: 0, msg: '', cls: '', lastGrab: null, timer: null };
   function isShown(m) {
-    // hors Corps entier : une pièce masquée revient pendant le puzzle, le quiz et l'examen (toutes les pièces y servent)
+    // hors Corps entier : une pièce masquée revient pendant le puzzle (toutes les pièces y servent)
     if (ATLAS.cyc.on && m === ATLAS.cyc.mesh) return true;   // cycle hormonal : la coupe utérus-ovaire reste visible
-    if (ATLAS.leg.on && !puzzle.on && !ATLAS.quiz.on && !ATLAS.exam.on && ATLAS.SYS.LEGENDE?.cacher?.includes(m.userData.id)) return false;   // légendes du cours : les coupes agrandies boucheraient la vue
-    if (!ATLAS.SYS.composite) return puzzle.on || ATLAS.quiz.on || ATLAS.exam.on || !m.userData.hidden;
+    if (ATLAS.leg.on && !puzzle.on && ATLAS.SYS.LEGENDE?.cacher?.includes(m.userData.id)) return false;   // légendes du cours : les coupes agrandies boucheraient la vue
+    if (!ATLAS.SYS.composite) return puzzle.on || !m.userData.hidden;
     const L = ATLAS.layers[ATLAS.ORG[m.userData.id].sys];
     return L.on && !m.userData.hidden;
   }
@@ -48,7 +48,6 @@ export function installer(ATLAS) {
 
   function startPuzzle() {
     ATLAS.clearUndo();
-    if (ATLAS.quiz.on) ATLAS.setQuiz(false);
     ATLAS.select(null, false); ATLAS.stopIntro(); ATLAS.setExplode(0);
     Object.assign(puzzle, { on: true, done: false, errors: 0, hints: 0, msg: '', cls: '', lastGrab: null, start: performance.now(), narrow: ATLAS.host.clientWidth <= 860 });
     document.body.classList.add('puzzle-on'); $('bPuzzle').classList.add('on'); $('bPuzzle').setAttribute('aria-pressed', 'true');
@@ -89,7 +88,7 @@ export function installer(ATLAS) {
       u.placed = true; u.snapped = false; u.hintT = 0;
       u.drag.set(0, 0, 0); u.dragTarget.set(0, 0, 0);
       u.ghost.visible = false;
-      ATLAS.flash(m, 0x2f8a4c);
+      flash(m, 0x2f8a4c);
       setMsg(`${ATLAS.ORG[u.id].nom} : bien placé !`, 'good');
       if (placedCount() === ATLAS.pickables.length) return finishPuzzle();
     } else {
@@ -97,7 +96,7 @@ export function installer(ATLAS) {
       const wrong = ATLAS.pickables.find((o) => o !== m && screenDist(free, o.userData.home) < thr * 0.8);
       if (wrong) {
         puzzle.errors++;
-        ATLAS.flash(m, 0xb5473a);
+        flash(m, 0xb5473a);
         u.dragTarget.copy(u.slot).sub(u.home);
         setMsg(`Pas ici : cette place est celle de « ${ATLAS.ORG[wrong.userData.id].nom} ». La pièce retourne sur le côté.`, 'bad');
       } else {
@@ -144,7 +143,7 @@ export function installer(ATLAS) {
     puzzle.record = !best || ms < best;
     if (puzzle.record) writeBest(ms);
     puzzle.best = puzzle.record ? ms : best;
-    ATLAS.pickables.forEach((m, i) => setTimeout(() => ATLAS.flash(m, 0x2f8a4c), i * 80));
+    ATLAS.pickables.forEach((m, i) => setTimeout(() => flash(m, 0x2f8a4c), i * 80));
     ATLAS.controls.autoRotate = !reduceMotion;
     renderPuzzleCard(); updateList();
   }
@@ -191,5 +190,8 @@ export function installer(ATLAS) {
       b.classList.toggle('done', !!(puzzle.on && m && m.userData.placed));
     });
   }
-  return { GHOST, PUZZLE_CAM, puzzle, isShown, activePickables, toPx, stopPuzzle, puzzleDragUpdate, puzzleDrop, updateGhost, setMsg, renderPuzzleCard, updateList };
+  // Éclair de couleur sur une pièce (bonne place en vert, erreur en rouge), estompé dans la boucle d'animation
+  const flashes = new Map();
+  function flash(m, hex) { if (m) flashes.set(m, { color: new THREE.Color(hex), t: 1 }); }
+  return { flashes, GHOST, PUZZLE_CAM, puzzle, isShown, activePickables, toPx, stopPuzzle, puzzleDragUpdate, puzzleDrop, updateGhost, setMsg, renderPuzzleCard, updateList };
 }

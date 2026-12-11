@@ -124,7 +124,7 @@ export function installer(ATLAS) {
       if (!ATLAS.selected) ATLAS.focusTarget = ATLAS.HOME_TARGET.clone();
     }
   }
-  $('bBeat').addEventListener('click', () => { ATLAS.stopIntro(); if (ATLAS.puzzle.on || ATLAS.quiz.on) return; setBeat(!ATLAS.beat.on); });
-  for (const b of ['bPuzzle', 'bQuiz']) $(b).addEventListener('click', () => { if (ATLAS.beat.on) setBeat(false); }, true);
+  $('bBeat').addEventListener('click', () => { ATLAS.stopIntro(); if (ATLAS.puzzle.on) return; setBeat(!ATLAS.beat.on); });
+  for (const b of ['bPuzzle']) $(b).addEventListener('click', () => { if (ATLAS.beat.on) setBeat(false); }, true);
   return { VALVES, valveOpen, PAUSE_ICO, PLAY_ICO, stepBeat, setBeat };
 }

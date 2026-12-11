@@ -4,22 +4,20 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { chargerMaillages } from './maillages.js?v=af333df417';
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=82325ee40e';
 import * as CY from './cycle.js?v=d28a66b798';
-import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=1adf77ffe5';
-import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=f53ac12004';
+import { traduireObjet, observer } from './i18n.js?v=1adf77ffe5';
+import { revEtat } from './revision.js?v=f53ac12004';
 import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=ff76e00a1d';
 import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=22902221df';
 import { $, reduceMotion, tactile, esc } from './atlas/commun.js?v=185a93bec2';
-import { installer as installerBattement } from './atlas/battement.js?v=370c389f32';
-import { installer as installerCycle } from './atlas/cycle-hormonal.js?v=2ac2361db2';
-import { installer as installerFleches } from './atlas/fleches.js?v=245c9c4759';
-import { installer as installerLegendes } from './atlas/legendes.js?v=594920690f';
+import { installer as installerBattement } from './atlas/battement.js?v=6bbe6cc566';
+import { installer as installerCycle } from './atlas/cycle-hormonal.js?v=827457a40f';
+import { installer as installerFleches } from './atlas/fleches.js?v=ec537843db';
+import { installer as installerLegendes } from './atlas/legendes.js?v=32bc7a2ad5';
 import { installer as installerBoussole } from './atlas/boussole.js?v=4ce4cc268b';
-import { installer as installerExamen } from './atlas/examen.js?v=ab2a28ea20';
-import { installer as installerQuiz } from './atlas/quiz.js?v=36b15dcb6f';
 import { installer as installerGuide } from './atlas/guide.js?v=d8c0af0ade';
 import { installer as installerPanneaux } from './atlas/panneaux.js?v=19bde0ea64';
-import { installer as installerPuzzle } from './atlas/puzzle.js?v=38b2a69349';
-import { installer as installerAnnuler } from './atlas/annuler.js?v=1bf15ed6c8';
+import { installer as installerPuzzle } from './atlas/puzzle.js?v=586e4b6f8c';
+import { installer as installerAnnuler } from './atlas/annuler.js?v=21f1a9431a';
 
 // ATLAS : l'atlas vu par les modules d'atlas/ (accès en lecture, et en écriture pour les variables qu'ils modifient).
 // Les getters lisent la valeur au moment de l'appel : l'ordre de définition dans ce fichier n'importe pas.
@@ -48,8 +46,6 @@ const ATLAS = {
   get clearUndo() { return clearUndo; },
   get controls() { return controls; },
   get cyc() { return cyc; },
-  get exam() { return exam; },
-  get flash() { return flash; },
   get focusTarget() { return focusTarget; }, set focusTarget(v) { focusTarget = v; },
   get foldState() { return foldState; }, set foldState(v) { foldState = v; },
   get followSel() { return followSel; }, set followSel(v) { followSel = v; },
@@ -60,7 +56,6 @@ const ATLAS = {
   get layers() { return layers; },
   get leg() { return leg; },
   get legActive() { return legActive; },
-  get masque() { return masque; },
   get nomsCaches() { return nomsCaches; },
   get norm() { return norm; },
   get organs() { return organs; },
@@ -70,11 +65,8 @@ const ATLAS = {
   get pickables() { return pickables; },
   get pourSexe() { return pourSexe; },
   get puzzle() { return puzzle; },
-  get quiz() { return quiz; },
   get renderCard() { return renderCard; },
   get renderPuzzleCard() { return renderPuzzleCard; },
-  get revNote() { return revNote; },
-  get revPick() { return revPick; },
   get select() { return select; },
   get selected() { return selected; }, set selected(v) { selected = v; },
   get setBeat() { return setBeat; },
@@ -82,7 +74,6 @@ const ATLAS = {
   get setExplode() { return setExplode; },
   get setHiPart() { return setHiPart; },
   get setMsg() { return setMsg; },
-  get setQuiz() { return setQuiz; },
   get showArrows() { return showArrows; }, set showArrows(v) { showArrows = v; },
   get showSystem() { return showSystem; },
   get stopIntro() { return stopIntro; },
@@ -147,7 +138,7 @@ function pick(e) {
   raycaster.setFromCamera(ndc, camera);
   const hits = raycaster.intersectObjects(activePickables(), false);
   // organe choisi : il passe devant les autres, qui sont estompés (on l'attrape même s'il est derrière)
-  const hit = selected && !puzzle.on && !quiz.on && !exam.on ? hits.find((h) => h.object === selected) || hits[0] : hits[0];
+  const hit = selected && !puzzle.on ? hits.find((h) => h.object === selected) || hits[0] : hits[0];
   if (hit || !puzzle.on) return hit || null;
   // Puzzle : les pièces fines ou en anneau (duodénum, appendice, conduit) se saisissent aussi près de leur centre
   let best = null, bestD = Infinity;
@@ -383,7 +374,7 @@ function hoverAt(e) {
   const pi = m ? partAt(m, hit.faceIndex) : -1;
   setHover(m);
   if (m) setHiPart(m, pi);
-  setTip(exam.on || quiz.on ? null : m, e, pi);   // quiz et examen : pas de nom au survol
+  setTip(m, e, pi);
 }
 function setHover(m) {
   if (hovered === m) return;
@@ -401,8 +392,6 @@ function setTip(m, e, pi = -1) {
 
 function onOrganClick(m) {
   if (puzzle.on) return;
-  if (quiz.on) { if (m && quiz.mode === 'trouver') quizAnswer(m.userData.id); return; }
-  if (exam.on) { exClic(m); return; }
   select(m ? m.userData.id : null);
 }
 
@@ -583,7 +572,6 @@ function buildLayers() {
   nav.querySelectorAll('.eyeb').forEach((b) => b.addEventListener('click', () => setHidden(b.dataset.id, !organs[b.dataset.id].userData.hidden)));
   nav.querySelectorAll('.item').forEach((b) => b.addEventListener('click', (e) => {
     stopIntro(); const id = b.dataset.id;
-    if (quiz.on) return;
     if (organs[id].userData.hidden) setHidden(id, false);
     const L = layers[ORG[id].sys]; if (!L.on) { L.on = true; refreshLayers(); layoutColumns(); }
     select(selected && selected.userData.id === id ? null : id);
@@ -683,7 +671,7 @@ function buildList() {
     stopIntro();
     const id = b.dataset.id;
     if (ORG[id].groupe === 'repere' && !showReperes) toggleReperes(true);
-    if (quiz.on || puzzle.on) return;  // pas de triche pendant le quiz ou le puzzle
+    if (puzzle.on) return;  // pas de triche pendant le puzzle
     if (organs[id].userData.hidden) setHidden(id, false);
     select(selected && selected.userData.id === id ? null : id);
   }));
@@ -709,23 +697,9 @@ let camAnim = null;
 
 // ---------- Suivi des révisions (répétition espacée, sur cet appareil) ----------
 // Chaque pièce a une boîte de 0 à 4 : bonne réponse = boîte suivante, erreur = retour en boîte 0.
-// Le quiz tire plus souvent les pièces des petites boîtes ; boîte 3 ou plus = maîtrisée.
+// Boîte 3 ou plus = maîtrisée.
 // Données partagées avec l'espace Étude : revision.js
 const revKey = (id) => (SYS.composite ? id : `${SYS_ID}.${id}`);
-function revNote(id, ok) {
-  const k = revKey(id), r = REV[k] || (REV[k] = { b: 0, n: 0, ok: 0 });
-  r.n++; if (ok) r.ok++;
-  r.b = ok ? Math.min(4, r.b + 1) : 0; r.t = Date.now();
-  saveRev(); paintRev();
-}
-// Tirage pondéré : jamais deux fois de suite la même pièce
-function revPick(ids) {
-  const cand = ids.length > 1 ? ids.filter((id) => id !== quiz.last) : ids;
-  const w = cand.map((id) => { const r = REV[revKey(id)]; return r ? POIDS[r.b] : POIDS_NEUF; });
-  let x = Math.random() * w.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < cand.length; i++) { x -= w[i]; if (x <= 0) return (quiz.last = cand[i]); }
-  return (quiz.last = cand[cand.length - 1]);
-}
 // Pièces qui comptent pour la progression d'une section (sans repères, selon le modèle homme/femme)
 function revPieces(sec) {
   const S = SYSTEMES[sec];
@@ -748,27 +722,13 @@ function paintRev() {
   if (!SYS) return;
   // Liste : pastille maîtrisée / à revoir
   document.querySelectorAll('#list .item[data-id]').forEach((b) => { b.dataset.rv = revEtat(revKey(b.dataset.id)); });
-  // Panneau du quiz : barre de progression de la section
-  const st = revStats(SYS_ID);
-  $('qprog').style.width = `${st.n ? (100 * st.ok) / st.n : 0}%`;
-  $('qprogtxt').innerHTML = `<b>${st.ok}</b> / ${st.n} maîtrisées${st.ko ? ` · <span class="rvko">${st.ko} à revoir</span>` : ''}`;
 }
-$('qreset').addEventListener('click', () => {
-  const b = $('qreset');
-  if (!b.dataset.sur) { b.dataset.sur = '1'; b.textContent = 'Sûr ? Effacer'; setTimeout(() => { delete b.dataset.sur; b.textContent = 'Effacer'; }, 3000); return; }
-  delete b.dataset.sur; b.textContent = 'Effacer';
-  const ks = new Set(revPieces(SYS_ID)); for (const k of Object.keys(REV)) if (ks.has(k)) delete REV[k];
-  saveRev(); paintRev();
-});
-
-// ---------- Quiz ---------- → atlas/quiz.js
-const { quiz, masque, quizAnswer, setQuiz, flashes, flash } = installerQuiz(ATLAS);
 
 // ---------- Annuler un déplacement ---------- → atlas/annuler.js
 const { pushUndo, clearUndo } = installerAnnuler(ATLAS);
 
 // ---------- Puzzle ---------- → atlas/puzzle.js
-const { GHOST, PUZZLE_CAM, puzzle, isShown, activePickables, toPx, stopPuzzle, puzzleDragUpdate, puzzleDrop, updateGhost, setMsg, renderPuzzleCard, updateList } = installerPuzzle(ATLAS);
+const { flashes, GHOST, PUZZLE_CAM, puzzle, isShown, activePickables, toPx, stopPuzzle, puzzleDragUpdate, puzzleDrop, updateGhost, setMsg, renderPuzzleCard, updateList } = installerPuzzle(ATLAS);
 
 // ---------- Boucle ----------
 function resize() {
@@ -784,7 +744,7 @@ function fitView(k) {
   const W = host.clientWidth, H = host.clientHeight;
   const narrow = W <= 860;
   const rect = (id) => { const el = $(id); return el && !el.hidden && !el.classList.contains('folded') && el.getClientRects().length ? el.getBoundingClientRect() : null; };
-  const list = rect('list'), cardR = rect('card') || rect('exam'), dock = rect('dock'), top = $('top').getBoundingClientRect();
+  const list = rect('list'), cardR = rect('card'), dock = rect('dock'), top = $('top').getBoundingClientRect();
   let l = 0, r = W, t = top.bottom + 8, b = dock ? dock.top - 8 : H;
   const sch = narrow ? null : rect('schema');   // schéma du cours à droite (ordi) : la 3D se range à sa gauche
   if (narrow) {
@@ -935,7 +895,6 @@ async function showSystem(id) {
   if (SYS === SYSTEMES[id] || loadingSys === id) return;
   loadingSys = id;
   if (puzzle.on) stopPuzzle();
-  if (quiz.on) setQuiz(false);
   document.querySelectorAll('#tabs [data-sys]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sys === id)));
   $('secName').textContent = SYSTEMES[id].court; $('secDot').style.background = SEC_COUL(id);
   const loader = $('loader'); loader.hidden = false; loader.style.opacity = 1; $('loadbar').style.width = '0%';
@@ -1067,7 +1026,7 @@ function updateCompositions() {
   const near = !puzzle.on && camera.position.distanceTo(controls.target) < COMPO_DIST && frame.zoom > 0;
   for (const m of pickables) {
     const u = m.userData; if (!u.parts) continue;
-    const on = !puzzle.on && !quiz.on && (m === selected || (near && !selected && hovered === m));
+    const on = !puzzle.on && (m === selected || (near && !selected && hovered === m));
     if (on !== u.compo) { u.compo = on; if (!on) { u.hiPart = -1; } paintParts(m); }
   }
 }
@@ -1117,9 +1076,6 @@ const { leg, legendeOK, legActive, paintLegendeBtn, setLegende, buildLegende } =
 // ---------- Boussole de navigation (comme le gizmo de Blender) ---------- → atlas/boussole.js
 const { GZ, drawGizmo } = installerBoussole(ATLAS);
 
-// ---------- Examen blanc ---------- → atlas/examen.js
-const { exam, exClic, exFermer } = installerExamen(ATLAS);
-
 // ---------- Espace Étude (etude.js) ----------
 // Version de développement : Quiz et Examen quittent l'atlas pour un espace à part (adresse #etude), ouvert par le bouton « Étude ».
 let dernierSys = '';
@@ -1129,12 +1085,11 @@ initEtude({
     if (organs[id]) { if (organs[id].userData.hidden) setHidden(id, false); select(id); }
   },
   surOuverture(v, versAtlas) {
-    if (v) { if (schemaOuvert()) setSchema(false); if (puzzle.on) stopPuzzle(); if (quiz.on) setQuiz(false); if (exam.on || !$('exam').hidden) exFermer(); if (beat.on) setBeat(false); if (cyc.on) setCycle(false); stopIntro(); setGuide(false); }
+    if (v) { if (schemaOuvert()) setSchema(false); if (puzzle.on) stopPuzzle(); if (beat.on) setBeat(false); if (cyc.on) setCycle(false); stopIntro(); setGuide(false); }
     else if (versAtlas) location.hash = dernierSys;
   },
 });
-// L'ancien Quiz et l'ancien Examen de l'atlas ne sont plus proposés (9 décembre 2026) : l'Espace Étude les remplace.
-$('bQuiz').hidden = true; $('bExam').hidden = true;
+// L'ancien Quiz et l'ancien Examen de l'atlas, cachés depuis le 9 décembre 2026 (l'Espace Étude les remplace), ont été supprimés le 11 décembre 2026.
 // Espace Étude publié sur le site principal le 11 décembre 2026.
 $('bEtude').hidden = false; $('bEtudeDock').hidden = false;
 for (const b of ['bEtude', 'bEtudeDock']) $(b).addEventListener('click', () => { location.hash = 'etude'; });

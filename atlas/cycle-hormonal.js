@@ -153,7 +153,7 @@ export function installer(ATLAS) {
       if (cyc.mesh) { const u = cyc.mesh.userData; u.sepTarget = 0; u.sep = 0; ATLAS.focusTarget = ATLAS.worldPos(cyc.mesh); }
     } else if (!ATLAS.selected) ATLAS.focusTarget = ATLAS.HOME_TARGET.clone();
   }
-  $('bCycle').addEventListener('click', () => { ATLAS.stopIntro(); if (ATLAS.puzzle.on || ATLAS.quiz.on) return; setCycle(!cyc.on); });
-  for (const b of ['bPuzzle', 'bQuiz', 'bExam', 'bBeat']) $(b).addEventListener('click', () => { if (cyc.on) setCycle(false); }, true);
+  $('bCycle').addEventListener('click', () => { ATLAS.stopIntro(); if (ATLAS.puzzle.on) return; setCycle(!cyc.on); });
+  for (const b of ['bPuzzle', 'bBeat']) $(b).addEventListener('click', () => { if (cyc.on) setCycle(false); }, true);
   return { cyc, paintCycleBtn, stepCycle, setCycle };
 }

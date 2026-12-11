@@ -9,7 +9,7 @@ export function installer(ATLAS) {
   // l'homme, CM 11 diapo 37). Les étiquettes restent du côté où elles sont sur la diapo ; clic = fiche de l'organe.
   const leg = { on: false, items: [], hi: -1, ext: null };
   const legendeOK = () => !!ATLAS.SYS?.LEGENDE && !ATLAS.SYS.composite && ATLAS.pourSexe(ATLAS.SYS.LEGENDE);
-  const legActive = () => leg.on && !ATLAS.puzzle.on && !ATLAS.quiz.on && !ATLAS.exam.on;
+  const legActive = () => leg.on && !ATLAS.puzzle.on;
   function paintLegendeBtn() { $('bLegende').hidden = !legendeOK(); }
   function legPoint(q) {   // mm patient -> repère de la section (comme les sommets), puis par rapport au centre de l'organe
     const c = ATLAS.SYS_DATA.center, s = ATLAS.SYS_DATA.scale;
@@ -59,7 +59,7 @@ export function installer(ATLAS) {
     const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
     defs.innerHTML = heads.join(''); ATLAS.cSvg.prepend(defs);
   }
-  $('bLegende').addEventListener('click', () => { ATLAS.stopIntro(); if (ATLAS.puzzle.on || ATLAS.quiz.on || ATLAS.exam.on) return; setLegende(!leg.on); });
-  for (const b of ['bPuzzle', 'bQuiz', 'bExam', 'bBeat', 'bCycle', 'bExplode']) $(b).addEventListener('click', () => { if (leg.on) setLegende(false); }, true);
+  $('bLegende').addEventListener('click', () => { ATLAS.stopIntro(); if (ATLAS.puzzle.on) return; setLegende(!leg.on); });
+  for (const b of ['bPuzzle', 'bBeat', 'bCycle', 'bExplode']) $(b).addEventListener('click', () => { if (leg.on) setLegende(false); }, true);
   return { leg, legendeOK, legActive, paintLegendeBtn, setLegende, buildLegende };
 }
