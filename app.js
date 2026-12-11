@@ -143,7 +143,11 @@ controls.rotateSpeed = 0.8; controls.zoomSpeed = 0.9;
 controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 0.7;
 controls.mouseButtons = { LEFT: -1, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN };   // Maj + milieu : déplacer la vue (comme Blender)
 let focusTarget = null, followSel = false;   // followSel : la vue suit l'organe choisi jusqu'à ce qu'on tourne ou zoome soi-même
-controls.addEventListener('start', () => { focusTarget = null; followSel = false; stopIntro(); });
+// Organe choisi : la caméra revient doucement à la distance de cadrage (celle de la vue d'accueil), qu'on ait zoomé
+// ou dézoomé à la molette. fitView règle ensuite le zoom pour que l'organe remplisse bien la zone libre.
+const FOCUS_DIST = HOME_CAM.distanceTo(HOME_TARGET);
+let distGoal = null;
+controls.addEventListener('start', () => { focusTarget = null; followSel = false; distGoal = null; stopIntro(); });
 
 function stopIntro() { controls.autoRotate = false; }
 
@@ -349,7 +353,7 @@ function select(id, focus = true) {
   renderCard(id);
   schemasPiece(id);
   followSel = !!(selected && focus);
-  if (selected && focus) focusTarget = worldPos(selected);
+  if (selected && focus) { focusTarget = worldPos(selected); distGoal = FOCUS_DIST; }
   if (!selected && focus) focusTarget = HOME_TARGET.clone();
 }
 
@@ -1107,10 +1111,16 @@ function tick() {
     if (controls.target.distanceTo(focusTarget) < 1e-3 && !selected) focusTarget = null;
   }
   if (camAnim) {
-    camAnim.t = Math.min(1, camAnim.t + dt * 1.6);
+    camAnim.t = Math.min(1, camAnim.t + dt * 1.6); distGoal = null;
     const e = 1 - Math.pow(1 - camAnim.t, 3);
     camera.position.lerpVectors(camAnim.from, camAnim.to, e);
     if (camAnim.t >= 1) camAnim = null;
+  } else if (distGoal != null) {
+    // on garde l'angle de vue, seule la distance à la cible change
+    const off = camera.position.clone().sub(controls.target), d = off.length();
+    const nd = Math.abs(distGoal - d) < 1e-3 ? distGoal : d + (distGoal - d) * k * 0.6;
+    camera.position.copy(controls.target).add(off.multiplyScalar(nd / Math.max(d, 1e-6)));
+    if (nd === distGoal) distGoal = null;
   }
   fitView(k);
   controls.update(dt);
@@ -1612,7 +1622,7 @@ function bindCompo(id) {
       if (nomsCaches() && !b.classList.contains('montre')) { revelerNom(i); return; }   // noms cachés : le 1er clic dévoile le nom
       m.userData.focusPart = m.userData.focusPart === i ? null : i;
       card.querySelectorAll('.part').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.i === m.userData.focusPart)));
-      followSel = true; focusTarget = worldPos(m); paintParts(m);
+      followSel = true; focusTarget = worldPos(m); distGoal = FOCUS_DIST; paintParts(m);
     });
   });
 }
