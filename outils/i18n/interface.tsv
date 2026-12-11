@@ -37,11 +37,11 @@ Toutes les sections dans un seul corps. Chaque système est un calque : affiche-
 Déplacer un organe	Moving an organ
 Ordinateur : clic droit sur l’organe et tire-le. Téléphone : attrape-le avec le doigt.	Computer: right-click the organ and drag it. Phone: grab it with your finger.
 Tourner la vue	Rotating the view
-Ordinateur : clic gauche et glisse (même sur un organe). Téléphone : glisse dans le vide.	Computer: left-click and drag (even on an organ). Phone: swipe on an empty area.
+Ordinateur : glisse sur la boussole en haut à droite, ou clique une de ses lettres pour te placer de ce côté. Téléphone : glisse dans le vide.	Computer: drag on the compass at the top right, or click one of its letters to view from that side. Phone: swipe on an empty area.
 Boussole	Compass
 En haut à droite sur ordinateur. Glisse-la pour tourner, clique une lettre pour te placer de ce côté : A avant, P arrière, G gauche, D droite, H haut, B bas.	Top right on a computer. Drag it to rotate, click a letter to view from that side: A anterior, P posterior, L left, R right, S superior, I inferior.
 Faire glisser et zoomer	Panning and zooming
-Bouton du milieu (molette enfoncée), Maj + clic gauche ou clic droit dans le vide fait glisser la vue. La molette zoome là où est le curseur. Sur téléphone, pince avec deux doigts.	Middle button (press the wheel), Shift + left click or right-click on an empty area pans the view. The wheel zooms towards the cursor. On a phone, pinch with two fingers.
+Clic gauche et glisse (même sur un organe) pour faire glisser la vue vers le haut, le bas, la gauche ou la droite. La molette zoome là où est le curseur. Sur téléphone, pince avec deux doigts.	Left-click and drag (even on an organ) to pan the view up, down, left or right. The wheel zooms towards the cursor. On a phone, pinch with two fingers.
 Éclater, Écarter, Assembler	Explode, Spread, Assemble
 Éclater sépare tous les organes, le curseur Écarter règle l’écart, Assembler remet tout en place. Dans Corps entier, les systèmes se rangent d’abord en colonnes.	Explode separates all the organs, the Spread slider sets the gap, Assemble puts everything back. In Whole body, the systems first line up in columns.
 Annuler	Undo
@@ -160,12 +160,12 @@ Clique sur un organe, puis « Isoler » pour ne voir que lui.	Click an organ, th
 Couper	Cut
 Le curseur Coupe enlève l’avant du corps pour voir l’intérieur.	The Section slider removes the front of the body so you can see inside.
 Tourner	Rotate
-Clic gauche et glisse, ou glisse sur la boussole G/D, H/B, A/P (clique une lettre pour te placer de ce côté). Bouton du milieu, Maj + clic gauche ou clic droit dans le vide fait glisser la vue ; la molette zoome là où est le curseur.	Left-click and drag, or drag on the L/R, S/I, A/P compass (click a letter to view from that side). Middle button, Shift + left click or right-click on an empty area pans the view; the wheel zooms towards the cursor.
+Glisse sur la boussole G/D, H/B, A/P en haut à droite (clique une lettre pour te placer de ce côté). Clic gauche et glisse pour faire glisser la vue (haut, bas, gauche, droite) ; la molette zoome là où est le curseur.	Drag on the L/R, S/I, A/P compass at the top right (click a letter to view from that side). Left-click and drag to pan the view (up, down, left, right); the wheel zooms towards the cursor.
 Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une.	Zoom in on an organ or click it: its parts (bones, lobes, teeth…) are coloured one by one.
 Composition	Composition
 Bouton Éclater, ou le curseur en bas.	Explode button, or the slider at the bottom.
 Déplacer	Move
-Clic droit sur un organe et tire-le où tu veux. Un simple clic gauche ouvre sa fiche.	Right-click an organ and drag it wherever you like. A simple left click opens its card.
+Clic droit sur un organe et tire-le où tu veux. Le clic droit ne sert qu’à ça. Un simple clic gauche ouvre sa fiche.	Right-click an organ and drag it wherever you like. Right click does nothing else. A simple left click opens its card.
 Plusieurs à la fois	Several at once
 Ctrl + clic (Cmd + clic sur Mac) pour choisir plusieurs organes : ils bougent ensemble.	Ctrl + click (Cmd + click on Mac) to choose several organs: they move together.
 Apprendre	Learn
@@ -175,7 +175,7 @@ Pas encore en 3D :	Not in 3D yet:
 Chaque organe est une pièce que tu peux sortir du corps, comme un puzzle.	Each organ is a piece you can take out of the body, like a puzzle.
 Mode puzzle	Puzzle mode
 Remets chaque organe à sa place	Put each organ back in its place
-Attrape une pièce sur le côté avec le clic droit et glisse-la sur sa silhouette grise. Elle s’aimante quand tu es assez près. Tourne la vue avec le clic gauche ou la boussole.	Grab a piece from the side with a right click and drag it onto its grey silhouette. It snaps into place when you are close enough. Rotate the view with left click or the compass.
+Attrape une pièce sur le côté avec le clic droit et glisse-la sur sa silhouette grise. Elle s’aimante quand tu es assez près. Tourne la vue avec la boussole en haut à droite.	Grab a piece from the side with a right click and drag it onto its grey silhouette. It snaps into place when you are close enough. Rotate the view with the compass at the top right.
 Attrape une pièce sur le côté et glisse-la sur sa silhouette grise. Elle s’aimante quand tu es assez près. Tu peux tourner la vue en glissant dans le vide.	Grab a piece from the side and drag it onto its grey silhouette. It snaps into place when you are close enough. You can rotate the view by swiping on an empty area.
 / {0} placés	/ {0} placed
 Restants	Left
@@ -207,7 +207,7 @@ Bravo ! ·	Well done! ·
 Déplacement annulé.	Move undone.
 Nouveau record sur cet appareil.	New record on this device.
 Tu peux tourner la vue en glissant dans le vide.	You can rotate the view by swiping on an empty area.
-Tourne la vue avec le clic gauche ou la boussole.	Rotate the view with left click or the compass.
+Tourne la vue avec la boussole en haut à droite.	Rotate the view with the compass at the top right.
 Impossible de charger les modèles 3D (	Unable to load the 3D models (
 ). Recharge la page.	). Reload the page.
 Section non chargée :	Section not loaded:

@@ -3,10 +3,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026121105';
 import * as CY from './cycle.js?v=2026120401';
-import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026121110';
+import { LANG, choisirLangue, traduireObjet, observer, lettre } from './i18n.js?v=2026121111';
 import { REV, saveRev, POIDS, POIDS_NEUF, revEtat } from './revision.js?v=2026120902';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121110';
-import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=2026121110';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=2026121111';
+import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=2026121111';
 
 // Langue : en anglais, les textes des sections et de toute la page sont traduits (i18n.js)
 traduireObjet(SYSTEMES); traduireObjet(BIENTOT); traduireObjet(CY); observer();
@@ -78,8 +78,9 @@ function pick(e) {
 
 renderer.domElement.addEventListener('pointerdown', (e) => {
   stopIntro();
-  // Souris : clic gauche glissé = tourner la vue (un simple clic choisit l'organe), clic droit sur un organe = le déplacer,
-  // clic droit dans le vide, bouton du milieu ou Maj + clic gauche = faire glisser la vue. Au doigt, rien ne change.
+  // Souris : clic gauche glissé = faire glisser la vue (un simple clic choisit l'organe), clic droit = déplacer un organe
+  // et rien d'autre, la vue ne tourne qu'avec la boussole (#gizmo). Au doigt, rien ne change (un doigt dans le vide tourne).
+  controls.enableRotate = e.pointerType !== 'mouse';   // sinon Maj/Ctrl + clic gauche ferait tourner (OrbitControls)
   const hit = pick(e);
   press = { x: e.clientX, y: e.clientY, hit, dragging: false, id: e.pointerId };
   if (hit && !hit.object.userData.repere && e.button === (e.pointerType === 'mouse' ? 2 : 0)) {
@@ -141,7 +142,7 @@ controls.minDistance = 0.3; controls.maxDistance = 8;
 controls.zoomToCursor = true;   // la molette / le pincement zoome là où se trouve le curseur
 controls.rotateSpeed = 0.8; controls.zoomSpeed = 0.9;
 controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 0.7;
-controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };   // Maj + gauche : glisser aussi
+controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.PAN, RIGHT: -1 };   // tourner : boussole seulement
 let focusTarget = null, followSel = false;   // followSel : la vue suit l'organe choisi jusqu'à ce qu'on tourne ou zoome soi-même
 // Organe choisi : la caméra revient doucement à la distance de cadrage (celle de la vue d'accueil), qu'on ait zoomé
 // ou dézoomé à la molette. fitView règle ensuite le zoom pour que l'organe remplisse bien la zone libre.
@@ -389,10 +390,10 @@ function renderCard(id) {
         <li><span class="ic">${ICON.layers}</span><div><b>Calques</b><span>Affiche ou masque chaque système à gauche, règle sa transparence, ouvre-le pour masquer un organe.</span></div></li>
         <li><span class="ic">${ICON.click}</span><div><b>Isoler</b><span>Clique sur un organe, puis « Isoler » pour ne voir que lui.</span></div></li>
         <li><span class="ic">${ICON.cut}</span><div><b>Couper</b><span>Le curseur Coupe enlève l’avant du corps pour voir l’intérieur.</span></div></li>` : ''}
-        <li><span class="ic">${ICON.rotate}</span><div><b>Tourner</b><span>${tactile ? 'Glisse dans le vide. Pince pour zoomer.' : 'Clic gauche et glisse, ou glisse sur la boussole G/D, H/B, A/P (clique une lettre pour te placer de ce côté). Bouton du milieu, Maj + clic gauche ou clic droit dans le vide fait glisser la vue ; la molette zoome là où est le curseur.'}</span></div></li>
+        <li><span class="ic">${ICON.rotate}</span><div><b>Tourner</b><span>${tactile ? 'Glisse dans le vide. Pince pour zoomer.' : 'Glisse sur la boussole G/D, H/B, A/P en haut à droite (clique une lettre pour te placer de ce côté). Clic gauche et glisse pour faire glisser la vue (haut, bas, gauche, droite) ; la molette zoome là où est le curseur.'}</span></div></li>
         <li><span class="ic">${ICON.layers}</span><div><b>Composition</b><span>Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une.</span></div></li>
         <li><span class="ic">${ICON.split}</span><div><b>Écarter</b><span>Bouton Éclater, ou le curseur en bas.</span></div></li>
-        <li><span class="ic">${ICON.grab}</span><div><b>Déplacer</b><span>${tactile ? 'Attrape un organe et tire-le où tu veux.' : 'Clic droit sur un organe et tire-le où tu veux. Un simple clic gauche ouvre sa fiche.'}</span></div></li>
+        <li><span class="ic">${ICON.grab}</span><div><b>Déplacer</b><span>${tactile ? 'Attrape un organe et tire-le où tu veux.' : 'Clic droit sur un organe et tire-le où tu veux. Le clic droit ne sert qu’à ça. Un simple clic gauche ouvre sa fiche.'}</span></div></li>
         <li><span class="ic">${ICON.click}</span><div><b>Apprendre</b><span>Clique sur un organe pour voir sa fiche.</span></div></li>${legendeOK() ? `
         <li><span class="ic">${ICON.layers}</span><div><b>Légendes</b><span>${SYS.LEGENDE.aide || 'Le bouton Légendes montre l’atlas de côté avec tous les termes de la coupe sagittale du cours (diapo 37).'}</span></div></li>` : ''}
       </ul>
@@ -973,7 +974,7 @@ function renderPuzzleCard() {
     card.innerHTML = `
       <div class="eyebrow">Mode puzzle</div>
       <h3>Remets chaque organe à sa place</h3>
-      <p class="pz-help">${tactile ? 'Attrape une pièce sur le côté et glisse-la sur sa silhouette grise. Elle s’aimante quand tu es assez près. Tu peux tourner la vue en glissant dans le vide.' : 'Attrape une pièce sur le côté avec le clic droit et glisse-la sur sa silhouette grise. Elle s’aimante quand tu es assez près. Tourne la vue avec le clic gauche ou la boussole.'}</p>
+      <p class="pz-help">${tactile ? 'Attrape une pièce sur le côté et glisse-la sur sa silhouette grise. Elle s’aimante quand tu es assez près. Tu peux tourner la vue en glissant dans le vide.' : 'Attrape une pièce sur le côté avec le clic droit et glisse-la sur sa silhouette grise. Elle s’aimante quand tu es assez près. Tourne la vue avec la boussole en haut à droite.'}</p>
       <div class="pz-head"><span class="pz-count"><b>${n}</b> / ${N} placés</span><span class="pz-count" id="pzTime">${fmt(performance.now() - puzzle.start)}</span></div>
       <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${n}"><i style="width:${(n / N) * 100}%"></i></div>
       <p class="feedback ${puzzle.cls}" aria-live="polite">${esc(puzzle.msg)}</p>
