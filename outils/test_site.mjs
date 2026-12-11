@@ -64,7 +64,78 @@ try {
     console.log(`ok  ${s} : ${await p.textContent('#subtitle')}`);
   }
 
-  // 2. Espace Étude : accueil, puis Fiches avec la petite vue 3D
+  // 2. Boutons et gestes de l'atlas (sélection, déplacement + Annuler, éclatement, puzzle, cœur qui bat, cycle, légendes, boussole, guide…)
+  const allerA = async (id) => {
+    etape = 'boutons · ' + id;
+    await p.evaluate((s) => { location.hash = s; }, id);
+    await p.waitForFunction((s) => document.querySelector(`#tabs [data-sys="${s}"]`).getAttribute('aria-selected') === 'true' && document.getElementById('loader').hidden, id, { timeout: 60000 });
+    await p.waitForTimeout(800);
+  };
+  const clic = async (id) => { await p.click('#' + id); await p.waitForTimeout(700); };
+  const estOn = (id) => p.$eval('#' + id, (b) => b.classList.contains('on'));
+  const pixelDe = (id) => p.evaluate((k) => {   // centre de l'organe à l'écran
+    const D = window.atlasDebug, m = D.organs[k]; const r = document.getElementById('scene').getBoundingClientRect();
+    const q = D.toPx(m.getWorldPosition(m.position.clone().set(0, 0, 0))); return { x: r.left + q.x, y: r.top + q.y };
+  }, id);
+
+  await allerA('coeur');
+  etape = 'boutons · sélection';
+  let q = await pixelDe('coeur');
+  await p.mouse.click(q.x, q.y); await p.waitForTimeout(1200);
+  verifier(await p.$eval('#card', (c) => !c.classList.contains('welcome') && c.textContent.length > 20), 'cliquer le cœur n’ouvre pas sa fiche');
+  etape = 'boutons · déplacer puis Annuler';
+  q = await pixelDe('coeur');
+  await p.mouse.move(q.x, q.y); await p.mouse.down({ button: 'right' });
+  for (let i = 1; i <= 8; i++) await p.mouse.move(q.x + i * 12, q.y + i * 4);
+  await p.mouse.up({ button: 'right' }); await p.waitForTimeout(500);
+  verifier(await p.$eval('#bUndo', (b) => !b.disabled && !b.hidden), 'après un déplacement, Annuler n’est pas disponible');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(500);
+  verifier(await p.$eval('#bUndo', (b) => b.disabled || b.hidden), 'Ctrl+Z n’a pas annulé le déplacement');
+  etape = 'boutons · cœur qui bat';
+  await clic('bBeat'); verifier(await estOn('bBeat') && await p.$eval('#ecg', (e) => !e.hidden), 'le cœur qui bat ne démarre pas');
+  await p.waitForTimeout(1500); await clic('bBeat'); verifier(!(await estOn('bBeat')), 'le cœur qui bat ne s’arrête pas');
+  etape = 'boutons · éclater / rassembler';
+  await clic('bExplode'); await p.waitForTimeout(800); await clic('bAssemble');
+  etape = 'boutons · repères';
+  await clic('bRepere'); verifier(await estOn('bRepere'), 'Repères ne s’allume pas'); await clic('bRepere');
+  etape = 'boutons · puzzle';
+  await clic('bPuzzle'); verifier(await p.evaluate(() => document.body.classList.contains('puzzle-on')), 'le puzzle ne démarre pas');
+  await p.waitForTimeout(1000); await clic('bPuzzle'); verifier(!(await p.evaluate(() => document.body.classList.contains('puzzle-on'))), 'le puzzle ne s’arrête pas');
+  etape = 'boutons · tout masquer / afficher';
+  await p.click('#list .lall'); await p.waitForTimeout(400); await p.click('#list .lall'); await p.waitForTimeout(400);
+  etape = 'boutons · boussole';
+  const g = await p.$eval('#gizmo', (c) => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.move(g.x, g.y); await p.mouse.down(); await p.mouse.move(g.x + 30, g.y + 10, { steps: 5 }); await p.mouse.up();
+  await p.mouse.click(g.x, g.y - 35); await p.waitForTimeout(800);
+  etape = 'boutons · schéma';
+  if (await p.$eval('#bSchema', (b) => !b.hidden)) { await clic('bSchema'); await p.waitForTimeout(800); await clic('bSchema'); }
+
+  // Légendes : la première section qui en a
+  let legOk = false;
+  for (const s of ['coeur', 'peau']) {
+    await allerA(s);
+    if (await p.$eval('#bLegende', (b) => b.hidden)) continue;
+    etape = 'boutons · légendes ' + s;
+    await clic('bLegende'); verifier(await estOn('bLegende'), 'Légendes ne s’allume pas');
+    await p.waitForTimeout(800); await clic('bLegende');
+    console.log('ok  légendes (' + s + ')');
+    legOk = true; break;
+  }
+  verifier(legOk, 'aucune section ne propose le bouton Légendes');
+  // Cycle hormonal : modèle féminin, section reproducteur
+  await allerA('reproducteur');
+  etape = 'boutons · cycle';
+  if (await p.$eval('#lSexe', (l) => l.textContent !== 'Femme')) { await clic('bSexe'); await p.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 60000 }); }
+  await clic('bCycle'); verifier(await estOn('bCycle') && await p.$eval('#cycle', (c) => !c.hidden), 'le cycle ne démarre pas');
+  await p.waitForTimeout(1500); await clic('bCycle');
+  await clic('bSexe'); await p.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 60000 });
+  etape = 'boutons · guide';
+  await clic('bGuide'); verifier(await p.$eval('#guideFond', (f) => !f.hidden), 'le Guide ne s’ouvre pas');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  verifier(await p.$eval('#guideFond', (f) => f.hidden), 'Échap ne ferme pas le Guide');
+  console.log('ok  boutons de l’atlas');
+
+  // 3. Espace Étude : accueil, puis Fiches avec la petite vue 3D
   etape = 'espace étude';
   await p.click('#bEtude');
   await p.getByText('Fiches', { exact: true }).first().click();
@@ -75,7 +146,7 @@ try {
   console.log('ok  espace étude (fiches 3D)');
   await p.context().close();   // une seule page à la fois : sans carte graphique, le rendu 3D est lent
 
-  // 3. Mode anglais
+  // 4. Mode anglais
   etape = 'anglais';
   const en = await page({ viewport: { width: 1400, height: 850 } }, () => localStorage.setItem('atlas-lang', 'en'));
   await en.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -85,7 +156,7 @@ try {
   console.log('ok  anglais : ' + st);
   await en.context().close();
 
-  // 4. Téléphone
+  // 5. Téléphone
   etape = 'téléphone';
   const tel = await page({ ...devices['iPhone 13'] });
   await tel.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
