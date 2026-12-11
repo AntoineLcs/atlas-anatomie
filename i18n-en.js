@@ -3140,7 +3140,7 @@ export const EN = {
 "Thème sombre": "Dark theme",
 "Il suit automatiquement le réglage de l’appareil.": "It automatically follows the device setting.",
 "Auteur": "Author",
-"Atlas créé par Antoine L., gratuit et sans publicité.": "Atlas created by Antoine L., free and ad-free.",
+"Atlas créé par Antoine L.": "Atlas created by Antoine L.",
 "E-mail": "E-mail",
 "Afficher l’adresse": "Show the address",
 "Signaler une erreur": "Report a mistake",
