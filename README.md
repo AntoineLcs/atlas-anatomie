@@ -181,7 +181,7 @@ Dans l'Espace Étude, chaque slide du Cours a « Voir la diapo ». Ailleurs dans
 (pymupdf + pillow), depuis les PDF **vierges** (sans notes). Seuls les schémas importants sont gardés : liste `GARDEES` par CM en tête du script
 (CM 12 choisi par l'étudiante, les autres sur ce modèle), avec les sections de chaque CM et les plages de pages (CM 9, CM 11).
 Pour changer la sélection : modifier `GARDEES`, supprimer `schemas/`, relancer.
-**Cacher les légendes** (pour s'interroger) : bouton « Cacher les légendes » sous la diapo et dans la barre du plein écran ; chaque légende
+**Cacher les légendes** (pour s'interroger) : bouton « Cacher les légendes » sous la diapo, dans la barre du plein écran et au-dessus des diapos de l'onglet Cours de l'Étude (`cadreDiapo`, `boutonCacherPour`) ; chaque légende
 au bout d'une flèche est recouverte d'une étiquette jaune, un tap la retourne (et la recache). Le choix est gardé (`localStorage` `atlas-schemas-cacher`).
 Les étiquettes sont dans `data/legendes.json` (`"<CM>-<page>": [[x, y, l, h], ...]` en millièmes de la diapo), faites par
 `python3 outils/legendes.py <dossier des PDF>` (pymupdf + rapidocr_onnxruntime) : texte du PDF + lecture (OCR) des légendes imprimées dans

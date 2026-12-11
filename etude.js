@@ -9,7 +9,7 @@
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=2026121016';
 import { LANG } from './i18n.js?v=2026121017';
-import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe } from './schemas.js?v=2026121102';
+import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=2026121103';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=2026120902';
 import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=2026121016';
 
@@ -884,6 +884,7 @@ function lecture(i) {
   ajouterDiapos(box, C);
 }
 // « Voir la diapo » : l'image de la slide du cours (schemas/<CM>/<page>.webp), sous le texte ; clic = plein écran avec zoom.
+// « Cacher les légendes » au-dessus des diapos les cache ici directement ; un tap sur une étiquette la révèle.
 async function ajouterDiapos(box, C) {
   const cm = co.cm;
   for (const [k, sl] of C.slides.entries()) {
@@ -896,8 +897,8 @@ async function ajouterDiapos(box, C) {
       let f = sec.querySelector('.etdiapos');
       if (!f) {
         f = document.createElement('div'); f.className = 'etdiapos'; f.hidden = true;
-        f.innerHTML = ps.map((p) => `<img loading="lazy" decoding="async" src="${urlDiapo(cm, p)}" alt="CM ${esc(cm)}, diapo ${p}">`).join('');
-        f.onclick = (e) => { if (e.target.tagName === 'IMG') ouvrirGrand(e.target.getAttribute('src'), e.target.alt); };
+        f.append(...ps.map((p) => cadreDiapo(urlDiapo(cm, p), `CM ${cm}, diapo ${p}`)));
+        f.prepend(boutonCacherPour(ps.map((p) => urlDiapo(cm, p))));   // cacher les légendes sans ouvrir le plein écran
         sec.append(f);
       }
       f.hidden = !f.hidden; b.setAttribute('aria-expanded', String(!f.hidden));
