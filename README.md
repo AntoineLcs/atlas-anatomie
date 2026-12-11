@@ -1,5 +1,11 @@
 # Atlas anatomique 3D (prototype)
 
+## Licence
+
+© 2026 Antoine L. **Tous droits réservés.** Le code, l'interface, les textes, fiches et questions de l'atlas ne sont pas libres : toute copie ou réutilisation, même partielle, est interdite sans autorisation écrite (voir [`LICENSE`](LICENSE)). Le dépôt est public seulement pour héberger le site.
+
+Restent sous leur propre licence : les modèles BodyParts3D (CC BY-SA 2.1 JP) et Z-Anatomy (CC BY-SA 4.0), le rein de lissiecowley (CC BY-NC 4.0), les modèles 3D adaptés ou dessinés pour l'atlas (`data/*.json`, CC BY-SA 4.0 par obligation de partage dans les mêmes conditions), Three.js (MIT, `vendor/three/`) et les diapositives des cours (`schemas/`, propriété des enseignants). Détails plus bas et dans le Guide du site (partie 6).
+
 Site statique, organisé en sections (un système à la fois, choisi par les onglets ; lien direct : `#corps`, `#digestif`, `#respiratoire`, `#squelette`, `#coeur`, `#endocrine`, `#muscles`). L’onglet Corps entier réunit toutes les sections dans le repère du squelette (`loadComposite` dans app.js) avec calques par système, transparence, recherche, isoler, masquer et coupe frontale.
 - `index.html`, `app.js` : page et scène Three.js
 - `systemes.js` : liste des sections (nom, fichier 3D, cadrage)
