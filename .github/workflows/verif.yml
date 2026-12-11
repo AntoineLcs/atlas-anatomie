@@ -1,14 +1,28 @@
-# Vérifie à chaque PR que les modèles .bin et les versions ?v= sont à jour (outils/binaire.py, outils/versions.py).
+# Vérifications lancées par GitHub à chaque PR et à chaque envoi sur main ou dev.
 name: Vérification
 on:
   pull_request:
   push:
     branches: [main, dev]
 jobs:
-  versions:
+  fichiers:
+    name: Modèles, versions et données
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: pip install numpy
-      - run: python3 outils/binaire.py --verifier
-      - run: python3 outils/versions.py --verifier
+      - run: python3 outils/binaire.py --verifier     # data/*.bin à jour avec les .json
+      - run: python3 outils/versions.py --verifier    # ?v= à jour
+      - run: node outils/cartes_verif.mjs             # cartes : pièces qui existent
+      - run: node outils/cours3d_verif.mjs            # cours : pièces qui existent
+  navigateur:
+    name: Site dans un navigateur
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: node outils/test_site.mjs                # chaque section, Étude, anglais, téléphone, sans erreur
