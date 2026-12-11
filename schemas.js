@@ -27,15 +27,46 @@ function poserCaches(calque, src) {
 }
 function majBoutons() {
   for (const b of boutonsCacher) {
-    const cle = cleDe(b.closest('.schgrand') ? gi.getAttribute('src') : img.getAttribute('src'));
-    b.hidden = !LEG || !LEG[cle]?.length;
+    if (b.dataset.cles !== undefined) {   // bouton d'un groupe de diapos (Espace Étude, onglet Cours)
+      if (!b.isConnected) { boutonsCacher.delete(b); continue; }
+      b.hidden = !LEG || !b.dataset.cles.split(' ').some((k) => LEG[k]?.length);
+    } else {
+      const cle = cleDe(b.closest('.schgrand') ? gi.getAttribute('src') : img.getAttribute('src'));
+      b.hidden = !LEG || !LEG[cle]?.length;
+    }
     b.setAttribute('aria-pressed', String(cacher));
     b.querySelector('span').textContent = cacher ? 'Montrer les légendes' : 'Cacher les légendes';
   }
 }
 function setCacher(v) {
   cacher = v; localStorage.setItem('atlas-schemas-cacher', v ? '1' : '0');
-  chargerLegendes().then(() => { for (const c of calques) poserCaches(c, c.previousElementSibling.getAttribute('src')); });
+  chargerLegendes().then(() => {
+    for (const c of calques) {
+      if (!c.isConnected && c !== calqueP && c !== calqueG) { calques.delete(c); continue; }
+      poserCaches(c, c.previousElementSibling.getAttribute('src'));
+    }
+    majBoutons();
+  });
+}
+// Diapo affichée ailleurs (Espace Étude, onglet Cours) : image + étiquettes ; clic hors étiquette = plein écran
+export function cadreDiapo(src, alt) {
+  const d = document.createElement('div');
+  d.className = 'schcadre';
+  d.innerHTML = `<img loading="lazy" decoding="async" alt=""><div class="schcaches" hidden></div>`;
+  const im = d.firstChild, c = d.lastChild;
+  im.src = src; im.alt = alt;
+  calques.add(c);
+  im.addEventListener('click', () => ouvrirGrand(src, alt));
+  c.addEventListener('click', (ev) => { const bt = ev.target.closest('.schcache'); ev.stopPropagation(); if (bt) retourner(bt); else ouvrirGrand(src, alt); });
+  chargerLegendes().then(() => poserCaches(c, src));
+  return d;
+}
+// Bouton « Cacher les légendes » pour un groupe de diapos (montré si l'une d'elles a des légendes)
+export function boutonCacherPour(srcs) {
+  const b = boutonCacher();
+  b.dataset.cles = srcs.map(cleDe).filter(Boolean).join(' ');
+  chargerLegendes().then(majBoutons);
+  return b;
 }
 function retourner(bt) { const v = bt.classList.toggle('vu'); bt.setAttribute('aria-label', v ? 'Légende ' + (+bt.dataset.i + 1) + ' : touche pour la recacher' : 'Légende cachée ' + (+bt.dataset.i + 1) + ' : touche pour la voir'); }
 const OEIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="12" height="5" rx="1"/><rect x="9" y="14" width="12" height="5" rx="1"/><path d="M3 18h3M18 9h3"/></svg>';
