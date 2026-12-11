@@ -859,6 +859,18 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
 .schgrand img { max-width: 100vw; max-height: 100vh; transform-origin: center; cursor: zoom-in; user-select: none; -webkit-user-select: none; }
 .schgbar { position: absolute; right: max(14px, env(safe-area-inset-right, 0px)); top: calc(14px + env(safe-area-inset-top, 0px)); display: flex; gap: 6px; }
 .schgbar .btn { background: rgba(255, 255, 255, .92); color: #13232a; min-width: 40px; justify-content: center; font-size: 16px; }
+.schgboite { position: relative; transform-origin: center; line-height: 0; }
+.schgboite img { display: block; max-width: 100vw; max-height: 100vh; }
+/* Légendes cachées (mode « Cacher les légendes ») : une étiquette par légende, un tap la retourne */
+.schcadre { position: relative; }
+.schcaches { position: absolute; inset: 0; pointer-events: none; }
+.schcache { position: absolute; box-sizing: border-box; margin: 0; padding: 0; min-width: 0; border: 1.5px solid #d99a00; border-radius: 3px; background: #ffe7a3; cursor: pointer; pointer-events: auto; transition: background-color .15s, border-color .15s; }
+.schcache:hover { background: #ffd970; }
+.schcache.vu { background: transparent; border: 1.5px dashed rgba(217, 154, 0, .9); }
+.schcache:focus-visible { outline: 2px solid var(--accent, #0a84ff); outline-offset: 1px; }
+.schoutils { display: flex; align-items: center; gap: 8px; }
+.schcacher { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; } .schcacher svg { width: 17px; height: 17px; flex: none; }
+.schcacher[aria-pressed="true"] { background: #ffe7a3; color: #5a4100; border-color: #d99a00; }
 @media (max-width: 860px) {
   .schema { left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); width: auto; top: calc(58px + env(safe-area-inset-top, 0px)); bottom: calc(70px + env(safe-area-inset-bottom, 0px)); z-index: 6; padding: 12px; }
   body.schema-on .card, body.schema-on .list, body.schema-on .callouts, body.schema-on .cachenomsbtn { visibility: hidden; }
@@ -1039,7 +1051,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=2026121101"></script>
+<script type="module" src="app.js?v=2026121102"></script>
 <script src="pwa.js" defer></script>
 
 </body></html>

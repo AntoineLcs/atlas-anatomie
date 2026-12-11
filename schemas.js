@@ -3,12 +3,49 @@
 // La diapo suit la section ouverte et, si une pièce est choisie, ses diapos à elle passent d'abord.
 // Les images appartiennent aux enseignants : bouton montré seulement dans la version de développement (?dev).
 import { LANG } from './i18n.js?v=2026121017';
-const V = '2026121101', VJ = '2026121101';   // V : images ; VJ : liste data/schemas.json
+const V = '2026121101', VJ = '2026121101', VL = '2026121101';   // V : images ; VJ : liste data/schemas.json ; VL : data/legendes.json
 const DIAPO = LANG === 'en' ? 'slide' : 'diapo';
 let DATA = null, charge = null;
 export function chargerSchemas() {
   if (!charge) charge = fetch('data/schemas.json?v=' + VJ).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => (DATA = d));
   return charge;
+}
+// Légendes au bout des flèches (data/legendes.json, faite par outils/legendes.py) : { "<CM>-<page>": [[x, y, l, h] en millièmes] }
+let LEG = null, chargeLeg = null;
+const chargerLegendes = () => (chargeLeg ||= fetch('data/legendes.json?v=' + VL).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((d) => (LEG = d)));
+const cleDe = (src) => { const m = /schemas\/([\d.]+)\/(\d+)\.webp/.exec(src || ''); return m ? m[1] + '-' + m[2] : null; };
+let cacher = localStorage.getItem('atlas-schemas-cacher') === '1';
+const boutonsCacher = new Set(), calques = new Set();
+// Pose les étiquettes sur une image (calque = div au-dessus de l'image, même taille). Un tap sur une étiquette la retourne.
+function poserCaches(calque, src) {
+  calque.dataset.cle = cleDe(src) || '';
+  calque.innerHTML = '';
+  const L = cacher && LEG?.[calque.dataset.cle];
+  calque.hidden = !L?.length;
+  if (L) calque.innerHTML = L.map(([x, y, w, h], i) => `<button type="button" class="schcache" data-i="${i}" aria-label="Légende cachée ${i + 1} : touche pour la voir" style="left:${x / 10}%;top:${y / 10}%;width:${w / 10}%;height:${h / 10}%"></button>`).join('');
+  majBoutons();
+}
+function majBoutons() {
+  for (const b of boutonsCacher) {
+    const cle = cleDe(b.closest('.schgrand') ? gi.getAttribute('src') : img.getAttribute('src'));
+    b.hidden = !LEG || !LEG[cle]?.length;
+    b.setAttribute('aria-pressed', String(cacher));
+    b.querySelector('span').textContent = cacher ? 'Montrer les légendes' : 'Cacher les légendes';
+  }
+}
+function setCacher(v) {
+  cacher = v; localStorage.setItem('atlas-schemas-cacher', v ? '1' : '0');
+  chargerLegendes().then(() => { for (const c of calques) poserCaches(c, c.previousElementSibling.getAttribute('src')); });
+}
+function retourner(bt) { const v = bt.classList.toggle('vu'); bt.setAttribute('aria-label', v ? 'Légende ' + (+bt.dataset.i + 1) + ' : touche pour la recacher' : 'Légende cachée ' + (+bt.dataset.i + 1) + ' : touche pour la voir'); }
+const OEIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="12" height="5" rx="1"/><rect x="9" y="14" width="12" height="5" rx="1"/><path d="M3 18h3M18 9h3"/></svg>';
+function boutonCacher() {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn schcacher'; b.hidden = true;
+  b.title = 'Cacher les légendes au bout des flèches pour s’interroger ; touche une étiquette pour la voir';
+  b.innerHTML = OEIL + '<span></span>';
+  b.addEventListener('click', (ev) => { ev.stopPropagation(); setCacher(!cacher); });
+  boutonsCacher.add(b); return b;
 }
 export const urlDiapo = (cm, n) => `schemas/${cm}/${n}.webp?v=${V}`;
 // Pages d'une slide du cours (« 7 » ou « 7-8 ») qui ont une image
@@ -38,11 +75,15 @@ pan.innerHTML = `
     <span class="schnum" translate="no"></span>
     <button class="btn schsuiv" type="button" title="Diapo suivante (→)" aria-label="Diapo suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
   </div>
-  <figure class="schimg"><img alt="" decoding="async"><figcaption translate="no"></figcaption></figure>
+  <figure class="schimg"><div class="schcadre"><img alt="" decoding="async"><div class="schcaches" hidden></div></div><figcaption translate="no"></figcaption></figure>
+  <div class="schoutils"></div>
   <p class="schaide">Clique la diapo pour l’agrandir.</p>
   <p class="schvide" hidden>Pas de schéma du cours pour cette section.</p>`;
 document.body.append(pan);
 const img = pan.querySelector('img'), cap = pan.querySelector('figcaption'), sel = pan.querySelector('.schchoix'), num = pan.querySelector('.schnum'), chip = pan.querySelector('.schpiece');
+const calqueP = pan.querySelector('.schcaches'); calques.add(calqueP);
+pan.querySelector('.schoutils').append(boutonCacher());
+calqueP.addEventListener('click', (ev) => { const bt = ev.target.closest('.schcache'); ev.stopPropagation(); if (bt) retourner(bt); else img.click(); });
 
 export function initSchemas(h) { hooks = { ...hooks, ...h }; }
 export function schemaOuvert() { return st.on; }
@@ -91,7 +132,7 @@ function aller(pas) {
 function peindre() {
   const L = st.liste, e = L[st.i];
   pan.querySelector('.schvide').hidden = !!e;
-  pan.querySelector('.schnav').hidden = pan.querySelector('.schimg').hidden = pan.querySelector('.schaide').hidden = !e;
+  pan.querySelector('.schnav').hidden = pan.querySelector('.schimg').hidden = pan.querySelector('.schaide').hidden = pan.querySelector('.schoutils').hidden = !e;
   if (st.piece) {
     chip.hidden = false;
     chip.innerHTML = st.parPiece.length
@@ -104,7 +145,7 @@ function peindre() {
   sel.value = String(st.i);
   if (st.on) {
     const src = urlDiapo(e.cm, e.n);
-    if (img.getAttribute('src') !== src) { img.classList.add('charge'); img.src = src; }
+    if (img.getAttribute('src') !== src) { img.classList.add('charge'); img.src = src; poserCaches(calqueP, src); }
     for (const k of [st.i + 1, st.i - 1]) if (L[k]) new Image().src = urlDiapo(L[k].cm, L[k].n);   // la suivante et la précédente arrivent d'avance
   }
   img.alt = `CM ${e.cm}, ${DIAPO} ${e.n}${e.titre ? ' : ' + e.titre : ''}`;
@@ -127,6 +168,7 @@ addEventListener('keydown', (ev) => {
 
 export function setSchema(v) {
   st.on = !!v; pan.hidden = !st.on;
+  if (st.on) chargerLegendes().then(() => poserCaches(calqueP, img.getAttribute('src')));
   document.body.classList.toggle('schema-on', st.on);
   peindre(); hooks.change();
 }
@@ -134,11 +176,13 @@ export function setSchema(v) {
 // ---------- Agrandissement : plein écran, molette ou pincer pour zoomer, glisser pour se déplacer ----------
 const grand = document.createElement('div');
 grand.className = 'schgrand'; grand.hidden = true; grand.setAttribute('role', 'dialog'); grand.setAttribute('aria-label', 'Diapo agrandie');
-grand.innerHTML = `<img alt="" draggable="false"><div class="schgnav" hidden><button class="btn" type="button" data-g="-1" aria-label="Diapo précédente">‹</button><span class="schgcap" translate="no"></span><button class="btn" type="button" data-g="1" aria-label="Diapo suivante">›</button></div><div class="schgbar"><button class="btn" type="button" data-z="-1" aria-label="Dézoomer">−</button><button class="btn" type="button" data-z="1" aria-label="Zoomer">+</button><button class="btn" type="button" data-z="0">Fermer</button></div>`;
+grand.innerHTML = `<div class="schgboite"><img alt="" draggable="false"><div class="schcaches" hidden></div></div><div class="schgnav" hidden><button class="btn" type="button" data-g="-1" aria-label="Diapo précédente">‹</button><span class="schgcap" translate="no"></span><button class="btn" type="button" data-g="1" aria-label="Diapo suivante">›</button></div><div class="schgbar"><button class="btn" type="button" data-z="-1" aria-label="Dézoomer">−</button><button class="btn" type="button" data-z="1" aria-label="Zoomer">+</button><button class="btn" type="button" data-z="0">Fermer</button></div>`;
 document.body.append(grand);
-const gi = grand.querySelector('img'), z = { s: 1, x: 0, y: 0 }, pts = new Map();
+const gi = grand.querySelector('img'), gb = grand.querySelector('.schgboite'), calqueG = grand.querySelector('.schcaches'), z = { s: 1, x: 0, y: 0 }, pts = new Map();
+calques.add(calqueG);
+grand.querySelector('.schgbar').prepend(boutonCacher());
 let pinch = null, bouge = false;
-const appliquer = () => { gi.style.transform = `translate(${z.x}px, ${z.y}px) scale(${z.s})`; };
+const appliquer = () => { gb.style.transform = `translate(${z.x}px, ${z.y}px) scale(${z.s})`; };
 const zoomer = (f, cx = innerWidth / 2, cy = innerHeight / 2) => {
   const s = Math.min(6, Math.max(1, z.s * f)), k = s / z.s;
   z.x = cx - innerWidth / 2 - (cx - innerWidth / 2 - z.x) * k; z.y = cy - innerHeight / 2 - (cy - innerHeight / 2 - z.y) * k; z.s = s;
@@ -168,13 +212,14 @@ export function diaposPour(sec, id) {
 export function ouvrirGrand(src, alt = '', liste = false) {
   if (!liste) { gl.liste = null; grand.querySelector('.schgnav').hidden = true; }
   if (gi.getAttribute('src') !== src) { gi.src = src; Object.assign(z, { s: 1, x: 0, y: 0 }); appliquer(); }
+  poserCaches(calqueG, src); chargerLegendes().then(() => { if (calqueG.dataset.cle !== cleDe(gi.getAttribute('src')) || !calqueG.children.length) poserCaches(calqueG, gi.getAttribute('src')); });
   gi.alt = alt; grand.hidden = false; grand.querySelector('[data-z="0"]').focus();
 }
 const fermerGrand = () => { grand.hidden = true; pts.clear(); pinch = null; };
 grand.querySelectorAll('[data-z]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); const d = +b.dataset.z; if (!d) fermerGrand(); else zoomer(d > 0 ? 1.5 : 1 / 1.5); }));
 grand.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomer(Math.exp(-ev.deltaY * 0.0015), ev.clientX, ev.clientY); }, { passive: false });
 grand.addEventListener('pointerdown', (ev) => {
-  if (ev.target.closest('.schgbar')) return;
+  if (ev.target.closest('.schgbar, .schgnav')) return;
   pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); grand.setPointerCapture(ev.pointerId); bouge = false;
   if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: z.s }; }
 });
@@ -190,7 +235,12 @@ grand.addEventListener('pointermove', (ev) => {
 const lacher = (ev) => {
   const seul = pts.size === 1; pts.delete(ev.pointerId); if (pts.size < 2) pinch = null;
   // simple clic (sans glisser) : sur le fond ferme, sur l'image zoome ou revient à la taille normale
-  if (seul && !bouge && ev.type === 'pointerup') { if (ev.target === gi) zoomer(z.s > 1 ? 1 / z.s : 2.5, ev.clientX, ev.clientY); else fermerGrand(); }
+  // (sous capture, la cible est le fond : on regarde ce qu'il y a vraiment sous le doigt) ; sur une étiquette cachée, la retourne
+  if (seul && !bouge && ev.type === 'pointerup') {
+    const sous = document.elementFromPoint(ev.clientX, ev.clientY);
+    if (sous?.classList.contains('schcache')) retourner(sous);
+    else if (sous === gi) zoomer(z.s > 1 ? 1 / z.s : 2.5, ev.clientX, ev.clientY); else fermerGrand();
+  }
 };
 grand.addEventListener('pointerup', lacher); grand.addEventListener('pointercancel', lacher);
 // Plein écran ouvert : il garde le clavier pour lui (Échap ferme, ← → changent de diapo), rien ne passe à l'atlas ou à l'Étude derrière.
