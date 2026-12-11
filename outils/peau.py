@@ -313,7 +313,7 @@ pieces['ruffini'] = Piece(); pieces['ruffini'].add('Corpuscule de Ruffini', 'ruf
 X_LIB = 7.7
 lib = []
 for dx, h in [(-0.35, -0.95), (0.0, -0.7), (0.4, -1.05)]:
-    lib.append(sweep(spline([[X_LIB + 0.05, -2.75, F + 0.04], [X_LIB + dx * 0.5, eb(X_LIB, F) + 0.1, F + 0.05], [X_LIB + dx, h, F + 0.05]], 16), [0.03, 0.065, 0.065, 0.065], 6))
+    lib.append(sweep(spline([[X_LIB - 0.1, -5.2, F + 0.04], [X_LIB + 0.12, -4.1, F + 0.04], [X_LIB - 0.05, -3.0, F + 0.04], [X_LIB + dx * 0.5, eb(X_LIB, F) + 0.1, F + 0.05], [X_LIB + dx, h, F + 0.05]], 30), [0.03, 0.065, 0.065, 0.065], 6))
 # terminaison « libre » : courte fibre sans capsule, isolée dans le derme papillaire et l'épiderme (pas reliée au tronc nerveux du bas)
 pieces['libres'] = Piece(); pieces['libres'].add('Terminaisons nerveuses libres', 'libre', *lib, ancre=[X_LIB + 0.4, -1.15, F + 0.1])
 X_MK = 9.25
