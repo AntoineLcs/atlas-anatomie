@@ -25,4 +25,5 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps chromium
-      - run: node outils/test_site.mjs                # chaque section, Étude, anglais, téléphone, sans erreur
+      - run: python3 outils/site.py                   # le dossier publié (_site), sans les outils
+      - run: node outils/test_site.mjs _site          # chaque section, boutons, Étude, anglais, téléphone, sans erreur

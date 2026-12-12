@@ -9,7 +9,8 @@ import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');   // require : trouve aussi un Playwright installé globalement
 
-const RACINE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Dossier testé : le dépôt, ou le dossier publié (node outils/test_site.mjs _site)
+const RACINE = path.resolve(process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.bin': 'application/octet-stream',
   '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 
