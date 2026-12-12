@@ -188,55 +188,21 @@ dd { margin: 0; font-size: 13.5px; line-height: 1.55; }
 .slider { display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 12.5px; color: var(--muted); }
 .slider input { width: 140px; accent-color: var(--accent); }
 
-/* Infobulle, quiz, chargement */
+/* Infobulle, chargement */
 .tip {
   position: fixed; z-index: 6; pointer-events: none; padding: 5px 10px; border-radius: 8px; font-size: 13px; font-weight: 500;
   background: var(--panel-solid); border: 1px solid var(--line); box-shadow: var(--shadow); transform: translate(12px, -130%);
 }
-.quiz {
-  position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); top: calc(18px + env(safe-area-inset-top, 0px));
-  padding: 10px 12px 10px 18px; display: flex; align-items: center; gap: 14px; font-size: 14px;
-}
-.quiz strong { font-family: var(--font-display); font-weight: 400; font-size: 24px; }
-.quiz .score { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; }
-.quiz.good { border-color: var(--good); }
-.quiz.bad { border-color: var(--bad); }
-.quiz .qbtns { display: flex; gap: 4px; }
-.quiz .qq, .quiz .qchoices { display: none; }
-.quiz.qa { flex-direction: column; align-items: stretch; gap: 10px; width: min(560px, calc(100% - 620px)); min-width: 340px; padding: 14px 16px; top: calc(78px + env(safe-area-inset-top, 0px)); }
-.quiz.qa .qlab { display: none; }
-.quiz.qa .qq { display: block; margin: 4px 0 0; font-size: 14.5px; line-height: 1.45; }
-.quiz.qa .qq b { font-weight: 600; }
-.quiz.qa .qchoices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.quiz .qchoices button { font: inherit; font-size: 13.5px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-solid); color: inherit; cursor: pointer; }
-.quiz .qchoices button:hover { border-color: var(--accent); }
-.quiz .qchoices button.ok { border-color: var(--good); background: color-mix(in srgb, var(--good) 18%, var(--panel-solid)); }
-.quiz .qchoices button.ko { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 18%, var(--panel-solid)); }
-.quiz.qa .qbtns { justify-content: flex-end; }
-/* Quiz : la liste des noms est cachée, sinon on trouve la réponse en la lisant */
-body.quiz-on #list { display: none !important; }
-.quiz { top: calc(78px + env(safe-area-inset-top, 0px)); width: min(560px, calc(100% - 620px)); min-width: 340px; box-sizing: border-box; justify-content: space-between; }
-@media (max-width: 860px) { .quiz { width: auto; min-width: 0; top: calc(64px + env(safe-area-inset-top, 0px)); } }
 /* Boussole de navigation */
 .gizmo { position: fixed; z-index: 5; width: 104px; height: 104px; right: calc(432px + env(safe-area-inset-right, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); cursor: grab; touch-action: none; transition: right .25s ease, top .25s ease; }
 body:has(#card.folded) .gizmo, body:has(#card[hidden]) .gizmo { right: calc(16px + env(safe-area-inset-right, 0px)); top: calc(60px + env(safe-area-inset-top, 0px)); }
-body:has(#exam:not([hidden])) .gizmo { right: calc(450px + env(safe-area-inset-right, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); }
 .gizmo:active { cursor: grabbing; }
 @media (pointer: coarse), (max-width: 860px) { .gizmo { display: none; } }
-/* Examen blanc */
-.exam { position: fixed; z-index: 6; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(16px + env(safe-area-inset-top, 0px)); width: 420px; max-height: calc(100% - 120px); overflow: auto; padding: 18px 20px; box-sizing: border-box; font-size: 14px; }
-body.exam-on #list, body.exam-on #card, body.exam-on .dock, body.exam-on .secmenu, body.exam-on #quiz, body.exam-on .callouts, body.exam-on #tip { display: none !important; }
-body:has(#exam:not([hidden])) #card { display: none; }
-.exam h3 { font-family: var(--font-display); font-weight: 400; font-size: 28px; margin: 0; }
+/* Examen et puces de choix de l'Espace Étude (classes ex*) */
 .exhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .exnum { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
 .exchrono { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; }
 .exchrono.urgent { color: var(--bad); }
-.exaide { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 4px 0 12px; }
-.exaide b { color: var(--ink); }
-.exlab { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 12px 0 6px; }
-.exlab .lreset { text-transform: none; letter-spacing: 0; }
-.exchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .exchip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel-solid); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
 .exchip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .exchip[aria-pressed="false"] .dot { opacity: .35; }
@@ -244,11 +210,7 @@ body:has(#exam:not([hidden])) #card { display: none; }
 .exbar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 2px 0 12px; }
 .exbar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
 .exq { font-size: 15px; line-height: 1.5; margin: 0 0 12px; }
-.exsub { font-size: 13px; color: var(--muted); }
 .exchoix { display: grid; grid-template-columns: 1fr; gap: 6px; }
-.exam .qchoices button { font: inherit; font-size: 14px; text-align: left; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-solid); color: inherit; cursor: pointer; }
-.exam .qchoices button:hover { border-color: var(--accent); }
-.exam .qchoices button.pick { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 .exnote { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 20px; margin: 8px 0 6px; }
 .exnote b { font-family: var(--font-display); font-weight: 400; font-size: 52px; line-height: 1; }
 .exnote span { font-size: 13px; color: var(--muted); }
@@ -259,18 +221,9 @@ body:has(#exam:not([hidden])) #card { display: none; }
 .exe2 { color: var(--bad); }
 .exe3 { color: var(--muted); }
 @media (max-width: 860px) {
-  .exam { top: auto; bottom: max(10px, env(safe-area-inset-bottom, 0px)); left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); width: auto; max-height: 58vh; padding: 14px; }
   .exnote b { font-size: 40px; }
 }
 /* Suivi des révisions */
-.quiz { flex-wrap: wrap; }
-.quiz .qrev { order: 5; flex-basis: 100%; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.quiz .qrev b { color: var(--ink); font-weight: 600; }
-.quiz .qrev .rvko { color: var(--bad); }
-.quiz .qrev .lreset { margin-left: auto; font-size: 12px; }
-.quiz .qbar { flex: 0 0 90px; height: 5px; border-radius: 5px; background: var(--line); overflow: hidden; }
-.quiz .qbar i { display: block; height: 100%; width: 0; background: var(--good); border-radius: 5px; transition: width .4s; }
-.quiz.qa .qrev { order: 0; }
 .tab .rv { margin-left: 8px; font-size: 11px; font-weight: 600; color: var(--good); font-variant-numeric: tabular-nums; }
 .item[data-rv="ok"]::after { content: "✓"; margin-left: auto; padding-left: 8px; color: var(--good); font-weight: 700; }
 .item[data-rv="ko"]::after { content: "à revoir"; margin-left: auto; padding-left: 8px; color: var(--bad); font-size: 11px; font-weight: 600; white-space: nowrap; }
@@ -314,10 +267,6 @@ html[lang="en"] .item[data-rv="ko"]::after { content: "to review"; }
   .slider { padding: 0 4px; }
   .sep { display: none; }
   .dock { gap: 2px; flex-wrap: nowrap; }
-  .quiz { left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); transform: none; justify-content: space-between; }
-  .quiz strong { font-size: 20px; }
-  .quiz.qa { width: auto; min-width: 0; top: calc(64px + env(safe-area-inset-top, 0px)); max-height: 60vh; overflow: auto; }
-  .quiz.qa .qchoices { grid-template-columns: 1fr; }
   .slider span { display: none; }
   .btn .lbl { display: none; }
   .btn { padding: 0 11px; }
@@ -946,8 +895,6 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
       <dl>
         <dt>Espace Étude</dt><dd>Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran, qui remplace ici les boutons Quiz et Examen. En haut, choisis les CM à réviser ; « Replier » réduit ensuite cette barre à une ligne pour laisser la place à la fiche (« Modifier » la rouvre). Accueil : ta progression par section et tes dernières notes. Cours : le texte de chaque CM, slide par slide, avec une recherche dans tous les cours ; pour te tester, « Cacher les titres » ou « Cacher le texte » floute cette partie (clique dessus pour la voir). Sur ordi, la colonne de droite suit ta lecture : le sommaire avec la slide en cours et une petite vue 3D de la pièce dont parle la slide. Sur l’accueil, « Remettre à zéro » efface la progression d’une section. Fiches : le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps (fais-le tourner, clique une partie de sa composition), et « Voir dans l’atlas » pour l’ouvrir dans l’atlas ; pour te tester, « Cartes questions » pose une question précise par carte (« Tubule contourné proximal : il réabsorbe quoi ? ») avec une réponse courte au dos, et « Reconnaître les pièces » montre le modèle seul : trouve son nom. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.</dd>
         <dt>Cacher les noms</dt><dd>Quand un organe ou une coupe est fléché, le bouton « Cacher les noms » (en bas, au milieu) floute toutes les étiquettes et les noms de la composition : clique une étiquette pour dévoiler ce nom. « Montrer les noms » remet tout.</dd>
-        <dt hidden>Quiz · Retrouver</dt><dd hidden>Un nom s’affiche, clique le bon organe dans le modèle. Les noms sont cachés pendant le quiz.</dd>
-        <dt hidden>Quiz · Questions</dt><dd hidden>Bouton « Questions » dans le quiz : un extrait de fiche avec le nom caché, et 4 réponses au choix.</dd>
         <dt>Suivi des révisions</dt><dd>Le quiz retient tes réponses : les organes ratés reviennent plus souvent, ceux qui sont réussis plusieurs fois sont « maîtrisés ». La barre du quiz et le pourcentage du menu montrent ta progression. « Effacer » repart de zéro pour la section.</dd>
         <dt>Puzzle</dt><dd>Les pièces sont posées sur le côté : glisse chacune sur sa silhouette grise, elle s’aimante quand tu es assez près.</dd>
         <dt hidden>Examen blanc</dt><dd hidden>Bouton Examen : choisis les sections et 10, 20 ou 40 questions, avec ou sans chrono (1 min par question). Questions mélangées (extraits de fiches, pièce à nommer, partie à légender, organe à retrouver), aucune correction avant la fin, puis une note et le détail des erreurs. Tes 5 derniers examens sont affichés.</dd>
@@ -996,19 +943,6 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
 <div class="ecg cyc glass" id="cycle" hidden></div>
 
 <canvas class="gizmo" id="gizmo" width="104" height="104" aria-label="Boussole : glisse pour tourner la vue, clique un côté pour t’y placer"></canvas>
-<div class="exam glass" id="exam" role="dialog" aria-label="Examen blanc" hidden></div>
-<div class="quiz glass" id="quiz" hidden>
-  <div class="qfind"><div class="score" id="qscore">Quiz</div><span class="qlab">Trouve : <strong id="qtarget"></strong></span>
-    <p class="qq" id="qq"></p></div>
-  <div class="qchoices" id="qchoices"></div>
-  <div class="qrev"><div class="qbar"><i id="qprog"></i></div><span id="qprogtxt"></span><button class="lreset" id="qreset" type="button" title="Effacer la progression de cette section">Effacer</button></div>
-  <div class="qbtns">
-    <button class="btn" id="qmode" type="button" title="Changer de type de quiz">Questions</button>
-    <button class="btn" id="qskip" type="button">Passer</button>
-    <button class="btn" id="qstop" type="button">Arrêter</button>
-  </div>
-</div>
-
 <div class="dock glass" id="dock" role="toolbar" aria-label="Commandes">
   <button class="btn etdock" id="bEtudeDock" type="button" title="Espace Étude : fiches, quiz, examen blanc, erreurs à revoir" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5 12 4l10 4.5-10 4.5z"/><path d="M6 10.5V16c2.5 2 9.5 2 12 0v-5.5M22 8.5V14"/></svg><span class="lbl">Étude</span></button>
@@ -1024,10 +958,6 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4v2.5a1.8 1.8 0 1 0 3.5 0V3H21v7h-2.5a1.8 1.8 0 1 0 0 3.5H21V21h-7v-2.5a1.8 1.8 0 1 0-3.5 0V21H3v-7.5h2.5a1.8 1.8 0 1 0 0-3.5H3V3h7z"/></svg><span class="lbl">Puzzle</span></button>
   <button class="btn" id="bRepere" type="button" title="Afficher le squelette et le diaphragme">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M7 7c2 1 8 1 10 0M6 11c3 1.3 9 1.3 12 0M7 15c2 1 8 1 10 0"/></svg><span class="lbl">Repères</span></button>
-  <button class="btn exp" id="bQuiz" type="button" title="Retrouver les organes">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01"/></svg><span class="lbl">Quiz</span></button>
-  <button class="btn" id="bExam" type="button" title="Examen blanc : questions mélangées, chrono, correction à la fin">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M8.5 12.5l2 2 4-4.5"/></svg><span class="lbl">Examen</span></button>
   <button class="btn" id="bBeat" type="button" title="Faire battre le cœur avec l’ECG" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 3 10 2-5h7"/></svg><span class="lbl">Battements</span></button>
   <button class="btn" id="bCycle" type="button" title="Cycle hormonal de la femme sur 28 jours" hidden>
@@ -1049,7 +979,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=c82db26a64"></script>
+<script type="module" src="app.js?v=a04e98e50a"></script>
 <script src="pwa.js?v=a5a62db855" defer></script>
 
 </body></html>

@@ -18,7 +18,7 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VERIFIER = '--verifier' in sys.argv
 
 # Une adresse locale entre guillemets : './app.js', "app.js?v=123", 'data/coeur.json?v=…'
-REF = re.compile(r'''(?P<q>["'])(?P<chemin>(?:\./)?(?:[\w-]+/)*[\w.-]+\.(?:js|json|bin))(?:\?v=[\w-]*)?(?P=q)''')
+REF = re.compile(r'''(?P<q>["'])(?P<chemin>(?:\.\.?/)?(?:[\w-]+/)*[\w.-]+\.(?:js|json|bin))(?:\?v=[\w-]*)?(?P=q)''')
 # Politique de sécurité (CSP) d'index.html : le seul script écrit dans la page (l'importmap) est autorisé par son empreinte,
 # qui change dès que l'importmap change (par exemple quand la version de three.js change).
 IMPORTMAP = re.compile(r'<script type="importmap">(.*?)</script>', re.S)
@@ -30,6 +30,7 @@ IMAGES = re.compile(r"(const V = ')[\w-]*(')")
 def fichiers_texte():
     """Fichiers du site qui contiennent des adresses : index.html et les .js de la racine."""
     noms = ['index.html'] + sorted(f for f in os.listdir(RACINE) if f.endswith('.js'))
+    noms += sorted('atlas/' + f for f in os.listdir(os.path.join(RACINE, 'atlas')) if f.endswith('.js'))
     return [n for n in noms if n != 'i18n-en.js'] + ['vendor/fflate/browser.js']   # i18n-en.js : gros dictionnaire sans adresse
 
 
@@ -62,7 +63,9 @@ def un_passage(textes, memo, img):
     for nom, texte in textes.items():
         def rempl(m):
             chemin = m.group('chemin')
-            cible = os.path.normpath(chemin)
+            # « ./x » ou « ../x » (import) : relatif au fichier qui l'écrit ; sinon (fetch, index.html) : relatif à la page
+            base = os.path.dirname(nom) if chemin.startswith(('./', '../')) else ''
+            cible = os.path.normpath(os.path.join(base, chemin))
             if not os.path.isfile(os.path.join(RACINE, cible)):
                 return m.group(0)   # pas un fichier du site (ex. « three », adresse externe)
             v = memo[cible] if cible in memo else empreinte_fichier(cible, memo)
