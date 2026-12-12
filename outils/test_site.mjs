@@ -1,0 +1,177 @@
+// Test automatique du site dans un vrai navigateur (Chromium, via Playwright) : ouvre l'atlas, chaque section,
+// l'Espace Étude, le mode anglais et la vue téléphone, et échoue à la moindre erreur.
+// Lancé par GitHub à chaque PR (.github/workflows/verif.yml). En local : node outils/test_site.mjs
+// (il faut Playwright : npm i playwright && npx playwright install chromium).
+import http from 'http';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
+const { chromium, devices } = createRequire(import.meta.url)('playwright');   // require : trouve aussi un Playwright installé globalement
+
+// Dossier testé : le dépôt, ou le dossier publié (node outils/test_site.mjs _site)
+const RACINE = path.resolve(process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.bin': 'application/octet-stream',
+  '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+
+// Petit serveur de fichiers, comme GitHub Pages
+const serveur = http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(RACINE, path.normalize(p));
+  if (!f.startsWith(RACINE) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
+const BASE = `http://127.0.0.1:${serveur.address().port}/`;
+
+const navigateur = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const erreurs = [];
+let etape = 'démarrage';
+
+async function page(options = {}, init) {
+  const ctx = await navigateur.newContext(options);
+  if (init) await ctx.addInitScript(init);
+  // Toute violation de la Content-Security-Policy est une erreur
+  await ctx.addInitScript(() => document.addEventListener('securitypolicyviolation', (e) => console.error('CSP : ' + e.violatedDirective + ' ' + e.blockedURI)));
+  const p = await ctx.newPage();
+  p.on('console', (m) => { if (m.type() === 'error') erreurs.push(`[${etape}] console : ${m.text()}`); });
+  p.on('pageerror', (e) => erreurs.push(`[${etape}] erreur JS : ${e.message}`));
+  p.on('requestfailed', (r) => erreurs.push(`[${etape}] échec de chargement : ${r.url()}`));
+  p.on('response', (r) => { if (r.status() >= 400) erreurs.push(`[${etape}] HTTP ${r.status()} : ${r.url()}`); });
+  p.on('request', (r) => { if (!r.url().startsWith(BASE) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) erreurs.push(`[${etape}] appel à un site extérieur : ${r.url()}`); });
+  return p;
+}
+const charge = (p) => p.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 60000 });
+const pieces = async (p) => +((await p.textContent('#subtitle')).match(/(\d+)/)?.[1] || 0);
+const verifier = (ok, msg) => { if (!ok) erreurs.push(`[${etape}] ${msg}`); };
+
+try {
+  // 1. Ordinateur, en français : corps entier puis chaque section
+  const p = await page({ viewport: { width: 1400, height: 850 } });
+  etape = 'corps entier';
+  await p.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await charge(p);
+  verifier(await pieces(p) > 100, 'le corps entier affiche trop peu de pièces : ' + await p.textContent('#subtitle'));
+  const sections = await p.$$eval('#tabs [data-sys]', (bs) => bs.map((b) => b.dataset.sys));
+  verifier(sections.length >= 10, 'trop peu de sections dans le menu : ' + sections.join(', '));
+  for (const s of sections) {
+    if (s === 'corps') continue;
+    etape = 'section ' + s;
+    await p.evaluate((id) => document.querySelector(`#tabs [data-sys="${id}"]`).click(), s);
+    await p.waitForFunction((id) => document.querySelector(`#tabs [data-sys="${id}"]`).getAttribute('aria-selected') === 'true' && document.getElementById('loader').hidden, s, { timeout: 60000 });
+    verifier(await pieces(p) > 0, 'aucune pièce affichée');
+    console.log(`ok  ${s} : ${await p.textContent('#subtitle')}`);
+  }
+
+  // 2. Boutons et gestes de l'atlas (sélection, déplacement + Annuler, éclatement, puzzle, cœur qui bat, cycle, légendes, boussole, guide…)
+  const allerA = async (id) => {
+    etape = 'boutons · ' + id;
+    await p.evaluate((s) => { location.hash = s; }, id);
+    await p.waitForFunction((s) => document.querySelector(`#tabs [data-sys="${s}"]`).getAttribute('aria-selected') === 'true' && document.getElementById('loader').hidden, id, { timeout: 60000 });
+    await p.waitForTimeout(800);
+  };
+  const clic = async (id) => { await p.click('#' + id); await p.waitForTimeout(700); };
+  const estOn = (id) => p.$eval('#' + id, (b) => b.classList.contains('on'));
+  const pixelDe = (id) => p.evaluate((k) => {   // centre de l'organe à l'écran
+    const D = window.atlasDebug, m = D.organs[k]; const r = document.getElementById('scene').getBoundingClientRect();
+    const q = D.toPx(m.getWorldPosition(m.position.clone().set(0, 0, 0))); return { x: r.left + q.x, y: r.top + q.y };
+  }, id);
+
+  await allerA('coeur');
+  etape = 'boutons · sélection';
+  let q = await pixelDe('coeur');
+  await p.mouse.click(q.x, q.y); await p.waitForTimeout(1200);
+  verifier(await p.$eval('#card', (c) => !c.classList.contains('welcome') && c.textContent.length > 20), 'cliquer le cœur n’ouvre pas sa fiche');
+  etape = 'boutons · déplacer puis Annuler';
+  q = await pixelDe('coeur');
+  await p.mouse.move(q.x, q.y); await p.mouse.down({ button: 'right' });
+  for (let i = 1; i <= 8; i++) await p.mouse.move(q.x + i * 12, q.y + i * 4);
+  await p.mouse.up({ button: 'right' }); await p.waitForTimeout(500);
+  verifier(await p.$eval('#bUndo', (b) => !b.disabled && !b.hidden), 'après un déplacement, Annuler n’est pas disponible');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(500);
+  verifier(await p.$eval('#bUndo', (b) => b.disabled || b.hidden), 'Ctrl+Z n’a pas annulé le déplacement');
+  etape = 'boutons · cœur qui bat';
+  await clic('bBeat'); verifier(await estOn('bBeat') && await p.$eval('#ecg', (e) => !e.hidden), 'le cœur qui bat ne démarre pas');
+  await p.waitForTimeout(1500); await clic('bBeat'); verifier(!(await estOn('bBeat')), 'le cœur qui bat ne s’arrête pas');
+  etape = 'boutons · éclater / rassembler';
+  await clic('bExplode'); await p.waitForTimeout(800); await clic('bAssemble');
+  etape = 'boutons · repères';
+  await clic('bRepere'); verifier(await estOn('bRepere'), 'Repères ne s’allume pas'); await clic('bRepere');
+  etape = 'boutons · puzzle';
+  await clic('bPuzzle'); verifier(await p.evaluate(() => document.body.classList.contains('puzzle-on')), 'le puzzle ne démarre pas');
+  await p.waitForTimeout(1000); await clic('bPuzzle'); verifier(!(await p.evaluate(() => document.body.classList.contains('puzzle-on'))), 'le puzzle ne s’arrête pas');
+  etape = 'boutons · tout masquer / afficher';
+  await p.click('#list .lall'); await p.waitForTimeout(400); await p.click('#list .lall'); await p.waitForTimeout(400);
+  etape = 'boutons · boussole';
+  const g = await p.$eval('#gizmo', (c) => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.move(g.x, g.y); await p.mouse.down(); await p.mouse.move(g.x + 30, g.y + 10, { steps: 5 }); await p.mouse.up();
+  await p.mouse.click(g.x, g.y - 35); await p.waitForTimeout(800);
+  etape = 'boutons · schéma';
+  if (await p.$eval('#bSchema', (b) => !b.hidden)) { await clic('bSchema'); await p.waitForTimeout(800); await clic('bSchema'); }
+
+  // Légendes : la première section qui en a
+  let legOk = false;
+  for (const s of ['coeur', 'peau']) {
+    await allerA(s);
+    if (await p.$eval('#bLegende', (b) => b.hidden)) continue;
+    etape = 'boutons · légendes ' + s;
+    await clic('bLegende'); verifier(await estOn('bLegende'), 'Légendes ne s’allume pas');
+    await p.waitForTimeout(800); await clic('bLegende');
+    console.log('ok  légendes (' + s + ')');
+    legOk = true; break;
+  }
+  verifier(legOk, 'aucune section ne propose le bouton Légendes');
+  // Cycle hormonal : modèle féminin, section reproducteur
+  await allerA('reproducteur');
+  etape = 'boutons · cycle';
+  if (await p.$eval('#lSexe', (l) => l.textContent !== 'Femme')) { await clic('bSexe'); await p.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 60000 }); }
+  await clic('bCycle'); verifier(await estOn('bCycle') && await p.$eval('#cycle', (c) => !c.hidden), 'le cycle ne démarre pas');
+  await p.waitForTimeout(1500); await clic('bCycle');
+  await clic('bSexe'); await p.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 60000 });
+  etape = 'boutons · guide';
+  await clic('bGuide'); verifier(await p.$eval('#guideFond', (f) => !f.hidden), 'le Guide ne s’ouvre pas');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  verifier(await p.$eval('#guideFond', (f) => f.hidden), 'Échap ne ferme pas le Guide');
+  console.log('ok  boutons de l’atlas');
+
+  // 3. Espace Étude : accueil, puis Fiches avec la petite vue 3D
+  etape = 'espace étude';
+  await p.click('#bEtude');
+  await p.getByText('Fiches', { exact: true }).first().click();
+  await p.waitForTimeout(1000);
+  await p.locator('button, .btn').filter({ hasText: /Reconnaître|pièces/i }).first().click();
+  await p.waitForFunction(() => document.querySelector('.v3dcanvas'), null, { timeout: 60000 });
+  await p.waitForTimeout(2000);
+  console.log('ok  espace étude (fiches 3D)');
+  await p.context().close();   // une seule page à la fois : sans carte graphique, le rendu 3D est lent
+
+  // 4. Mode anglais
+  etape = 'anglais';
+  const en = await page({ viewport: { width: 1400, height: 850 } }, () => localStorage.setItem('atlas-lang', 'en'));
+  await en.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await charge(en);
+  const st = await en.textContent('#subtitle');
+  verifier(/anatomical pieces/.test(st), 'sous-titre pas traduit : ' + st);
+  console.log('ok  anglais : ' + st);
+  await en.context().close();
+
+  // 5. Téléphone
+  etape = 'téléphone';
+  const tel = await page({ ...devices['iPhone 13'] });
+  await tel.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await charge(tel);
+  verifier(await pieces(tel) > 100, 'corps entier incomplet sur téléphone');
+  console.log('ok  téléphone : ' + await tel.textContent('#subtitle'));
+} catch (e) {
+  erreurs.push(`[${etape}] ${e.message.split('\n')[0]}`);
+}
+
+await navigateur.close();
+serveur.close();
+if (erreurs.length) {
+  console.log(`\n${erreurs.length} problème(s) :\n` + erreurs.join('\n'));
+  process.exit(1);
+}
+console.log('\nTout est bon.');
