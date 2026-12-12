@@ -1,0 +1,44 @@
+# Publie le site sur GitHub Pages à chaque envoi sur main : seuls les fichiers du site (outils/site.py),
+# et seulement si les vérifications et le test dans un navigateur passent.
+# Réglage nécessaire une fois : Settings > Pages > Build and deployment > Source = « GitHub Actions ».
+name: Publier le site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  construire:
+    name: Vérifier et construire
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install numpy
+      - run: python3 outils/binaire.py --verifier
+      - run: python3 outils/versions.py --verifier
+      - run: python3 outils/site.py
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: node outils/test_site.mjs _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  publier:
+    name: Publier
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4
