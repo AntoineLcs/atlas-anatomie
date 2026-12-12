@@ -3566,5 +3566,8 @@ export const EN = {
 "Influx : faisceau de His, puis branches droite et gauche le long du septum.": "Impulse: bundle of His, then right and left bundle branches along the septum.",
 "Influx : fibres de Purkinje, les ventricules se dépolarisent ensemble (QRS).": "Impulse: Purkinje fibres, the ventricles depolarise together (QRS).",
 "Les ventricules restent dépolarisés puis se repolarisent (onde T).": "The ventricles stay depolarised, then repolarise (T wave).",
-"Le nœud sino-atrial se recharge lentement (potentiel entraîneur) avant le prochain battement.": "The sinoatrial node slowly recharges (pacemaker potential) before the next beat."
+"Le nœud sino-atrial se recharge lentement (potentiel entraîneur) avant le prochain battement.": "The sinoatrial node slowly recharges (pacemaker potential) before the next beat.",
+"Chargement du corps entier…": "Loading the whole body…",
+"Chargement des autres parties": "Loading the other parts",
+"Chargement des autres parties : {0}/{1}": "Loading the other parts: {0}/{1}"
 };

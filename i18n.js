@@ -18,6 +18,7 @@ const MOTIFS = [
   [/^Chargement du corps entier : (.+) \((\d+)\/(\d+)\)…$/, (r, t) => `Loading the whole body: ${t(r[1])} (${r[2]}/${r[3]})…`],
   [/^Textes : résumés des cours (.+)\. Modèles 3D : BodyParts3D, Z-Anatomy et autres, licences Creative Commons ·$/, (r, t) => `Texts: summaries of lectures ${t(r[1])}. 3D models: BodyParts3D, Z-Anatomy and others, Creative Commons licences ·`],
   [/^Textes : (.+)\. Modèles 3D : BodyParts3D, Z-Anatomy et autres, licences Creative Commons ·$/, (r, t) => `Texts: ${t(r[1])}. 3D models: BodyParts3D, Z-Anatomy and others, Creative Commons licences ·`],
+  [/^Encore en chargement : (.+)$/, (r) => `Still loading: ${r[1].split(', ').map(nom).join(', ')}`],
   [/^Voir la section (.+)$/, (r, t) => `See the ${t(r[1])} section`],
   [/^(.+) : bien placé !$/, (r, t) => `${t(r[1])}: correctly placed!`],
   [/^Non : c’était (.+)$/, (r, t) => `No: it was ${t(r[1])}`],
@@ -34,7 +35,7 @@ const MOTIFS = [
   [/^[^.:;]+, [^.:;]+$/, (r) => { const p = r[0].split(', ').map((x) => cherche(x)); return p.includes(null) ? null : p.join(', '); }],   // liste de noms
 ];
 if (LANG === 'en') {
-  const m = await import('./i18n-en.js?v=6943f7cff8');
+  const m = await import('./i18n-en.js?v=dfa2a32643');
   D = new Map(Object.entries(m.EN));
   VALEURS = new Set(D.values());
   document.documentElement.lang = 'en';
