@@ -58,7 +58,9 @@ jobs:
           python3 outils/site.py ../_site/dev
           node outils/test_site.mjs ../_site/dev
       - if: steps.dev.outcome != 'success'
-        run: rm -rf _site/dev && echo "::warning::La branche dev ne passe pas ses vérifications : seul le site principal est publié."
+        run: |
+          rm -rf _site/dev
+          echo "::warning::La branche dev ne passe pas ses vérifications, seul le site principal est publié."
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
