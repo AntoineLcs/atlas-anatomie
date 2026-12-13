@@ -69,7 +69,7 @@ On représente le cycle par la boucle pression-volume du ventricule gauche."""),
 ("18-19", "1. Diastole (remplissage ventriculaire)", """- Relaxation et dilatation des ventricules (pression basse).
 - Remplissage des ventricules par les oreillettes (passif, puis actif avec la contraction des oreillettes).
 Les valves atrio-ventriculaires (cuspides : mitrale et tricuspide) sont ouvertes ; les valves artérielles (3 replis semi-lunaires : aortique et pulmonaire) sont fermées.
-Les bruits du cœur (« boum boum ») viennent de la fermeture des valves mitrale et aortique."""),
+Les bruits du cœur (« boum boum ») viennent de la fermeture des valves : 1er bruit = valves atrio-ventriculaires (mitrale et tricuspide), 2e bruit = valves artérielles (aortique et pulmonaire)."""),
 ("20-21", "2. Systole (contraction ventriculaire)", """- Contraction isovolumétrique : la pression dans le ventricule augmente, toutes les valves sont fermées, le volume reste constant.
 - Éjection : quand la pression dans le ventricule dépasse celle de l’aorte, les valves aortique et pulmonaire s’ouvrent et le sang est expulsé (la pression reste élevée, le volume diminue)."""),
 ("22", "3. Relaxation", """Fin de la systole et début de la diastole : relaxation isovolumétrique. La valve aortique se ferme, la pression chute ; puis la valve mitrale s’ouvre et le remplissage recommence.

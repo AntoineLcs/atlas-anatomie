@@ -31,6 +31,7 @@ ear = trimesh.load(f'{STL}/FMA52780.stl')
 pav = [p for p in ear.split(only_watertight=False) if p.vertices[:, 0].mean() < 0]
 pav = trimesh.util.concatenate(pav)
 # le modèle est fermé par une plaque plate du côté de la tête : on garde ce qui dépasse du crâne (x < -61 mm)
+# NB : cette coupe laisse un bord en dents de scie ; outils/pavillon_coupe.py recoupe ensuite par un vrai plan (x = -62)
 pav.update_faces(pav.triangles_center[:, 0] < -61); pav.remove_unreferenced_vertices(); pav.export(f'{STL}/SYNpavillon_d.stl')
 # Conduit auditif externe : du tympan vers le dehors (environ 2,5 cm), en S léger
 ty = M['tympan']; tc = ty.vertices.mean(0)

@@ -2,21 +2,21 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { chargerMaillages } from './maillages.js?v=af333df417';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=3608f92a19';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=9d6c9dca81';
 import * as CY from './cycle.js?v=d28a66b798';
-import { traduireObjet, observer } from './i18n.js?v=0a27c94b7f';
+import { traduireObjet, observer } from './i18n.js?v=1ec15c4070';
 import { revEtat } from './revision.js?v=f53ac12004';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=4ee09fa95f';
-import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=078e11de00';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=aa0349b529';
+import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=91eac13836';
 import { $, reduceMotion, tactile, esc } from './atlas/commun.js?v=185a93bec2';
 import { installer as installerBattement } from './atlas/battement.js?v=6bbe6cc566';
 import { installer as installerCycle } from './atlas/cycle-hormonal.js?v=827457a40f';
-import { installer as installerFleches } from './atlas/fleches.js?v=ec537843db';
+import { installer as installerFleches } from './atlas/fleches.js?v=c77c4f0b6b';
 import { installer as installerLegendes } from './atlas/legendes.js?v=32bc7a2ad5';
-import { installer as installerBoussole } from './atlas/boussole.js?v=268a1d758e';
-import { installer as installerGuide } from './atlas/guide.js?v=6401eb18a8';
-import { installer as installerPanneaux } from './atlas/panneaux.js?v=19bde0ea64';
-import { installer as installerPuzzle } from './atlas/puzzle.js?v=586e4b6f8c';
+import { installer as installerBoussole } from './atlas/boussole.js?v=84246d2040';
+import { installer as installerGuide } from './atlas/guide.js?v=ab7fb84a7d';
+import { installer as installerPanneaux } from './atlas/panneaux.js?v=4dbeb69df4';
+import { installer as installerPuzzle } from './atlas/puzzle.js?v=4451b2fa6d';
 import { installer as installerAnnuler } from './atlas/annuler.js?v=21f1a9431a';
 
 // ATLAS : l'atlas vu par les modules d'atlas/ (accès en lecture, et en écriture pour les variables qu'ils modifient).
@@ -47,6 +47,8 @@ const ATLAS = {
   get controls() { return controls; },
   get cyc() { return cyc; },
   get focusTarget() { return focusTarget; }, set focusTarget(v) { focusTarget = v; },
+  get modeRange() { return modeRange; },
+  get rangerModeEmploi() { return rangerModeEmploi; },
   get foldState() { return foldState; }, set foldState(v) { foldState = v; },
   get followSel() { return followSel; }, set followSel(v) { followSel = v; },
   get frame() { return frame; },
@@ -427,6 +429,7 @@ function select(id, focus = true) {
 function worldPos(m) {
   const u = m.userData;
   if (u.focusPart != null && u.partBoxes) return u.partBoxes[u.focusPart].getCenter(new THREE.Vector3()).addScaledVector(u.partOffs[u.focusPart], u.sep * SEP).multiplyScalar(m.scale.x).add(m.position);
+  if (u.coteBox && showArrows) return u.coteBox.getCenter(new THREE.Vector3()).multiplyScalar(m.scale.x).add(m.position);   // organe pair : le côté fléché
   return m.position.clone();
 }
 
@@ -442,7 +445,19 @@ ICON.layers = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 ICON.reglages = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
 ICON.cut = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>';
 
+// Écran moyen (vidéoprojecteur 1024×768, petit portable) : le mode d'emploi prenait 40 % de la largeur, la boussole passait
+// sur Guide et Étude, les étiquettes des légendes et le cycle n'avaient plus de place. Il s'affiche donc rangé (bouton « Mode d'emploi »
+// en haut à droite) ; la fiche d'un organe s'ouvre normalement. Si on le rouvre soi-même, il reste ouvert.
+const ECRAN_MOYEN = '(min-width: 861px) and (max-width: 1279px)';
+let modeRange = false, modeRouvert = false;
+function rangerModeEmploi(accueil) {
+  if (accueil && !modeRouvert && !foldState.card && matchMedia(ECRAN_MOYEN).matches) { foldState.card = true; modeRange = true; paintFold('card'); }
+  else if (!accueil && modeRange) { modeRange = false; foldState.card = false; paintFold('card'); }
+}
+card.addEventListener('click', (e) => { if (modeRange && e.target.closest('.fold')) { modeRange = false; modeRouvert = true; } }, true);
+
 function renderCard(id) {
+  rangerModeEmploi(!id);
   if (!id) {
     card.classList.add('welcome');
     card.innerHTML = `
@@ -532,7 +547,10 @@ function layoutColumns(snap = false) {
 const _v = new THREE.Vector3();
 function drawColumnLabels() {
   const els = $('collabels').children;
-  const show = explodeT > 0.05 && !puzzle.on;
+  // les colonnes s'écartent pendant l'animation : les noms n'apparaissent qu'en fin d'écartement, et un nom qui
+  // chevaucherait son voisin (colonnes encore serrées) reste caché
+  const show = explodeT > 0.55 && !puzzle.on;
+  const poses = [];
   for (let i = 0; i < columns.length; i++) {
     const c = columns[i], el = els[i]; if (!el) continue;
     if (!show) { el.style.opacity = 0; continue; }
@@ -542,7 +560,10 @@ function drawColumnLabels() {
     if (!n) { el.style.opacity = 0; continue; }
     const p = toPx(_v.set(cx / n, top + 0.05, 0));
     el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
-    el.style.opacity = Math.min(1, (explodeT - 0.05) * 2);
+    const w = el.offsetWidth, h = el.offsetHeight, x0 = p.x - w / 2, y0 = p.y - h;
+    if (poses.some((r) => x0 < r.x1 - 2 && x0 + w - 2 > r.x0 && y0 < r.y1 && y0 + h > r.y0)) { el.style.opacity = 0; continue; }
+    poses.push({ x0, x1: x0 + w, y0, y1: y0 + h });
+    el.style.opacity = Math.min(1, (explodeT - 0.55) / 0.3);
   }
 }
 
@@ -682,6 +703,7 @@ function buildList() {
   nav.innerHTML = SYS.GROUPES.map((g, gi) => {
     const items = Object.entries(ORG).filter(([, o]) => o.groupe === g.id && pourSexe(o));
     const extra = gi === SYS.GROUPES.length - 2 ? `<p class="absent">Pas encore en 3D : <b>${SYS.ABSENTS.join(', ')}</b>.</p>` : '';
+    if (!items.length) return extra ? `<section class="group">${extra}</section>` : '';   // groupe sans organe pour ce sexe (Glandes annexes chez la femme) : pas de titre vide
     return `<section class="group"><h2>${g.nom}</h2><ul>${items.map(([id, o]) => g.id === 'repere'
       ? `<li><button class="item" type="button" data-id="${id}" aria-pressed="false"><span class="dot" style="background:${o.couleur}"></span>${esc(o.nom)}</button></li>`
       : `<li class="irow"><button class="item" type="button" data-id="${id}" aria-pressed="false"><span class="dot" style="background:${o.couleur}"></span>${esc(o.nom)}</button><button class="eyeb" type="button" data-id="${id}" aria-label="Masquer ${esc(o.nom)}">${EYE}</button></li>`).join('')}</ul>${extra}</section>`;
@@ -790,10 +812,11 @@ function fitView(k) {
   let zoom = Math.min(1.6, fw / (mw / unitsPerPx), fh / (mh / unitsPerPx));
   // Organe choisi : on s'approche des petites pièces (cœur, valves…).
   if (selected && !puzzle.on) {
-    const u = selected.userData, sz = u.focusPart != null && u.partBoxes ? u.partBoxes[u.focusPart].getSize(new THREE.Vector3()).length() * 0.8 : u.size;
+    const u = selected.userData, cb = u.coteBox && showArrows && u.focusPart == null ? u.coteBox.getSize(new THREE.Vector3()) : null;
+    const sz = u.focusPart != null && u.partBoxes ? u.partBoxes[u.focusPart].getSize(new THREE.Vector3()).length() * 0.8 : cb ? cb.length() : u.size;
     zoom *= Math.min(u.focusPart != null || u.parts ? Math.max(4, (SYS.zoomMax ?? 2.2) * 1.5) : (SYS.zoomMax ?? 2.2), Math.max(1, (u.parts && u.focusPart == null ? 1.15 : 0.8) / (sz * selected.scale.x)));   // organe composé : plus gros, pour lire ses parties
     // mais on laisse la place des étiquettes fléchées de chaque côté
-    if (u.parts && showArrows && u.focusPart == null && !narrow) zoom = Math.max(Math.min(1.6, fw / (mw / unitsPerPx)), Math.min(zoom, Math.max(140, fw - 480) / ((u.half.x * 2 * selected.scale.x) / unitsPerPx)));
+    if (u.parts && showArrows && u.focusPart == null && !narrow) zoom = Math.max(Math.min(1.6, fw / (mw / unitsPerPx)), Math.min(zoom, Math.max(140, fw - 480) / (((cb ? cb.x : u.half.x * 2) * selected.scale.x) / unitsPerPx)));
   }
   if (beat.on && !selected && organs.coeur) zoom *= Math.min(3.2, Math.max(1, 0.9 / organs.coeur.userData.size));   // cœur qui bat : on s'approche du cœur
   if (cyc.on && !selected && cyc.mesh) {   // cycle : on s'approche de la coupe utérus-ovaire, sans la couper sur les côtés
@@ -938,6 +961,9 @@ async function showSystem(id) {
     buildList(); paintSexe(); paintCycleBtn(); paintLegendeBtn(); paintRev(); select(null, false); toggleReperes(false); paintFold('list');
     explodeT = reduceMotion ? 0 : 0.9; setExplode(0);
     camera.position.copy(HOME_CAM); controls.target.copy(HOME_TARGET); focusTarget = null; camAnim = null;
+    // l'ouverture part de la vue éclatée (explodeT 0.9) : tick() remonte la vue de cadre.dy en la refermant,
+    // on part donc d'autant plus bas pour arriver sur la vue de « Recentrer » (sinon Respiratoire s'ouvrait décalé)
+    const dy0 = (SYS.cadre.dy ?? 0) * explodeT; camera.position.y -= dy0; controls.target.y -= dy0;
     controls.autoRotate = !reduceMotion;
     loader.style.opacity = 0;
     setTimeout(() => { if (loader.style.opacity === '0') loader.hidden = true; }, 500);
@@ -1067,7 +1093,13 @@ function setupParts(m, g, mat, parts, couleur) {
     return best;
   });
   const offs = boxes.map((b) => b.getCenter(new THREE.Vector3()));   // direction d'écartement des parties (depuis le centre de l'organe)
-  Object.assign(m.userData, { parts, partCols: cols, partStrong: strong, partBoxes: boxes, partAnchors: anchors, partOffs: offs, basePos: pos.array.slice(), sep: 0, sepTarget: 0, compo: false, hiPart: -1, focusPart: null, fixe });
+  // Organe pair très découpé (muscles de l'avant-bras…) : les mêmes noms « · côté droit » et « · côté gauche ».
+  // Les flèches ne montrent qu'un côté et la vue se cadre sur lui : deux fois moins d'étiquettes, et un membre assez grand pour les lire.
+  const dr = parts.map(([nom], i) => (/ · côté droit$/.test(nom) ? i : -1)).filter((i) => i >= 0);
+  const nga = parts.filter(([nom]) => / · côté gauche$/.test(nom)).length;
+  const cote = dr.length >= 3 && nga === dr.length ? new Set(dr) : null;
+  const coteBox = cote ? dr.reduce((b, i) => b.union(boxes[i]), new THREE.Box3()) : null;
+  Object.assign(m.userData, { cote, coteBox, parts, partCols: cols, partStrong: strong, partBoxes: boxes, partAnchors: anchors, partOffs: offs, basePos: pos.array.slice(), sep: 0, sepTarget: 0, compo: false, hiPart: -1, focusPart: null, fixe });
   if (fixe) paintParts(m);
 }
 const _grey = new THREE.Color(0xd9dcdc);
