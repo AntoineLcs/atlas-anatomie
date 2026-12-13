@@ -150,6 +150,7 @@ export function installer(ATLAS) {
 
   function renderPuzzleCard() {
     const n = placedCount(), N = ATLAS.pickables.length;
+    ATLAS.rangerModeEmploi(false);   // la carte du puzzle s'affiche, même sur écran moyen
     ATLAS.card.classList.remove('welcome'); ATLAS.card.classList.add('pz');
     ATLAS.card.classList.toggle('finished', puzzle.done);
     if (puzzle.done) {
