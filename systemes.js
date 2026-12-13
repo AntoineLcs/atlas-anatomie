@@ -131,8 +131,8 @@ const TOUTES = ['corps', 'tissus', 'digestif', 'respiratoire', 'squelette', 'art
 const EN_DEV = [];   // urinaire et reproducteur publiés le 9 décembre 2026
 // La branche dev est publiée à part, à l'adresse …/atlas-anatomie/dev/ (.github/workflows/publier.yml) :
 // sur le site en ligne, l'adresse avec ?dev y mène, pour voir les changements avant qu'ils passent sur le site principal.
-const SITE_DEV = /\/dev\/(index\.html)?$/.test(location.pathname);
-if (!SITE_DEV && location.hostname.endsWith('github.io') && new URLSearchParams(location.search).has('dev')) {
+const SITE_DEV = typeof location !== 'undefined' && /\/dev\/(index\.html)?$/.test(location.pathname || '');   // (pas de location dans les vérifications sous Node)
+if (typeof location !== 'undefined' && !SITE_DEV && (location.hostname || '').endsWith('github.io') && new URLSearchParams(location.search).has('dev')) {
   location.replace(location.pathname.replace(/[^/]*$/, '') + 'dev/' + location.search + location.hash);
 }
 export const DEV = (() => { try { return SITE_DEV || new URLSearchParams(location.search).has('dev'); } catch { return false; } })();
