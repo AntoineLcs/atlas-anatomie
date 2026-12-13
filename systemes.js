@@ -129,7 +129,13 @@ const TOUTES = ['corps', 'tissus', 'digestif', 'respiratoire', 'squelette', 'art
 // Sections en cours de vérification : affichées seulement dans la version de développement (adresse avec ?dev).
 // Ailleurs, elles restent dans le menu en « bientôt ». Pour en publier une, retire-la de EN_DEV.
 const EN_DEV = [];   // urinaire et reproducteur publiés le 9 décembre 2026
-export const DEV = (() => { try { return new URLSearchParams(location.search).has('dev'); } catch { return false; } })();
+// La branche dev est publiée à part, à l'adresse …/atlas-anatomie/dev/ (.github/workflows/publier.yml) :
+// sur le site en ligne, l'adresse avec ?dev y mène, pour voir les changements avant qu'ils passent sur le site principal.
+const SITE_DEV = typeof location !== 'undefined' && /\/dev\/(index\.html)?$/.test(location.pathname || '');   // (pas de location dans les vérifications sous Node)
+if (typeof location !== 'undefined' && !SITE_DEV && (location.hostname || '').endsWith('github.io') && new URLSearchParams(location.search).has('dev')) {
+  location.replace(location.pathname.replace(/[^/]*$/, '') + 'dev/' + location.search + location.hash);
+}
+export const DEV = (() => { try { return SITE_DEV || new URLSearchParams(location.search).has('dev'); } catch { return false; } })();
 export const BIENTOT = (DEV ? [] : EN_DEV).map((id) => ({ id, court: SYSTEMES[id].court, cours: SYSTEMES[id].cours, couleur: SYSTEMES[id].couleur }));
 for (const { id } of BIENTOT) delete SYSTEMES[id];
 export const ORDRE = TOUTES.filter((id) => SYSTEMES[id]);
