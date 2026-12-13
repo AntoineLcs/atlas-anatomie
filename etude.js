@@ -8,8 +8,8 @@
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
 import { SYSTEMES, ORDRE, BIENTOT } from './systemes.js?v=82325ee40e';
-import { LANG } from './i18n.js?v=88f74bd3f8';
-import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=654e62f52f';
+import { LANG } from './i18n.js?v=0a27c94b7f';
+import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=078e11de00';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=f53ac12004';
 import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=58a18dde5a';
 
@@ -158,8 +158,30 @@ const ICO_SCH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" str
 const btnSch = (s, id) => (diaposPour(s, id) ? `<button type="button" class="lreset etsch" data-sch="${esc(s)}|${esc(id)}">${ICO_SCH}<span>Schéma du cours</span></button>` : '');
 document.addEventListener('click', (e) => {
   const b = e.target.closest?.('[data-sch]'); if (!b) return;
-  const [s, id] = b.dataset.sch.split('|'); ouvrirListe(diaposPour(s, id));
+  const [s, id] = b.dataset.sch.split('|');
+  // Dans les fiches, sur un écran assez large : la diapo s'ouvre dans une colonne à droite de la fiche (il y a la place)
+  const pan = b.closest('.etfiches')?.querySelector('.etschpan');
+  if (pan && matchMedia(LARGE_SCH).matches) { fi.sch = true; panneauSch(pan, s, id); return; }
+  ouvrirListe(diaposPour(s, id));
 });
+const LARGE_SCH = '(min-width: 1150px)';
+function panneauSch(pan, s, id, i = 0) {
+  const L = diaposPour(s, id);
+  if (!L) { fermerSch(pan); return; }
+  i = (i + L.length) % L.length;
+  const e = L[i], src = urlDiapo(e.cm, e.n), dia = LANG === 'en' ? 'slide' : 'diapo';
+  pan.closest('.etfiches').classList.add('avecsch'); pan.hidden = false;
+  pan.innerHTML = `<div class="etschtete"><h4>Schéma du cours</h4><button type="button" class="btn etschx" aria-label="Fermer le schéma" title="Fermer le schéma">×</button></div>
+    <p class="etschcap" translate="no"><b>CM ${esc(e.cm)} · ${dia} ${e.n}</b>${e.titre ? ' — ' + esc(e.titre) : ''}</p>
+    <div class="etschimg"></div>
+    ${L.length > 1 ? `<div class="etschnav"><button type="button" class="btn" data-sg="-1">‹ Précédente</button><span>${i + 1} / ${L.length}</span><button type="button" class="btn" data-sg="1">Suivante ›</button></div>` : ''}
+    <p class="etaide">Clique la diapo pour l’agrandir.</p>`;
+  pan.querySelector('.etschtete').insertBefore(boutonCacherPour([src]), pan.querySelector('.etschx'));
+  pan.querySelector('.etschimg').append(cadreDiapo(src, `CM ${e.cm}, ${dia} ${e.n}${e.titre ? ' : ' + e.titre : ''}`));
+  pan.querySelector('.etschx').addEventListener('click', () => { fi.sch = false; fermerSch(pan); });
+  pan.querySelectorAll('[data-sg]').forEach((b) => b.addEventListener('click', () => panneauSch(pan, s, id, i + +b.dataset.sg)));
+}
+function fermerSch(pan) { pan.hidden = true; pan.innerHTML = ''; pan.closest('.etfiches')?.classList.remove('avecsch'); }
 function construire() {
   chargerSchemas();
   el = document.createElement('div');
@@ -314,6 +336,7 @@ function vueFiches() {
       <div class="etitems">${grouperListe(L)}</div>
     </aside>
     <section class="etfiche" id="etfiche"></section>
+    <aside class="etschpan" hidden></aside>
   </div>`;
   const s = main.querySelector('.etsearch');
   s.addEventListener('input', () => { fi.q = s.value; main.querySelector('.etitems').innerHTML = grouperListe(listeFiches()); lierItems(); });
@@ -402,6 +425,9 @@ function ouvrirFiche(s, id) {
   box.querySelector('[data-x="prec"]').addEventListener('click', () => { const [a, b] = L[i - 1]; marquer(a, b); ouvrirFiche(a, b); });
   box.querySelector('[data-x="suiv"]').addEventListener('click', () => { const [a, b] = L[i + 1]; marquer(a, b); ouvrirFiche(a, b); });
   box.scrollTop = 0; if (matchMedia('(max-width: 760px)').matches) main.scrollTop = 0;
+  // Colonne « Schéma du cours » ouverte : elle suit la pièce choisie
+  const pan = main.querySelector('.etschpan');
+  if (pan && fi.sch && matchMedia(LARGE_SCH).matches) panneauSch(pan, s, id);
 }
 function marquer(s, id) { main.querySelectorAll('.etitem').forEach((x) => x.setAttribute('aria-current', String(x.dataset.k === `${s}|${id}`))); }
 

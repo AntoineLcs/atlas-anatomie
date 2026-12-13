@@ -671,7 +671,7 @@ body.etude-on > :not(.etude):not(.schgrand):not(script) { visibility: hidden; }
 .etsearch { height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-solid); color: var(--ink); font: inherit; font-size: 14px; }
 .etchips.small .exchip { padding: 4px 9px; font-size: 12px; }
 .etcartesbtn { justify-content: center; }
-.etcartesbtns { display: flex; gap: 6px; } .etcartesbtns .btn { flex: 1; padding-left: 8px; padding-right: 8px; } .etcartesbtns .btn:not(.primary) { border: 1px solid var(--line); }
+.etcartesbtns { display: flex; gap: 6px; } .etcartesbtns .btn { flex: 1 1 0; min-width: 0; height: auto; min-height: 38px; padding: 5px 8px; white-space: normal; text-align: center; line-height: 1.2; } .etcartesbtns .btn:not(.primary) { border: 1px solid var(--line); }
 .etitems { overflow: auto; padding: 6px 8px 20px; flex: 1; }
 .etlsec { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; padding: 12px 6px 4px; }
 .etlgr { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 8px 6px 3px; }
@@ -684,6 +684,20 @@ body.etude-on > :not(.etude):not(.schgrand):not(script) { visibility: hidden; }
 .eterrdot { width: 0; height: 0; border: 5px solid transparent; border-bottom: 8px solid var(--bad); margin-left: auto; transform: translateY(-2px); }
 .eterrdot + * { margin-left: 0; }
 .etfiche { overflow: auto; padding: 20px 28px 40px; min-width: 0; }
+/* « Schéma du cours » dans une colonne à droite de la fiche (grand écran ; sinon plein écran) */
+.etschpan { display: none; }
+@media (min-width: 1150px) {
+  .etfiches.avecsch { grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr); }
+  .etfiches.avecsch .etschpan:not([hidden]) { display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: auto; padding: 16px 20px 30px; border-left: 1px solid var(--line); background: var(--panel); }
+}
+.etschtete { display: flex; align-items: center; gap: 8px; }
+.etschtete h4 { flex: 1; margin: 0; font-size: 15px; font-weight: 600; }
+.etschx { width: 36px; padding: 0; justify-content: center; font-size: 22px; border: 1px solid var(--line); }
+.etschcap { margin: 0; font-size: 13px; line-height: 1.35; color: var(--muted); } .etschcap b { color: var(--ink); }
+.etschimg .schcadre img { width: 100%; height: auto; aspect-ratio: 4 / 3; background: #000; border-radius: 10px; cursor: zoom-in; display: block; }
+.etschnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.etschnav .btn { border: 1px solid var(--line); }
+.etschpan .etaide { margin: 0; }
 .etfiche > *, .etcartebox > * { max-width: 760px; }
 .etficheaide { display: grid; justify-items: center; gap: 8px; margin-top: 12vh; } .etficheaide svg { width: 40px; height: 40px; opacity: .5; }
 .etfiche .eyebrow, .etcartebox .eyebrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); }
@@ -882,7 +896,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
         <dt>Battements</dt><dd>Dans Cœur et vaisseaux, le cœur bat en rythme avec un tracé ECG. Le bouton pause (ou la touche Espace) fige le cycle, et tu peux glisser la barre rouge de l’ECG (souris ou doigt) pour voir le cœur à n’importe quel moment du cycle. Le système de conduction (nœud sino-atrial, nœud atrio-ventriculaire, faisceau de His, branches, fibres de Purkinje) s’allume en jaune vif au passage de l’influx, en phase avec l’ECG.</dd>
         <dt>Légendes du cours</dt><dd>Dans Reproducteur, en modèle Homme, le bouton « Légendes » tourne l’atlas de côté, l’avant à droite, comme la coupe sagittale du cours (CM 11, diapo 37), et flèche en même temps tous ses termes : vésicule séminale, ampoule du conduit déférent, conduit éjaculateur, prostate, épididyme, testicule, corps caverneux et spongieux, urètre spongieux, gland, couronne, prépuce, ostium externe. Dans Peau, il montre le bloc de face comme le schéma du cours (CM 12, diapo 9), avec ses 22 termes. Dans Cœur et vaisseaux, il montre le cœur de face, transparent, avec le système de conduction du schéma du cours (CM 7, diapo 24). Clique une étiquette pour ouvrir la fiche de l’organe.</dd>
         <dt>Cycle hormonal</dt><dd>Dans Reproducteur, en modèle Femme, le bouton « Cycle » montre les 28 jours du cycle : courbes de FSH, LH, œstrogènes et progestérone, et les phases (règles, folliculaire, ovulation, lutéale). Glisse la barre rouge ou mets en pause (Espace) : la coupe agrandie de l’ovaire et de l’utérus suit le jour choisi (follicule qui grossit, ovulation, corps jaune, endomètre qui s’épaissit puis se détache).</dd>
-        <dt>Schéma du cours</dt><dd>Le bouton « Schéma » (barre du bas) montre les diapos du cours de la section. Sur ordinateur, la diapo s’ouvre à droite de la 3D (la fiche se range, sa flèche la remet) ; sur téléphone, le même bouton passe de la 3D à la diapo et « 3D » revient au modèle. Les flèches (ou ← et → du clavier) et la liste passent d’une diapo à l’autre. Choisis une pièce : ses diapos à elle passent d’abord, « Voir toutes les diapos » revient à toute la section. Clique ou touche la diapo pour l’agrandir, puis zoome avec la molette, en pinçant ou en cliquant. Dans l’Espace Étude, « Voir la diapo » ouvre aussi la diapo sous chaque slide du Cours, et un petit bouton « Schéma du cours » ouvre les diapos de la pièce dans les fiches, au dos des cartes, après la réponse au quiz, dans la correction de l’examen et dans les erreurs.</dd>
+        <dt>Schéma du cours</dt><dd>Le bouton « Schéma » (barre du bas) montre les diapos du cours de la section. Sur ordinateur, la diapo s’ouvre à droite de la 3D (la fiche se range, sa flèche la remet) ; sur téléphone, le même bouton passe de la 3D à la diapo et « 3D » revient au modèle. Les flèches (ou ← et → du clavier) et la liste passent d’une diapo à l’autre. Choisis une pièce : ses diapos à elle passent d’abord, « Voir toutes les diapos » revient à toute la section. Clique ou touche la diapo pour l’agrandir, puis zoome avec la molette, en pinçant ou en cliquant. Dans l’Espace Étude, « Voir la diapo » ouvre aussi la diapo sous chaque slide du Cours, et un petit bouton « Schéma du cours » ouvre les diapos de la pièce dans les fiches (sur ordinateur, dans une colonne à droite de la fiche, qui suit la pièce choisie), au dos des cartes, après la réponse au quiz, dans la correction de l’examen et dans les erreurs.</dd>
         <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : affiche-le, masque-le, règle sa transparence. Tu peux aussi chercher un organe, cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
       </dl>
     </section>
@@ -988,7 +1002,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=4034a4b9ff"></script>
+<script type="module" src="app.js?v=6e76e8451f"></script>
 <script src="pwa.js?v=a5a62db855" defer></script>
 
 </body></html>
