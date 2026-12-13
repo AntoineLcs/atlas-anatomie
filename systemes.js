@@ -6,7 +6,7 @@ import * as coeur from './coeur.js?v=e88e1c9fc9';
 import * as endocrine from './endocrine.js?v=6c5f4230cf';
 import * as muscles from './muscles.js?v=491409d54d';
 import * as articulations from './articulations.js?v=3fcac74e25';
-import * as lymphatique from './lymphatique.js?v=b167c1d155';
+import * as lymphatique from './lymphatique.js?v=749c574848';
 import * as oreille from './oreille.js?v=c37d977561';
 import * as tissus from './tissus.js?v=4becd27caa';
 import * as urinaire from './urinaire.js?v=3f345e1ff4';
@@ -52,7 +52,7 @@ export const SYSTEMES = {
   },
   lymphatique: {
     couleur: '#7fb07a',
-    court: 'Lymphatique', nom: 'Système lymphatique', data: 'data/lymphatique.bin?v=82d638c789', cours: 'CM 9',
+    court: 'Lymphatique', nom: 'Système lymphatique', data: 'data/lymphatique.bin?v=fcffb7a0b2', cours: 'CM 9',
     titre: 'Explore le système lymphatique',
     cadre: { h: 2.05, w: 0.85, he: 0.55, we: 1.2, dy: 0 },
     zoomMax: 4,
@@ -60,7 +60,7 @@ export const SYSTEMES = {
   },
   oreille: {
     couleur: '#c77d6a',
-    court: 'Oreille', nom: 'Oreille', data: 'data/oreille.bin?v=9840c8bd90', cours: 'CM 1 + hors cours',
+    court: 'Oreille', nom: 'Oreille', data: 'data/oreille.bin?v=a6030f57eb', cours: 'CM 1 + hors cours',
     titre: 'Explore l’oreille',
     cadre: { h: 2.05, w: 0.9, he: 0.6, we: 1.4, dy: 0 },
     zoomMax: 4, pzMax: 3,   // osselets minuscules

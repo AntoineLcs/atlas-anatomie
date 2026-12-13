@@ -52,6 +52,7 @@ export function installer(ATLAS) {
   function buildCallouts(m) {
     ATLAS.calloutFor = m;
     cSvg.innerHTML = ''; cBox.innerHTML = '';
+    document.body.classList.remove('fleches-serrees');
     if (m === 'legende') { ATLAS.buildLegende(); return; }
     if (!m) return;
     const u = m.userData;
@@ -97,7 +98,10 @@ export function installer(ATLAS) {
     document.body.classList.toggle('cache-noms', !!m && cacheNoms);
     bCacheNoms.hidden = !m;
     if (!m) return;
-    bCacheNoms.style.left = (((ATLAS.frame.l ?? 0) + (ATLAS.frame.r ?? ATLAS.host.clientWidth)) / 2) + 'px'; bCacheNoms.style.top = ((ATLAS.frame.b ?? ATLAS.host.clientHeight) - 42) + 'px';
+    // centré dans le cadre, ou à gauche du bouton « Fiche »/« Mode d'emploi » quand la fiche repliée est en bas (téléphone)
+    const fr = ATLAS.card.classList.contains('folded') ? ATLAS.card.getBoundingClientRect() : null;
+    const droite = fr && fr.top > ATLAS.host.clientHeight / 2 ? Math.min(ATLAS.frame.r ?? ATLAS.host.clientWidth, fr.left - 4) : (ATLAS.frame.r ?? ATLAS.host.clientWidth);
+    bCacheNoms.style.left = Math.max(((ATLAS.frame.l ?? 0) + droite) / 2, (ATLAS.frame.l ?? 0) + bCacheNoms.offsetWidth / 2 + 6) + 'px'; bCacheNoms.style.top = ((ATLAS.frame.b ?? ATLAS.host.clientHeight) - 42) + 'px';
     const W = ATLAS.host.clientWidth, narrow = W <= 860;
     const labels = [...cBox.children], paths = [...cSvg.querySelectorAll('path[marker-end]')];
     const L = [], R = [];
@@ -120,8 +124,16 @@ export function installer(ATLAS) {
       vus.forEach((i) => ((pts[i].x < cx ? L : R).push(i)));
     }
     const hiOf = (i) => (u ? u.hiPart === i || u.focusPart === i : ATLAS.leg.hi === i);
-    const top = (ATLAS.frame.t ?? 0) + 6, bot = (ATLAS.frame.b ?? ATLAS.host.clientHeight) - 6;
-    const gap = narrow ? 18 : 21;
+    // en bas, on laisse la place du bouton « Cacher les noms » (posé 42 px au-dessus du bas du cadre)
+    const top = (ATLAS.frame.t ?? 0) + 6, bot = (ATLAS.frame.b ?? ATLAS.host.clientHeight) - 48;
+    // téléphone : trop d'étiquettes pour la hauteur libre (bouche : 15 par côté) → fiche plus basse et étiquettes plus petites
+    if (narrow && !document.body.classList.contains('fleches-serrees')
+      && Math.max(L.length, R.length) * 18 > bot - top) document.body.classList.add('fleches-serrees');
+    const gap = narrow ? (document.body.classList.contains('fleches-serrees') ? 15 : 18) : 21;
+    // obstacles : boussole (ordinateur), menu, titre, boutons Guide et Étude, bouton de la fiche repliée
+    const fiche = ATLAS.card.classList.contains('folded') ? ATLAS.card : null;   // fiche repliée : un bouton « Fiche » (en haut à droite sur ordinateur, en bas sur téléphone)
+    const obst = [$('gizmo'), ...$('top').children, fiche].filter((e) => e && !e.hidden && e.getClientRects().length).map((e) => e.getBoundingClientRect());
+    const hr = ATLAS.host.getBoundingClientRect();
     for (const [side, ids] of [['l', L], ['r', R]]) {
       if (!ids.length) continue;
       ids.sort((a, b) => pts[a].y - pts[b].y);
@@ -138,9 +150,21 @@ export function installer(ATLAS) {
       const ecart = (j) => (hs[j - 1] + hs[j]) / 2;
       const ys = ids.map((i) => pts[i].y);
       for (let j = 1; j < ys.length; j++) ys[j] = Math.max(ys[j], ys[j - 1] + ecart(j));
-      const over = ys[ys.length - 1] - (bot - hs[ys.length - 1] / 2);
+      // colonne d'étiquettes (en x) : celle qui passerait sous la boussole ou le titre commence sous eux ;
+      // sur téléphone, celle qui passerait sous le bouton « Fiche » (fiche repliée, en bas à droite) s'arrête au-dessus
+      const lw = Math.max(...ids.map((i) => labels[i].offsetWidth));
+      const x0 = side === 'l' ? Math.max((ATLAS.frame.l ?? 0) + 4, edge - lw) : Math.min(edge, (ATLAS.frame.r ?? W) - 4 - lw);
+      const x1 = side === 'l' ? Math.max(edge, (ATLAS.frame.l ?? 0) + 4 + lw) : Math.min((ATLAS.frame.r ?? W) - 4, edge + lw);
+      const enX = (o) => x1 > o.left - hr.left && x0 < o.right - hr.left;
+      let haut = top, bas = bot;
+      for (const o of obst) {
+        if (!enX(o)) continue;
+        if (o.bottom - hr.top < top + (bot - top) / 3) haut = Math.max(haut, o.bottom - hr.top + 4);
+        else if (o.top - hr.top > bot - (bot - top) / 3) bas = Math.min(bas, o.top - hr.top - 4);
+      }
+      const over = ys[ys.length - 1] - (bas - hs[ys.length - 1] / 2);
       if (over > 0) for (let j = ys.length - 1; j >= 0; j--) ys[j] = Math.min(ys[j] - (j === ys.length - 1 ? over : 0), j < ys.length - 1 ? ys[j + 1] - ecart(j + 1) : Infinity);
-      if (ys[0] < top + hs[0] / 2) { const sh = top + hs[0] / 2 - ys[0]; for (let j = 0; j < ys.length; j++) ys[j] += sh; }
+      if (ys[0] < haut + hs[0] / 2) { const sh = haut + hs[0] / 2 - ys[0]; for (let j = 0; j < ys.length; j++) ys[j] += sh; }
       ids.forEach((i, j) => {
         const el = labels[i], y = ys[j];
         let x = side === 'l' ? Math.max((ATLAS.frame.l ?? 0) + 4 + el.offsetWidth, edge) : Math.min((ATLAS.frame.r ?? W) - 4 - el.offsetWidth, edge);

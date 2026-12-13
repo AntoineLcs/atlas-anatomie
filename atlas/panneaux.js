@@ -12,6 +12,21 @@ export function installer(ATLAS) {
     brand: { open: 'l', closed: 'r', label: () => '' },
   };
   try { ATLAS.foldState = JSON.parse(localStorage.getItem('atlas-panneaux') || '{}'); } catch { ATLAS.foldState = {}; }
+  // Barre du bas trop longue (Cœur : Battements, Légendes, Schéma, Homme…) : au lieu de passer sur 2 lignes (ordinateur)
+  // ou de déborder à droite (téléphone), on la resserre par paliers : 1 = boutons plus étroits sans le curseur Écarter, 2 = icônes seules (le nom reste en info-bulle).
+  const dock = $('dock');
+  let attente = 0;
+  function serrerDock() {
+    attente = 0;
+    const deborde = () => (matchMedia('(max-width: 860px)').matches ? dock.scrollWidth > dock.clientWidth + 1 : dock.offsetHeight > 64);
+    dock.classList.remove('serre1', 'serre2');
+    if (dock.classList.contains('folded') || !deborde()) return;
+    dock.classList.add('serre1');
+    if (deborde()) { dock.classList.remove('serre1'); dock.classList.add('serre2'); }
+  }
+  const plusTard = () => { if (!attente) attente = requestAnimationFrame(serrerDock); };
+  new MutationObserver(plusTard).observe(dock, { subtree: true, attributes: true, attributeFilter: ['hidden'], childList: true, characterData: true });
+  addEventListener('resize', plusTard); document.fonts?.ready.then(plusTard); plusTard();
   const foldEl = (k) => (k === 'brand' ? document.querySelector('.brand') : $(k));
   function foldBtn(k) { return k === 'brand' ? document.querySelector('.tfold') : foldEl(k).querySelector(':scope > .fold'); }
   function ensureFold(k) {
