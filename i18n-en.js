@@ -3571,5 +3571,7 @@ export const EN = {
 "Chargement des autres parties": "Loading the other parts",
 "Chargement des autres parties : {0}/{1}": "Loading the other parts: {0}/{1}",
 "Cacher les légendes": "Hide labels",
-"Montrer les légendes": "Show labels"
+"Montrer les légendes": "Show labels",
+"Afficher le mode d’emploi": "Show how to use",
+"Ranger le mode d’emploi": "Fold away how to use"
 };

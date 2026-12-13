@@ -198,6 +198,17 @@ dd { margin: 0; font-size: 13.5px; line-height: 1.55; }
 body:has(#card.folded) .gizmo, body:has(#card[hidden]) .gizmo { right: calc(16px + env(safe-area-inset-right, 0px)); top: calc(60px + env(safe-area-inset-top, 0px)); }
 .gizmo:active { cursor: grabbing; }
 @media (pointer: coarse), (max-width: 860px) { .gizmo { display: none; } }
+/* Écran moyen (vidéoprojecteur 1024×768…) : fiche plus étroite, boussole sous les boutons Guide et Étude (elle passait dessus),
+   barre du bas plus serrée pour tenir sur une ligne */
+@media (min-width: 861px) and (max-width: 1279px) {
+  .card { width: 320px; }
+  .gizmo { right: calc(352px + env(safe-area-inset-right, 0px)); top: calc(64px + env(safe-area-inset-top, 0px)); }
+  .dock { gap: 2px; }
+  .btn { padding: 0 8px; gap: 6px; }
+  .slider { padding: 0 6px; gap: 6px; }
+  .slider span { display: none; }   /* le curseur seul, entre Assembler et Éclater */
+  .slider input { width: 90px; }
+}
 /* Examen et puces de choix de l'Espace Étude (classes ex*) */
 .exhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .exnum { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
@@ -315,6 +326,14 @@ html[lang="en"] .item[data-rv="ko"]::after { content: "to review"; }
 .cycleg i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
 .ecgtxt .cycet { font-size: 12.5px; color: var(--muted); min-height: 0; }
 .ecgtxt .cycet b { color: var(--ink); font-weight: 600; }
+/* Écran moyen : le panneau du cycle occupe la largeur entre la liste et la boussole, le texte tient en moins de lignes
+   et laisse la place à l'utérus et aux ovaires dessous (il les cachait en 1024×768) */
+@media (min-width: 861px) and (max-width: 1279px) {
+  .ecg.cyc { left: 290px; right: 140px; width: auto; min-width: 0; transform: none; padding: 8px 12px 10px; }
+  .cyc #cycSvg { height: 70px; }
+  .cyc .ecgtxt p { min-height: 0; }
+  .cyc .ecgtxt small { display: none; }
+}
 @media (max-width: 860px) { .ecg.cyc { width: auto; padding: 8px 10px 8px; } .cyc #cycSvg { height: 64px; } .cycleg { margin-left: 0; font-size: 11.5px; } .cyc .ecgpause { width: 34px; height: 34px; } .cyc .ecgtxt { font-size: 12px; line-height: 1.35; } .cyc .ecgtxt strong { font-size: 13.5px; } .cyc .ecgtxt small { display: none; } .cyc .ecgtxt .cycet { font-size: 11.5px; margin-bottom: 0; } }
 
 /* Puzzle */
@@ -438,6 +457,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(-
 .callouts path { fill: none; stroke-width: 1.6; opacity: 1; }
 .callouts path.hi { stroke-width: 2.6; opacity: 1; }
 .clabel { position: absolute; transform: translateY(-50%); pointer-events: auto; cursor: pointer; padding: 1px 8px 1px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 500; white-space: nowrap; background: var(--panel); border: 1px solid var(--line); border-right: 3px solid var(--c); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); line-height: 1.5; }
+.clabel.wrap { white-space: normal; line-height: 1.25; padding-top: 2px; padding-bottom: 2px; }   /* nom trop long pour la place : deux lignes (atlas/fleches.js) */
 .clabel.r { border-right: 1px solid var(--line); border-left: 3px solid var(--c); }
 .clabel.hi, .clabel:hover { background: var(--c); color: #fff; border-color: var(--c); }
 .clabel.mark { cursor: default; font-style: italic; border: 1px dashed var(--muted) !important; background: var(--panel-solid); }
@@ -1002,7 +1022,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=6e76e8451f"></script>
+<script type="module" src="app.js?v=860bd4c6e7"></script>
 <script src="pwa.js?v=a5a62db855" defer></script>
 
 </body></html>

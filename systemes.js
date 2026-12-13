@@ -25,7 +25,7 @@ export const SYSTEMES = {
     couleur: '#d98c95',
     court: 'Respiratoire', nom: 'Appareil respiratoire', data: 'data/respiratoire.bin?v=9664f28537', cours: 'CM 3 et CM 2.2',
     titre: 'Explore les voies respiratoires',
-    cadre: { h: 2.0, w: 1.0, he: 1.9, we: 2.0, dy: 0.8 },
+    cadre: { h: 2.3, w: 1.0, he: 1.9, we: 2.0, dy: 0.8 },   // h : hauteur réelle tête + poumons (2.0 coupait la tête et la base des poumons)
     ...respiratoire,
   },
   squelette: {

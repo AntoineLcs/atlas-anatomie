@@ -57,10 +57,11 @@ export function installer(ATLAS) {
     const u = m.userData;
     const court = matchMedia('(max-width: 860px)').matches ? ATLAS.ORG[u.id]?.courts : null;   // téléphone : noms courts sur les étiquettes (schémas très légendés)
     const heads = [];   // une pointe par couleur : « context-stroke » n'est pas dessiné par Chrome, les flèches n'avaient pas de pointe
-    const sides = new Set(u.parts.map(([n]) => (n.match(/ · côté \w+$/) || [''])[0]));
+    const montre = (i) => !u.cote || u.cote.has(i);   // organe pair très découpé : un seul côté fléché (voir setupParts)
+    const sides = new Set(u.parts.filter((p, i) => montre(i)).map(([n]) => (n.match(/ · côté \w+$/) || [''])[0]));
     const same = sides.size === 1 ? [...sides][0] : '';   // toutes du même côté : inutile de le répéter sur chaque étiquette
     u.parts.forEach(([nom], i) => {
-      if (same) nom = nom.slice(0, -same.length);
+      if (same && nom.endsWith(same)) nom = nom.slice(0, -same.length);
       const col = arrowCol(u.partStrong[i]);
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('stroke', col); path.setAttribute('marker-end', `url(#cArrow${i})`);
@@ -73,6 +74,7 @@ export function installer(ATLAS) {
       el.addEventListener('pointerenter', () => ATLAS.setHiPart(m, i));
       el.addEventListener('pointerleave', () => ATLAS.setHiPart(m, -1));
       el.addEventListener('click', () => { if (nomsCaches() && !el.classList.contains('montre')) { revelerNom(i); return; } const b = ATLAS.card.querySelector(`.part[data-i="${i}"]`); if (b) b.click(); });
+      if (!montre(i)) { el.hidden = true; path.style.display = 'none'; }
       cBox.append(el);
     });
     u.marks.forEach(({ nom }) => {
@@ -113,22 +115,32 @@ export function installer(ATLAS) {
         _a.copy(mk.p); if (mk.part >= 0) _a.addScaledVector(u.partOffs[mk.part], u.sep * SEP);
         pts.push(ATLAS.toPx(_a.multiplyScalar(m.scale.x).add(m.position)));
       }
-      const xs = pts.map((p) => p.x), cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-      pts.forEach((p, i) => ((p.x < cx ? L : R).push(i)));
+      const vus = pts.map((p, i) => i).filter((i) => !labels[i].hidden);
+      const xs = vus.map((i) => pts[i].x), cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+      vus.forEach((i) => ((pts[i].x < cx ? L : R).push(i)));
     }
     const hiOf = (i) => (u ? u.hiPart === i || u.focusPart === i : ATLAS.leg.hi === i);
     const top = (ATLAS.frame.t ?? 0) + 6, bot = (ATLAS.frame.b ?? ATLAS.host.clientHeight) - 6;
     const gap = narrow ? 18 : 21;
     for (const [side, ids] of [['l', L], ['r', R]]) {
-      ids.sort((a, b) => pts[a].y - pts[b].y);
-      // on étale les étiquettes pour qu'elles ne se chevauchent pas, en restant entre les panneaux
-      const ys = ids.map((i) => pts[i].y);
-      for (let j = 1; j < ys.length; j++) ys[j] = Math.max(ys[j], ys[j - 1] + gap);
-      const over = ys.length ? ys[ys.length - 1] - (bot - gap / 2) : 0;
-      if (over > 0) for (let j = ys.length - 1; j >= 0; j--) ys[j] = Math.min(ys[j] - (j === ys.length - 1 ? over : 0), j < ys.length - 1 ? ys[j + 1] - gap : Infinity);
-      if (ys.length && ys[0] < top + gap / 2) { const sh = top + gap / 2 - ys[0]; for (let j = 0; j < ys.length; j++) ys[j] += sh; }
       if (!ids.length) continue;
+      ids.sort((a, b) => pts[a].y - pts[b].y);
       const edge = side === 'l' ? Math.min(...ids.map((i) => pts[i].x)) - (narrow ? 26 : 48) : Math.max(...ids.map((i) => pts[i].x)) + (narrow ? 26 : 48);
+      // place entre le panneau et l'organe : un nom trop long passe sur deux lignes au lieu de déborder sur l'organe ou hors de l'écran
+      const place = Math.max(narrow ? 90 : 120, side === 'l' ? edge - (ATLAS.frame.l ?? 0) - 4 : (ATLAS.frame.r ?? W) - 4 - edge);
+      for (const i of ids) {
+        const el = labels[i];
+        if (el.classList.contains('wrap')) { el.classList.remove('wrap'); el.style.maxWidth = ''; }
+        if (el.offsetWidth > place) { el.classList.add('wrap'); el.style.maxWidth = place + 'px'; }
+      }
+      // on étale les étiquettes pour qu'elles ne se chevauchent pas (selon leur hauteur), en restant entre les panneaux
+      const hs = ids.map((i) => Math.max(gap, labels[i].offsetHeight + 3));
+      const ecart = (j) => (hs[j - 1] + hs[j]) / 2;
+      const ys = ids.map((i) => pts[i].y);
+      for (let j = 1; j < ys.length; j++) ys[j] = Math.max(ys[j], ys[j - 1] + ecart(j));
+      const over = ys[ys.length - 1] - (bot - hs[ys.length - 1] / 2);
+      if (over > 0) for (let j = ys.length - 1; j >= 0; j--) ys[j] = Math.min(ys[j] - (j === ys.length - 1 ? over : 0), j < ys.length - 1 ? ys[j + 1] - ecart(j + 1) : Infinity);
+      if (ys[0] < top + hs[0] / 2) { const sh = top + hs[0] / 2 - ys[0]; for (let j = 0; j < ys.length; j++) ys[j] += sh; }
       ids.forEach((i, j) => {
         const el = labels[i], y = ys[j];
         let x = side === 'l' ? Math.max((ATLAS.frame.l ?? 0) + 4 + el.offsetWidth, edge) : Math.min((ATLAS.frame.r ?? W) - 4 - el.offsetWidth, edge);
