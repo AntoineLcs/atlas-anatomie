@@ -1,34 +1,64 @@
-# Publie le site sur GitHub Pages à chaque envoi sur main : seuls les fichiers du site (outils/site.py),
+# Publie le site sur GitHub Pages : seuls les fichiers du site (outils/site.py),
 # et seulement si les vérifications et le test dans un navigateur passent.
+# - la branche main à l'adresse principale (https://antoinelcs.github.io/atlas-anatomie/) ;
+# - la branche dev à côté, dans le dossier dev/ (https://antoinelcs.github.io/atlas-anatomie/dev/), pour voir les
+#   changements avant de les fusionner dans main. Sur le site principal, l'adresse avec ?dev y mène (systemes.js).
+# Pages ne publie que depuis main : un envoi sur dev relance donc ce même fichier sur main, qui construit les deux.
+# Si dev ne passe pas ses vérifications, le site principal est publié quand même, sans le dossier dev/.
 # Réglage nécessaire une fois : Settings > Pages > Build and deployment > Source = « GitHub Actions ».
 name: Publier le site
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  relancer:
+    name: Relancer la publication depuis main
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run publier.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
   construire:
     name: Vérifier et construire
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          path: dev-src
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: pip install numpy
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      # site principal (main)
       - run: python3 outils/binaire.py --verifier
       - run: python3 outils/versions.py --verifier
       - run: python3 outils/site.py
-      - run: npm install --no-save playwright@1.63.0
-      - run: npx playwright install --with-deps chromium
       - run: node outils/test_site.mjs _site
+      # version de développement (dev), dans _site/dev
+      - id: dev
+        continue-on-error: true
+        working-directory: dev-src
+        run: |
+          python3 outils/binaire.py --verifier
+          python3 outils/versions.py --verifier
+          python3 outils/site.py ../_site/dev
+          node outils/test_site.mjs ../_site/dev
+      - if: steps.dev.outcome != 'success'
+        run: rm -rf _site/dev && echo "::warning::La branche dev ne passe pas ses vérifications : seul le site principal est publié."
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -36,6 +66,9 @@ jobs:
     name: Publier
     needs: construire
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploiement.outputs.page_url }}
