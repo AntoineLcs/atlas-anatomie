@@ -11,7 +11,7 @@ export const GROUPES = [
 export const ABSENTS = ['Capillaires et vaisseaux lymphatiques fins', 'Troncs lymphatiques', 'Moelle osseuse'];
 
 const NOEUD = 'Nœud (ganglion) lymphatique : petit organe en haricot sur le trajet des vaisseaux lymphatiques. Vaisseaux afférents sur la convexité, efférent au hile. Cortex (follicules de lymphocytes B), paracortex (lymphocytes T), médulla. Il filtre la lymphe et déclenche la réponse immunitaire.';
-const C = { noeud: '#7fb07a', conduit: '#9bd06b', organe: '#8f5e9e' };
+const C = { noeud: '#4f9a4a', conduit: '#9bd06b', organe: '#8f5e9e' };
 
 export const ORGANES = {
   tete_cou: {
@@ -104,6 +104,12 @@ export const ORGANES = {
     accroche: 'Les grands vaisseaux le long desquels courent les nœuds et le conduit thoracique.',
     fiches: [['Repère', 'Le conduit thoracique se termine à l’angle veineux gauche, entre veine jugulaire interne et veine subclavière.']],
     retenir: 'Voir la section Cœur et vaisseaux.',
+  },
+  squelette: {
+    nom: 'Squelette', groupe: 'repere', couleur: '#e9e2d3', role: 'Repères osseux', opacite: 0.2, toujours: true,
+    accroche: 'Affiché en transparence pour situer les nœuds dans le corps (cou, aisselles, aines).',
+    fiches: [['Repères', 'Nœuds axillaires dans le creux de l’aisselle, inguinaux au pli de l’aine, sous la clavicule l’angle veineux où se jette le conduit thoracique.']],
+    retenir: 'Voir la section Squelette pour le détail des os.',
   },
 };
 

@@ -2,20 +2,20 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { chargerMaillages } from './maillages.js?v=af333df417';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=888b44a674';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=9d6c9dca81';
 import * as CY from './cycle.js?v=d28a66b798';
-import { traduireObjet, observer } from './i18n.js?v=de1e726a14';
+import { traduireObjet, observer } from './i18n.js?v=1ec15c4070';
 import { revEtat } from './revision.js?v=f53ac12004';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=feb3c30c24';
-import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=18ee672c4e';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=aa0349b529';
+import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=91eac13836';
 import { $, reduceMotion, tactile, esc } from './atlas/commun.js?v=185a93bec2';
 import { installer as installerBattement } from './atlas/battement.js?v=6bbe6cc566';
 import { installer as installerCycle } from './atlas/cycle-hormonal.js?v=827457a40f';
-import { installer as installerFleches } from './atlas/fleches.js?v=f31b29b88b';
+import { installer as installerFleches } from './atlas/fleches.js?v=c77c4f0b6b';
 import { installer as installerLegendes } from './atlas/legendes.js?v=32bc7a2ad5';
-import { installer as installerBoussole } from './atlas/boussole.js?v=017dbc792b';
-import { installer as installerGuide } from './atlas/guide.js?v=8210845206';
-import { installer as installerPanneaux } from './atlas/panneaux.js?v=78b6bfa983';
+import { installer as installerBoussole } from './atlas/boussole.js?v=84246d2040';
+import { installer as installerGuide } from './atlas/guide.js?v=ab7fb84a7d';
+import { installer as installerPanneaux } from './atlas/panneaux.js?v=4dbeb69df4';
 import { installer as installerPuzzle } from './atlas/puzzle.js?v=4451b2fa6d';
 import { installer as installerAnnuler } from './atlas/annuler.js?v=21f1a9431a';
 
@@ -547,7 +547,10 @@ function layoutColumns(snap = false) {
 const _v = new THREE.Vector3();
 function drawColumnLabels() {
   const els = $('collabels').children;
-  const show = explodeT > 0.05 && !puzzle.on;
+  // les colonnes s'écartent pendant l'animation : les noms n'apparaissent qu'en fin d'écartement, et un nom qui
+  // chevaucherait son voisin (colonnes encore serrées) reste caché
+  const show = explodeT > 0.55 && !puzzle.on;
+  const poses = [];
   for (let i = 0; i < columns.length; i++) {
     const c = columns[i], el = els[i]; if (!el) continue;
     if (!show) { el.style.opacity = 0; continue; }
@@ -557,7 +560,10 @@ function drawColumnLabels() {
     if (!n) { el.style.opacity = 0; continue; }
     const p = toPx(_v.set(cx / n, top + 0.05, 0));
     el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
-    el.style.opacity = Math.min(1, (explodeT - 0.05) * 2);
+    const w = el.offsetWidth, h = el.offsetHeight, x0 = p.x - w / 2, y0 = p.y - h;
+    if (poses.some((r) => x0 < r.x1 - 2 && x0 + w - 2 > r.x0 && y0 < r.y1 && y0 + h > r.y0)) { el.style.opacity = 0; continue; }
+    poses.push({ x0, x1: x0 + w, y0, y1: y0 + h });
+    el.style.opacity = Math.min(1, (explodeT - 0.55) / 0.3);
   }
 }
 
@@ -697,6 +703,7 @@ function buildList() {
   nav.innerHTML = SYS.GROUPES.map((g, gi) => {
     const items = Object.entries(ORG).filter(([, o]) => o.groupe === g.id && pourSexe(o));
     const extra = gi === SYS.GROUPES.length - 2 ? `<p class="absent">Pas encore en 3D : <b>${SYS.ABSENTS.join(', ')}</b>.</p>` : '';
+    if (!items.length) return extra ? `<section class="group">${extra}</section>` : '';   // groupe sans organe pour ce sexe (Glandes annexes chez la femme) : pas de titre vide
     return `<section class="group"><h2>${g.nom}</h2><ul>${items.map(([id, o]) => g.id === 'repere'
       ? `<li><button class="item" type="button" data-id="${id}" aria-pressed="false"><span class="dot" style="background:${o.couleur}"></span>${esc(o.nom)}</button></li>`
       : `<li class="irow"><button class="item" type="button" data-id="${id}" aria-pressed="false"><span class="dot" style="background:${o.couleur}"></span>${esc(o.nom)}</button><button class="eyeb" type="button" data-id="${id}" aria-label="Masquer ${esc(o.nom)}">${EYE}</button></li>`).join('')}</ul>${extra}</section>`;

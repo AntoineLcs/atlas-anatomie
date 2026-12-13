@@ -7,11 +7,11 @@
 // - Erreurs à revoir : chaque erreur reste dans la liste jusqu'à 2 bonnes réponses d'affilée (revision.js).
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
-import { SYSTEMES, ORDRE, BIENTOT } from './systemes.js?v=888b44a674';
-import { LANG } from './i18n.js?v=de1e726a14';
-import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=18ee672c4e';
+import { SYSTEMES, ORDRE, BIENTOT } from './systemes.js?v=9d6c9dca81';
+import { LANG } from './i18n.js?v=1ec15c4070';
+import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=91eac13836';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=f53ac12004';
-import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=53795794fc';
+import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=d1b8ccc195';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -593,7 +593,7 @@ async function questionQuiz() {
 }
 function afficherQuestionQuiz() {
   const q = qz.q; if (!q) return questionQuiz();
-  const corps = cadreQuestion(`<div class="exhead"><span class="exnum">${pts('Quiz', TYPES[q.type], esc(SYSTEMES[q.sec].court))}</span><span class="etscore">${qz.score} / ${qz.n}</span></div>`, q);
+  const corps = cadreQuestion(`<div class="exhead"><span class="exnum">${pts('Quiz', TYPES[q.type], esc(SYSTEMES[q.sec].court))}</span><span class="etscore" title="Bonnes réponses">${qz.n ? `${qz.score} / ${qz.n}` : ''}</span></div>`, q);
   let v = null;
   if (q.vue) {
     v = placerVue(main.querySelector('.etv3dhote')); v.choix = null;
@@ -627,7 +627,7 @@ function repondreQuiz(r) {
     <p class="key"><b>À retenir.</b> ${esc(o.retenir)}</p>
     <div class="etlacts"><button type="button" class="lreset" data-x="fiche">Voir la fiche ›</button>${btnSch(q.sec, q.id)}</div>`;
   c.querySelector('[data-x="fiche"]').addEventListener('click', () => voirFiche(q.sec, q.id));
-  main.querySelector('.etscore').textContent = `${qz.score} / ${qz.n}`;
+  main.querySelector('.etscore').textContent = qz.n ? `${qz.score} / ${qz.n}` : '';   // rien avant la 1re réponse (pas de « 0 / 0 »)
   corps.querySelector('[data-x="passer"]').hidden = true;
   const s = corps.querySelector('[data-x="suiv"]'); s.hidden = false; s.focus();
 }
@@ -815,7 +815,7 @@ function vueErreurs() {
 const co = { data: null, cm: lire('atlas-etude-cours', null), q: '', cache: lire('atlas-etude-cache', '') };
 const CACHES = [['', 'Tout voir'], ['titre', 'Cacher les titres'], ['texte', 'Cacher le texte']];
 async function chargerCours() {
-  if (!co.data) co.data = await fetch('data/cours.json?v=a3b7c92486').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (!co.data) co.data = await fetch('data/cours.json?v=420160a2a5').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   if (!co.m3d) co.m3d = await fetch('data/cours3d.json?v=cb4335f1e5').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   return co.data;
 }
