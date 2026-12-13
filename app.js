@@ -4,17 +4,17 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { chargerMaillages } from './maillages.js?v=af333df417';
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=82325ee40e';
 import * as CY from './cycle.js?v=d28a66b798';
-import { traduireObjet, observer } from './i18n.js?v=1adf77ffe5';
+import { traduireObjet, observer } from './i18n.js?v=88f74bd3f8';
 import { revEtat } from './revision.js?v=f53ac12004';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=ff76e00a1d';
-import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=22902221df';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=bc66efe359';
+import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=654e62f52f';
 import { $, reduceMotion, tactile, esc } from './atlas/commun.js?v=185a93bec2';
 import { installer as installerBattement } from './atlas/battement.js?v=6bbe6cc566';
 import { installer as installerCycle } from './atlas/cycle-hormonal.js?v=827457a40f';
 import { installer as installerFleches } from './atlas/fleches.js?v=ec537843db';
 import { installer as installerLegendes } from './atlas/legendes.js?v=32bc7a2ad5';
-import { installer as installerBoussole } from './atlas/boussole.js?v=4ce4cc268b';
-import { installer as installerGuide } from './atlas/guide.js?v=d8c0af0ade';
+import { installer as installerBoussole } from './atlas/boussole.js?v=72398feb2f';
+import { installer as installerGuide } from './atlas/guide.js?v=a9f0868a3e';
 import { installer as installerPanneaux } from './atlas/panneaux.js?v=19bde0ea64';
 import { installer as installerPuzzle } from './atlas/puzzle.js?v=586e4b6f8c';
 import { installer as installerAnnuler } from './atlas/annuler.js?v=21f1a9431a';
@@ -252,7 +252,9 @@ $('bSexe').addEventListener('click', () => {
   const id = SYS_ID; SYS = null; showSystem(id);
 });
 
-function buildMeshes(data) {
+// nouveaux : true = toute la scène (changement de section) ; sinon on ajoute ces pièces à la scène déjà affichée (corps entier, chargement en fond)
+function buildMeshes(data, ajout = false) {
+  const avant = new Set(Object.keys(organs));
   for (const [id, d] of Object.entries(data.meshes)) {
     const info = ORG[id]; if (!info || !pourSexe(info)) continue;
     const q = d.pos;
@@ -311,13 +313,14 @@ function buildMeshes(data) {
     }
   }
   pickables = Object.values(organs).filter((m) => !m.userData.repere);
+  const neufs = pickables.filter((m) => !avant.has(m.userData.id));
 
   // Centre du système (hors repères) et directions d'écartement
   const box = new THREE.Box3();
   pickables.forEach((m) => box.expandByPoint(m.userData.home));
   SYS_CENTER = box.getCenter(new THREE.Vector3());
   const custom = SYS.ECLATE;
-  for (const m of pickables) {
+  for (const m of neufs) {
     const c = custom[m.userData.id];
     if (c) m.userData.explode.set(...c);
     else m.userData.explode.copy(m.userData.home).sub(SYS_CENTER).multiplyScalar(1.2);
@@ -327,14 +330,21 @@ function buildMeshes(data) {
     // Corps entier : écartement propre à chaque système (u.inner), calculé autour du centre de ce système
     const centers = {};
     for (const m of pickables) { const s = ORG[m.userData.id].sys; (centers[s] ??= new THREE.Box3()).expandByPoint(m.userData.home); }
-    for (const m of pickables) {
+    for (const m of neufs) {
       const u = m.userData, c = custom[u.id];
       u.inner = c ? new THREE.Vector3(...c) : u.home.clone().sub(centers[ORG[u.id].sys].getCenter(new THREE.Vector3())).multiplyScalar(1.2);
       u.inner.z *= 0.3;   // on reste à plat face à la caméra : la largeur mesurée reste juste
       u.explode2 = new THREE.Vector3(); u.explode2Goal = new THREE.Vector3();
     }
   }
-  layoutColumns(true);
+  if (!ajout) { layoutColumns(true); return; }
+  // pièces arrivées après coup : les colonnes se recalent en douceur, les nouvelles pièces se posent directement à leur place
+  layoutColumns();
+  for (const m of neufs) {
+    const u = m.userData;
+    u.explode.copy(u.explodeGoal); u.explode2?.copy(u.explode2Goal);
+    m.position.copy(basePosition(m));
+  }
 }
 
 // ---------- Écartement ----------
@@ -541,6 +551,11 @@ const EYE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke=
 const EYE_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.2-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 function buildLayers() {
   const nav = $('list');
+  // reconstruite quand une section arrive (chargement en fond) : on garde la recherche, les groupes ouverts et les réglages
+  const garde = nav.classList.contains('layers') ? {
+    q: $('lsearch')?.value || '', reg: nav.classList.contains('reglages'), haut: nav.scrollTop,
+    ouverts: [...nav.querySelectorAll('.open[aria-expanded="true"]')].map((b) => b.dataset.sys),
+  } : null;
   nav.classList.add('layers');
   nav.classList.remove('reglages');
   nav.innerHTML = `
@@ -560,7 +575,7 @@ function buildLayers() {
       <input class="op" type="range" min="10" max="100" value="${Math.round(L.op * 100)}" data-sys="${g.id}" aria-label="Transparence : ${esc(g.nom)}">
       <ul hidden>${items.map(([id, o]) => `<li class="irow"><button class="item" type="button" data-id="${id}" aria-pressed="false"><span class="dot" style="background:${o.couleur}"></span>${esc(o.nom)}</button><button class="eyeb" type="button" data-id="${id}" aria-label="Masquer ${esc(o.nom)}">${EYE}</button></li>`).join('')}</ul>
     </section>`;
-  }).join('');
+  }).join('') + (SYS.attente?.size ? `<p class="lattente">Encore en chargement : ${ORDRE.filter((s) => SYS.attente.has(s)).map((s) => esc(SYSTEMES[s].court)).join(', ')}</p>` : '');
   nav.querySelectorAll('.vis').forEach((b) => b.addEventListener('click', () => {
     const L = layers[b.dataset.sys]; L.on = !L.on; b.setAttribute('aria-pressed', String(L.on)); layoutColumns();
     if (!L.on && selected && ORG[selected.userData.id].sys === b.dataset.sys) select(null);
@@ -587,6 +602,13 @@ function buildLayers() {
   });
   setCut(cutV); refreshLayers();
   nav.querySelectorAll('input[type=range]').forEach(paintRange);
+  if (garde) {
+    for (const id of garde.ouverts) nav.querySelector(`.open[data-sys="${id}"]`)?.click();
+    if (garde.reg) $('lset').click();
+    if (garde.q) { $('lsearch').value = garde.q; filterLayers(garde.q); }
+    nav.scrollTop = garde.haut;
+    paintItems();
+  }
 }
 const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function filterLayers(q) {
@@ -906,6 +928,7 @@ async function showSystem(id) {
     document.body.classList.toggle('composite', !!SYS.composite);
     clearScene();
     buildMeshes(data); SYS_DATA = data;
+    if (SYS.composite) progresFond(SYS); else $('chargeFond').hidden = true;
     $('subtitle').textContent = `${SYS.nom} · ${pickables.length} pièces anatomiques`;
     if (cyc.on) { cyc.mesh = null; setCycle(false); }
     if (beat.on) setBeat(false);
@@ -923,30 +946,29 @@ async function showSystem(id) {
     $('loadtxt').textContent = 'Impossible de charger les modèles 3D (' + err.message + '). Recharge la page.';
   } finally { if (loadingSys === id) loadingSys = null; }
 }
-// Corps entier : tous les systèmes dans le repère du squelette (même échelle pour tous)
-async function loadComposite(C) {
+// Corps entier : tous les systèmes dans le repère du squelette (même échelle pour tous).
+// Chargement progressif : le squelette et le cœur d'abord (le corps s'affiche), puis les autres sections, deux à la fois,
+// dans l'ordre PRIORITE ; chacune apparaît dans la scène dès qu'elle arrive. Les sections masquées au départ (muscles…) viennent en dernier.
+const PREMIERES = ['squelette'];
+const PRIORITE = ['squelette', 'coeur', 'digestif', 'respiratoire', 'endocrine', 'urinaire', 'reproducteur', 'lymphatique', 'articulations', 'oreille', 'muscles'];
+function loadComposite(C) {
+  if (C.premiere) return C.premiere;
   const ids = ORDRE.filter((s) => !SYSTEMES[s].composite && !SYSTEMES[s].horsCorps);   // les tissus (échelle microscopique) n'ont pas de place dans le corps
-  const all = {};
-  // Toutes les sections sont téléchargées en même temps (bien plus rapide qu'une par une) ; la barre suit la moyenne.
-  const part = ids.map(() => 0); let finies = 0;
-  const afficher = () => {
-    $('loadtxt').textContent = `Chargement du corps entier : ${finies}/${ids.length} sections…`;
-    $('loadbar').style.width = (part.reduce((a, b) => a + b, 0) / ids.length) * 100 + '%';
-  };
-  afficher();
-  await Promise.all(ids.map((s, i) => loadData(SYSTEMES[s].data, (f) => { part[i] = f; afficher(); })
-    .then((d) => { all[s] = d; })
-    .catch((e) => { part[i] = 1; console.warn('Section non chargée :', s, e); })   // une section en panne n'empêche pas le reste
-    .finally(() => { finies++; afficher(); })));
-  if (C.ready) return C.data;
-  const G = all[C.repereGlobal] || Object.values(all)[0];
-  const meshes = {};
-  C.GROUPES = []; C.ORGANES = {}; C.ECLATE = {}; C.ABSENTS = [];
-  for (const s of ids) {
-    const S = SYSTEMES[s], D = all[s];
-    if (!D) continue;
+  const rang = (s) => { const i = PRIORITE.indexOf(s); return i < 0 ? PRIORITE.length : i; };
+  const file = [...ids].sort((a, b) => rang(a) - rang(b));
+  const premieres = file.filter((s) => PREMIERES.includes(s));
+  C.GROUPES = []; C.ORGANES = {}; C.ECLATE = {}; C.ABSENTS = []; C.data = { meshes: {} };
+  C.attente = new Set(ids); C.total = ids.length;
+  for (const s of ids) if (!layers[s]) layers[s] = { on: !(C.masques || []).includes(s), op: 1 };
+  const recus = {}; let G = null;
+  window.__corpsComplet = false;   // pour les tests et la mesure du temps de chargement
+  // une section reçue rejoint le corps (il faut d'abord le repère global : le squelette)
+  const integrer = (s) => {
+    const S = SYSTEMES[s], D = recus[s]; delete recus[s];
+    if (!D) return;
+    const meshes = {};
     C.GROUPES.push({ id: s, nom: S.nom, couleur: S.couleur });
-    if (!layers[s]) layers[s] = { on: !(C.masques || []).includes(s), op: 1 };
+    C.GROUPES.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
     for (const [k, d] of Object.entries(D.meshes)) {
       const o = S.ORGANES[k], key = `${s}.${k}`;
       if (!o || o.groupe === 'repere' || (C.doublons || []).includes(key)) continue;
@@ -955,9 +977,60 @@ async function loadComposite(C) {
       meshes[key] = { ...d, xf: { s: D.scale, c: D.center, gs: G.scale, gc: G.center } };
       if (S.ECLATE[k]) C.ECLATE[key] = S.ECLATE[k].map((v) => v * D.scale / G.scale);
     }
-  }
-  C.ready = true; C.data = { meshes };
-  return C.data;
+    Object.assign(C.data.meshes, meshes);
+    if (SYS === C) ajouterAuCorps({ meshes });
+  };
+  const arrivee = (s, D) => {
+    C.attente.delete(s);
+    if (D) recus[s] = D;
+    if (!G) {
+      if (recus[C.repereGlobal]) G = recus[C.repereGlobal];
+      else if (C.attente.has(C.repereGlobal)) { progresFond(C); return; }   // on attend le squelette
+      else G = Object.values(recus)[0];                                       // squelette en panne : la première section reçue sert de repère
+      if (!G) { progresFond(C); return; }
+    }
+    for (const x of ids) if (recus[x]) integrer(x);
+    if (!D && SYS === C) buildLayers();   // section en panne : elle sort de la liste « encore en chargement »
+    progresFond(C);
+    if (!C.attente.size) window.__corpsComplet = true;
+  };
+  const part = {};
+  // recu() : appelé une fois, dès la fin du téléchargement (avant le décodage) ou en cas d'échec, pour lancer le suivant sans attendre
+  const charger = (s, barre, recu = () => {}) => {
+    let fait = false; const une = () => { if (!fait) { fait = true; recu(); } };
+    return loadData(SYSTEMES[s].data, (f) => { part[s] = f; if (barre) barre(); if (f >= 1) une(); })
+      .then((d) => arrivee(s, d))
+      .catch((e) => { console.warn('Section non chargée :', s, e); arrivee(s, null); })   // une section en panne n'empêche pas le reste
+      .finally(une);
+  };
+  const afficher = () => {
+    $('loadtxt').textContent = 'Chargement du corps entier…';
+    $('loadbar').style.width = (premieres.reduce((a, s) => a + (part[s] || 0), 0) / premieres.length) * 100 + '%';
+  };
+  afficher();
+  C.premiere = Promise.all(premieres.map((s) => charger(s, afficher))).then(() => {
+    // le reste en fond, deux sections à la fois (chacune arrive plus vite que si tout partait en même temps)
+    const reste = file.filter((s) => !premieres.includes(s));
+    const suivant = () => { const s = reste.shift(); if (s) charger(s, null, suivant); };
+    suivant(); suivant();
+    return C.data;
+  });
+  return C.premiere;
+}
+// Pièces d'une section arrivée pendant que le corps entier est affiché
+function ajouterAuCorps(data) {
+  buildMeshes(data, true);
+  setCut(cutV);
+  $('subtitle').textContent = `${SYS.nom} · ${pickables.length} pièces anatomiques`;
+  paintSexe();
+  buildLayers();
+}
+// Petite barre « Chargement des autres parties » tant que des sections manquent au corps entier
+function progresFond(C) {
+  const el = $('chargeFond'), n = C.total - C.attente.size;
+  el.hidden = SYS !== C || !C.attente.size;
+  el.querySelector('span').textContent = `Chargement des autres parties : ${n}/${C.total}`;
+  el.querySelector('i').style.width = (100 * n) / C.total + '%';
 }
 // ---------- Panneaux repliables ---------- → atlas/panneaux.js
 const { paintFold } = installerPanneaux(ATLAS);

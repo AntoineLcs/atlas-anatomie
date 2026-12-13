@@ -44,6 +44,8 @@ async function page(options = {}, init) {
   return p;
 }
 const charge = (p) => p.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 60000 });
+// corps entier : le squelette s'affiche d'abord, les autres sections arrivent en fond (window.__corpsComplet)
+const complet = (p) => p.waitForFunction(() => window.__corpsComplet === true && document.getElementById('chargeFond').hidden, null, { timeout: 90000 });
 const pieces = async (p) => +((await p.textContent('#subtitle')).match(/(\d+)/)?.[1] || 0);
 const verifier = (ok, msg) => { if (!ok) erreurs.push(`[${etape}] ${msg}`); };
 
@@ -53,6 +55,9 @@ try {
   etape = 'corps entier';
   await p.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await charge(p);
+  verifier(await pieces(p) > 20, 'le squelette n’est pas affiché d’abord : ' + await p.textContent('#subtitle'));
+  await complet(p);
+  verifier(!(await p.$('.lattente')), 'la liste annonce encore des sections en chargement');
   verifier(await pieces(p) > 100, 'le corps entier affiche trop peu de pièces : ' + await p.textContent('#subtitle'));
   const sections = await p.$$eval('#tabs [data-sys]', (bs) => bs.map((b) => b.dataset.sys));
   verifier(sections.length >= 10, 'trop peu de sections dans le menu : ' + sections.join(', '));
@@ -162,6 +167,7 @@ try {
   const tel = await page({ ...devices['iPhone 13'] });
   await tel.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await charge(tel);
+  await complet(tel);
   verifier(await pieces(tel) > 100, 'corps entier incomplet sur téléphone');
   console.log('ok  téléphone : ' + await tel.textContent('#subtitle'));
 } catch (e) {
