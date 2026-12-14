@@ -890,6 +890,30 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   .schferme .sch3d { display: inline; } .schferme .schx { display: none; }
   .schaide { display: none; }
 }
+/* Visite guidée (atlas/visite.js) : voile sombre percé autour de l'élément expliqué, bulle à côté */
+.visite { position: fixed; inset: 0; z-index: 40; }
+.visite[hidden] { display: none; }
+.vtrou { position: fixed; border-radius: 16px; box-shadow: 0 0 0 200vmax rgba(5, 12, 15, 0.66); outline: 2px solid var(--accent); outline-offset: 2px;
+  transition: left .35s ease, top .35s ease, width .35s ease, height .35s ease; pointer-events: none; }
+.visite.centre .vtrou { outline: 0; }
+.vbulle { position: fixed; width: min(360px, calc(100vw - 24px)); box-sizing: border-box; padding: 16px 18px 14px; background: var(--panel-solid);
+  border-radius: 18px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28); transition: left .35s ease, top .35s ease; }
+.visite.centre .vbulle { width: min(440px, calc(100vw - 24px)); }
+.vhaut { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vnum { font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
+.vpasser { font: inherit; font-size: 13px; color: var(--muted, var(--ink)); background: none; border: 0; padding: 4px 2px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.vpasser:hover { color: var(--accent); }
+.vbulle h2 { margin: 6px 0 6px; font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.08; }
+.vtxt { margin: 0; font-size: 14.5px; line-height: 1.5; }
+.vpoints { display: flex; gap: 5px; margin: 12px 0 0; }
+.vpoints i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.vpoints i.on { background: var(--accent); width: 18px; border-radius: 4px; }
+.vbas { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.vbas .vsuiv { background: var(--accent); color: #fff; }
+.vbas .vsuiv:hover:not(:disabled) { background: var(--accent); filter: brightness(1.1); }
+@media (prefers-reduced-motion: reduce) { .vtrou, .vbulle { transition: none; } }
+.gvisite { margin-left: 8px; height: 34px; border: 1px solid var(--accent); color: var(--accent); }
+@media (max-width: 560px) { .ghead { flex-wrap: wrap; row-gap: 8px; } .ghead h2 { flex: 1 0 100%; } .gvisite { margin-left: 0; } }
 </style>
 </head>
 <body>
@@ -921,6 +945,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
 <div class="guide glass" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitre">
   <div class="ghead">
     <h2 id="guideTitre">Guide de l’atlas</h2>
+    <button class="btn gvisite" id="bVisite" type="button" title="Relancer la visite guidée de l’écran">Visite guidée</button>
     <label class="glang"><span>Langue · Language</span><select id="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
     <button class="btn" id="guideX" type="button">Fermer</button>
   </div>
@@ -931,6 +956,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
     <section id="g-explorer">
       <h3><span>1</span>Explorer</h3>
       <dl>
+        <dt>Visite guidée</dt><dd>Au premier lancement, une visite montre chaque partie de l’écran l’une après l’autre. Le bouton « Visite guidée » en haut de ce Guide la relance à tout moment (Échap la quitte, les flèches du clavier passent d’une étape à l’autre).</dd>
         <dt>Sections</dt><dd>Le menu en haut à gauche change de section : Corps entier, Tissus, Digestif, Respiratoire, Squelette, Articulations, Cœur et vaisseaux, Lymphatique, Endocrine, Urinaire, Reproducteur, Oreille, Muscles, Peau. Le pourcentage à côté de chaque nom indique ce qui est déjà maîtrisé.</dd>
         <dt>Liste des organes</dt><dd>À gauche, rangée par groupes. Clique un nom pour zoomer dessus et ouvrir sa fiche. Survole un organe dans la vue 3D pour voir son nom.</dd>
         <dt>Fiche</dt><dd>À droite : le résumé du cours (CM) pour l’organe choisi. Sans organe choisi, elle montre le mode d’emploi de la section.</dd>
@@ -1102,7 +1128,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=cc11ecb8b6"></script>
+<script type="module" src="app.js?v=1b6bc2a33e"></script>
 <script src="pwa.js?v=a5a62db855" defer></script>
 
 </body></html>

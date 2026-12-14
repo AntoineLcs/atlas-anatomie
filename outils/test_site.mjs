@@ -30,8 +30,10 @@ const navigateur = await chromium.launch({ args: ['--use-gl=swiftshader', '--ena
 const erreurs = [];
 let etape = 'démarrage';
 
-async function page(options = {}, init) {
+async function page(options = {}, init, visite = false) {
   const ctx = await navigateur.newContext(options);
+  // La visite guidée se lance seule à la première visite : on la dit déjà vue, sauf pour la page qui la teste (visite = true)
+  if (!visite) await ctx.addInitScript(() => localStorage.setItem('atlas-visite', 'vue'));
   if (init) await ctx.addInitScript(init);
   // Toute violation de la Content-Security-Policy est une erreur
   await ctx.addInitScript(() => document.addEventListener('securitypolicyviolation', (e) => console.error('CSP : ' + e.violatedDirective + ' ' + e.blockedURI)));
@@ -144,6 +146,15 @@ try {
   await p.click('#apropos a[data-guide="g-contact"]'); await p.waitForTimeout(300);
   verifier(await p.$eval('#aproposFond', (f) => f.hidden) && await p.$eval('#guideFond', (f) => !f.hidden), 'le lien Contact d’À propos n’ouvre pas le Guide');
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  etape = 'boutons · visite guidée';
+  await clic('bGuide'); await p.click('#bVisite'); await p.waitForTimeout(300);
+  verifier(await p.$eval('#visite', (v) => !v.hidden) && await p.$eval('#guideFond', (f) => f.hidden), 'le bouton Visite guidée du Guide ne lance pas la visite');
+  const nEtapes = +(await p.textContent('#visite .vnum')).split('/')[1];
+  verifier(nEtapes >= 8, 'visite guidée : ' + nEtapes + ' étapes seulement');
+  for (let k = 1; k < nEtapes; k++) await p.click('#visite .vsuiv');
+  verifier((await p.textContent('#visite .vnum')).trim() === `${nEtapes} / ${nEtapes}`, 'visite guidée : la dernière étape n’est pas atteinte');
+  await p.click('#visite .vsuiv'); await p.waitForTimeout(200);
+  verifier(await p.$eval('#visite', (v) => v.hidden), 'visite guidée : « C’est parti » ne la ferme pas');
   console.log('ok  boutons de l’atlas');
 
   // 3. Espace Étude : accueil, puis Fiches avec la petite vue 3D
@@ -169,9 +180,13 @@ try {
 
   // 5. Téléphone
   etape = 'téléphone';
-  const tel = await page({ ...devices['iPhone 13'] });
+  const tel = await page({ ...devices['iPhone 13'] }, undefined, true);   // première visite : la visite guidée se lance seule
   await tel.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await charge(tel);
+  await tel.waitForFunction(() => document.getElementById('visite') && !document.getElementById('visite').hidden, null, { timeout: 10000 })
+    .catch(() => verifier(false, 'la visite guidée ne se lance pas à la première visite'));
+  await tel.click('#visite .vpasser'); await tel.waitForTimeout(200);
+  verifier(await tel.$eval('#visite', (v) => v.hidden), 'visite guidée : « Passer » ne la ferme pas');
   await complet(tel);
   verifier(await pieces(tel) > 100, 'corps entier incomplet sur téléphone');
   console.log('ok  téléphone : ' + await tel.textContent('#subtitle'));
