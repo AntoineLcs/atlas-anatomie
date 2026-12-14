@@ -9,7 +9,7 @@
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
 import { SYSTEMES, ORDRE, BIENTOT } from './systemes.js?v=9d6c9dca81';
 import { LANG } from './i18n.js?v=4f71a001a7';
-import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=3cb5e4f183';
+import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=d6167669ca';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=f53ac12004';
 import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=d1b8ccc195';
 
