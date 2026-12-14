@@ -139,6 +139,11 @@ try {
   await clic('bGuide'); verifier(await p.$eval('#guideFond', (f) => !f.hidden), 'le Guide ne s’ouvre pas');
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   verifier(await p.$eval('#guideFond', (f) => f.hidden), 'Échap ne ferme pas le Guide');
+  etape = 'boutons · à propos';
+  await clic('bApropos'); verifier(await p.$eval('#aproposFond', (f) => !f.hidden), 'À propos ne s’ouvre pas');
+  await p.click('#apropos a[data-guide="g-contact"]'); await p.waitForTimeout(300);
+  verifier(await p.$eval('#aproposFond', (f) => f.hidden) && await p.$eval('#guideFond', (f) => !f.hidden), 'le lien Contact d’À propos n’ouvre pas le Guide');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   console.log('ok  boutons de l’atlas');
 
   // 3. Espace Étude : accueil, puis Fiches avec la petite vue 3D

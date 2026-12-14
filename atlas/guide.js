@@ -1,7 +1,7 @@
 // ---------- Guide des fonctionnalités (extrait d'app.js)
 // installer(ATLAS) pose les écouteurs et renvoie les fonctions dont le reste de l'atlas a besoin.
 // ATLAS (défini dans app.js) donne accès à l'état partagé de l'atlas : ATLAS.SYS, ATLAS.organs, ATLAS.camera, ATLAS.select()…
-import { LANG, choisirLangue } from '../i18n.js?v=1ec15c4070';
+import { LANG, choisirLangue } from '../i18n.js?v=0d119202eb';
 import { $ } from './commun.js?v=185a93bec2';
 
 export function installer(ATLAS) {
@@ -10,6 +10,15 @@ export function installer(ATLAS) {
     if (on) { $('guide').querySelector('.gbody').scrollTop = 0; $('guideX').focus(); }
   }
   $('bGuide').addEventListener('click', () => setGuide(true));
+  // À propos : une page sobre (contenu, cours, auteur, sources, droits), même fenêtre que le Guide
+  function setApropos(on) {
+    $('aproposFond').hidden = !on;
+    if (on) { $('apropos').querySelector('.gbody').scrollTop = 0; $('aproposX').focus(); }
+  }
+  $('bApropos').addEventListener('click', () => setApropos(true));
+  $('aproposX').addEventListener('click', () => setApropos(false));
+  $('aproposFond').addEventListener('click', (e) => { if (e.target === $('aproposFond')) setApropos(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('aproposFond').hidden) { e.stopImmediatePropagation(); setApropos(false); } }, true);
   $('guideX').addEventListener('click', () => setGuide(false));
   $('langue').value = LANG;
   $('langue').addEventListener('change', (e) => choisirLangue(e.target.value));
@@ -30,9 +39,9 @@ export function installer(ATLAS) {
   });
   document.addEventListener('click', (e) => {
     const l = e.target.closest('[data-guide]'); if (!l) return;
-    e.preventDefault(); setGuide(true);
+    e.preventDefault(); setApropos(false); setGuide(true);
     const c = $(l.dataset.guide), b = $('guide').querySelector('.gbody');
     requestAnimationFrame(() => { b.scrollTop = c.offsetTop - b.offsetTop; });
   });
-  return { setGuide };
+  return { setGuide, setApropos };
 }

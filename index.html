@@ -531,6 +531,14 @@ body.cache-noms .clabel.mark { cursor: pointer; }
   .guidebtn .flbl2 { display: none; }
   .guidebtn { width: 38px; padding: 0; justify-content: center; }
 }
+/* À propos (atlas/guide.js) : même fenêtre que le Guide */
+.apropos { width: min(680px, 100%); }
+.apintro { margin: 0; padding: 2px 22px 14px; font-size: 15px; line-height: 1.5; color: var(--ink); border-bottom: 1px solid var(--line); }
+.apropos .gbody dl { grid-template-columns: 190px 1fr; }
+.apcm { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; }
+.apcm b { display: inline-block; min-width: 72px; font-weight: 600; color: var(--ink); }
+@media (max-width: 1279px) { .aproposbtn .flbl2 { display: none; } .aproposbtn { width: 38px; padding: 0; justify-content: center; } }
+@media (max-width: 600px) { .apintro { padding: 0 16px 12px; font-size: 14px; } .apropos .gbody dl { grid-template-columns: 1fr; } }
 /* Teintes alternées et séparations légères dans tous les menus */
 :root { --tint: color-mix(in srgb, var(--accent) 6%, var(--panel-solid)); }
 .tabs .tab + .tab { border-top: 1px solid var(--line); border-radius: 0; }
@@ -901,6 +909,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   </div>
   <div class="brand"><h1>Atlas <em>anatomique</em><span class="devtag" id="devTag" hidden>développement</span></h1><p id="subtitle">Chargement…</p></div>
   <button class="guidebtn glass" id="bGuide" type="button" title="Toutes les fonctionnalités de l’atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span class="flbl2">Guide</span></button>
+  <button class="guidebtn aproposbtn glass" id="bApropos" type="button" title="À propos de l’atlas : contenu, cours, auteur et sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg><span class="flbl2">À propos</span></button>
   <button class="guidebtn etudebtn glass" id="bEtude" type="button" title="Espace Étude : fiches, quiz, examen blanc, erreurs à revoir" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5 12 4l10 4.5-10 4.5z"/><path d="M6 10.5V16c2.5 2 9.5 2 12 0v-5.5M22 8.5V14"/></svg><span class="flbl2">Étude</span></button>
 </header>
 
@@ -970,6 +979,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
       <h3><span>5</span>Contact</h3>
       <dl>
         <dt>Auteur</dt><dd>Atlas créé par Antoine L.</dd>
+        <dt>À propos</dt><dd>Le bouton « À propos » (en haut, à côté du Guide) présente l’atlas en une page : ce qu’il contient, les cours suivis, l’auteur, les sources et les droits.</dd>
         <dt>E-mail</dt><dd><button class="lreset" type="button" id="mailBtn">Afficher l’adresse</button></dd>
         <dt>Signaler une erreur</dt><dd>Une faute dans une fiche, un organe mal placé ? <a href="https://github.com/AntoineLcs/atlas-anatomie/issues/new" target="_blank" rel="noopener">Laisse un message sur GitHub</a> (compte GitHub gratuit nécessaire) ou écris par e-mail.</dd>
         <dt>Profils</dt><dd><a href="https://github.com/AntoineLcs" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/antoine-lucas-974582389/" target="_blank" rel="noopener">LinkedIn</a></dd>
@@ -986,6 +996,61 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
         <dt>Modèles de l’atlas</dt><dd>Blocs de la section Tissus, intérieur du rein droit en coupe, néphron agrandi, urètre féminin, ovaires, utérus et trompes, coupes du testicule et de l’utérus avec l’ovaire, spermatozoïde, scrotum, prépuce, glandes bulbo-urétrales, conduits éjaculateurs, diaphragme urogénital, vulve, ligaments du col, palais osseux, pavillon et conduit de l’oreille, bassin féminin, bloc de peau en coupe, épiderme agrandi, ongle et poil en coupe : dessinés pour l’atlas ou adaptés de BodyParts3D, partagés sous la même licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</dd>
         <dt>Textes</dt><dd>Résumés des cours magistraux (CM 1 à CM 12). La section Oreille est complétée par l’anatomie classique, signalée « hors cours ».</dd>
         <dt>Logiciel</dt><dd>Affichage 3D avec <a href="https://threejs.org" target="_blank" rel="noopener">Three.js</a> (licence MIT). Code de l’atlas sur <a href="https://github.com/AntoineLcs/atlas-anatomie" target="_blank" rel="noopener">GitHub</a>.</dd>
+      </dl>
+    </section>
+  </div>
+</div>
+</div>
+
+<div class="guide-fond" id="aproposFond" hidden>
+<div class="guide apropos glass" id="apropos" role="dialog" aria-modal="true" aria-labelledby="aproposTitre">
+  <div class="ghead">
+    <h2 id="aproposTitre">À propos</h2>
+    <button class="btn" id="aproposX" type="button">Fermer</button>
+  </div>
+  <p class="apintro">Un atlas d’anatomie humaine en 3D, conçu pour réviser le cours d’anatomie : explorer chaque système, démonter et remonter les organes comme un puzzle, lire la fiche de cours de chaque pièce et se tester.</p>
+  <div class="gbody">
+    <section>
+      <h3><span>1</span>L’atlas</h3>
+      <dl>
+        <dt>Sections</dt><dd>Corps entier, Tissus, Digestif, Respiratoire, Squelette, Articulations, Cœur et vaisseaux, Lymphatique, Endocrine, Urinaire, Reproducteur, Oreille, Muscles et Peau, avec un modèle masculin et un modèle féminin.</dd>
+        <dt>Pour réviser</dt><dd>Une fiche de cours pour chaque pièce, les diapositives du cours à côté de la 3D, des flèches qui nomment les parties, un puzzle par section et un Espace Étude : cours rédigé, cartes questions, quiz, examen blanc noté sur 20 et erreurs à revoir.</dd>
+        <dt>Utilisation</dt><dd>Dans le navigateur, sur ordinateur, tablette ou téléphone, en français ou en anglais. Le mode d’emploi complet est dans le <a href="#g-explorer" data-guide="g-explorer">Guide</a>.</dd>
+      </dl>
+    </section>
+    <section>
+      <h3><span>2</span>Le contenu</h3>
+      <dl>
+        <dt>Cours suivis</dt><dd>Les fiches, les questions et les légendes reprennent les cours magistraux d’anatomie, du CM 1 au CM 12 :
+          <ul class="apcm">
+            <li><b>CM 1</b>Introduction et ostéologie</li>
+            <li><b>CM 2</b>Histologie</li>
+            <li><b>CM 3</b>Appareil respiratoire</li>
+            <li><b>CM 4</b>Système endocrinien</li>
+            <li><b>CM 5</b>Arthrologie</li>
+            <li><b>CM 6</b>Myologie</li>
+            <li><b>CM 7 · 9</b>Angiologie</li>
+            <li><b>CM 8 · 10</b>Appareil digestif</li>
+            <li><b>CM 11</b>Appareil urinaire et appareil reproducteur</li>
+            <li><b>CM 12</b>Système tégumentaire (la peau)</li>
+          </ul></dd>
+        <dt>Diapositives</dt><dd>Les schémas montrés avec le bouton « Schéma » sont les diapositives des enseignants, qui en gardent les droits.</dd>
+        <dt>Hors cours</dt><dd>La section Oreille est complétée par l’anatomie classique, toujours signalée « hors cours ».</dd>
+      </dl>
+    </section>
+    <section>
+      <h3><span>3</span>Auteur</h3>
+      <dl>
+        <dt>Conception et réalisation</dt><dd>Antoine L. : interface, code, fiches, questions, mise en place des modèles 3D et modèles dessinés pour l’atlas.</dd>
+        <dt>Contact</dt><dd>E-mail, GitHub et LinkedIn dans la partie <a href="#g-contact" data-guide="g-contact">Contact</a> du Guide.</dd>
+      </dl>
+    </section>
+    <section>
+      <h3><span>4</span>Sources et droits</h3>
+      <dl>
+        <dt>Modèles 3D</dt><dd>BodyParts3D (CC BY-SA 2.1 JP), Z-Anatomy (CC BY-SA 4.0) et un modèle de rein de lissiecowley (CC BY-NC 4.0), simplifiés et recalés pour l’atlas. Détail pièce par pièce dans <a href="#g-sources" data-guide="g-sources">Sources et licences</a>.</dd>
+        <dt>Logiciel</dt><dd>Affichage 3D avec Three.js (licence MIT).</dd>
+        <dt>Droits d’auteur</dt><dd>© 2026 Antoine L. Tous droits réservés : code, interface, textes, fiches et questions de l’atlas. Toute copie ou réutilisation, même partielle, est interdite sans autorisation écrite.</dd>
       </dl>
     </section>
   </div>
@@ -1037,7 +1102,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=d706eea3ae"></script>
+<script type="module" src="app.js?v=cc11ecb8b6"></script>
 <script src="pwa.js?v=a5a62db855" defer></script>
 
 </body></html>
