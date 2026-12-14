@@ -6,7 +6,7 @@ import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=9d6c9dca81';
 import * as CY from './cycle.js?v=d28a66b798';
 import { traduireObjet, observer } from './i18n.js?v=4f71a001a7';
 import { revEtat } from './revision.js?v=f53ac12004';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=f0469eab7f';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=4a8ae82702';
 import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=3cb5e4f183';
 import { $, reduceMotion, tactile, esc } from './atlas/commun.js?v=185a93bec2';
 import { installer as installerBattement } from './atlas/battement.js?v=6bbe6cc566';
@@ -1198,7 +1198,8 @@ initEtude({
 // L'ancien Quiz et l'ancien Examen de l'atlas, cachés depuis le 9 décembre 2026 (l'Espace Étude les remplace), ont été supprimés le 11 décembre 2026.
 // Espace Étude publié sur le site principal le 11 décembre 2026.
 $('bEtude').hidden = false; $('bEtudeDock').hidden = false;
-for (const b of ['bEtude', 'bEtudeDock']) $(b).addEventListener('click', () => { location.hash = 'etude'; });
+// Le bouton Étude ouvre toujours l'accueil d'Étude (souhait d'Antoine, 14 décembre 2026), même si l'adresse est déjà #etude.
+for (const b of ['bEtude', 'bEtudeDock']) $(b).addEventListener('click', () => { if (location.hash === '#etude') ouvrirEtude('accueil'); else location.hash = 'etude'; });
 // ---------- Schémas du cours (schemas.js) ----------
 // Publiés sur le site principal le 11 décembre 2026 (accord d'Antoine).
 // Ordi : panneau à droite de la 3D (la fiche se range pour laisser la place, et revient à la fermeture). Téléphone : bascule 3D / diapo.
@@ -1227,7 +1228,6 @@ const route = () => {
 };
 addEventListener('hashchange', route);
 buildTabs(); paintRev();
-route();
 window.atlasDebug = { organs, toPx, puzzle, showSystem, layers };   // aide aux tests automatisés
 
 // ---------- Guide des fonctionnalités ---------- → atlas/guide.js
@@ -1235,4 +1235,8 @@ const { setGuide } = installerGuide(ATLAS);
 
 // ---------- Visite guidée (premier lancement, bouton du Guide) ---------- → atlas/visite.js
 installerVisite();
+
+// Première route en dernier : ouvrir l'adresse #etude au chargement appelle setGuide (via surOuverture), qui doit déjà exister.
+// (Avant le 14 décembre 2026, recharger la page sur Étude plantait ici et laissait un écran vide.)
+route();
 
