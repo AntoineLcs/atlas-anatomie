@@ -2,7 +2,7 @@
 // installer(ATLAS) pose les écouteurs et renvoie les fonctions dont le reste de l'atlas a besoin.
 // ATLAS (défini dans app.js) donne accès à l'état partagé de l'atlas : ATLAS.SYS, ATLAS.organs, ATLAS.camera, ATLAS.select()…
 import * as THREE from 'three';
-import { lettre } from '../i18n.js?v=3b93dca63b';
+import { lettre } from '../i18n.js?v=4f71a001a7';
 import { $ } from './commun.js?v=185a93bec2';
 
 export function installer(ATLAS) {

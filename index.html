@@ -637,7 +637,7 @@ dl div:nth-child(even) { background: var(--tint); }
   .etdock .lbl { display: inline !important; }
   .etdock:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
 }
-body.etude-on > :not(.etude):not(.schgrand):not(script) { visibility: hidden; }
+body.etude-on > :not(.etude):not(.schgrand):not(.visite):not(script) { visibility: hidden; }
 .etude { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font-family: var(--font-ui); padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
 .ethead { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel-solid); }
 .ethead h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1; }
@@ -912,6 +912,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
 .vbas .vsuiv { background: var(--accent); color: #fff; }
 .vbas .vsuiv:hover:not(:disabled) { background: var(--accent); filter: brightness(1.1); }
 @media (prefers-reduced-motion: reduce) { .vtrou, .vbulle { transition: none; } }
+.etrevoir { margin-top: 18px; }
 .gvisite { margin-left: 8px; height: 34px; border: 1px solid var(--accent); color: var(--accent); }
 @media (max-width: 560px) { .ghead { flex-wrap: wrap; row-gap: 8px; } .ghead h2 { flex: 1 0 100%; } .gvisite { margin-left: 0; } }
 </style>
@@ -956,7 +957,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
     <section id="g-explorer">
       <h3><span>1</span>Explorer</h3>
       <dl>
-        <dt>Visite guidée</dt><dd>Au premier lancement, une visite montre chaque partie de l’écran l’une après l’autre. Le bouton « Visite guidée » en haut de ce Guide la relance à tout moment (Échap la quitte, les flèches du clavier passent d’une étape à l’autre).</dd>
+        <dt>Visite guidée</dt><dd>Au premier lancement, une visite montre chaque partie de l’écran l’une après l’autre. Le bouton « Visite guidée » en haut de ce Guide la relance à tout moment (Échap la quitte, les flèches du clavier passent d’une étape à l’autre). L’Espace Étude a sa propre visite, au premier passage, que le lien « Revoir la visite de l’Espace Étude » en bas de son accueil relance.</dd>
         <dt>Sections</dt><dd>Le menu en haut à gauche change de section : Corps entier, Tissus, Digestif, Respiratoire, Squelette, Articulations, Cœur et vaisseaux, Lymphatique, Endocrine, Urinaire, Reproducteur, Oreille, Muscles, Peau. Le pourcentage à côté de chaque nom indique ce qui est déjà maîtrisé.</dd>
         <dt>Liste des organes</dt><dd>À gauche, rangée par groupes. Clique un nom pour zoomer dessus et ouvrir sa fiche. Survole un organe dans la vue 3D pour voir son nom.</dd>
         <dt>Fiche</dt><dd>À droite : le résumé du cours (CM) pour l’organe choisi. Sans organe choisi, elle montre le mode d’emploi de la section.</dd>
@@ -1128,7 +1129,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=1b6bc2a33e"></script>
+<script type="module" src="app.js?v=a520025255"></script>
 <script src="pwa.js?v=a5a62db855" defer></script>
 
 </body></html>
