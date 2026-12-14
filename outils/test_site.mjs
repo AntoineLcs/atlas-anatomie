@@ -166,6 +166,17 @@ try {
   await p.waitForFunction(() => document.querySelector('.v3dcanvas'), null, { timeout: 60000 });
   await p.waitForTimeout(2000);
   console.log('ok  espace étude (fiches 3D)');
+  // Le bouton Étude rouvre toujours l'accueil, même après être parti d'un autre onglet
+  const ongletEtude = () => p.evaluate(() => document.querySelector('#etude [aria-current="true"]')?.dataset.o);
+  await p.click('#etude [data-x="atlas"]'); await p.waitForTimeout(300);
+  await p.click('#bEtude'); await p.waitForTimeout(500);
+  verifier(await ongletEtude() === 'accueil', 'le bouton Étude rouvre « ' + await ongletEtude() + ' » au lieu de l’accueil');
+  // Recharger la page sur l'adresse #etude : l'accueil s'affiche (avant le 14/12/2026 : erreur JS et écran vide)
+  etape = 'espace étude · rechargement sur #etude';
+  await p.reload({ waitUntil: 'domcontentloaded' });
+  await p.waitForFunction(() => document.querySelector('#etude:not([hidden]) .ettuiles'), null, { timeout: 30000 })
+    .catch(() => verifier(false, 'recharger la page sur #etude laisse un écran vide'));
+  console.log('ok  espace étude (bouton → accueil, rechargement)');
   await p.context().close();   // une seule page à la fois : sans carte graphique, le rendu 3D est lent
 
   // 4. Mode anglais

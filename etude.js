@@ -208,7 +208,7 @@ function placerVue(ou) { ou.appendChild(hoteVue); return laVue(); }
 
 export function initEtude(h) { hooks = { ...hooks, ...h }; }
 export const etudeOuverte = () => !!el && !el.hidden;
-export function ouvrirEtude(o = onglet) {
+export function ouvrirEtude(o = 'accueil') {   // #etude seul = accueil ; #etude/<onglet> ouvre cet onglet
   if (!el) construire();
   el.hidden = false; document.body.classList.add('etude-on'); hooks.surOuverture(true);
   peindreCM(); aller(ONGLETS.some(([k]) => k === o) ? o : 'accueil');
