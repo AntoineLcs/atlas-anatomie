@@ -35,7 +35,7 @@ const MOTIFS = [
   [/^[^.:;]+, [^.:;]+$/, (r) => { const p = r[0].split(', ').map((x) => cherche(x)); return p.includes(null) ? null : p.join(', '); }],   // liste de noms
 ];
 if (LANG === 'en') {
-  const m = await import('./i18n-en.js?v=4528d1a879');
+  const m = await import('./i18n-en.js?v=0738e3cea4');
   D = new Map(Object.entries(m.EN));
   VALEURS = new Set(D.values());
   document.documentElement.lang = 'en';

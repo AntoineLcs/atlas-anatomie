@@ -4,20 +4,21 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { chargerMaillages } from './maillages.js?v=af333df417';
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=9d6c9dca81';
 import * as CY from './cycle.js?v=d28a66b798';
-import { traduireObjet, observer } from './i18n.js?v=0d119202eb';
+import { traduireObjet, observer } from './i18n.js?v=3b93dca63b';
 import { revEtat } from './revision.js?v=f53ac12004';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=3526e30607';
-import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=9590b69014';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=ca19272ddc';
+import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=63b4a1a1ce';
 import { $, reduceMotion, tactile, esc } from './atlas/commun.js?v=185a93bec2';
 import { installer as installerBattement } from './atlas/battement.js?v=6bbe6cc566';
 import { installer as installerCycle } from './atlas/cycle-hormonal.js?v=827457a40f';
 import { installer as installerFleches } from './atlas/fleches.js?v=c77c4f0b6b';
 import { installer as installerLegendes } from './atlas/legendes.js?v=32bc7a2ad5';
-import { installer as installerBoussole } from './atlas/boussole.js?v=ee46c1b2b9';
-import { installer as installerGuide } from './atlas/guide.js?v=90ac8c78a1';
+import { installer as installerBoussole } from './atlas/boussole.js?v=5bbf3a82b1';
+import { installer as installerGuide } from './atlas/guide.js?v=f83cddff94';
 import { installer as installerPanneaux } from './atlas/panneaux.js?v=4dbeb69df4';
 import { installer as installerPuzzle } from './atlas/puzzle.js?v=4451b2fa6d';
 import { installer as installerAnnuler } from './atlas/annuler.js?v=21f1a9431a';
+import { installer as installerVisite } from './atlas/visite.js?v=f277a431f6';
 
 // ATLAS : l'atlas vu par les modules d'atlas/ (accès en lecture, et en écriture pour les variables qu'ils modifient).
 // Les getters lisent la valeur au moment de l'appel : l'ordre de définition dans ce fichier n'importe pas.
@@ -1231,4 +1232,7 @@ window.atlasDebug = { organs, toPx, puzzle, showSystem, layers };   // aide aux 
 
 // ---------- Guide des fonctionnalités ---------- → atlas/guide.js
 const { setGuide } = installerGuide(ATLAS);
+
+// ---------- Visite guidée (premier lancement, bouton du Guide) ---------- → atlas/visite.js
+installerVisite();
 
