@@ -1,10 +1,11 @@
-// ---------- Visite guidée (tutoriel au premier lancement, relançable depuis le Guide)
+// ---------- Visites guidées (tutoriels au premier passage)
 // L'écran s'assombrit, un seul élément reste éclairé, une bulle explique à quoi il sert (Suivant / Précédent / Passer).
-// Elle se lance seule à la première visite (localStorage atlas-visite), avec ?visite dans l'adresse, ou par le bouton du Guide.
+// Deux visites : « atlas » (premier lancement du site, ?visite dans l'adresse, bouton du Guide ; localStorage atlas-visite)
+// et « etude » (première ouverture de l'Espace Étude, ?visite=etude, lien en bas de l'accueil d'Étude ; localStorage atlas-visite-etude).
+// Pour en relancer une d'ailleurs : dispatchEvent(new CustomEvent('atlas-visite', { detail: 'etude' })).
 // Les textes sont écrits en français ; en anglais, i18n.js les traduit à l'affichage (outils/i18n/interface.tsv).
 import { $ } from './commun.js?v=185a93bec2';
 
-const CLE = 'atlas-visite';
 const telephone = () => matchMedia('(pointer: coarse), (max-width: 860px)').matches;
 const visible = (el) => {
   if (!el || el.hidden || !el.getClientRects().length) return false;
@@ -36,7 +37,8 @@ function zone3D() {
 }
 
 // Les étapes. txt : texte ordinateur ; tel : texte téléphone (sinon txt). cible : éléments éclairés (aucune = bulle au centre).
-const ETAPES = [
+// avant : à faire avant de montrer l'étape (ex. ouvrir l'accueil d'Étude).
+const ATLAS_ETAPES = [
   { titre: 'Bienvenue dans l’Atlas anatomique',
     txt: 'Une visite rapide pour découvrir l’atlas, élément par élément. Tu peux la passer, et la relancer quand tu veux depuis le Guide.' },
   { cible: () => [$('secBtn')], titre: 'Les sections',
@@ -60,8 +62,32 @@ const ETAPES = [
     txt: 'Le Guide explique chaque fonction en détail et permet de passer en anglais. C’est aussi là que tu relances cette visite. « À propos » présente l’atlas, les cours et les sources.' },
 ];
 
+const q = (sel) => document.querySelector(sel);
+const accueilEtude = () => { if (q('#etude [data-o="accueil"]')?.getAttribute('aria-current') !== 'true') q('#etude [data-o="accueil"]')?.click(); };
+const ETUDE_ETAPES = [
+  { titre: 'Bienvenue dans l’Espace Étude', avant: accueilEtude,
+    txt: 'C’est ici qu’on révise : lire le cours, s’entraîner, puis se tester comme le jour du partiel. Petit tour des outils.' },
+  { cible: () => [q('#etcm')], titre: 'Je révise : choisis tes CM',
+    txt: 'Coche les CM de ton prochain partiel : les fiches, le quiz et l’examen ne parlent plus que de ceux-là. « Replier » réduit la barre à une ligne.' },
+  { cible: () => [q('#etude [data-o="cours"]')], titre: 'Le cours',
+    txt: 'Le texte de chaque CM, slide par slide, fidèle au cours. « Voir la diapo » montre la diapo du prof juste en dessous.' },
+  { cible: () => [q('#etude [data-o="fiches"]')], titre: 'Les fiches',
+    txt: 'Une fiche par pièce, avec son modèle 3D à tourner et le schéma du cours. « Cartes questions » pour réviser en recto-verso, « Reconnaître les pièces » pour retrouver chaque pièce en 3D.' },
+  { cible: () => [q('#etude [data-o="quiz"]')], titre: 'Le quiz',
+    txt: 'Chaque réponse est corrigée tout de suite, avec le « À retenir » de la fiche et le schéma du cours. Les pièces ratées reviennent plus souvent.' },
+  { cible: () => [q('#etude [data-o="examen"]')], titre: 'L’examen blanc',
+    txt: 'Comme le vrai : questions mélangées sur tes CM, chrono au choix, rien n’est corrigé pendant l’épreuve. Le bilan donne la note sur 20, gardée dans l’historique de l’accueil.' },
+  { cible: () => [q('#etude [data-o="erreurs"]')], titre: 'Les erreurs à revoir',
+    txt: 'Chaque pièce ratée arrive ici, et la pastille rouge dit combien il en reste. Revois-les jusqu’à les réussir.' },
+  { cible: () => [q('#etude .etprog')], titre: 'La progression',
+    txt: 'Pour chaque section : en vert les pièces maîtrisées (3 bonnes réponses d’affilée), puis celles en cours et celles à revoir.' },
+  { cible: () => [q('#etude [data-x="atlas"]')], titre: 'Retour à l’atlas',
+    txt: 'Ce bouton revient au modèle 3D. Le lien « Revoir la visite » en bas de l’accueil relance cette visite quand tu veux.' },
+];
+const VISITES = { atlas: { cle: 'atlas-visite', etapes: ATLAS_ETAPES }, etude: { cle: 'atlas-visite-etude', etapes: ETUDE_ETAPES } };
+
 export function installer() {
-  let fond = null, trou = null, bulle = null, i = 0, liste = [], suivi = 0;
+  let fond = null, trou = null, bulle = null, i = 0, liste = [], suivi = 0, V = VISITES.atlas;
 
   function construire() {
     fond = document.createElement('div');
@@ -122,6 +148,7 @@ export function installer() {
 
   function montrer() {
     const e = liste[i], tel = telephone();
+    e.avant?.();
     bulle.querySelector('.vnum').textContent = `${i + 1} / ${liste.length}`;
     bulle.querySelector('h2').textContent = e.titre;
     bulle.querySelector('.vtxt').textContent = (tel && e.tel) || e.txt;
@@ -139,12 +166,14 @@ export function installer() {
     i = k; montrer();
   }
 
-  function lancer() {
+  function lancer(nom = 'atlas') {
     if (!fond) construire();
+    V = VISITES[nom] || VISITES.atlas;
     $('guideFond').hidden = true; $('aproposFond').hidden = true;   // lancée depuis le Guide : on le ferme
-    liste = ETAPES.filter(montrable);
+    V.etapes[0].avant?.();
+    liste = V.etapes.filter(montrable);
     i = 0; fond.hidden = false; document.body.classList.add('visite-on');
-    try { localStorage.setItem(CLE, 'vue'); } catch { /* stockage indisponible */ }
+    try { localStorage.setItem(V.cle, 'vue'); } catch { /* stockage indisponible */ }
     montrer();
   }
   function fermer() {
@@ -167,18 +196,26 @@ export function installer() {
     else e.preventDefault();
     e.stopImmediatePropagation();
   }, true);
-  addEventListener('resize', () => { if (ouverte()) { liste = ETAPES.filter(montrable); i = Math.min(i, liste.length - 1); montrer(); } });
+  addEventListener('resize', () => { if (ouverte()) { liste = V.etapes.filter(montrable); i = Math.min(i, liste.length - 1); montrer(); } });
 
-  $('bVisite')?.addEventListener('click', lancer);
+  $('bVisite')?.addEventListener('click', () => lancer('atlas'));
+  addEventListener('atlas-visite', (e) => lancer(e.detail));
 
+  const dejaVue = (nom) => { try { return !!localStorage.getItem(VISITES[nom].cle); } catch { return true; } };
+  const demande = new URLSearchParams(location.search).get('visite');   // ?visite (atlas) ou ?visite=etude
+  const etudeOuverte = () => !!document.querySelector('.etude:not([hidden])');
   // Premier lancement : dès que le premier modèle est affiché
-  let deja = null;
-  try { deja = localStorage.getItem(CLE); } catch { deja = 'vue'; }
-  const force = new URLSearchParams(location.search).has('visite');
-  if (!deja || force) {
-    const go = () => setTimeout(() => { if (!document.querySelector('.etude:not([hidden])')) lancer(); }, 500);
+  if (!dejaVue('atlas') || (demande != null && demande !== 'etude')) {
+    const go = () => setTimeout(() => { if (!etudeOuverte()) lancer('atlas'); }, 500);
     if ($('loader').hidden) go();
     else { const o = new MutationObserver(() => { if ($('loader').hidden) { o.disconnect(); go(); } }); o.observe($('loader'), { attributes: true }); }
   }
+  // Première ouverture de l'Espace Étude (ou ?visite=etude), sauf si une autre visite est en cours
+  let forcerEtude = demande === 'etude';
+  new MutationObserver(() => {
+    if (!document.body.classList.contains('etude-on') || ouverte() || (dejaVue('etude') && !forcerEtude)) return;
+    forcerEtude = false;
+    setTimeout(() => { if (etudeOuverte() && !ouverte()) lancer('etude'); }, 400);
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   return { lancerVisite: lancer, visiteOuverte: ouverte };
 }
