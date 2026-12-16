@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { chargerMaillages } from './maillages.js?v=af333df417';
-import { SYSTEMES } from './systemes.js?v=9d6c9dca81';
+import { SYSTEMES } from './systemes.js?v=b4ec5dc8b0';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const sexe = () => { try { return localStorage.getItem('atlas-sexe') === 'f' ? 'f' : 'h'; } catch { return 'h'; } };

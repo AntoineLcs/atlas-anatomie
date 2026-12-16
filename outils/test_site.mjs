@@ -61,6 +61,26 @@ try {
   await complet(p);
   verifier(!(await p.$('.lattente')), 'la liste annonce encore des sections en chargement');
   verifier(await pieces(p) > 100, 'le corps entier affiche trop peu de pièces : ' + await p.textContent('#subtitle'));
+  etape = 'corps entier · tout masquer puis un seul système';
+  await p.click('#list .lall'); await p.waitForTimeout(200);
+  verifier(await p.$$eval('#list .vis', (bs) => bs.every((b) => b.getAttribute('aria-pressed') === 'false')), '« Tout masquer » ne décoche pas les systèmes');
+  await p.click('#list .vis[data-sys="urinaire"]'); await p.waitForTimeout(200);
+  verifier(await p.evaluate(() => { const o = Object.entries(window.atlasDebug.organs); return o.filter(([k]) => k.startsWith('urinaire.')).every(([, m]) => !m.userData.hidden); }), 'cocher Urinaire après « Tout masquer » ne l’affiche pas en entier');
+  await p.click('#lreset'); await p.waitForTimeout(200);
+  etape = 'corps entier · vues agrandies';
+  verifier((await p.$$('#list .zooms .zitem')).length >= 6, 'le bloc « Vues agrandies » manque dans Corps entier');
+  await p.fill('#lsearch', 'néphron'); await p.waitForTimeout(150);
+  verifier(await p.isVisible('#list .zitem[data-z="nephron"]'), 'la recherche « néphron » ne trouve pas la vue agrandie');
+  await p.fill('#lsearch', 'zoom'); await p.waitForTimeout(150);
+  verifier((await p.$$eval('#list .zrow', (ls) => ls.filter((l) => !l.hidden).length)) >= 6, 'la recherche « zoom » ne montre pas toutes les vues agrandies');
+  await p.fill('#lsearch', ''); await p.waitForTimeout(150);
+  await p.click('#list .zitem[data-z="corpuscule"]');
+  await p.waitForFunction(() => location.hash === '#urinaire' && document.getElementById('loader').hidden && document.querySelector('#list .item[data-id="corpuscule"]:not(.zitem)')?.getAttribute('aria-pressed') === 'true', null, { timeout: 60000 });
+  verifier(await p.isVisible('#list .zooms .zitem[data-z="nephron"]'), 'le bloc « Vues agrandies » manque dans Urinaire');
+  await p.click('#list .zitem[data-z="nephron"]'); await p.waitForTimeout(200);
+  verifier(await p.getAttribute('#list .item[data-id="nephron"]:not(.zitem)', 'aria-pressed') === 'true', 'cliquer « Néphron » dans les vues agrandies ne le choisit pas');
+  await p.evaluate(() => document.querySelector('#tabs [data-sys="corps"]').click());
+  await p.waitForFunction(() => document.querySelector('#tabs [data-sys="corps"]').getAttribute('aria-selected') === 'true' && document.getElementById('loader').hidden, null, { timeout: 60000 });
   const sections = await p.$$eval('#tabs [data-sys]', (bs) => bs.map((b) => b.dataset.sys));
   verifier(sections.length >= 10, 'trop peu de sections dans le menu : ' + sections.join(', '));
   for (const s of sections) {
@@ -71,6 +91,14 @@ try {
     verifier(await pieces(p) > 0, 'aucune pièce affichée');
     console.log(`ok  ${s} : ${await p.textContent('#subtitle')}`);
   }
+
+  etape = 'corps entier · recherche → section de l’organe';
+  await p.evaluate(() => { location.hash = 'corps'; }); await complet(p);
+  await p.fill('#lsearch', 'aorte'); await p.click('#list .irow:not([hidden]) .item');
+  await p.waitForFunction(() => document.querySelector('#tabs [data-sys="coeur"]').getAttribute('aria-selected') === 'true' && document.getElementById('loader').hidden, null, { timeout: 60000 });
+  await p.waitForTimeout(300);
+  verifier(/aorte/i.test(await p.textContent('#card h3')), 'la recherche « aorte » n’ouvre pas sa fiche dans Cœur et vaisseaux');
+  console.log('ok  recherche « aorte » → Cœur et vaisseaux');
 
   // 2. Boutons et gestes de l'atlas (sélection, déplacement + Annuler, éclatement, puzzle, cœur qui bat, cycle, légendes, boussole, guide…)
   const allerA = async (id) => {
@@ -142,7 +170,8 @@ try {
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   verifier(await p.$eval('#guideFond', (f) => f.hidden), 'Échap ne ferme pas le Guide');
   etape = 'boutons · à propos';
-  await clic('bApropos'); verifier(await p.$eval('#aproposFond', (f) => !f.hidden), 'À propos ne s’ouvre pas');
+  await clic('bGuide'); await p.click('#guide [data-aide="apropos"]'); await p.waitForTimeout(200);
+  verifier(await p.$eval('#aproposFond', (f) => !f.hidden) && await p.$eval('#guideFond', (f) => f.hidden), 'l’onglet À propos de l’Aide ne s’ouvre pas');
   await p.click('#apropos a[data-guide="g-contact"]'); await p.waitForTimeout(300);
   verifier(await p.$eval('#aproposFond', (f) => f.hidden) && await p.$eval('#guideFond', (f) => !f.hidden), 'le lien Contact d’À propos n’ouvre pas le Guide');
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
@@ -157,15 +186,33 @@ try {
   verifier(await p.$eval('#visite', (v) => v.hidden), 'visite guidée : « C’est parti » ne la ferme pas');
   console.log('ok  boutons de l’atlas');
 
-  // 3. Espace Étude : accueil, puis Fiches avec la petite vue 3D
+  // 3. Espace Étude : accueil, onglet Schémas (diapos d'un CM, légendes cachées), Cours (diapo à droite),
+  //    puis, depuis le Quiz, les cartes « Reconnaître les pièces » avec la petite vue 3D
   etape = 'espace étude';
   await p.click('#bEtude');
-  await p.getByText('Fiches', { exact: true }).first().click();
-  await p.waitForTimeout(1000);
-  await p.locator('button, .btn').filter({ hasText: /Reconnaître|pièces/i }).first().click();
+  etape = 'espace étude · schémas';
+  await p.click('#etude [data-o="schemas"]');
+  await p.click('.etcmitem[data-cm="12"]');
+  await p.waitForFunction(() => document.querySelectorAll('#etschemas .etschfig img').length >= 5, null, { timeout: 20000 })
+    .catch(() => verifier(false, 'l’onglet Schémas ne montre pas les diapos du CM 12'));
+  await p.click('#etschemas .etschhaut .schcacher');
+  await p.waitForFunction(() => document.querySelectorAll('#etschemas .schcache').length > 10, null, { timeout: 10000 })
+    .catch(() => verifier(false, 'Schémas : « Cacher les légendes » ne pose pas les caches jaunes'));
+  await p.click('#etschemas .etschhaut .schcacher');   // remet les légendes (réglage gardé dans le navigateur)
+  etape = 'espace étude · cours';
+  await p.click('#etsc18 [data-lire]');
+  await p.waitForFunction(() => /Slide 18/.test(document.querySelector('.etlecschcap')?.textContent || '') && document.querySelector('.etlecschimg img'), null, { timeout: 20000 })
+    .catch(() => verifier(false, 'Cours : la diapo de la slide lue ne s’affiche pas à droite (« Lire le cours » depuis Schémas)'));
+  await p.waitForFunction(() => document.querySelector('.etlecschimg img')?.complete && document.querySelector('.etlecschimg img').naturalWidth > 0, null, { timeout: 20000 })
+    .catch(() => verifier(false, 'Cours : l’image de la diapo ne se charge pas'));
+  etape = 'espace étude · cartes';
+  await p.click('#etude [data-o="quiz"]');
+  await p.click('[data-x="cartesp"]');
   await p.waitForFunction(() => document.querySelector('.v3dcanvas'), null, { timeout: 60000 });
   await p.waitForTimeout(2000);
-  console.log('ok  espace étude (fiches 3D)');
+  await p.click('[data-x="quitter"]');
+  verifier(!!(await p.$('.etquizcartes')), '« Arrêter » les cartes lancées du Quiz ne revient pas au Quiz');
+  console.log('ok  espace étude (schémas, cours avec diapo, cartes 3D)');
   // Le bouton Étude rouvre toujours l'accueil, même après être parti d'un autre onglet
   const ongletEtude = () => p.evaluate(() => document.querySelector('#etude [aria-current="true"]')?.dataset.o);
   await p.click('#etude [data-x="atlas"]'); await p.waitForTimeout(300);

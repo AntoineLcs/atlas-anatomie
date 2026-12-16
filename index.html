@@ -248,6 +248,21 @@ html[lang="en"] .item[data-rv="ko"]::after { content: "to review"; }
 .chargefond { position: fixed; left: 50%; top: 74px; transform: translateX(-50%); z-index: 9; display: grid; gap: 6px; justify-items: center; padding: 8px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: 12px; color: var(--muted); pointer-events: none; box-shadow: 0 4px 14px rgb(0 0 0 / 0.08); }
 .chargefond .bar { width: 160px; }
 .lattente { margin: 8px 8px 2px; font-size: 12px; color: var(--muted); }
+.zooms { padding: 6px 4px 6px; border-radius: 12px; background: var(--accent-soft); }
+.zooms h2 { display: flex; align-items: center; gap: 6px; color: var(--accent); }
+.zaide { margin: 0 8px 4px; font-size: 12px; color: var(--muted); }
+.zitem { gap: 8px; }
+.zitem .zic { flex: none; color: var(--accent); }
+.zitem .zn { flex: 1; }
+.zitem small { flex: none; font-size: 11px; color: var(--muted); }
+.zitem:hover { background: var(--panel-solid); }
+.zsec { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 6px 2px; }
+.zsnom { width: 100%; font-size: 11px; color: var(--muted); }
+.zsec ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; }
+.list .zsec li { border: 0; }
+.zpill { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--panel-solid); color: var(--ink); border-radius: 99px; padding: 4px 9px 4px 7px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.zpill .zic { color: var(--accent); }
+.zpill:hover { border-color: var(--accent); }
 @media (max-width: 860px) {
   .chargefond { top: 108px; }
   .list.layers:not(.reglages) .lattente { display: none; }   /* rangée de pastilles : la barre flottante suffit */
@@ -428,6 +443,18 @@ a.btn { text-decoration: none; color: inherit; }
   .list.layers .lhead, .list.layers .op, .list.layers .open, .list.layers ul { display: none; }
   .list.layers .sys { display: contents; }
   .list.layers .sysrow { flex: none; }
+  .zooms { display: contents; }
+  .zooms .zaide { display: none; }
+  .list:not(.layers) .zooms ul, .list.layers:not(.reglages) .zooms ul { display: contents; }
+  .list.layers:not(.reglages) .zrow { order: 1; }   /* Corps entier : après les systèmes */
+  .zrow { flex: none; }
+  .zitem { border-color: var(--accent); color: var(--accent); }
+  .zooms .zsnom { display: none; }
+  .list.layers:not(.reglages) .zsec { display: contents; }
+  .zpill { white-space: nowrap; padding: 6px 12px; font-size: 13px; }
+  .list.layers.reglages .zooms { display: block; }
+  .list.layers.reglages .zooms .zaide, .list.layers.reglages .zooms .zsnom { display: block; }
+  .list.layers.reglages .zooms ul { display: flex; }
   .vis { white-space: nowrap; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; font-size: 13px; }
   .acts .btn { height: 34px; padding: 0 11px; font-size: 13px; }
   .list.layers .lset { display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; border: 1px solid var(--accent); color: var(--accent); background: var(--panel-solid); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -532,12 +559,16 @@ body.cache-noms .clabel.mark { cursor: pointer; }
   .guidebtn { width: 38px; padding: 0; justify-content: center; }
 }
 /* À propos (atlas/guide.js) : même fenêtre que le Guide */
-.apropos { width: min(680px, 100%); }
+.apropos { width: min(760px, 100%); }
+/* Onglets de l’Aide : Guide / À propos (un seul bouton « Aide » en haut depuis le 16 décembre 2026) */
+.gtabs { display: flex; gap: 4px; padding: 0 22px 10px; }
+.gtabs button { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: 500 13.5px var(--font-ui); cursor: pointer; }
+.gtabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (max-width: 600px) { .gtabs { padding: 0 16px 10px; } }
 .apintro { margin: 0; padding: 2px 22px 14px; font-size: 15px; line-height: 1.5; color: var(--ink); border-bottom: 1px solid var(--line); }
 .apropos .gbody dl { grid-template-columns: 190px 1fr; }
 .apcm { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; }
 .apcm b { display: inline-block; min-width: 72px; font-weight: 600; color: var(--ink); }
-@media (max-width: 1279px) { .aproposbtn .flbl2 { display: none; } .aproposbtn { width: 38px; padding: 0; justify-content: center; } }
 @media (max-width: 600px) { .apintro { padding: 0 16px 12px; font-size: 14px; } .apropos .gbody dl { grid-template-columns: 1fr; } }
 /* Teintes alternées et séparations légères dans tous les menus */
 :root { --tint: color-mix(in srgb, var(--accent) 6%, var(--panel-solid)); }
@@ -581,28 +612,29 @@ dl div:nth-child(even) { background: var(--tint); }
 .etcache { margin: 4px 0 4px; }
 .etcacheaide { margin: 0 0 6px; }
 .etlecgrid { display: flex; flex-direction: column; }
-.etlec3d { display: none; }
+.etlecsch { display: none; }
 @media (min-width: 1180px) {
   .ettoc a[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
   #etlecture > .etlecgrid { max-width: 1240px; }
-  .etlecgrid { display: grid; grid-template-columns: minmax(0, 760px) minmax(300px, 400px); gap: 0 32px; align-items: start; }
+  .etlecgrid { display: grid; grid-template-columns: minmax(0, 680px) minmax(360px, 560px); gap: 0 28px; align-items: start; }
   .etleccol { grid-column: 1; grid-row: 1; }
   .etlecside { grid-column: 2; grid-row: 1; align-self: stretch; }
   .etlecsticky { position: sticky; top: 8px; display: flex; flex-direction: column; max-height: calc(100vh - 96px); padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-solid); }
   .etlecsticky .etcache { margin: 0 0 4px; }
   .etlecsticky .etcacheaide { font-size: 12px; }
-  .etlec3d { display: block; flex: none; margin: 6px 0 10px; }
-  .etlec3dhote { height: clamp(200px, 32vh, 300px); border-radius: 8px; background: var(--accent-soft); overflow: hidden; }
-  .etlec3dbar { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; font-size: 12.5px; }
-  .etlec3dcap { flex: 1; font-weight: 600; line-height: 1.3; }
-  .etlec3dbar .lreset { flex: none; font-size: 12px; color: var(--accent); }
-  .etlec3dvide { display: none; margin: 0; font-size: 12.5px; color: var(--muted); }
-  .etlec3d.sans .etlec3dhote, .etlec3d.sans .etlec3dbar { display: none; }
-  .etlec3d.sans .etlec3dvide { display: block; }
+  /* la diapo de la slide lue (à la place de l'ancienne petite vue 3D) */
+  .etlecsch { display: flex; flex-direction: column; gap: 6px; flex: none; margin: 6px 0 10px; }
+  .etlecschbar { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+  .etlecschcap { flex: 1; min-width: 0; font-size: 13px; line-height: 1.3; } .etlecschcap b { color: var(--muted); font-weight: 600; margin-right: 4px; }
+  .etlecschbar .schcacher { flex: none; height: 30px; padding: 0 10px; font-size: 12.5px; }
+  .etlecschimg { display: grid; gap: 6px; max-height: 58vh; overflow: auto; }
+  .etlecschimg img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 8px; background: #000; cursor: zoom-in; }
+  .etlecschpied { display: flex; justify-content: flex-end; } .etlecschpied .lreset { font-size: 12px; color: var(--accent); }
+  .etsln .etdiapo { display: none; }   /* la diapo est déjà à droite */
   .etlecsticky .ettoc { margin: 0; padding: 6px 4px; min-height: 0; overflow: auto; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; font-size: 12.5px; align-content: start; }
   .etlecsticky .ettoc a { font-size: 12.5px; padding: 3px 6px; }
   .etlecsticky .ettoc a span { min-width: 36px; font-size: 11px; }
-  #etlecture[data-cache="titre"] .etlec3dcap { filter: blur(6px); user-select: none; }
+  #etlecture[data-cache="titre"] .etlecschcap { filter: blur(6px); user-select: none; }
 }
 
 .ettoc a em { font-style: normal; }
@@ -619,7 +651,7 @@ dl div:nth-child(even) { background: var(--tint); }
 .schgnav { position: absolute; left: 12px; right: 12px; margin: 0 auto; width: fit-content; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px); padding: 6px; border-radius: 12px; background: rgba(255, 255, 255, .92); color: #13232a; }
 .schgnav .btn { min-width: 40px; justify-content: center; font-size: 20px; background: transparent; color: inherit; }
 .schgcap { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; text-align: center; } .schgcap span { color: #5a6c73; white-space: nowrap; }
-.etsln .etdiapo { margin-left: auto; font-size: 11.5px; text-transform: none; letter-spacing: 0; }
+.etsln > .etdiapo { margin-left: auto; font-size: 11.5px; text-transform: none; letter-spacing: 0; }
 .etdiapos { display: grid; gap: 8px; margin: 10px 0 4px; }
 .etdiapos img { display: block; width: 100%; max-width: 720px; height: auto; aspect-ratio: 4 / 3; border-radius: 10px; background: #000; cursor: zoom-in; }
 .etdiapos .schcadre { max-width: 720px; } .etdiapos .schcacher { justify-self: start; }
@@ -708,6 +740,22 @@ body.etude-on > :not(.etude):not(.schgrand):not(.visite):not(script) { visibilit
 .ethb i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; }
 .ethb i.ok { background: var(--good); } .ethb i.ko { background: var(--bad); opacity: .8; }
 .ethb small { font-size: 11px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+/* Schémas : liste des CM à gauche, les diapos du CM l'une sous l'autre à droite */
+.etitem.etcmitem small { font-size: 11px; color: var(--muted); }
+.etitem.etcmitem[aria-current="true"] small { color: inherit; opacity: .8; }
+.etschhaut { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; position: sticky; top: -20px; z-index: 2; margin: -20px -28px 0; padding: 20px 28px 10px; background: var(--bg, var(--panel-solid)); }
+.etschhaut > div { flex: 1; min-width: 200px; } .etschhaut h3 { margin: 2px 0 0; }
+.etschhaut .schcacher { flex: none; }
+.etschliste { display: grid; gap: 26px; max-width: 900px; margin-top: 6px; }
+.etschfig { margin: 0; scroll-margin-top: 90px; }
+.etschfig figcaption { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-size: 14px; }
+.etschfig figcaption .etsln { display: inline; }
+.etschfig figcaption .lreset { margin-left: auto; font-size: 12.5px; color: var(--accent); }
+.etschfig img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 10px; background: #000; cursor: zoom-in; }
+/* Quiz : cartes à retourner et accès aux fiches */
+.etquizcartes { margin-top: 30px; padding-top: 6px; border-top: 1px solid var(--line); }
+.etquizcartes .exbtns .btn { border: 1px solid var(--line); }
+.etlhaut { display: flex; align-items: baseline; gap: 10px; font-size: 13px; } .etlhaut .lreset { color: var(--accent); }
 /* Fiches : liste à gauche, fiche à droite */
 .etfiches { display: grid; grid-template-columns: 300px 1fr; height: 100%; }
 .etliste { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--panel); }
@@ -830,6 +878,9 @@ body.etude-on > :not(.etude):not(.schgrand):not(.visite):not(script) { visibilit
   .etliste { border-right: 0; }
   .etretliste { display: inline-block; }
   .etfiche { padding: 14px 14px 40px; }
+  .etschhaut { top: -14px; margin: -14px -14px 0; padding: 14px 14px 8px; flex-wrap: nowrap; align-items: center; gap: 8px; }
+  .etschhaut > div { min-width: 0; } .etfiche .etschhaut h3 { font-size: 22px; line-height: 1.15; }
+  .etschhaut .schcacher { height: auto; min-height: 36px; padding: 4px 8px; white-space: normal; max-width: 130px; font-size: 13px; line-height: 1.2; border: 1px solid var(--line); }
   .etfiche h3, .etcartebox h3 { font-size: 34px; }
   .etv3dhote { height: 280px; } .cartecache .etv3dhote { height: 50vh; }
   .etcartebox h3.etcq { font-size: 26px; } .etcr { font-size: 19px; padding: 12px 14px; } .etcarteq .etv3dhote { height: 30vh; }
@@ -933,9 +984,8 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
     <nav class="tabs glass" id="tabs" aria-label="Sections de l’atlas" hidden></nav>
   </div>
   <div class="brand"><h1>Atlas <em>anatomique</em><span class="devtag" id="devTag" hidden>développement</span></h1><p id="subtitle">Chargement…</p></div>
-  <button class="guidebtn glass" id="bGuide" type="button" title="Toutes les fonctionnalités de l’atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span class="flbl2">Guide</span></button>
-  <button class="guidebtn aproposbtn glass" id="bApropos" type="button" title="À propos de l’atlas : contenu, cours, auteur et sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg><span class="flbl2">À propos</span></button>
-  <button class="guidebtn etudebtn glass" id="bEtude" type="button" title="Espace Étude : fiches, quiz, examen blanc, erreurs à revoir" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5 12 4l10 4.5-10 4.5z"/><path d="M6 10.5V16c2.5 2 9.5 2 12 0v-5.5M22 8.5V14"/></svg><span class="flbl2">Étude</span></button>
+  <button class="guidebtn glass" id="bGuide" type="button" title="Aide : guide de l’atlas, visite guidée, à propos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span class="flbl2">Aide</span></button>
+  <button class="guidebtn etudebtn glass" id="bEtude" type="button" title="Espace Étude : cours, schémas, quiz, examen blanc, erreurs à revoir" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5 12 4l10 4.5-10 4.5z"/><path d="M6 10.5V16c2.5 2 9.5 2 12 0v-5.5M22 8.5V14"/></svg><span class="flbl2">Étude</span></button>
 </header>
 
 <nav class="list glass" id="list" aria-label="Organes"></nav>
@@ -945,11 +995,12 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
 <div class="guide-fond" id="guideFond" hidden>
 <div class="guide glass" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitre">
   <div class="ghead">
-    <h2 id="guideTitre">Guide de l’atlas</h2>
+    <h2 id="guideTitre">Aide</h2>
     <button class="btn gvisite" id="bVisite" type="button" title="Relancer la visite guidée de l’écran">Visite guidée</button>
     <label class="glang"><span>Langue · Language</span><select id="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
     <button class="btn" id="guideX" type="button">Fermer</button>
   </div>
+  <div class="gtabs" role="tablist" aria-label="Parties de l’aide"><button type="button" role="tab" data-aide="guide" aria-selected="true">Guide de l’atlas</button><button type="button" role="tab" data-aide="apropos" aria-selected="false">À propos</button></div>
   <nav class="gnav" aria-label="Parties du guide">
     <a href="#g-explorer">Explorer</a><a href="#g-manipuler">Manipuler</a><a href="#g-tester">Se tester</a><a href="#g-pratique">Pratique</a><a href="#g-contact">Contact</a><a href="#g-sources">Sources</a>
   </nav>
@@ -957,10 +1008,11 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
     <section id="g-explorer">
       <h3><span>1</span>Explorer</h3>
       <dl>
-        <dt>Visite guidée</dt><dd>Au premier lancement, une visite montre chaque partie de l’écran l’une après l’autre. Le bouton « Visite guidée » en haut de ce Guide la relance à tout moment (Échap la quitte, les flèches du clavier passent d’une étape à l’autre). L’Espace Étude a sa propre visite, au premier passage, que le lien « Revoir la visite de l’Espace Étude » en bas de son accueil relance.</dd>
+        <dt>Visite guidée</dt><dd>Au premier lancement, une visite montre chaque partie de l’écran l’une après l’autre. Le bouton « Visite guidée » en haut de cette Aide la relance à tout moment (Échap la quitte, les flèches du clavier passent d’une étape à l’autre). L’Espace Étude a sa propre visite, au premier passage, que le lien « Revoir la visite de l’Espace Étude » en bas de son accueil relance.</dd>
         <dt>Sections</dt><dd>Le menu en haut à gauche change de section : Corps entier, Tissus, Digestif, Respiratoire, Squelette, Articulations, Cœur et vaisseaux, Lymphatique, Endocrine, Urinaire, Reproducteur, Oreille, Muscles, Peau. Le pourcentage à côté de chaque nom indique ce qui est déjà maîtrisé.</dd>
         <dt>Liste des organes</dt><dd>À gauche, rangée par groupes. Clique un nom pour zoomer dessus et ouvrir sa fiche. Survole un organe dans la vue 3D pour voir son nom.</dd>
-        <dt>Fiche</dt><dd>À droite : le résumé du cours (CM) pour l’organe choisi. Sans organe choisi, elle montre le mode d’emploi de la section.</dd>
+        <dt>Vues agrandies</dt><dd>Néphron, glomérule, barrière de filtration (Urinaire), coupes du testicule et de l’utérus, spermatozoïde (Reproducteur), épiderme, poil et ongle (Peau) : ces vues agrandies sont rangées en tête de la liste, dans le bloc « Vues agrandies ». Un clic zoome dessus. Dans Corps entier, où elles ne sont pas affichées, le même bloc ouvre leur section et zoome dessus ; la recherche les trouve aussi (« néphron », ou « zoom » pour toutes).</dd>
+        <dt>Fiche</dt><dd>À droite : le résumé du cours (CM) pour l’organe choisi. Sans organe choisi, elle montre comment bien commencer dans la section.</dd>
         <dt>Composition</dt><dd>Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une, avec des flèches qui les nomment. « Écarter les parties » les sépare.</dd>
         <dt>Masquer des organes</dt><dd>Dans toutes les sections, l’œil à côté de chaque nom enlève l’organe de la vue (il redevient visible si tu cliques son nom). Le bouton « Tout masquer » en haut de la liste enlève tout d’un coup, puis devient « Tout afficher ». Dans la fiche, « Isoler » ne garde que l’organe choisi. Le puzzle, le quiz et l’examen utilisent toujours toutes les pièces.</dd>
         <dt>Repères</dt><dd>Affiche le squelette et le diaphragme en transparence pour situer les organes.</dd>
@@ -968,8 +1020,8 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
         <dt>Battements</dt><dd>Dans Cœur et vaisseaux, le cœur bat en rythme avec un tracé ECG. Le bouton pause (ou la touche Espace) fige le cycle, et tu peux glisser la barre rouge de l’ECG (souris ou doigt) pour voir le cœur à n’importe quel moment du cycle. Le système de conduction (nœud sino-atrial, nœud atrio-ventriculaire, faisceau de His, branches, fibres de Purkinje) s’allume en jaune vif au passage de l’influx, en phase avec l’ECG.</dd>
         <dt>Légendes du cours</dt><dd>Dans Reproducteur, en modèle Homme, le bouton « Légendes » tourne l’atlas de côté, l’avant à droite, comme la coupe sagittale du cours (CM 11, diapo 37), et flèche en même temps tous ses termes : vésicule séminale, ampoule du conduit déférent, conduit éjaculateur, prostate, épididyme, testicule, corps caverneux et spongieux, urètre spongieux, gland, couronne, prépuce, ostium externe. Dans Peau, il montre le bloc de face comme le schéma du cours (CM 12, diapo 9), avec ses 22 termes. Dans Cœur et vaisseaux, il montre le cœur de face, transparent, avec le système de conduction du schéma du cours (CM 7, diapo 24). Clique une étiquette pour ouvrir la fiche de l’organe.</dd>
         <dt>Cycle hormonal</dt><dd>Dans Reproducteur, en modèle Femme, le bouton « Cycle » montre les 28 jours du cycle : courbes de FSH, LH, œstrogènes et progestérone, et les phases (règles, folliculaire, ovulation, lutéale). Glisse la barre rouge ou mets en pause (Espace) : la coupe agrandie de l’ovaire et de l’utérus suit le jour choisi (follicule qui grossit, ovulation, corps jaune, endomètre qui s’épaissit puis se détache).</dd>
-        <dt>Schéma du cours</dt><dd>Le bouton « Schéma » (barre du bas) montre les diapos du cours de la section. Sur ordinateur, la diapo s’ouvre à droite de la 3D (la fiche se range, sa flèche la remet) ; sur téléphone, le même bouton passe de la 3D à la diapo et « 3D » revient au modèle. Les flèches (ou ← et → du clavier) et la liste passent d’une diapo à l’autre. Choisis une pièce : ses diapos à elle passent d’abord, « Voir toutes les diapos » revient à toute la section. Clique ou touche la diapo pour l’agrandir, puis zoome avec la molette, en pinçant ou en cliquant. Dans l’Espace Étude, « Voir la diapo » ouvre aussi la diapo sous chaque slide du Cours, et un petit bouton « Schéma du cours » ouvre les diapos de la pièce dans les fiches (sur ordinateur, dans une colonne à droite de la fiche, qui suit la pièce choisie), au dos des cartes, après la réponse au quiz, dans la correction de l’examen et dans les erreurs.</dd>
-        <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : affiche-le, masque-le, règle sa transparence. Tu peux aussi chercher un organe, cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
+        <dt>Schéma du cours</dt><dd>Le bouton « Schéma » (barre du bas) montre les diapos du cours de la section. Sur ordinateur, la diapo s’ouvre à droite de la 3D (la fiche se range, sa flèche la remet) ; sur téléphone, le même bouton passe de la 3D à la diapo et « 3D » revient au modèle. Les flèches (ou ← et → du clavier) et la liste passent d’une diapo à l’autre. Choisis une pièce : ses diapos à elle passent d’abord, « Voir toutes les diapos » revient à toute la section. Clique ou touche la diapo pour l’agrandir, puis zoome avec la molette, en pinçant ou en cliquant. Dans l’Espace Étude, l’onglet « Schémas » range les schémas importants par CM, le Cours montre la diapo de chaque slide (à droite sur ordinateur, « Voir la diapo » sur téléphone), et un petit bouton « Schéma du cours » ouvre les diapos de la pièce dans les fiches (sur ordinateur, dans une colonne à droite de la fiche, qui suit la pièce choisie), au dos des cartes, après la réponse au quiz, dans la correction de l’examen et dans les erreurs.</dd>
+        <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : coche-le pour l’afficher, décoche-le pour le masquer, règle sa transparence. « Tout masquer » décoche tous les systèmes : coche ensuite seulement celui que tu veux voir. Cherche un organe dans la liste : un clic sur le résultat ouvre sa section (par exemple « aorte » ouvre Cœur et vaisseaux) et le montre. Tu peux aussi cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
       </dl>
     </section>
     <section id="g-manipuler">
@@ -988,7 +1040,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
     <section id="g-tester">
       <h3><span>3</span>Se tester</h3>
       <dl>
-        <dt>Espace Étude</dt><dd>Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran. En haut, choisis les CM à réviser ; « Replier » réduit ensuite cette barre à une ligne pour laisser la place à la fiche (« Modifier » la rouvre). Accueil : ta progression par section et tes dernières notes. Cours : le texte de chaque CM, slide par slide, avec une recherche dans tous les cours ; pour te tester, « Cacher les titres » ou « Cacher le texte » floute cette partie (clique dessus pour la voir). Sur ordi, la colonne de droite suit ta lecture : le sommaire avec la slide en cours et une petite vue 3D de la pièce dont parle la slide. Sur l’accueil, « Remettre à zéro » efface la progression d’une section. Fiches : le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps (fais-le tourner, clique une partie de sa composition), et « Voir dans l’atlas » pour l’ouvrir dans l’atlas ; pour te tester, « Cartes questions » pose une question précise par carte (« Tubule contourné proximal : il réabsorbe quoi ? ») avec une réponse courte au dos, et « Reconnaître les pièces » montre le modèle seul : trouve son nom. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.</dd>
+        <dt>Espace Étude</dt><dd>Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran. En haut, choisis les CM à réviser ; « Replier » réduit ensuite cette barre à une ligne pour laisser de la place (« Modifier » la rouvre). Accueil : ta progression par section et tes dernières notes. Cours : le texte de chaque CM, slide par slide, avec une recherche dans tous les cours ; pour te tester, « Cacher les titres » ou « Cacher le texte » floute cette partie (clique dessus pour la voir). Sur ordi, la colonne de droite suit ta lecture : la diapo du cours de la slide en cours (avec « Cacher les légendes » quand c’est un schéma) et le sommaire. Schémas : les schémas importants du cours, CM par CM, avec une recherche ; « Cacher les légendes » pose un rectangle jaune sur chaque mot (touche-le pour le voir), « Lire le cours » ouvre la slide dans le Cours. Sur l’accueil, « Remettre à zéro » efface la progression d’une section. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Plus bas sur la page du Quiz, les cartes à retourner : « Cartes questions » pose une question précise par carte (« Tubule contourné proximal : il réabsorbe quoi ? ») avec une réponse courte au dos, et « Reconnaître les pièces » montre le modèle seul : trouve son nom. « Lire les fiches des pièces » ouvre le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps, et « Voir dans l’atlas ». Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.</dd>
         <dt>Cacher les noms</dt><dd>Quand un organe ou une coupe est fléché, le bouton « Cacher les noms » (en bas, au milieu) floute toutes les étiquettes et les noms de la composition : clique une étiquette pour dévoiler ce nom. « Montrer les noms » remet tout.</dd>
         <dt>Suivi des révisions</dt><dd>Le quiz de l’Espace Étude retient tes réponses : les organes ratés reviennent plus souvent, ceux qui sont réussis plusieurs fois sont « maîtrisés ». L’accueil de l’Espace Étude et le pourcentage du menu des sections montrent ta progression ; « Remettre à zéro » y repart de zéro pour une section.</dd>
         <dt>Puzzle</dt><dd>Les pièces sont posées sur le côté : glisse chacune sur sa silhouette grise, elle s’aimante quand tu es assez près.</dd>
@@ -1006,7 +1058,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
       <h3><span>5</span>Contact</h3>
       <dl>
         <dt>Auteur</dt><dd>Atlas créé par Antoine L.</dd>
-        <dt>À propos</dt><dd>Le bouton « À propos » (en haut, à côté du Guide) présente l’atlas en une page : ce qu’il contient, les cours suivis, l’auteur, les sources et les droits.</dd>
+        <dt>À propos</dt><dd>L’onglet « À propos », en haut de cette Aide, présente l’atlas en une page : ce qu’il contient, les cours suivis, l’auteur, les sources et les droits.</dd>
         <dt>E-mail</dt><dd><button class="lreset" type="button" id="mailBtn">Afficher l’adresse</button></dd>
         <dt>Signaler une erreur</dt><dd>Une faute dans une fiche, un organe mal placé ? <a href="https://github.com/AntoineLcs/atlas-anatomie/issues/new" target="_blank" rel="noopener">Laisse un message sur GitHub</a> (compte GitHub gratuit nécessaire) ou écris par e-mail.</dd>
         <dt>Profils</dt><dd><a href="https://github.com/AntoineLcs" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/antoine-lucas-974582389/" target="_blank" rel="noopener">LinkedIn</a></dd>
@@ -1032,9 +1084,10 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
 <div class="guide-fond" id="aproposFond" hidden>
 <div class="guide apropos glass" id="apropos" role="dialog" aria-modal="true" aria-labelledby="aproposTitre">
   <div class="ghead">
-    <h2 id="aproposTitre">À propos</h2>
+    <h2 id="aproposTitre">Aide</h2>
     <button class="btn" id="aproposX" type="button">Fermer</button>
   </div>
+  <div class="gtabs" role="tablist" aria-label="Parties de l’aide"><button type="button" role="tab" data-aide="guide" aria-selected="false">Guide de l’atlas</button><button type="button" role="tab" data-aide="apropos" aria-selected="true">À propos</button></div>
   <p class="apintro">Un atlas d’anatomie humaine en 3D, conçu pour réviser le cours d’anatomie : explorer chaque système, démonter et remonter les organes comme un puzzle, lire la fiche de cours de chaque pièce et se tester.</p>
   <div class="gbody">
     <section>
@@ -1094,7 +1147,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
 
 <canvas class="gizmo" id="gizmo" width="104" height="104" aria-label="Boussole : glisse pour tourner la vue, clique un côté pour t’y placer"></canvas>
 <div class="dock glass" id="dock" role="toolbar" aria-label="Commandes">
-  <button class="btn etdock" id="bEtudeDock" type="button" title="Espace Étude : fiches, quiz, examen blanc, erreurs à revoir" hidden>
+  <button class="btn etdock" id="bEtudeDock" type="button" title="Espace Étude : cours, schémas, quiz, examen blanc, erreurs à revoir" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5 12 4l10 4.5-10 4.5z"/><path d="M6 10.5V16c2.5 2 9.5 2 12 0v-5.5M22 8.5V14"/></svg><span class="lbl">Étude</span></button>
   <button class="btn" id="bUndo" type="button" title="Annuler le dernier déplacement (Ctrl+Z)" disabled>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="lbl">Annuler</span></button>
@@ -1129,7 +1182,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=f054687db2"></script>
+<script type="module" src="app.js?v=66ca15687d"></script>
 <script src="pwa.js?v=a5a62db855" defer></script>
 
 </body></html>
