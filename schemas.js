@@ -2,8 +2,8 @@
 // montrées à côté de la vue 3D. Ordi : panneau à droite. Téléphone : le panneau prend la place de la 3D (bouton « Schéma » / « 3D »).
 // La diapo suit la section ouverte et, si une pièce est choisie, ses diapos à elle passent d'abord.
 // Les images appartiennent aux enseignants : bouton montré seulement dans la version de développement (?dev).
-import { LANG } from './i18n.js?v=497ec517a4';
-const V = 'd2396e7d79';   // version des images schemas/ (calculée par outils/versions.py)
+import { LANG } from './i18n.js?v=e54fa7b610';
+const V = 'b0a94d5d2d';   // version des images schemas/ (calculée par outils/versions.py)
 const DIAPO = LANG === 'en' ? 'slide' : 'diapo';
 let DATA = null, charge = null;
 export function chargerSchemas() {
