@@ -72,6 +72,7 @@ export const SYSTEMES = {
     titre: 'Explore l’appareil urinaire',
     cadre: { h: 2.05, w: 0.8, he: 0.4, we: 1.2, dy: 0 },
     zoomMax: 4,
+    zooms: { nephron: 'Néphron', corpuscule: 'Glomérule', filtration: 'Barrière de filtration' },   // vues agrandies (clé : nom court), en tête de la liste (app.js, blocZooms)
     ...urinaire,
   },
   reproducteur: {
@@ -80,6 +81,7 @@ export const SYSTEMES = {
     titre: 'Explore l’appareil reproducteur',
     cadre: { h: 1.2, w: 2.1, he: 0.4, we: 0.6, dy: 0 },
     zoomMax: 5, pzMax: 3,   // petites pièces (glandes bulbo-urétrales, follicules)
+    zooms: { coupe_testicule: 'Testicule (coupe)', spermatozoide: 'Spermatozoïde', coupe_uterus: 'Utérus et ovaire (coupe)' },
     ...reproducteur,
   },
   endocrine: {
@@ -104,6 +106,7 @@ export const SYSTEMES = {
     titre: 'Explore la peau',
     cadre: { h: 1.6, w: 2.2, he: 0.45, we: 0.5, dy: 0 },
     zoomMax: 4,
+    zooms: { epiderme_cellules: 'Épiderme (cellules)', coupe_poil: 'Poil (coupe)', ongle: 'Ongle (coupe)' },
     ...peau,
   },
   muscles: {
