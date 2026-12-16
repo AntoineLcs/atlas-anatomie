@@ -61,6 +61,12 @@ try {
   await complet(p);
   verifier(!(await p.$('.lattente')), 'la liste annonce encore des sections en chargement');
   verifier(await pieces(p) > 100, 'le corps entier affiche trop peu de pièces : ' + await p.textContent('#subtitle'));
+  etape = 'corps entier · tout masquer puis un seul système';
+  await p.click('#list .lall'); await p.waitForTimeout(200);
+  verifier(await p.$$eval('#list .vis', (bs) => bs.every((b) => b.getAttribute('aria-pressed') === 'false')), '« Tout masquer » ne décoche pas les systèmes');
+  await p.click('#list .vis[data-sys="urinaire"]'); await p.waitForTimeout(200);
+  verifier(await p.evaluate(() => { const o = Object.entries(window.atlasDebug.organs); return o.filter(([k]) => k.startsWith('urinaire.')).every(([, m]) => !m.userData.hidden); }), 'cocher Urinaire après « Tout masquer » ne l’affiche pas en entier');
+  await p.click('#lreset'); await p.waitForTimeout(200);
   const sections = await p.$$eval('#tabs [data-sys]', (bs) => bs.map((b) => b.dataset.sys));
   verifier(sections.length >= 10, 'trop peu de sections dans le menu : ' + sections.join(', '));
   for (const s of sections) {
@@ -71,6 +77,14 @@ try {
     verifier(await pieces(p) > 0, 'aucune pièce affichée');
     console.log(`ok  ${s} : ${await p.textContent('#subtitle')}`);
   }
+
+  etape = 'corps entier · recherche → section de l’organe';
+  await p.evaluate(() => { location.hash = 'corps'; }); await complet(p);
+  await p.fill('#lsearch', 'aorte'); await p.click('#list .irow:not([hidden]) .item');
+  await p.waitForFunction(() => document.querySelector('#tabs [data-sys="coeur"]').getAttribute('aria-selected') === 'true' && document.getElementById('loader').hidden, null, { timeout: 60000 });
+  await p.waitForTimeout(300);
+  verifier(/aorte/i.test(await p.textContent('#card h3')), 'la recherche « aorte » n’ouvre pas sa fiche dans Cœur et vaisseaux');
+  console.log('ok  recherche « aorte » → Cœur et vaisseaux');
 
   // 2. Boutons et gestes de l'atlas (sélection, déplacement + Annuler, éclatement, puzzle, cœur qui bat, cycle, légendes, boussole, guide…)
   const allerA = async (id) => {
@@ -142,7 +156,8 @@ try {
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   verifier(await p.$eval('#guideFond', (f) => f.hidden), 'Échap ne ferme pas le Guide');
   etape = 'boutons · à propos';
-  await clic('bApropos'); verifier(await p.$eval('#aproposFond', (f) => !f.hidden), 'À propos ne s’ouvre pas');
+  await clic('bGuide'); await p.click('#guide [data-aide="apropos"]'); await p.waitForTimeout(200);
+  verifier(await p.$eval('#aproposFond', (f) => !f.hidden) && await p.$eval('#guideFond', (f) => f.hidden), 'l’onglet À propos de l’Aide ne s’ouvre pas');
   await p.click('#apropos a[data-guide="g-contact"]'); await p.waitForTimeout(300);
   verifier(await p.$eval('#aproposFond', (f) => f.hidden) && await p.$eval('#guideFond', (f) => !f.hidden), 'le lien Contact d’À propos n’ouvre pas le Guide');
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);

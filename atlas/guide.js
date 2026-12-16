@@ -1,7 +1,7 @@
 // ---------- Guide des fonctionnalités (extrait d'app.js)
 // installer(ATLAS) pose les écouteurs et renvoie les fonctions dont le reste de l'atlas a besoin.
 // ATLAS (défini dans app.js) donne accès à l'état partagé de l'atlas : ATLAS.SYS, ATLAS.organs, ATLAS.camera, ATLAS.select()…
-import { LANG, choisirLangue } from '../i18n.js?v=4f71a001a7';
+import { LANG, choisirLangue } from '../i18n.js?v=93bc32c7a7';
 import { $ } from './commun.js?v=185a93bec2';
 
 export function installer(ATLAS) {
@@ -15,7 +15,12 @@ export function installer(ATLAS) {
     $('aproposFond').hidden = !on;
     if (on) { $('apropos').querySelector('.gbody').scrollTop = 0; $('aproposX').focus(); }
   }
-  $('bApropos').addEventListener('click', () => setApropos(true));
+  // Un seul bouton « Aide » en haut (16 décembre 2026 : Guide et À propos faisaient doublon) ; ses onglets passent
+  // d'une page à l'autre dans la même fenêtre.
+  document.querySelectorAll('.gtabs [data-aide]').forEach((b) => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-selected') === 'true') return;
+    const g = b.dataset.aide === 'guide'; setApropos(!g); setGuide(g);
+  }));
   $('aproposX').addEventListener('click', () => setApropos(false));
   $('aproposFond').addEventListener('click', (e) => { if (e.target === $('aproposFond')) setApropos(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('aproposFond').hidden) { e.stopImmediatePropagation(); setApropos(false); } }, true);

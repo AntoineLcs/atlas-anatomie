@@ -7,7 +7,7 @@ export function installer(ATLAS) {
   const ARROW = { l: 'm15 18-6-6 6-6', r: 'm9 18 6-6-6-6', d: 'm6 9 6 6 6-6', u: 'm18 15-6-6-6 6' };
   const FOLDS = {
     list: { open: 'l', closed: 'r', label: () => (ATLAS.SYS?.composite ? 'Calques' : 'Organes') },
-    card: { open: 'r', closed: 'l', label: () => (ATLAS.card.classList.contains('welcome') ? 'Mode d’emploi' : 'Fiche') },
+    card: { open: 'r', closed: 'l', label: () => 'Fiche' },   // « Mode d’emploi » retiré le 16 décembre 2026 : il doublait le bouton Aide
     dock: { open: 'd', closed: 'u', label: () => 'Commandes' },
     brand: { open: 'l', closed: 'r', label: () => '' },
   };
