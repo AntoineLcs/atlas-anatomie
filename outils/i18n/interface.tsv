@@ -563,6 +563,8 @@ Une visite rapide pour découvrir l’atlas, élément par élément. Tu peux la
 Les sections	The sections
 Ce menu choisit l’appareil à étudier : digestif, respiratoire, cœur et vaisseaux, squelette, muscles, peau… « Corps entier » les réunit tous dans un seul corps.	This menu chooses the system to study: digestive, respiratory, heart and vessels, skeleton, muscles, skin… “Whole body” brings them all together in one body.
 La liste des organes	The list of organs
+Clique un nom pour zoomer sur l’organe et ouvrir sa fiche. L’œil à côté du nom le masque. Dans Corps entier, chaque système est un calque : affiche-le, masque-le ou rends-le transparent.	Click a name to zoom in on the organ and open its card. The eye next to the name hides it. In Whole body, each system is a layer: show it, hide it or make it transparent.
+Touche un nom pour zoomer sur l’organe et ouvrir sa fiche. « Réglages » regroupe les options de la section. Dans Corps entier, chaque système est un calque que tu peux afficher ou masquer.	Tap a name to zoom in on the organ and open its card. “Settings” gathers the options of the section. In Whole body, each system is a layer you can show or hide.
 Le modèle en 3D	The 3D model
 Clique un organe pour ouvrir sa fiche. Clic gauche et glisse pour faire glisser la vue, molette pour zoomer. Clic droit et glisse pour sortir un organe de sa place.	Click an organ to open its card. Left-click and drag to slide the view, use the wheel to zoom. Right-click and drag to pull an organ out of its place.
 Touche un organe pour ouvrir sa fiche. Glisse un doigt dans le vide pour tourner, pince avec deux doigts pour zoomer. Attrape un organe pour le sortir de sa place.	Tap an organ to open its card. Drag one finger in empty space to rotate, pinch with two fingers to zoom. Grab an organ to pull it out of its place.
@@ -571,8 +573,8 @@ Glisse dessus pour tourner le corps. Clique une lettre pour te placer de ce côt
 La fiche	The card
 Le résumé du cours (CM) pour l’organe choisi. Sans organe choisi, elle montre comment bien commencer dans la section. Sa petite flèche la range ou la rouvre.	The summary of the lecture for the chosen organ. With no organ chosen, it shows how to get started in the section. Its small arrow folds it away or opens it again.
 Les commandes	The controls
-Éclater et Assembler séparent puis remettent les organes, Puzzle te fait remettre chaque pièce à sa place, Schéma montre la diapo du cours, Recentrer remet la vue de face. Les boutons changent selon la section.	Explode and Assemble separate the organs and put them back, Puzzle has you put each piece back in its place, Slide shows the lecture slide, Recentre puts the view back to the front. The buttons change with the section.
-Éclater et Assembler séparent puis remettent les organes, Puzzle te fait remettre chaque pièce à sa place, Schéma montre la diapo du cours, Recentrer remet la vue de face.	Explode and Assemble separate the organs and put them back, Puzzle has you put each piece back in its place, Slide shows the lecture slide, Recentre puts the view back to the front.
+Éclater et Assembler séparent puis remettent les organes, Puzzle te fait remettre chaque pièce à sa place, Schéma montre la diapo du cours, Corps entier situe la section dans le corps, Recentrer remet la vue de face. Les boutons changent selon la section.	Explode and Assemble separate the organs and put them back, Puzzle has you put each piece back in its place, Slide shows the lecture slide, Whole body places the section in the body, Recentre puts the view back to the front. The buttons change with the section.
+Éclater et Assembler séparent puis remettent les organes, Puzzle te fait remettre chaque pièce à sa place, Schéma montre la diapo du cours, Corps entier situe la section dans le corps, Recentrer remet la vue de face.	Explode and Assemble separate the organs and put them back, Puzzle has you put each piece back in its place, Slide shows the lecture slide, Whole body places the section in the body, Recentre puts the view back to the front.
 L’Espace Étude	The Study space
 Pour réviser : le cours avec ses diapos, les schémas à légendes cachées, quiz, cartes, examen blanc et erreurs à revoir, CM par CM. Ta progression reste dans ce navigateur.	To revise: the course with its slides, diagrams with hidden labels, quiz, flash cards, mock exam and mistakes to review, lecture by lecture. Your progress stays in this browser.
 L’Aide	Help
@@ -603,19 +605,6 @@ Aide	Help
 Aide : guide de l’atlas, visite guidée, à propos	Help: atlas guide, guided tour, about
 Parties de l’aide	Parts of the help
 Pour commencer	Getting started
-# Vues agrandies en tête de la liste (16 décembre 2026)
-Clique pour zoomer dessus.	Click to zoom in on it.
-Clique pour ouvrir la section et zoomer dessus.	Click to open the section and zoom in on it.
-Barrière de filtration	Filtration barrier
-Testicule (coupe)	Testis (section)
-Spermatozoïde	Spermatozoon
-Utérus et ovaire (coupe)	Uterus and ovary (section)
-Épiderme (cellules)	Epidermis (cells)
-Poil (coupe)	Hair (section)
-Ongle (coupe)	Nail (section)
-Clique un nom pour zoomer sur l’organe et ouvrir sa fiche. L’œil à côté du nom le masque. En haut, « Vues agrandies » mène droit aux zooms (néphron, glomérule, coupes…). Dans Corps entier, chaque système est un calque : affiche-le, masque-le ou rends-le transparent.	Click a name to zoom in on the organ and open its card. The eye next to the name hides it. At the top, “Enlarged views” takes you straight to the close-ups (nephron, glomerulus, sections…). In Whole body, each system is a layer: show it, hide it or make it transparent.
-Touche un nom pour zoomer sur l’organe et ouvrir sa fiche. Les noms avec une loupe sont les vues agrandies (néphron, glomérule, coupes…). « Réglages » regroupe les options de la section. Dans Corps entier, chaque système est un calque que tu peux afficher ou masquer.	Tap a name to zoom in on the organ and open its card. Names with a magnifier are the enlarged views (nephron, glomerulus, sections…). “Settings” gathers the options of the section. In Whole body, each system is a layer you can show or hide.
-Néphron, glomérule, barrière de filtration (Urinaire), coupes du testicule et de l’utérus, spermatozoïde (Reproducteur), épiderme, poil et ongle (Peau) : ces vues agrandies sont rangées en tête de la liste, dans le bloc « Vues agrandies ». Un clic zoome dessus. Dans Corps entier, où elles ne sont pas affichées, le même bloc ouvre leur section et zoome dessus ; la recherche les trouve aussi (« néphron », ou « zoom » pour toutes).	Nephron, glomerulus, filtration barrier (Urinary), sections of the testis and uterus, spermatozoon (Reproductive), epidermis, hair and nail (Skin): these enlarged views sit at the top of the list, in the “Enlarged views” block. One click zooms in on them. In Whole body, where they are not displayed, the same block opens their section and zooms in on them; the search finds them too (“nephron”, or “zoom” for all of them).
 # Espace Étude : onglet Schémas, diapo à droite du Cours, cartes dans le Quiz (16/12/2026)
 Schémas	Diagrams
 Les schémas des slides, légendes à cacher	The diagrams of the slides, with labels to hide
@@ -638,3 +627,10 @@ Fiches des pièces	Piece cards
 Retour au quiz	Back to the quiz
 Retour aux erreurs	Back to the mistakes
 Voir dans l’atlas ›	See in the atlas ›
+# Voir une section dans le corps entier (16 décembre 2026)
+Voir cette section à sa place dans le corps entier	See this section in its place in the whole body
+mis en avant dans le corps	highlighted in the body
+‹ Revenir à la section	‹ Back to the section
+Tout afficher normalement	Show everything normally
+Voir dans le corps entier	See in the whole body
+Dans une section (Digestif, Respiratoire, Urinaire…), le bouton « Corps entier » de la barre du bas ouvre le corps entier avec cette section mise en avant : elle reste en couleur, le reste du corps devient transparent. En haut de la liste, « Revenir à la section » y retourne, « Tout afficher normalement » rend son aspect au corps.	In a section (Digestive, Respiratory, Urinary…), the “Whole body” button of the bottom bar opens the whole body with this section highlighted: it stays in colour, the rest of the body becomes transparent. At the top of the list, “Back to the section” returns to it, “Show everything normally” gives the body back its usual look.

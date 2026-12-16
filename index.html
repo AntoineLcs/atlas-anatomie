@@ -248,24 +248,18 @@ html[lang="en"] .item[data-rv="ko"]::after { content: "to review"; }
 .chargefond { position: fixed; left: 50%; top: 74px; transform: translateX(-50%); z-index: 9; display: grid; gap: 6px; justify-items: center; padding: 8px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: 12px; color: var(--muted); pointer-events: none; box-shadow: 0 4px 14px rgb(0 0 0 / 0.08); }
 .chargefond .bar { width: 160px; }
 .lattente { margin: 8px 8px 2px; font-size: 12px; color: var(--muted); }
-.zooms { padding: 6px 4px 6px; border-radius: 12px; background: var(--accent-soft); }
-.zooms h2 { display: flex; align-items: center; gap: 6px; color: var(--accent); }
-.zaide { margin: 0 8px 4px; font-size: 12px; color: var(--muted); }
-.zitem { gap: 8px; }
-.zitem .zic { flex: none; color: var(--accent); }
-.zitem .zn { flex: 1; }
-.zitem small { flex: none; font-size: 11px; color: var(--muted); }
-.zitem:hover { background: var(--panel-solid); }
-.zsec { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 6px 2px; }
-.zsnom { width: 100%; font-size: 11px; color: var(--muted); }
-.zsec ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; }
-.list .zsec li { border: 0; }
-.zpill { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--panel-solid); color: var(--ink); border-radius: 99px; padding: 4px 9px 4px 7px; font: inherit; font-size: 12.5px; cursor: pointer; }
-.zpill .zic { color: var(--accent); }
-.zpill:hover { border-color: var(--accent); }
+.lfocus { margin: 2px 4px 8px; padding: 8px 10px; border-radius: 12px; background: var(--accent-soft); font-size: 13px; }
+.lfocus p { margin: 0 0 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lfocus p .dot { flex: none; }
+.lfocus .lfb { display: flex; flex-wrap: wrap; gap: 6px; }
 @media (max-width: 860px) {
   .chargefond { top: 108px; }
   .list.layers:not(.reglages) .lattente { display: none; }   /* rangée de pastilles : la barre flottante suffit */
+  /* section mise en avant : une seule pastille « ‹ Appareil respiratoire » (retour), le bandeau complet reste dans Réglages */
+  .list.layers:not(.reglages) .lfocus { flex: none; align-self: center; display: flex; align-items: center; margin: 0; padding: 0 4px 0 10px; border-radius: 99px; white-space: nowrap; }
+  .list.layers:not(.reglages) .lfocus p { margin: 0; flex-wrap: nowrap; }
+  .list.layers:not(.reglages) .lfocus p span:not(.dot), .list.layers:not(.reglages) .lfocus [data-act="normal"] { display: none; }
+  .list.layers:not(.reglages) .lfocus p b { display: none; }
 }
 
 @media (max-width: 860px) {
@@ -443,18 +437,6 @@ a.btn { text-decoration: none; color: inherit; }
   .list.layers .lhead, .list.layers .op, .list.layers .open, .list.layers ul { display: none; }
   .list.layers .sys { display: contents; }
   .list.layers .sysrow { flex: none; }
-  .zooms { display: contents; }
-  .zooms .zaide { display: none; }
-  .list:not(.layers) .zooms ul, .list.layers:not(.reglages) .zooms ul { display: contents; }
-  .list.layers:not(.reglages) .zrow { order: 1; }   /* Corps entier : après les systèmes */
-  .zrow { flex: none; }
-  .zitem { border-color: var(--accent); color: var(--accent); }
-  .zooms .zsnom { display: none; }
-  .list.layers:not(.reglages) .zsec { display: contents; }
-  .zpill { white-space: nowrap; padding: 6px 12px; font-size: 13px; }
-  .list.layers.reglages .zooms { display: block; }
-  .list.layers.reglages .zooms .zaide, .list.layers.reglages .zooms .zsnom { display: block; }
-  .list.layers.reglages .zooms ul { display: flex; }
   .vis { white-space: nowrap; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; font-size: 13px; }
   .acts .btn { height: 34px; padding: 0 11px; font-size: 13px; }
   .list.layers .lset { display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; border: 1px solid var(--accent); color: var(--accent); background: var(--panel-solid); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -1011,7 +993,6 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
         <dt>Visite guidée</dt><dd>Au premier lancement, une visite montre chaque partie de l’écran l’une après l’autre. Le bouton « Visite guidée » en haut de cette Aide la relance à tout moment (Échap la quitte, les flèches du clavier passent d’une étape à l’autre). L’Espace Étude a sa propre visite, au premier passage, que le lien « Revoir la visite de l’Espace Étude » en bas de son accueil relance.</dd>
         <dt>Sections</dt><dd>Le menu en haut à gauche change de section : Corps entier, Tissus, Digestif, Respiratoire, Squelette, Articulations, Cœur et vaisseaux, Lymphatique, Endocrine, Urinaire, Reproducteur, Oreille, Muscles, Peau. Le pourcentage à côté de chaque nom indique ce qui est déjà maîtrisé.</dd>
         <dt>Liste des organes</dt><dd>À gauche, rangée par groupes. Clique un nom pour zoomer dessus et ouvrir sa fiche. Survole un organe dans la vue 3D pour voir son nom.</dd>
-        <dt>Vues agrandies</dt><dd>Néphron, glomérule, barrière de filtration (Urinaire), coupes du testicule et de l’utérus, spermatozoïde (Reproducteur), épiderme, poil et ongle (Peau) : ces vues agrandies sont rangées en tête de la liste, dans le bloc « Vues agrandies ». Un clic zoome dessus. Dans Corps entier, où elles ne sont pas affichées, le même bloc ouvre leur section et zoome dessus ; la recherche les trouve aussi (« néphron », ou « zoom » pour toutes).</dd>
         <dt>Fiche</dt><dd>À droite : le résumé du cours (CM) pour l’organe choisi. Sans organe choisi, elle montre comment bien commencer dans la section.</dd>
         <dt>Composition</dt><dd>Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une, avec des flèches qui les nomment. « Écarter les parties » les sépare.</dd>
         <dt>Masquer des organes</dt><dd>Dans toutes les sections, l’œil à côté de chaque nom enlève l’organe de la vue (il redevient visible si tu cliques son nom). Le bouton « Tout masquer » en haut de la liste enlève tout d’un coup, puis devient « Tout afficher ». Dans la fiche, « Isoler » ne garde que l’organe choisi. Le puzzle, le quiz et l’examen utilisent toujours toutes les pièces.</dd>
@@ -1021,6 +1002,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
         <dt>Légendes du cours</dt><dd>Dans Reproducteur, en modèle Homme, le bouton « Légendes » tourne l’atlas de côté, l’avant à droite, comme la coupe sagittale du cours (CM 11, diapo 37), et flèche en même temps tous ses termes : vésicule séminale, ampoule du conduit déférent, conduit éjaculateur, prostate, épididyme, testicule, corps caverneux et spongieux, urètre spongieux, gland, couronne, prépuce, ostium externe. Dans Peau, il montre le bloc de face comme le schéma du cours (CM 12, diapo 9), avec ses 22 termes. Dans Cœur et vaisseaux, il montre le cœur de face, transparent, avec le système de conduction du schéma du cours (CM 7, diapo 24). Clique une étiquette pour ouvrir la fiche de l’organe.</dd>
         <dt>Cycle hormonal</dt><dd>Dans Reproducteur, en modèle Femme, le bouton « Cycle » montre les 28 jours du cycle : courbes de FSH, LH, œstrogènes et progestérone, et les phases (règles, folliculaire, ovulation, lutéale). Glisse la barre rouge ou mets en pause (Espace) : la coupe agrandie de l’ovaire et de l’utérus suit le jour choisi (follicule qui grossit, ovulation, corps jaune, endomètre qui s’épaissit puis se détache).</dd>
         <dt>Schéma du cours</dt><dd>Le bouton « Schéma » (barre du bas) montre les diapos du cours de la section. Sur ordinateur, la diapo s’ouvre à droite de la 3D (la fiche se range, sa flèche la remet) ; sur téléphone, le même bouton passe de la 3D à la diapo et « 3D » revient au modèle. Les flèches (ou ← et → du clavier) et la liste passent d’une diapo à l’autre. Choisis une pièce : ses diapos à elle passent d’abord, « Voir toutes les diapos » revient à toute la section. Clique ou touche la diapo pour l’agrandir, puis zoome avec la molette, en pinçant ou en cliquant. Dans l’Espace Étude, l’onglet « Schémas » range les schémas importants par CM, le Cours montre la diapo de chaque slide (à droite sur ordinateur, « Voir la diapo » sur téléphone), et un petit bouton « Schéma du cours » ouvre les diapos de la pièce dans les fiches (sur ordinateur, dans une colonne à droite de la fiche, qui suit la pièce choisie), au dos des cartes, après la réponse au quiz, dans la correction de l’examen et dans les erreurs.</dd>
+        <dt>Voir dans le corps entier</dt><dd>Dans une section (Digestif, Respiratoire, Urinaire…), le bouton « Corps entier » de la barre du bas ouvre le corps entier avec cette section mise en avant : elle reste en couleur, le reste du corps devient transparent. En haut de la liste, « Revenir à la section » y retourne, « Tout afficher normalement » rend son aspect au corps.</dd>
         <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : coche-le pour l’afficher, décoche-le pour le masquer, règle sa transparence. « Tout masquer » décoche tous les systèmes : coche ensuite seulement celui que tu veux voir. Cherche un organe dans la liste : un clic sur le résultat ouvre sa section (par exemple « aorte » ouvre Cœur et vaisseaux) et le montre. Tu peux aussi cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
       </dl>
     </section>
@@ -1171,6 +1153,8 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="m3 15 5-5 4 4 3-3 6 6M8 21h8"/><circle cx="15.5" cy="8.5" r="1.5"/></svg><span class="lbl">Schéma</span></button>
   <button class="btn" id="bSexe" type="button" title="Passer au modèle féminin ou masculin" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g id="icF"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></g><g id="icH" hidden><circle cx="10" cy="14" r="5"/><path d="M13.5 10.5 20 4M15 4h5v5"/></g></svg><span class="lbl" id="lSexe">Femme</span></button>
+  <button class="btn" id="bCorps" type="button" title="Voir cette section à sa place dans le corps entier" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M8 9h8M12 9v6M12 15l-2.5 6M12 15l2.5 6M8 9l-2 5M16 9l2 5"/></svg><span class="lbl">Corps entier</span></button>
   <button class="btn" id="bReset" type="button" title="Recentrer la vue">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><span class="lbl">Recentrer</span></button>
 </div>
@@ -1182,7 +1166,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=66ca15687d"></script>
+<script type="module" src="app.js?v=871d6e04ad"></script>
 <script src="pwa.js?v=a5a62db855" defer></script>
 
 </body></html>

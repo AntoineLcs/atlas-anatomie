@@ -67,20 +67,6 @@ try {
   await p.click('#list .vis[data-sys="urinaire"]'); await p.waitForTimeout(200);
   verifier(await p.evaluate(() => { const o = Object.entries(window.atlasDebug.organs); return o.filter(([k]) => k.startsWith('urinaire.')).every(([, m]) => !m.userData.hidden); }), 'cocher Urinaire après « Tout masquer » ne l’affiche pas en entier');
   await p.click('#lreset'); await p.waitForTimeout(200);
-  etape = 'corps entier · vues agrandies';
-  verifier((await p.$$('#list .zooms .zitem')).length >= 6, 'le bloc « Vues agrandies » manque dans Corps entier');
-  await p.fill('#lsearch', 'néphron'); await p.waitForTimeout(150);
-  verifier(await p.isVisible('#list .zitem[data-z="nephron"]'), 'la recherche « néphron » ne trouve pas la vue agrandie');
-  await p.fill('#lsearch', 'zoom'); await p.waitForTimeout(150);
-  verifier((await p.$$eval('#list .zrow', (ls) => ls.filter((l) => !l.hidden).length)) >= 6, 'la recherche « zoom » ne montre pas toutes les vues agrandies');
-  await p.fill('#lsearch', ''); await p.waitForTimeout(150);
-  await p.click('#list .zitem[data-z="corpuscule"]');
-  await p.waitForFunction(() => location.hash === '#urinaire' && document.getElementById('loader').hidden && document.querySelector('#list .item[data-id="corpuscule"]:not(.zitem)')?.getAttribute('aria-pressed') === 'true', null, { timeout: 60000 });
-  verifier(await p.isVisible('#list .zooms .zitem[data-z="nephron"]'), 'le bloc « Vues agrandies » manque dans Urinaire');
-  await p.click('#list .zitem[data-z="nephron"]'); await p.waitForTimeout(200);
-  verifier(await p.getAttribute('#list .item[data-id="nephron"]:not(.zitem)', 'aria-pressed') === 'true', 'cliquer « Néphron » dans les vues agrandies ne le choisit pas');
-  await p.evaluate(() => document.querySelector('#tabs [data-sys="corps"]').click());
-  await p.waitForFunction(() => document.querySelector('#tabs [data-sys="corps"]').getAttribute('aria-selected') === 'true' && document.getElementById('loader').hidden, null, { timeout: 60000 });
   const sections = await p.$$eval('#tabs [data-sys]', (bs) => bs.map((b) => b.dataset.sys));
   verifier(sections.length >= 10, 'trop peu de sections dans le menu : ' + sections.join(', '));
   for (const s of sections) {
@@ -99,6 +85,18 @@ try {
   await p.waitForTimeout(300);
   verifier(/aorte/i.test(await p.textContent('#card h3')), 'la recherche « aorte » n’ouvre pas sa fiche dans Cœur et vaisseaux');
   console.log('ok  recherche « aorte » → Cœur et vaisseaux');
+
+  etape = 'section → bouton « Corps entier »';
+  verifier(await p.isVisible('#bCorps'), 'le bouton « Corps entier » manque dans Cœur et vaisseaux');
+  await p.click('#bCorps');
+  await p.waitForFunction(() => document.querySelector('#tabs [data-sys="corps"]').getAttribute('aria-selected') === 'true' && document.getElementById('loader').hidden, null, { timeout: 60000 });
+  await complet(p);
+  verifier(await p.isVisible('#list .lfocus'), 'le corps entier n’annonce pas la section mise en avant');
+  verifier(await p.evaluate(() => { const L = window.atlasDebug.layers; return L.coeur.on && L.coeur.op === 1 && L.digestif.op < 0.5; }), 'Cœur et vaisseaux n’est pas mis en avant dans le corps entier');
+  verifier(!(await p.isVisible('#bCorps')), 'le bouton « Corps entier » reste affiché dans le corps entier');
+  await p.click('#list .lfocus [data-act="normal"]'); await p.waitForTimeout(200);
+  verifier(!(await p.$('#list .lfocus')) && await p.evaluate(() => Object.values(window.atlasDebug.layers).every((L) => L.op === 1)), '« Tout afficher normalement » ne rend pas son aspect au corps');
+  console.log('ok  Cœur et vaisseaux → Corps entier mis en avant');
 
   // 2. Boutons et gestes de l'atlas (sélection, déplacement + Annuler, éclatement, puzzle, cœur qui bat, cycle, légendes, boussole, guide…)
   const allerA = async (id) => {
