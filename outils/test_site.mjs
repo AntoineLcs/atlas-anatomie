@@ -30,8 +30,10 @@ const navigateur = await chromium.launch({ args: ['--use-gl=swiftshader', '--ena
 const erreurs = [];
 let etape = 'démarrage';
 
-async function page(options = {}, init) {
+async function page(options = {}, init, visite = false) {
   const ctx = await navigateur.newContext(options);
+  // La visite guidée se lance seule à la première visite : on la dit déjà vue, sauf pour la page qui la teste (visite = true)
+  if (!visite) await ctx.addInitScript(() => { localStorage.setItem('atlas-visite', 'vue'); localStorage.setItem('atlas-visite-etude', 'vue'); });
   if (init) await ctx.addInitScript(init);
   // Toute violation de la Content-Security-Policy est une erreur
   await ctx.addInitScript(() => document.addEventListener('securitypolicyviolation', (e) => console.error('CSP : ' + e.violatedDirective + ' ' + e.blockedURI)));
@@ -139,6 +141,20 @@ try {
   await clic('bGuide'); verifier(await p.$eval('#guideFond', (f) => !f.hidden), 'le Guide ne s’ouvre pas');
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   verifier(await p.$eval('#guideFond', (f) => f.hidden), 'Échap ne ferme pas le Guide');
+  etape = 'boutons · à propos';
+  await clic('bApropos'); verifier(await p.$eval('#aproposFond', (f) => !f.hidden), 'À propos ne s’ouvre pas');
+  await p.click('#apropos a[data-guide="g-contact"]'); await p.waitForTimeout(300);
+  verifier(await p.$eval('#aproposFond', (f) => f.hidden) && await p.$eval('#guideFond', (f) => !f.hidden), 'le lien Contact d’À propos n’ouvre pas le Guide');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  etape = 'boutons · visite guidée';
+  await clic('bGuide'); await p.click('#bVisite'); await p.waitForTimeout(300);
+  verifier(await p.$eval('#visite', (v) => !v.hidden) && await p.$eval('#guideFond', (f) => f.hidden), 'le bouton Visite guidée du Guide ne lance pas la visite');
+  const nEtapes = +(await p.textContent('#visite .vnum')).split('/')[1];
+  verifier(nEtapes >= 8, 'visite guidée : ' + nEtapes + ' étapes seulement');
+  for (let k = 1; k < nEtapes; k++) await p.click('#visite .vsuiv');
+  verifier((await p.textContent('#visite .vnum')).trim() === `${nEtapes} / ${nEtapes}`, 'visite guidée : la dernière étape n’est pas atteinte');
+  await p.click('#visite .vsuiv'); await p.waitForTimeout(200);
+  verifier(await p.$eval('#visite', (v) => v.hidden), 'visite guidée : « C’est parti » ne la ferme pas');
   console.log('ok  boutons de l’atlas');
 
   // 3. Espace Étude : accueil, puis Fiches avec la petite vue 3D
@@ -150,6 +166,17 @@ try {
   await p.waitForFunction(() => document.querySelector('.v3dcanvas'), null, { timeout: 60000 });
   await p.waitForTimeout(2000);
   console.log('ok  espace étude (fiches 3D)');
+  // Le bouton Étude rouvre toujours l'accueil, même après être parti d'un autre onglet
+  const ongletEtude = () => p.evaluate(() => document.querySelector('#etude [aria-current="true"]')?.dataset.o);
+  await p.click('#etude [data-x="atlas"]'); await p.waitForTimeout(300);
+  await p.click('#bEtude'); await p.waitForTimeout(500);
+  verifier(await ongletEtude() === 'accueil', 'le bouton Étude rouvre « ' + await ongletEtude() + ' » au lieu de l’accueil');
+  // Recharger la page sur l'adresse #etude : l'accueil s'affiche (avant le 14/12/2026 : erreur JS et écran vide)
+  etape = 'espace étude · rechargement sur #etude';
+  await p.reload({ waitUntil: 'domcontentloaded' });
+  await p.waitForFunction(() => document.querySelector('#etude:not([hidden]) .ettuiles'), null, { timeout: 30000 })
+    .catch(() => verifier(false, 'recharger la page sur #etude laisse un écran vide'));
+  console.log('ok  espace étude (bouton → accueil, rechargement)');
   await p.context().close();   // une seule page à la fois : sans carte graphique, le rendu 3D est lent
 
   // 4. Mode anglais
@@ -164,9 +191,23 @@ try {
 
   // 5. Téléphone
   etape = 'téléphone';
-  const tel = await page({ ...devices['iPhone 13'] });
+  const tel = await page({ ...devices['iPhone 13'] }, undefined, true);   // première visite : la visite guidée se lance seule
   await tel.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await charge(tel);
+  await tel.waitForFunction(() => document.getElementById('visite') && !document.getElementById('visite').hidden, null, { timeout: 10000 })
+    .catch(() => verifier(false, 'la visite guidée ne se lance pas à la première visite'));
+  await tel.click('#visite .vpasser'); await tel.waitForTimeout(200);
+  verifier(await tel.$eval('#visite', (v) => v.hidden), 'visite guidée : « Passer » ne la ferme pas');
+  // Première ouverture de l'Espace Étude : sa visite se lance seule, on la suit jusqu'au bout
+  await tel.click('#bEtudeDock');
+  await tel.waitForFunction(() => !document.getElementById('visite').hidden && /Espace Étude/.test(document.querySelector('#visite h2').textContent), null, { timeout: 10000 })
+    .catch(() => verifier(false, 'la visite de l’Espace Étude ne se lance pas à la première ouverture'));
+  const nEt = +(await tel.textContent('#visite .vnum')).split('/')[1];
+  for (let k = 0; k < nEt; k++) await tel.click('#visite .vsuiv');
+  verifier(await tel.$eval('#visite', (v) => v.hidden), 'visite de l’Espace Étude : « C’est parti » ne la ferme pas');
+  await tel.click('#etude [data-visite]'); await tel.waitForTimeout(300);
+  verifier(await tel.$eval('#visite', (v) => !v.hidden), 'le lien « Revoir la visite » d’Étude ne la relance pas');
+  await tel.keyboard.press('Escape'); await tel.click('#etude [data-x="atlas"]'); await tel.waitForTimeout(300);
   await complet(tel);
   verifier(await pieces(tel) > 100, 'corps entier incomplet sur téléphone');
   console.log('ok  téléphone : ' + await tel.textContent('#subtitle'));

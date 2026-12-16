@@ -8,8 +8,8 @@
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
 import { SYSTEMES, ORDRE, BIENTOT } from './systemes.js?v=9d6c9dca81';
-import { LANG } from './i18n.js?v=1ec15c4070';
-import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=91eac13836';
+import { LANG } from './i18n.js?v=4f71a001a7';
+import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=3cb5e4f183';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=f53ac12004';
 import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=d1b8ccc195';
 
@@ -208,7 +208,7 @@ function placerVue(ou) { ou.appendChild(hoteVue); return laVue(); }
 
 export function initEtude(h) { hooks = { ...hooks, ...h }; }
 export const etudeOuverte = () => !!el && !el.hidden;
-export function ouvrirEtude(o = onglet) {
+export function ouvrirEtude(o = 'accueil') {   // #etude seul = accueil ; #etude/<onglet> ouvre cet onglet
   if (!el) construire();
   el.hidden = false; document.body.classList.add('etude-on'); hooks.surOuverture(true);
   peindreCM(); aller(ONGLETS.some(([k]) => k === o) ? o : 'accueil');
@@ -279,8 +279,10 @@ function vueAccueil() {
       <p class="etaide"><span class="etleg ok"></span>maîtrisées <span class="etleg mid"></span>en cours <span class="etleg ko"></span>à revoir. Une pièce est maîtrisée après 3 bonnes réponses d’affilée (quiz, examen ou cartes « Reconnaître les pièces »).</p>`
       : '<p class="etvide">Choisis les CM à réviser en haut.</p>'}
     ${h.length ? `<h3 class="etlab">Examens blancs</h3>${histo(h)}<p class="etaide"><button type="button" class="lreset etraz" data-razexam>Effacer l’historique des examens</button></p>` : ''}
+    <p class="etaide etrevoir"><button type="button" class="lreset" data-visite>Revoir la visite de l’Espace Étude</button></p>
   </div>`;
   main.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => aller(b.dataset.go)));
+  main.querySelector('[data-visite]').addEventListener('click', () => dispatchEvent(new CustomEvent('atlas-visite', { detail: 'etude' })));   // atlas/visite.js
   // Remise à zéro en deux temps (pas de boîte de dialogue) : 1er clic = « Sûr ? », 2e clic = effacer.
   const deuxTemps = (b, faire) => b.addEventListener('click', () => {
     if (b.dataset.sur) { faire(); badges(); vueAccueil(); return; }
