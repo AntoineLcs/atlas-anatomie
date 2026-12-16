@@ -10,9 +10,10 @@ Deux sources :
   ni le titre, ni une source (Sobotta, Netter, http...), ni une phrase longue du cours ;
 - la lecture des images (OCR RapidOCR) pour les légendes imprimées DANS les figures (Netter, Marieb...).
 Les lignes proches et alignées sont fusionnées : une légende de 2-3 lignes = une seule étiquette.
+COUPES ci-dessous : points où séparer deux légendes voisines que la fusion avait collées en un seul carré.
 CORRIGE ci-dessous : retouches à la main diapo par diapo (vérifiées en regardant chaque diapo).
-  "+": [[x0, y0, x1, y1], ...] étiquettes ajoutées (points PDF, diapo 720 × 540)
-  "-": [i, ...] étiquettes retirées (numéros affichés par --verif, avant ajouts)
+  "+": [(x0, y0, x1, y1), ...] étiquettes ajoutées (mêmes pixels : diapo en 1000 × 750)
+  "-": [(x, y), ...] étiquettes retirées (celle qui contient ce point ; ou (x0, y0, x1, y1) : celles centrées dedans)
 --verif DOSSIER : dessine les étiquettes numérotées sur chaque diapo dans DOSSIER pour les vérifier.
 """
 import glob, json, os, re, sys
@@ -131,7 +132,7 @@ CORRIGE = {
     '9-30': {'-': [(700, 180, 1000, 620), (0, 515, 700, 620), (165, 197), (475, 197)]},
     '9-31': {'-': [(145, 397), (135, 610), (305, 610), (452, 610), (610, 610), (757, 610), (905, 610)]},
     '10-3': {'-': [(255, 140), (280, 492)]},
-    '10-5': {'-': [(0, 40, 470, 195), (607, 93)]},
+    '10-5': {'-': [(0, 40, 470, 195), (607, 93), (600, 216)], '+': [(523, 208, 580, 239), (586, 208, 692, 224)]},   # Capillaire sanguin | Vaisseau chylifère (une seule ligne lue)
     '10-6': {'-': [(447, 42)]},
     '10-13': {'-': [(660, 148)]},
     '10-18': {'+': [(62, 72, 120, 85)]},
@@ -141,6 +142,7 @@ CORRIGE = {
     '11-3': {'-': [(860, 252), (870, 312), (390, 660), (660, 160)]},
     '11-4': {'-': [(880, 633), (865, 650), (868, 642), (472, 703)], '+': [(756, 280, 990, 305)]},
     '11-6': {'-': [(550, 522)]},
+    '11-28': {'-': [(250, 513), (270, 550), (250, 605)], '+': [(225, 503, 331, 541), (222, 543, 334, 617)]},   # Couche de muscle lisse | Couche externe ... (tissu fibreux)
     '11-21': {'-': [(508, 57), (528, 272), (528, 300)]},
     '11-22': {'-': [(158, 87), (685, 668), (195, 588), (210, 620), (390, 682), (390, 727)]},
     '11-32': {'-': [(152, 160), (152, 440), (325, 365), (350, 693)]},
@@ -152,6 +154,80 @@ CORRIGE = {
     '11-49': {'-': [(165, 693)]},
     '11-52': {'-': [(500, 428, 870, 446), (480, 682, 850, 702), (575, 728), (715, 365)]},
     '12-31': {'-': [(185, 505), (810, 510)]},
+}
+
+COUPES = {   # légendes voisines que la fusion collait (un carré cachait aussi la réponse du dessus / du dessous) :
+             # un point (x, y) entre les deux, en pixels de l'image de vérification (diapo en 1000 × 750) ; revu à l'œil diapo par diapo
+    '1-14': [(728, 576), (772, 679)],
+    '1-19': [(760, 393), (809, 416), (236, 556), (619, 636), (556, 658)],
+    '1-49': [(663, 231), (604, 715), (602, 729)],
+    '1-53': [(692, 300)],
+    '1-55': [(329, 620)],
+    '1-56': [(722, 583), (696, 691), (696, 718)],
+    '2.1-6': [(374, 508), (381, 520), (368, 532), (404, 541), (372, 544), (577, 522), (913, 605)],
+    '2.1-39': [(731, 433), (742, 450), (722, 468), (775, 481), (729, 486)],
+    '2.1-49': [(59, 463), (509, 574)],
+    '2.2-19': [(44, 436)],
+    '2.2-22': [(157, 581)],
+    '3-9': [(567, 500)],
+    '3-16': [(921, 287), (722, 529), (688, 542), (727, 564), (694, 577), (739, 597), (53, 561), (55, 614)],
+    '3-17': [(907, 266)],
+    '3-18': [(537, 284), (546, 320)],
+    '3-31': [(946, 243)],
+    '3-32': [(750, 360)],
+    '3-35': [(721, 597)],
+    '3-40': [(625, 411)],
+    '3-47': [(820, 505), (814, 595)],
+    '3-50': [(854, 491)],
+    '3-67': [(201, 463)],
+    '4-13': [(891, 189), (896, 207), (892, 225), (897, 244)],
+    '4-24': [(737, 263)],
+    '4-27': [(350, 373), (304, 463), (271, 550)],
+    '5-5': [(616, 201)],
+    '5-48': [(500, 621)],
+    '5-49': [(498, 581)],
+    '5-50': [(497, 546), (497, 575)],
+    '5-57': [(878, 270)],
+    '5-58': [(941, 293)],
+    '6-11': [(226, 622), (225, 653), (750, 636), (809, 648)],
+    '6-27': [(466, 713)],
+    '6-31': [(795, 295)],
+    '6-43': [(174, 284)],
+    '7-23': [(172, 622), (157, 646), (175, 671)],
+    '7-32': [(191, 203), (126, 225)],
+    '8-2': [(158, 274), (141, 517)],
+    '8-10': [(926, 533)],
+    '8-17': [(658, 504), (781, 588), (700, 610)],
+    '8-22': [(583, 618), (582, 642), (582, 667)],
+    '8-29': [(701, 438), (906, 535)],
+    '8-32': [(914, 304), (652, 325)],
+    '8-36': [(112, 248)],
+    '8-42': [(781, 143), (761, 609)],
+    '9-8': [(308, 219), (911, 223), (559, 527)],
+    '9-14': [(897, 232)],
+    '10-5': [(233, 534)],
+    '10-6': [(257, 563)],
+    '10-18': [(478, 151), (342, 401), (328, 420)],
+    '10-22': [(233, 532), (233, 567)],
+    '11-1': [(714, 391), (728, 413), (720, 544)],
+    '11-4': [(683, 321), (127, 360), (705, 379), (175, 520)],
+    '11-21': [(243, 151), (234, 329), (222, 338), (235, 347), (307, 410)],
+    '11-22': [(892, 149), (902, 161), (775, 206), (802, 209)],
+    '11-32': [(534, 231)],
+    '11-37': [(834, 350), (804, 371), (167, 371), (163, 391), (171, 422), (830, 445), (828, 495), (833, 526), (822, 543), (802, 559), (822, 576)],
+    '11-43': [(591, 342), (56, 434), (615, 519)],
+    '11-46': [(175, 505), (908, 667)],
+    '11-49': [(810, 511), (775, 604)],
+    '11-52': [(702, 447)],
+    '12-7': [(379, 489), (380, 512), (374, 551)],
+    '12-9': [(835, 656)],
+    '12-18': [(516, 669)],
+}
+
+COLLES = {   # l'inverse : deux lignes d'UNE légende que le repérage des traits / puces séparait à tort (même repère que COUPES)
+    '2.1-20': [(155, 482)], '2.1-53': [(550, 501)], '7-12': [(90, 436)], '7-33': [(560, 401)], '8-18': [(930, 327)],
+    '9-20': [(850, 594)], '9-31': [(65, 309)], '11-3': [(50, 482)], '11-39': [(560, 403), (580, 468)], '11-43': [(600, 247)],
+    '12-9': [(230, 501), (230, 532)], '12-18': [(525, 693)],
 }
 
 SOURCE = re.compile(r'sobotta|netter|adam\b|kamina|rouvi|marieb|tortora|elsevier|dauber|gray|http|www\.|\.com|\.fr\b|©|copyright|'
@@ -248,9 +324,62 @@ def visible(b, rendu):
     zone = rendu[y0:y1 + 1, x0:x1 + 1]
     return zone.size and float(zone.std()) > 12
 
-def fusion(L):
-    """Lignes l'une sous l'autre (même légende sur 2-3 lignes) → une boîte."""
+def encre(rendu, x0, y0, x1, y1):
+    """Masque des pixels « d'encre » (qui tranchent sur le fond médian) dans une zone en points PDF (rendu × 2)."""
+    z = rendu[max(0, int(y0 * 2)):max(0, int(y1 * 2)) + 1, max(0, int(x0 * 2)):max(0, int(x1 * 2)) + 1].astype(np.int16)
+    if not z.size: return None
+    fond = np.median(z.reshape(-1, 3), axis=0)
+    return np.abs(z - fond).max(axis=2) > 60
+
+def separateur(rendu, haut, bas):
+    """Trait horizontal (bord d'une case de tableau) entre deux lignes de texte l'une sous l'autre : il dépasse
+    largement des deux côtés du texte (un simple soulignement, lui, s'arrête avec le mot)."""
+    h = min(haut[3] - haut[1], bas[3] - bas[1])
+    x0, x1 = min(haut[0], bas[0]) - 1.5 * h, max(haut[2], bas[2]) + 1.5 * h
+    m = encre(rendu, max(0, x0), haut[3] - 0.12 * h, x1, bas[1] + 0.12 * h)
+    return m is not None and m.shape[1] > 4 and bool((m.mean(axis=1) > 0.85).any())
+
+def puce(rendu, b):
+    """Puce ronde (● dessinée dans l'image) juste à gauche d'une ligne : début d'un nouvel élément de liste."""
+    h = b[3] - b[1]; cy = (b[1] + b[3]) / 2
+    for d in (0.25, 0.45, 0.65, 0.85):    # la puce peut être un peu plus loin de la ligne
+        x1 = b[0] - d * h; x0 = x1 - 0.6 * h
+        m = encre(rendu, x0 - 0.25 * h, cy - 0.55 * h, x1 + 0.25 * h, cy + 0.55 * h)
+        if m is None or m.shape[0] < 8 or m.shape[1] < 8: continue
+        H, W = m.shape; c = m[int(H * .3):int(H * .7) + 1, int(W * .3):int(W * .7) + 1]
+        bord = np.concatenate([m[:2].ravel(), m[-2:].ravel(), m[:, :2].ravel(), m[:, -2:].ravel()])
+        if c.size and c.mean() > 0.7 and bord.mean() < 0.1: return True
+    return False
+
+def trait_au_bord(rendu, c):
+    """Trait de repère qui part du bord gauche ou droit de la ligne, à mi-hauteur : la ligne est une légende à elle
+    seule (dans une liste de légendes empilées, chacune a son trait)."""
+    t = c.get('o', c['t']).strip()
+    if re.match(r'^[-–—_]', t) or re.search(r'[-–—_]$', t): return True
+    b = c['b']; h = b[3] - b[1]; cy = (b[1] + b[3]) / 2
+    for x0, x1 in ((b[0] - 1.1 * h, b[0] - 0.08 * h), (b[2] + 0.08 * h, b[2] + 1.1 * h)):
+        m = encre(rendu, x0, cy - 0.75 * h, x1, cy + 0.75 * h)
+        if m is None or m.shape[0] < 8 or m.shape[1] < 6: continue
+        H = m.shape[0]; mil = m[int(H * .3):int(H * .7) + 1]
+        if mil.any(axis=0).mean() > 0.85 and m.mean() < 0.3 and m[:int(H * .15)].mean() < 0.15 and m[-int(H * .15):].mean() < 0.15:
+            return True
+    return False
+
+def fusion(L, rendu=None, coupes=(), tout=False, colles=()):
+    """Lignes l'une sous l'autre (même légende sur 2-3 lignes) → une boîte.
+    Jamais à travers un trait de tableau, ni quand la ligne du dessous commence par une puce, ni à travers une
+    coupe faite à la main (COUPES : point entre deux légendes voisines qu'il faut séparer)."""
     L = sorted(L, key=lambda c: c['b'][1]); g = []
+    if rendu is not None:
+        for c in L: c['trait'] = trait_au_bord(rendu, c)
+    def coupe(kb, b, coupes=coupes):
+        for (x, y) in coupes:
+            ux0, ux1 = min(kb[0], b[0]), max(kb[2], b[2])
+            entre_y = min(kb[3], b[3]) - 0.6 * (b[3] - b[1]) <= y <= max(kb[1], b[1]) + 0.6 * (b[3] - b[1])
+            if ux0 <= x <= ux1 and entre_y and min((kb[1] + kb[3]) / 2, (b[1] + b[3]) / 2) <= y <= max((kb[1] + kb[3]) / 2, (b[1] + b[3]) / 2): return True
+            uy0, uy1 = min(kb[1], b[1]), max(kb[3], b[3])
+            if uy0 <= y <= uy1 and min(kb[2], b[2]) - 2 <= x <= max(kb[0], b[0]) + 2: return True
+        return False
     for c in L:
         b = c['b']; h = b[3] - b[1]
         for k in g:
@@ -260,15 +389,45 @@ def fusion(L):
             alignes = abs(b[0] - kb[0]) < 1.2 * h or abs((b[0] + b[2]) - (kb[0] + kb[2])) / 2 < 1.2 * h or abs(b[2] - kb[2]) < 1.2 * h
             dx = max(b[0] - kb[2], kb[0] - b[0] - (b[2] - b[0]))   # écart horizontal sur la même ligne
             meme_ligne = abs((b[1] + b[3]) - (kb[1] + kb[3])) / 2 < 0.35 * h and dx < 0.9 * h
-            if meme_ligne or (-0.3 * h < dy < 0.6 * min(h, kh) and chev > -0.2 * h and alignes and abs(h - kh) < 0.45 * max(h, kh)):
+            dessous = not meme_ligne and -0.3 * h < dy < 0.6 * min(h, kh) and chev > -0.2 * h and alignes and abs(h - kh) < 0.45 * max(h, kh)
+            if dessous and rendu is not None and (separateur(rendu, k['der'], b) or puce(rendu, b) or c.get('trait')) and not coupe(kb, b, colles): continue
+            if (meme_ligne or dessous) and coupe(kb, b): continue
+            if meme_ligne or dessous:
                 k['b'] = (min(b[0], kb[0]), min(b[1], kb[1]), max(b[2], kb[2]), max(b[3], kb[3])); k['h'] = h
+                if dessous: k['der'] = b
                 k['ok'] = k['ok'] or c['ok']; k['long'] = k['long'] or c['long']; k['n'] += 1; k['fig'] = k['fig'] and c['fig']; break
         else:
-            g.append({'b': b, 'h': h, 'ok': c['ok'], 'long': c['long'], 'n': 1, 'fig': c['fig']})
+            g.append({'b': b, 'h': h, 'der': b, 'ok': c['ok'], 'long': c['long'], 'n': 1, 'fig': c['fig']})
     # une légende sur plusieurs lignes est gardée entière si l'une de ses lignes touche la figure ou une flèche ;
     # un bloc qui contient une phrase (plus de 7 mots) est du texte du cours, pas une légende
     # (de même un bloc de 4 lignes ou plus hors des figures)
-    return [k['b'] for k in g if k['ok'] and not k['long'] and (k['n'] < 4 or k['fig'])]
+    return [k['b'] for k in g if tout or (k['ok'] and not k['long'] and (k['n'] < 4 or k['fig']))]
+
+def sans_chevauchement(B):
+    """Deux carrés ne se recouvrent jamais : sinon, une fois l'un retourné, le bord de l'autre cache encore le haut
+    ou le bas des lettres voisines. Doublon (recouvrement de plus de la moitié) → un seul carré ; sinon la frontière
+    passe au milieu de la zone commune."""
+    B = [list(b) for b in B]
+    for _ in range(4):
+        change = False
+        for i in range(len(B)):
+            for j in range(i + 1, len(B)):
+                a, b = B[i], B[j]
+                if not a or not b: continue
+                ow, oh = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+                if ow <= 0 or oh <= 0: continue
+                change = True
+                if ow * oh > 0.5 * min(aire(a), aire(b)):
+                    B[i] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]; B[j] = None
+                elif oh <= ow:
+                    h_, l_ = (a, b) if a[1] < b[1] else (b, a)
+                    mi = (max(a[1], b[1]) + min(a[3], b[3])) / 2; h_[3] = mi; l_[1] = mi
+                else:
+                    g_, d_ = (a, b) if a[0] < b[0] else (b, a)
+                    mi = (max(a[0], b[0]) + min(a[2], b[2])) / 2; g_[2] = mi; d_[0] = mi
+        B = [b for b in B if b]
+        if not change: break
+    return [tuple(b) for b in B]
 
 def main():
     pages = json.load(open(os.path.join(racine, 'data', 'schemas.json')))['pages']
@@ -297,17 +456,26 @@ def main():
             cands = [c for c in tous if not exclu(c, p) and visible(c['b'], rendu)]
             for c in cands: c['fig'] = any(inter(c['b'], f) > 0.5 * aire(c['b']) for f in figs); c['ok'] = legende(c, p, figs, pts); c['long'] = c['mots'] > 7 or bool(re.match(r'\s*▲', c['t']))
             cands = titre_figure(cands, figs)
-            boites = boites_auto = fusion(cands)
             corr = CORRIGE.get(cle, {})
             k = W / 1000   # CORRIGE est en pixels de l'image de vérification (diapo en 1000 × 750)
             ote = lambda b: any((len(r) == 2 and b[0] <= r[0] * k <= b[2] and b[1] <= r[1] * k <= b[3]) or
                                 (len(r) == 4 and r[0] * k <= (b[0] + b[2]) / 2 <= r[2] * k and r[1] * k <= (b[1] + b[3]) / 2 <= r[3] * k)
                                 for r in corr.get('-', []))
-            boites = [b for b in boites if not ote(b)] + [tuple(v * k for v in r) for r in corr.get('+', [])]
+            # 1) fusion simple : quels blocs sont des légendes (règles et retraits à la main ci-dessus réglés dessus)
+            dans = lambda b, o: o[0] - 1 <= (b[0] + b[2]) / 2 <= o[2] + 1 and o[1] - 1 <= (b[1] + b[3]) / 2 <= o[3] + 1
+            gardes = [b for b in fusion(cands) if not ote(b)]
+            # 2) chaque bloc gardé est recoupé là où il collait deux légendes voisines (case de tableau, puce, coupe
+            #    à la main) : un carré ne cache plus la réponse du dessus / du dessous
+            coupes = [(x * k, y * k) for x, y in COUPES.get(cle, [])]
+            boites_auto = fusion(cands)
+            colles = [(x * k, y * k) for x, y in COLLES.get(cle, [])]
+            boites = [f for o in gardes for f in fusion([c for c in cands if dans(c['b'], o)], rendu, coupes, tout=True, colles=colles)]
+            boites += [tuple(v * k for v in r) for r in corr.get('+', [])]
             m = 2.5   # marge autour des lettres
-            sortie[cle] = [[round(max(0, b[0] - m) / W * 1000), round(max(0, b[1] - m) / H * 1000),
-                            round((min(W, b[2] + m) - max(0, b[0] - m)) / W * 1000), round((min(H, b[3] + m) - max(0, b[1] - m)) / H * 1000)]
-                           for b in boites]
+            boites = sans_chevauchement([(max(0, b[0] - m), max(0, b[1] - m), min(W, b[2] + m), min(H, b[3] + m)) for b in boites])
+            # bords arrondis un à un : deux carrés qui se touchent gardent un bord commun (pas 1 ‰ de recouvrement)
+            mil = [[round(b[0] / W * 1000), round(b[1] / H * 1000), round(b[2] / W * 1000), round(b[3] / H * 1000)] for b in boites]
+            sortie[cle] = [[x0, y0, x1 - x0, y1 - y0] for x0, y0, x1, y1 in mil]
             if verif: dessiner(p, boites_auto, boites, os.path.join(verif, f'{cle}.png'))
         print(f'CM {cm} :', sum(len(sortie[f"{cm}-{n}"]) for n in L), 'légendes')
     if cache: json.dump(ocr, open(cache, 'w'))

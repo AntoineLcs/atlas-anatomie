@@ -12,7 +12,7 @@ export function chargerSchemas() {
 }
 // Légendes au bout des flèches (data/legendes.json, faite par outils/legendes.py) : { "<CM>-<page>": [[x, y, l, h] en millièmes] }
 let LEG = null, chargeLeg = null;
-const chargerLegendes = () => (chargeLeg ||= fetch('data/legendes.json?v=6f3b75b2a8').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((d) => (LEG = d)));
+const chargerLegendes = () => (chargeLeg ||= fetch('data/legendes.json?v=0ea3a92754').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((d) => (LEG = d)));
 const cleDe = (src) => { const m = /schemas\/([\d.]+)\/(\d+)\.webp/.exec(src || ''); return m ? m[1] + '-' + m[2] : null; };
 let cacher = localStorage.getItem('atlas-schemas-cacher') === '1';
 const boutonsCacher = new Set(), calques = new Set();
