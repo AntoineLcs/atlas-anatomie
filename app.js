@@ -2,23 +2,23 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { chargerMaillages } from './maillages.js?v=af333df417';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=9d6c9dca81';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=b4ec5dc8b0';
 import * as CY from './cycle.js?v=d28a66b798';
-import { traduireObjet, observer } from './i18n.js?v=93bc32c7a7';
+import { traduireObjet, observer } from './i18n.js?v=497ec517a4';
 import { revEtat } from './revision.js?v=f53ac12004';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=d2c3a9fcb5';
-import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=d012e32cbb';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=7960c75379';
+import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=ff96261506';
 import { $, reduceMotion, tactile, esc } from './atlas/commun.js?v=185a93bec2';
 import { installer as installerBattement } from './atlas/battement.js?v=6bbe6cc566';
 import { installer as installerCycle } from './atlas/cycle-hormonal.js?v=827457a40f';
 import { installer as installerFleches } from './atlas/fleches.js?v=c77c4f0b6b';
 import { installer as installerLegendes } from './atlas/legendes.js?v=32bc7a2ad5';
-import { installer as installerBoussole } from './atlas/boussole.js?v=3eb4a158e2';
-import { installer as installerGuide } from './atlas/guide.js?v=f777cc0ad0';
+import { installer as installerBoussole } from './atlas/boussole.js?v=24a201f1f0';
+import { installer as installerGuide } from './atlas/guide.js?v=675e07547e';
 import { installer as installerPanneaux } from './atlas/panneaux.js?v=ac9a1da85a';
 import { installer as installerPuzzle } from './atlas/puzzle.js?v=4451b2fa6d';
 import { installer as installerAnnuler } from './atlas/annuler.js?v=21f1a9431a';
-import { installer as installerVisite } from './atlas/visite.js?v=f09bc00ed1';
+import { installer as installerVisite } from './atlas/visite.js?v=43c1db1553';
 
 // ATLAS : l'atlas vu par les modules d'atlas/ (accès en lecture, et en écriture pour les variables qu'ils modifient).
 // Les getters lisent la valeur au moment de l'appel : l'ordre de définition dans ce fichier n'importe pas.
@@ -571,6 +571,43 @@ function drawColumnLabels() {
 // ---------- Liste ----------
 const EYE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.2-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+// ---------- Vues agrandies (zooms) ----------
+// Néphron, glomérule, coupes du testicule… sont de petites pièces à côté du modèle : on ne les trouvait pas (retour du 16 décembre 2026).
+// Elles ont donc un bloc « Vues agrandies » en tête de la liste : dans la section, un clic zoome dessus ; dans Corps entier
+// (où elles ne sont pas affichées), un clic ouvre leur section et zoome dessus. La recherche les trouve aussi (« néphron », « zoom »).
+const ICON_ZOOM = '<svg class="zic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg>';
+function zoomsDe(sec) {
+  const S = SYSTEMES[sec];
+  return Object.entries(S?.zooms || {}).filter(([k]) => S.ORGANES[k] && pourSexe(S.ORGANES[k])).map(([k, court]) => ({ sec, k, court, nom: S.ORGANES[k].nom }));
+}
+function blocZooms() {
+  const mots = (z) => `zoom agrandi ${esc(z.nom)} ${esc(SYSTEMES[z.sec].nom)}`;
+  if (SYS.composite) {   // Corps entier : pastilles courtes rangées par section, pour garder la liste des calques visible
+    const secs = ORDRE.filter((sec) => zoomsDe(sec).length);
+    if (!secs.length) return '';
+    return `<section class="group zooms zcorps"><h2>${ICON_ZOOM}<span>Vues agrandies</span></h2>
+      <p class="zaide">Clique pour ouvrir la section et zoomer dessus.</p>
+      ${secs.map((sec) => `<div class="zsec"><span class="zsnom">${esc(SYSTEMES[sec].court)}</span><ul>${zoomsDe(sec).map((z) => `<li class="zrow"><button class="zitem zpill" type="button" data-zsec="${sec}" data-z="${z.k}" data-mots="${mots(z)}" title="${esc(z.nom)}">${ICON_ZOOM}<span class="zn">${esc(z.court)}</span></button></li>`).join('')}</ul></div>`).join('')}
+    </section>`;
+  }
+  const zs = zoomsDe(SYS_ID);
+  if (!zs.length) return '';
+  return `<section class="group zooms"><h2>${ICON_ZOOM}<span>Vues agrandies</span></h2>
+    <p class="zaide">Clique pour zoomer dessus.</p>
+    <ul>${zs.map((z) => `<li class="zrow"><button class="item zitem" type="button" data-zsec="${z.sec}" data-z="${z.k}" data-id="${z.k}" data-mots="${mots(z)}" aria-pressed="false">${ICON_ZOOM}<span class="zn">${esc(z.nom)}</span></button></li>`).join('')}</ul>
+  </section>`;
+}
+function brancherZooms(nav) {
+  nav.querySelectorAll('.zitem').forEach((b) => b.addEventListener('click', () => {
+    stopIntro();
+    const { zsec, z } = b.dataset;
+    if (SYS.composite || zsec !== SYS_ID) { allerOrgane(zsec, z); return; }
+    if (puzzle.on || !organs[z]) return;
+    if (organs[z].userData.hidden) setHidden(z, false);
+    select(z);
+  }));
+}
+
 function buildLayers() {
   const nav = $('list');
   // reconstruite quand une section arrive (chargement en fond) : on garde la recherche, les groupes ouverts et les réglages
@@ -586,7 +623,7 @@ function buildLayers() {
       <input type="search" id="lsearch" placeholder="Chercher un organe…" aria-label="Chercher un organe" autocomplete="off">
       <label class="cut"><span>Coupe</span><input type="range" id="lcut" min="0" max="100" value="${Math.round(cutV * 100)}" aria-label="Couper le corps de l’avant vers l’arrière"></label>
       <div class="lbtns"><button class="lreset" type="button" id="lreset">Tout réafficher</button><button class="lreset lall" type="button">Tout masquer</button></div>
-    </div>` + SYS.GROUPES.map((g) => {
+    </div>` + blocZooms() + SYS.GROUPES.map((g) => {
     const L = layers[g.id];
     const items = Object.entries(ORG).filter(([, o]) => o.groupe === g.id && pourSexe(o));
     return `<section class="group sys" data-sys="${g.id}">
@@ -611,7 +648,8 @@ function buildLayers() {
   }));
   nav.querySelectorAll('.op').forEach((r) => r.addEventListener('input', () => { layers[r.dataset.sys].op = r.value / 100; }));
   nav.querySelectorAll('.eyeb').forEach((b) => b.addEventListener('click', () => setHidden(b.dataset.id, !organs[b.dataset.id].userData.hidden)));
-  nav.querySelectorAll('.item').forEach((b) => b.addEventListener('click', (e) => {
+  brancherZooms(nav);
+  nav.querySelectorAll('.item:not(.zitem)').forEach((b) => b.addEventListener('click', (e) => {
     stopIntro(); const id = b.dataset.id;
     // Résultat d'une recherche : on ouvre la section de l'organe et on le montre là (ex. « aorte » → Cœur et vaisseaux),
     // plutôt que dans le corps entier (souhait du 16 décembre 2026).
@@ -655,6 +693,14 @@ function filterLayers(q) {
     const ul = sec.querySelector('ul');
     if (q) { sec.hidden = n === 0; ul.hidden = n === 0; } else { sec.hidden = false; ul.hidden = sec.querySelector('.open').getAttribute('aria-expanded') !== 'true'; }
   });
+  // vues agrandies : cherchées par leur nom, leur section ou « zoom », « agrandi »
+  const zb = document.querySelector('#list .zooms');
+  if (zb) {
+    let n = 0;
+    zb.querySelectorAll('.zrow').forEach((li) => { const b = li.firstElementChild; const ok = !q || norm(b.textContent + ' ' + b.dataset.mots).includes(q); li.hidden = !ok; if (ok) n++; });
+    zb.querySelectorAll('.zsec').forEach((d) => { d.hidden = !d.querySelector('.zrow:not([hidden])'); });
+    zb.hidden = n === 0;
+  }
 }
 // Bouton « Tout masquer / Tout afficher » : masque tout s'il reste une pièce visible, sinon réaffiche tout.
 const anyShown = () => pickables.some((m) => !m.userData.hidden && (!SYS.composite || layers[ORG[m.userData.id].sys].on));
@@ -726,10 +772,11 @@ function buildList() {
       ? `<li><button class="item" type="button" data-id="${id}" aria-pressed="false"><span class="dot" style="background:${o.couleur}"></span>${esc(o.nom)}</button></li>`
       : `<li class="irow"><button class="item" type="button" data-id="${id}" aria-pressed="false"><span class="dot" style="background:${o.couleur}"></span>${esc(o.nom)}</button><button class="eyeb" type="button" data-id="${id}" aria-label="Masquer ${esc(o.nom)}">${EYE}</button></li>`).join('')}</ul>${extra}</section>`;
   }).join('');
-  nav.insertAdjacentHTML('afterbegin', '<div class="lallrow"><button class="lall" type="button"></button></div>');
+  nav.insertAdjacentHTML('afterbegin', '<div class="lallrow"><button class="lall" type="button"></button></div>' + blocZooms());
   nav.querySelector('.lall').addEventListener('click', () => { if (!puzzle.on) toggleAll(); });
+  brancherZooms(nav);
   nav.querySelectorAll('.eyeb').forEach((b) => b.addEventListener('click', () => { if (!puzzle.on) setHidden(b.dataset.id, !organs[b.dataset.id].userData.hidden); }));
-  nav.querySelectorAll('.item').forEach((b) => b.addEventListener('click', (e) => {
+  nav.querySelectorAll('.item:not(.zitem)').forEach((b) => b.addEventListener('click', (e) => {
     stopIntro();
     const id = b.dataset.id;
     if (ORG[id].groupe === 'repere' && !showReperes) toggleReperes(true);

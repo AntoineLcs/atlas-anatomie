@@ -3617,8 +3617,6 @@ export const EN = {
 "Les sections": "The sections",
 "Ce menu choisit l’appareil à étudier : digestif, respiratoire, cœur et vaisseaux, squelette, muscles, peau… « Corps entier » les réunit tous dans un seul corps.": "This menu chooses the system to study: digestive, respiratory, heart and vessels, skeleton, muscles, skin… “Whole body” brings them all together in one body.",
 "La liste des organes": "The list of organs",
-"Clique un nom pour zoomer sur l’organe et ouvrir sa fiche. L’œil à côté du nom le masque. Dans Corps entier, chaque système est un calque : affiche-le, masque-le ou rends-le transparent.": "Click a name to zoom in on the organ and open its card. The eye next to the name hides it. In Whole body, each system is a layer: show it, hide it or make it transparent.",
-"Touche un nom pour zoomer sur l’organe et ouvrir sa fiche. « Réglages » regroupe les options de la section. Dans Corps entier, chaque système est un calque que tu peux afficher ou masquer.": "Tap a name to zoom in on the organ and open its card. “Settings” gathers the options of the section. In Whole body, each system is a layer you can show or hide.",
 "Le modèle en 3D": "The 3D model",
 "Clique un organe pour ouvrir sa fiche. Clic gauche et glisse pour faire glisser la vue, molette pour zoomer. Clic droit et glisse pour sortir un organe de sa place.": "Click an organ to open its card. Left-click and drag to slide the view, use the wheel to zoom. Right-click and drag to pull an organ out of its place.",
 "Touche un organe pour ouvrir sa fiche. Glisse un doigt dans le vide pour tourner, pince avec deux doigts pour zoomer. Attrape un organe pour le sortir de sa place.": "Tap an organ to open its card. Drag one finger in empty space to rotate, pinch with two fingers to zoom. Grab an organ to pull it out of its place.",
@@ -3654,5 +3652,17 @@ export const EN = {
 "Aide": "Help",
 "Aide : guide de l’atlas, visite guidée, à propos": "Help: atlas guide, guided tour, about",
 "Parties de l’aide": "Parts of the help",
-"Pour commencer": "Getting started"
+"Pour commencer": "Getting started",
+"Clique pour zoomer dessus.": "Click to zoom in on it.",
+"Clique pour ouvrir la section et zoomer dessus.": "Click to open the section and zoom in on it.",
+"Barrière de filtration": "Filtration barrier",
+"Testicule (coupe)": "Testis (section)",
+"Spermatozoïde": "Spermatozoon",
+"Utérus et ovaire (coupe)": "Uterus and ovary (section)",
+"Épiderme (cellules)": "Epidermis (cells)",
+"Poil (coupe)": "Hair (section)",
+"Ongle (coupe)": "Nail (section)",
+"Clique un nom pour zoomer sur l’organe et ouvrir sa fiche. L’œil à côté du nom le masque. En haut, « Vues agrandies » mène droit aux zooms (néphron, glomérule, coupes…). Dans Corps entier, chaque système est un calque : affiche-le, masque-le ou rends-le transparent.": "Click a name to zoom in on the organ and open its card. The eye next to the name hides it. At the top, “Enlarged views” takes you straight to the close-ups (nephron, glomerulus, sections…). In Whole body, each system is a layer: show it, hide it or make it transparent.",
+"Touche un nom pour zoomer sur l’organe et ouvrir sa fiche. Les noms avec une loupe sont les vues agrandies (néphron, glomérule, coupes…). « Réglages » regroupe les options de la section. Dans Corps entier, chaque système est un calque que tu peux afficher ou masquer.": "Tap a name to zoom in on the organ and open its card. Names with a magnifier are the enlarged views (nephron, glomerulus, sections…). “Settings” gathers the options of the section. In Whole body, each system is a layer you can show or hide.",
+"Néphron, glomérule, barrière de filtration (Urinaire), coupes du testicule et de l’utérus, spermatozoïde (Reproducteur), épiderme, poil et ongle (Peau) : ces vues agrandies sont rangées en tête de la liste, dans le bloc « Vues agrandies ». Un clic zoome dessus. Dans Corps entier, où elles ne sont pas affichées, le même bloc ouvre leur section et zoome dessus ; la recherche les trouve aussi (« néphron », ou « zoom » pour toutes).": "Nephron, glomerulus, filtration barrier (Urinary), sections of the testis and uterus, spermatozoon (Reproductive), epidermis, hair and nail (Skin): these enlarged views sit at the top of the list, in the “Enlarged views” block. One click zooms in on them. In Whole body, where they are not displayed, the same block opens their section and zooms in on them; the search finds them too (“nephron”, or “zoom” for all of them)."
 };
