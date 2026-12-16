@@ -186,15 +186,33 @@ try {
   verifier(await p.$eval('#visite', (v) => v.hidden), 'visite guidée : « C’est parti » ne la ferme pas');
   console.log('ok  boutons de l’atlas');
 
-  // 3. Espace Étude : accueil, puis Fiches avec la petite vue 3D
+  // 3. Espace Étude : accueil, onglet Schémas (diapos d'un CM, légendes cachées), Cours (diapo à droite),
+  //    puis, depuis le Quiz, les cartes « Reconnaître les pièces » avec la petite vue 3D
   etape = 'espace étude';
   await p.click('#bEtude');
-  await p.getByText('Fiches', { exact: true }).first().click();
-  await p.waitForTimeout(1000);
-  await p.locator('button, .btn').filter({ hasText: /Reconnaître|pièces/i }).first().click();
+  etape = 'espace étude · schémas';
+  await p.click('#etude [data-o="schemas"]');
+  await p.click('.etcmitem[data-cm="12"]');
+  await p.waitForFunction(() => document.querySelectorAll('#etschemas .etschfig img').length >= 5, null, { timeout: 20000 })
+    .catch(() => verifier(false, 'l’onglet Schémas ne montre pas les diapos du CM 12'));
+  await p.click('#etschemas .etschhaut .schcacher');
+  await p.waitForFunction(() => document.querySelectorAll('#etschemas .schcache').length > 10, null, { timeout: 10000 })
+    .catch(() => verifier(false, 'Schémas : « Cacher les légendes » ne pose pas les caches jaunes'));
+  await p.click('#etschemas .etschhaut .schcacher');   // remet les légendes (réglage gardé dans le navigateur)
+  etape = 'espace étude · cours';
+  await p.click('#etsc18 [data-lire]');
+  await p.waitForFunction(() => /Slide 18/.test(document.querySelector('.etlecschcap')?.textContent || '') && document.querySelector('.etlecschimg img'), null, { timeout: 20000 })
+    .catch(() => verifier(false, 'Cours : la diapo de la slide lue ne s’affiche pas à droite (« Lire le cours » depuis Schémas)'));
+  await p.waitForFunction(() => document.querySelector('.etlecschimg img')?.complete && document.querySelector('.etlecschimg img').naturalWidth > 0, null, { timeout: 20000 })
+    .catch(() => verifier(false, 'Cours : l’image de la diapo ne se charge pas'));
+  etape = 'espace étude · cartes';
+  await p.click('#etude [data-o="quiz"]');
+  await p.click('[data-x="cartesp"]');
   await p.waitForFunction(() => document.querySelector('.v3dcanvas'), null, { timeout: 60000 });
   await p.waitForTimeout(2000);
-  console.log('ok  espace étude (fiches 3D)');
+  await p.click('[data-x="quitter"]');
+  verifier(!!(await p.$('.etquizcartes')), '« Arrêter » les cartes lancées du Quiz ne revient pas au Quiz');
+  console.log('ok  espace étude (schémas, cours avec diapo, cartes 3D)');
   // Le bouton Étude rouvre toujours l'accueil, même après être parti d'un autre onglet
   const ongletEtude = () => p.evaluate(() => document.querySelector('#etude [aria-current="true"]')?.dataset.o);
   await p.click('#etude [data-x="atlas"]'); await p.waitForTimeout(300);

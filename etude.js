@@ -1,15 +1,17 @@
 // ---------- Espace Étude ----------
-// Un espace plein écran, à part de l'atlas, avec son propre menu : Accueil, Fiches, Quiz, Examen blanc, Erreurs.
+// Un espace plein écran, à part de l'atlas, avec son propre menu : Accueil, Cours, Schémas, Quiz, Examen blanc, Erreurs.
+// - Cours : le texte de chaque CM slide par slide ; sur ordi, la diapo de la slide lue s'affiche à droite.
+// - Schémas : les diapos importantes du cours, rangées par CM, avec « Cacher les légendes » pour s'interroger.
 // - Choix des CM à réviser (en haut, gardé sur l'appareil) : chaque section est rattachée aux CM de son champ « cours ».
-// - Fiches : le résumé du cours de chaque pièce, avec une petite vue 3D de la pièce seule (ou dans le corps) et un bouton
-//   pour l'ouvrir dans l'atlas ; deux paquets de cartes pour se tester : questions courtes, ou reconnaître la pièce.
+// - Fiches (plus un onglet depuis le 16/12/2026, on les ouvre depuis le Quiz, « Voir la fiche » et la progression) : le résumé
+//   de chaque pièce avec sa vue 3D ; les deux paquets de cartes (questions courtes, reconnaître la pièce) se lancent du Quiz.
 // - Quiz : correction immédiate. Examen blanc : chrono, correction à la fin.
 // - Erreurs à revoir : chaque erreur reste dans la liste jusqu'à 2 bonnes réponses d'affilée (revision.js).
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
 import { SYSTEMES, ORDRE, BIENTOT } from './systemes.js?v=b4ec5dc8b0';
-import { LANG } from './i18n.js?v=497ec517a4';
-import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=ff96261506';
+import { LANG } from './i18n.js?v=e54fa7b610';
+import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=ca191ca83b';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=f53ac12004';
 import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=1c8048a017';
 
@@ -148,9 +150,12 @@ const ICO = {
   examen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M8.5 12.5l2 2 4-4.5"/></svg>',
   cours: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8.5 4 12 6c3.5-2 7.5-2 10-.5V19c-2.5-1.5-6.5-1.5-10 .5-3.5-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>',
   erreurs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/><path d="M12 8v4l3 2"/></svg>',
+  schemas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="m3 15 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>',
   cube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>',
 };
-const ONGLETS = [['accueil', 'Accueil'], ['cours', 'Cours'], ['fiches', 'Fiches'], ['quiz', 'Quiz'], ['examen', 'Examen blanc'], ['erreurs', 'Erreurs']];
+const ONGLETS = [['accueil', 'Accueil'], ['cours', 'Cours'], ['schemas', 'Schémas'], ['quiz', 'Quiz'], ['examen', 'Examen blanc'], ['erreurs', 'Erreurs']];
+// Vues sans onglet à elles : les fiches des pièces (et leurs cartes) se rangent sous « Quiz » dans le menu
+const SOUS = { fiches: 'quiz' };
 
 // « Schéma du cours » (version de développement : les diapos appartiennent aux enseignants) : petit bouton qui ouvre en plein écran
 // les diapos de la pièce (d'après cours3d.json), sinon celles de sa section. Jamais avant la réponse : il donnerait la solution.
@@ -211,7 +216,7 @@ export const etudeOuverte = () => !!el && !el.hidden;
 export function ouvrirEtude(o = 'accueil') {   // #etude seul = accueil ; #etude/<onglet> ouvre cet onglet
   if (!el) construire();
   el.hidden = false; document.body.classList.add('etude-on'); hooks.surOuverture(true);
-  peindreCM(); aller(ONGLETS.some(([k]) => k === o) ? o : 'accueil');
+  peindreCM(); aller(ONGLETS.some(([k]) => k === o) || SOUS[o] ? o : 'accueil');
 }
 export function fermerEtude(versAtlas = false) {
   if (!el || el.hidden) return;
@@ -219,11 +224,11 @@ export function fermerEtude(versAtlas = false) {
 }
 function aller(o) {
   onglet = o;
-  el.querySelectorAll('[data-o]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.o === o)));
-  el.querySelector('#etcm').hidden = o === 'erreurs' || o === 'cours' || (o === 'examen' && ex.on) || (o === 'quiz' && qz.on);
+  el.querySelectorAll('[data-o]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.o === (SOUS[o] || o))));
+  el.querySelector('#etcm').hidden = o === 'erreurs' || o === 'cours' || o === 'schemas' || (o === 'examen' && ex.on) || (o === 'quiz' && qz.on);
   badges();
   main.scrollTop = 0;
-  ({ accueil: vueAccueil, cours: vueCours, fiches: vueFiches, quiz: vueQuiz, examen: vueExamen, erreurs: vueErreurs })[o]();
+  ({ accueil: vueAccueil, cours: vueCours, schemas: vueSchemas, fiches: vueFiches, quiz: vueQuiz, examen: vueExamen, erreurs: vueErreurs })[o]();
 }
 function badges() {
   const n = erreursActives().length, b = el.querySelector('[data-badge="erreurs"]');
@@ -260,14 +265,13 @@ function peindreCM() {
 // ---------- Accueil ----------
 function vueAccueil() {
   const secs = secsActives(), nErr = erreursActives().length;
-  const nFiches = secs.reduce((a, s) => a + pieces(s).length, 0);
   const h = lire('atlas-examens', []);
   const der = h[h.length - 1];
   main.innerHTML = `<div class="etpage">
     <div class="ettuiles">
-      <button type="button" class="ettuile" data-go="cours">${ICO.cours}<b>Cours</b><span>Le texte de chaque CM, slide par slide</span></button>
-      <button type="button" class="ettuile" data-go="fiches">${ICO.fiches}<b>Fiches</b><span>${nFiches} fiches du cours, avec le modèle 3D de chaque pièce</span></button>
-      <button type="button" class="ettuile" data-go="quiz">${ICO.quiz}<b>Quiz</b><span>Questions corrigées tout de suite</span></button>
+      <button type="button" class="ettuile" data-go="cours">${ICO.cours}<b>Cours</b><span>Le texte de chaque CM, avec la diapo à côté</span></button>
+      <button type="button" class="ettuile" data-go="schemas">${ICO.schemas}<b>Schémas</b><span>Les schémas des slides, légendes à cacher</span></button>
+      <button type="button" class="ettuile" data-go="quiz">${ICO.quiz}<b>Quiz</b><span>Questions corrigées tout de suite, cartes à retourner</span></button>
       <button type="button" class="ettuile" data-go="examen">${ICO.examen}<b>Examen blanc</b><span>${der ? `<span>Dernière note :</span> <b>${der.note} / ${der.n}</b>` : 'Chronométré, corrigé à la fin'}</span></button>
       <button type="button" class="ettuile${nErr ? ' alerte' : ''}" data-go="erreurs">${ICO.erreurs}<b>Erreurs à revoir</b><span>${nErr ? `${nErr} pièces à revoir` : 'Aucune erreur en attente'}</span></button>
     </div>
@@ -330,6 +334,7 @@ function vueFiches() {
   main.innerHTML = `<div class="etfiches${fi.id ? ' detail' : ''}">
     <aside class="etliste">
       <div class="etlhead">
+        <div class="etlhaut"><button type="button" class="lreset" data-x="retquiz">‹ Quiz</button><b>Fiches des pièces</b></div>
         <input type="search" class="etsearch" placeholder="Chercher une pièce" value="${esc(fi.q)}" aria-label="Chercher une pièce">
         <div class="etchips small">${FILTRES.map(([k, t]) => `<button type="button" class="exchip" data-f="${k}" aria-pressed="${fi.filtre === k}">${t}</button>`).join('')}</div>
         ${fi.filtreSec ? `<div class="etchips small"><button type="button" class="exchip" data-fs aria-pressed="true"><span class="dot" style="background:${SEC_COUL(fi.filtreSec)}"></span>${SYSTEMES[fi.filtreSec].court} ×</button></div>` : ''}
@@ -344,6 +349,7 @@ function vueFiches() {
   s.addEventListener('input', () => { fi.q = s.value; main.querySelector('.etitems').innerHTML = grouperListe(listeFiches()); lierItems(); });
   main.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { fi.filtre = b.dataset.f; vueFiches(); }));
   main.querySelector('[data-fs]')?.addEventListener('click', () => { fi.filtreSec = null; vueFiches(); });
+  main.querySelector('[data-x="retquiz"]').addEventListener('click', () => aller('quiz'));
   main.querySelector('[data-x="cartes"]').addEventListener('click', () => demarrerCartes(L, 'q'));
   main.querySelector('[data-x="cartesp"]').addEventListener('click', () => demarrerCartes(L, 'p'));
   lierItems();
@@ -465,7 +471,8 @@ function tirerCartes(C, n = 20) {
   }
   return out;
 }
-async function demarrerCartes(L, type = 'q') {
+async function demarrerCartes(L, type = 'q', depuis = 'fiches') {
+  fi.depuis = depuis;
   if (type === 'q') {
     await chargerCartes();
     fi.cartes = { type, paquet: tirerCartes(cartesPour(L)), i: 0, verso: false, sus: 0, L };
@@ -480,9 +487,9 @@ function vueCartes() {
   const c = fi.cartes;
   if (c.i >= c.paquet.length) {
     main.innerHTML = `<div class="etpage etcentre"><h3 class="ettitre">${c.paquet.length ? 'Paquet terminé' : 'Pas encore de cartes ici'}</h3>${c.paquet.length ? `<p class="etgros"><b>${c.sus}</b> / ${c.paquet.length} sues</p>` : '<p class="etaide">Les cartes questions de ces pièces arrivent bientôt. Essaie « Reconnaître les pièces ».</p>'}
-      <div class="exbtns"><button class="btn" type="button" data-x="fin">Retour aux fiches</button>${c.paquet.length ? '<button class="btn primary" type="button" data-x="encore">Nouveau paquet</button>' : ''}</div></div>`;
-    main.querySelector('[data-x="fin"]').addEventListener('click', () => { fi.cartes = null; vueFiches(); });
-    main.querySelector('[data-x="encore"]')?.addEventListener('click', () => { fi.cartes = null; demarrerCartes(c.L, c.type); });
+      <div class="exbtns"><button class="btn" type="button" data-x="fin">${fi.depuis === 'quiz' ? 'Retour au quiz' : fi.depuis === 'erreurs' ? 'Retour aux erreurs' : 'Retour aux fiches'}</button>${c.paquet.length ? '<button class="btn primary" type="button" data-x="encore">Nouveau paquet</button>' : ''}</div></div>`;
+    main.querySelector('[data-x="fin"]').addEventListener('click', finCartes);
+    main.querySelector('[data-x="encore"]')?.addEventListener('click', () => { fi.cartes = null; demarrerCartes(c.L, c.type, fi.depuis); });
     return;
   }
   const tete = `<div class="exhead"><span class="exnum">Carte ${c.i + 1} / ${c.paquet.length}</span><button class="btn" type="button" data-x="quitter">Arrêter</button></div>
@@ -512,7 +519,7 @@ function vueCartes() {
     lierFiche(main.querySelector('.etcartebox'), s, id, { cacher: !c.verso });
     main.querySelector('[data-x="plus"]')?.addEventListener('click', (e) => { e.currentTarget.hidden = true; main.querySelector('.etplus').hidden = false; });
   }
-  main.querySelector('[data-x="quitter"]').addEventListener('click', () => { fi.cartes = null; vueFiches(); });
+  main.querySelector('[data-x="quitter"]').addEventListener('click', finCartes);
   main.querySelector('[data-x="retourner"]')?.addEventListener('click', () => { c.verso = true; vueCartes(); });
   const rep = (ok) => {
     if (c.type === 'q') {
@@ -526,6 +533,7 @@ function vueCartes() {
   main.querySelector('[data-x="oui"]')?.addEventListener('click', () => rep(true));
   main.querySelector('[data-x="non"]')?.addEventListener('click', () => rep(false));
 }
+function finCartes() { fi.cartes = null; aller(fi.depuis || 'fiches'); }
 // Verso court d'une carte « reconnaître » : nom, rôle, à retenir ; le reste de la fiche se déplie
 function htmlCourte(s, id) {
   const o = O(s)[id], f = htmlFiche(s, id, { nav: false });
@@ -566,7 +574,18 @@ function vueQuiz() {
     ${choixTypes(qz.types)}
     <p class="etmsg" hidden></p>
     <div class="exbtns"><button class="btn primary" type="button" data-x="go">Commencer</button></div>
+    <div class="etquizcartes">
+      <h3 class="etlab">Cartes à retourner</h3>
+      <p class="etaide">Un paquet de 20 cartes sur les CM choisis en haut : tu réponds dans ta tête, tu retournes, tu dis si tu savais.</p>
+      <div class="exbtns etgauche"><button class="btn" type="button" data-x="cartesq">Cartes questions</button><button class="btn" type="button" data-x="cartesp">Reconnaître les pièces</button></div>
+      <p class="etaide"><button type="button" class="lreset" data-x="fiches">Lire les fiches des pièces ›</button> Le résumé de chaque pièce, avec son modèle 3D.</p>
+    </div>
   </div>`;
+  const piecesCM = () => secsActives().flatMap((s) => pieces(s).map((id) => [s, id]));
+  const cartes = (type) => { const L = piecesCM(); if (!L.length) { const m = main.querySelector('.etmsg'); m.hidden = false; m.textContent = 'Choisis au moins un CM en haut.'; return; } fi.id = null; aller('fiches'); demarrerCartes(L, type, 'quiz'); };
+  main.querySelector('[data-x="cartesq"]').addEventListener('click', () => cartes('q'));
+  main.querySelector('[data-x="cartesp"]').addEventListener('click', () => cartes('p'));
+  main.querySelector('[data-x="fiches"]').addEventListener('click', () => { fi.cartes = null; aller('fiches'); });
   main.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => { qz.source = b.dataset.s; main.querySelectorAll('[data-s]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
   lierTypes(main, qz, 'atlas-etude-types');
   main.querySelector('[data-x="go"]').addEventListener('click', () => {
@@ -808,7 +827,7 @@ function vueErreurs() {
   lierErreursQ();
   main.querySelectorAll('[data-retirer]').forEach((b) => b.addEventListener('click', () => { retirerErreur(b.dataset.retirer); badges(); vueErreurs(); }));
   main.querySelector('[data-x="quiz"]')?.addEventListener('click', quizErreurs);
-  main.querySelector('[data-x="cartes"]')?.addEventListener('click', () => { fi.cartes = null; aller('fiches'); demarrerCartes(L.map(deCle), 'q'); });
+  main.querySelector('[data-x="cartes"]')?.addEventListener('click', () => { fi.cartes = null; aller('fiches'); demarrerCartes(L.map(deCle), 'q', 'erreurs'); });
 }
 
 // ---------- Cours : lecture pure, CM par CM et slide par slide (data/cours.json) ----------
@@ -874,7 +893,66 @@ async function vueCours() {
     }));
   };
   s.addEventListener('input', () => { co.q = s.value; liste(); });
-  liste(); lecture(null);
+  liste();
+  // venu d'ailleurs (onglet Schémas, « Lire le cours ») : la slide visée
+  const v = co.viser; co.viser = null; lecture(v ?? null);
+}
+// Slide du cours (index dans cours.json) qui contient la page n du PDF (slides « 5-6 » comprises)
+function slideDe(cm, p) {
+  const L = co.data?.[cm]?.slides || [];
+  const i = L.findIndex((sl) => { const [a, b] = String(sl.n).split('-').map(Number); return p >= a && p <= (b || a); });
+  return i < 0 ? null : i;
+}
+
+// ---------- Schémas : les diapos importantes du cours (data/schemas.json), CM par CM ----------
+// Chaque diapo garde ses légendes cachables (jaunes, data/legendes.json) ; clic = plein écran avec zoom ; « Lire le cours »
+// ouvre l'onglet Cours sur la même slide.
+const sc = { cm: lire('atlas-etude-schemas-cm', null), q: '', ouvert: false };
+async function vueSchemas() {
+  main.innerHTML = '<p class="etvide">Chargement des schémas…</p>';
+  const [d] = await Promise.all([chargerSchemas(), chargerCours()]); if (onglet !== 'schemas') return;
+  const P = d?.pages || {}, cms = CMS.filter(([cm]) => P[cm]?.length);
+  if (!cms.length) { main.innerHTML = '<div class="etpage"><h3 class="ettitre">Schémas</h3><p class="etvide">Les schémas du cours sont indisponibles. Vérifie la connexion.</p></div>'; return; }
+  if (!P[sc.cm]) sc.cm = (cms.find(([cm]) => choixCM.includes(cm)) || cms[0])[0];
+  const titre = (cm, p) => { const i = slideDe(cm, p); return i == null ? '' : co.data[cm].slides[i].titre; };
+  main.innerHTML = `<div class="etfiches etschv${sc.ouvert ? ' detail' : ''}">
+    <aside class="etliste">
+      <div class="etlhead"><input type="search" class="etsearch" placeholder="Chercher un schéma" value="${esc(sc.q)}" aria-label="Chercher un schéma"></div>
+      <div class="etitems"></div>
+    </aside>
+    <section class="etfiche etschemas" id="etschemas"></section>
+  </div>`;
+  const items = main.querySelector('.etitems'), s = main.querySelector('.etsearch'), box = main.querySelector('#etschemas');
+  const choisir = (cm, p) => {
+    sc.cm = cm; ecrire('atlas-etude-schemas-cm', cm); sc.ouvert = true;
+    main.querySelector('.etschv').classList.add('detail');
+    items.querySelectorAll('[data-cm]').forEach((x) => x.setAttribute('aria-current', String(x.dataset.cm === cm && (p == null || +x.dataset.p === p))));
+    peindre(p);
+  };
+  const liste = () => {
+    const q = norm(sc.q.trim());
+    if (!q) items.innerHTML = cms.map(([cm, t]) => `<button type="button" class="etitem etcmitem" data-cm="${cm}" aria-current="${cm === sc.cm}"><b>CM ${cm}</b><span translate="no">${esc(co.data?.[cm]?.titre || t)}</span><small>${P[cm].length} schémas</small></button>`).join('');
+    else {
+      const res = cms.flatMap(([cm]) => P[cm].filter((p) => norm(titre(cm, p)).includes(q)).map((p) => [cm, p]));
+      items.innerHTML = res.length ? res.slice(0, 80).map(([cm, p]) => `<button type="button" class="etitem etcmitem" data-cm="${cm}" data-p="${p}"><b>CM ${cm} · slide ${p}</b><span translate="no">${esc(titre(cm, p))}</span></button>`).join('') : '<p class="etvide">Rien trouvé.</p>';
+    }
+    items.querySelectorAll('[data-cm]').forEach((b) => b.addEventListener('click', () => choisir(b.dataset.cm, b.dataset.p ? +b.dataset.p : null)));
+  };
+  const peindre = (viser) => {
+    const cm = sc.cm, pages = P[cm], srcs = pages.map((p) => urlDiapo(cm, p));
+    box.innerHTML = `<button type="button" class="lreset etretliste" data-x="liste">‹ Schémas</button>
+      <div class="etschhaut"><div><div class="eyebrow">CM ${esc(cm)} · ${pages.length} schémas</div><h3 translate="no">${esc(co.data?.[cm]?.titre || CMS.find(([c]) => c === cm)[1])}</h3></div></div>
+      <p class="etaide">Cache les légendes pour t’interroger : touche un rectangle jaune pour voir le mot. Clique une diapo pour l’agrandir.</p>
+      <div class="etschliste">${pages.map((p) => `<figure class="etschfig" id="etsc${p}"><figcaption><span class="etsln">Slide ${p}</span> <b translate="no">${esc(titre(cm, p))}</b>${slideDe(cm, p) != null ? `<button type="button" class="lreset" data-lire="${p}">Lire le cours ›</button>` : ''}</figcaption></figure>`).join('')}</div>`;
+    box.querySelector('.etschhaut').append(boutonCacherPour(srcs));
+    pages.forEach((p) => box.querySelector('#etsc' + p).append(cadreDiapo(urlDiapo(cm, p), `CM ${cm}, slide ${p}${titre(cm, p) ? ' : ' + titre(cm, p) : ''}`)));
+    box.querySelector('[data-x="liste"]').addEventListener('click', () => { sc.ouvert = false; main.querySelector('.etschv').classList.remove('detail'); });
+    box.querySelectorAll('[data-lire]').forEach((b) => b.addEventListener('click', () => { co.cm = cm; ecrire('atlas-etude-cours', cm); co.ouvert = true; co.q = ''; co.viser = slideDe(cm, +b.dataset.lire); aller('cours'); }));
+    box.scrollTop = 0;
+    if (viser != null) requestAnimationFrame(() => box.querySelector('#etsc' + viser)?.scrollIntoView({ block: 'start' }));
+  };
+  s.addEventListener('input', () => { sc.q = s.value; liste(); });
+  liste(); peindre(null);
 }
 function lecture(i) {
   const D = co.data, C = D[co.cm], box = main.querySelector('#etlecture');
@@ -884,7 +962,7 @@ function lecture(i) {
     <div class="etlecgrid"><aside class="etlecside"><div class="etlecsticky">
     <div class="etchips small etcache" role="group" aria-label="Se tester">${CACHES.map(([k, t]) => `<button type="button" class="exchip" data-cache="${k}" aria-pressed="${co.cache === k}">${t}</button>`).join('')}</div>
     <p class="etaide etcacheaide"${co.cache ? '' : ' hidden'}>Clique sur une partie floutée pour la voir.</p>
-    <div class="etlec3d"><div class="etlec3dhote"></div><div class="etlec3dbar"><span class="etlec3dcap" translate="no"></span><button type="button" class="lreset" data-x="lec3datlas">Voir dans l’atlas</button></div><p class="etlec3dvide">Pas de modèle 3D pour cette slide.</p></div>
+    <div class="etlecsch"><div class="etlecschbar"><span class="etlecschcap" translate="no"></span></div><div class="etlecschimg"></div><div class="etlecschpied"><button type="button" class="lreset" data-x="lec3datlas" hidden>Voir dans l’atlas ›</button></div></div>
     <nav class="ettoc" translate="no">${C.slides.map((sl, k) => `<a href="#" data-k="${k}"><span>${esc(String(sl.n))}</span><em class="etct">${esc(sl.titre)}</em></a>`).join('')}</nav>
     </div></aside><div class="etleccol">
     ${C.slides.map((sl, k) => `<section class="etslide" id="etsl${k}"><div class="etsln">Slide ${esc(String(sl.n))}</div><div translate="no"><h4 class="etct">${esc(sl.titre)}</h4><div class="etcx">${texteHTML(sl.texte)}</div></div></section>`).join('')}</div></div>`;
@@ -915,9 +993,10 @@ function lecture(i) {
 // « Cacher les légendes » au-dessus des diapos les cache ici directement ; un tap sur une étiquette la révèle.
 async function ajouterDiapos(box, C) {
   const cm = co.cm;
-  for (const [k, sl] of C.slides.entries()) {
-    const ps = await diaposDe(cm, sl.n), sec = box.querySelector('#etsl' + k);
-    if (co.cm !== cm || !box.isConnected) return;
+  const toutes = await Promise.all(C.slides.map((sl) => diaposDe(cm, sl.n)));
+  if (co.cm !== cm || !box.isConnected) return;
+  for (const [k, ps] of toutes.entries()) {
+    const sec = box.querySelector('#etsl' + k);
     if (!ps.length || !sec) continue;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'lreset etdiapo'; b.textContent = ps.length > 1 ? 'Voir les diapos' : 'Voir la diapo'; b.setAttribute('aria-expanded', 'false');
@@ -935,24 +1014,24 @@ async function ajouterDiapos(box, C) {
     sec.querySelector('.etsln').append(b);
   }
 }
-// Ordi : la slide lue est surlignée dans le sommaire de droite, et la petite vue 3D montre la pièce dont elle parle.
+// Ordi : la slide lue est surlignée dans le sommaire de droite, et sa diapo s'affiche au-dessus (images de toutes les pages
+// des CM : outils/diapos.py), avec « Cacher les légendes » quand c'est un schéma dont les légendes sont repérées.
 const LARGE = matchMedia('(min-width: 1180px)');
+const pagesDe = (n) => { const [a, b] = String(n).split('-').map(Number); return Array.from({ length: (b || a) - a + 1 }, (_, i) => a + i); };
 function suivreLecture(box, C) {
   const toc = box.querySelector('.ettoc'), liens = [...toc.querySelectorAll('[data-k]')], slides = [...box.querySelectorAll('.etslide')];
-  const z = box.querySelector('.etlec3d'), cap = z.querySelector('.etlec3dcap'), bAtlas = z.querySelector('[data-x="lec3datlas"]');
-  let cur = -1, cle = null, minuterie = 0, vu = null;
-  const montrer3D = (k) => {
-    if (!LARGE.matches) return;
-    const p = pieces3D(co.cm, C.slides[k].n);
-    z.classList.toggle('sans', !p); if (!p) { cle = null; return; }
-    cap.textContent = p.nom; vu = p;
-    if (p.cle === cle) return; cle = p.cle;
-    clearTimeout(minuterie);
-    minuterie = setTimeout(() => {
-      if (!box.isConnected || cle !== p.cle) return;
-      const v = placerVue(z.querySelector('.etlec3dhote')); v.choix = null; v.partie = null;
-      v.afficher({ sec: p.sec, ids: p.ids, sexe: p.sx, mode: !p.ids ? 'tout' : SYSTEMES[p.sec].horsCorps ? 'seul' : 'contexte', marge: 1.5 });
-    }, 250);
+  const z = box.querySelector('.etlecsch'), bar = z.querySelector('.etlecschbar'), cap = z.querySelector('.etlecschcap'), zImg = z.querySelector('.etlecschimg'), bAtlas = z.querySelector('[data-x="lec3datlas"]');
+  let cur = -1, cle = null, vu = null;
+  const cm = co.cm;
+  const montrerSch = (k) => {
+    if (!LARGE.matches || k < 0) return;
+    const sl = C.slides[k], ps = pagesDe(sl.n);
+    vu = pieces3D(cm, sl.n); bAtlas.hidden = !vu;
+    if (cm + ':' + k === cle) return; cle = cm + ':' + k;
+    cap.innerHTML = `<b>Slide ${esc(String(sl.n))}</b> ${esc(sl.titre)}`;
+    const srcs = ps.map((p) => urlDiapo(cm, p));
+    zImg.replaceChildren(...ps.map((p, j) => cadreDiapo(srcs[j], `CM ${cm}, slide ${p} : ${sl.titre}`)));
+    bar.querySelector('.schcacher')?.remove(); bar.append(boutonCacherPour(srcs));
   };
   bAtlas.addEventListener('click', () => { if (!vu) return; fermerEtude(); hooks.allerAtlas(vu.sec, vu.ids?.[0]); });
   const maj = () => {
@@ -962,7 +1041,7 @@ function suivreLecture(box, C) {
     if (k === cur) return; cur = k;
     liens.forEach((a, j) => a.toggleAttribute('aria-current', j === k));
     if (LARGE.matches) { const a = liens[k], h = toc.clientHeight; if (a.offsetTop < toc.scrollTop + 20 || a.offsetTop > toc.scrollTop + h - 40) toc.scrollTop = a.offsetTop - h / 3; }
-    montrer3D(k);
+    montrerSch(k);
   };
   let rq = 0;
   box.onscroll = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; maj(); }); };   // onscroll : un seul écouteur même si on change de CM
