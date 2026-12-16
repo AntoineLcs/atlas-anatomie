@@ -532,12 +532,16 @@ body.cache-noms .clabel.mark { cursor: pointer; }
   .guidebtn { width: 38px; padding: 0; justify-content: center; }
 }
 /* À propos (atlas/guide.js) : même fenêtre que le Guide */
-.apropos { width: min(680px, 100%); }
+.apropos { width: min(760px, 100%); }
+/* Onglets de l’Aide : Guide / À propos (un seul bouton « Aide » en haut depuis le 16 décembre 2026) */
+.gtabs { display: flex; gap: 4px; padding: 0 22px 10px; }
+.gtabs button { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: 500 13.5px var(--font-ui); cursor: pointer; }
+.gtabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (max-width: 600px) { .gtabs { padding: 0 16px 10px; } }
 .apintro { margin: 0; padding: 2px 22px 14px; font-size: 15px; line-height: 1.5; color: var(--ink); border-bottom: 1px solid var(--line); }
 .apropos .gbody dl { grid-template-columns: 190px 1fr; }
 .apcm { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; }
 .apcm b { display: inline-block; min-width: 72px; font-weight: 600; color: var(--ink); }
-@media (max-width: 1279px) { .aproposbtn .flbl2 { display: none; } .aproposbtn { width: 38px; padding: 0; justify-content: center; } }
 @media (max-width: 600px) { .apintro { padding: 0 16px 12px; font-size: 14px; } .apropos .gbody dl { grid-template-columns: 1fr; } }
 /* Teintes alternées et séparations légères dans tous les menus */
 :root { --tint: color-mix(in srgb, var(--accent) 6%, var(--panel-solid)); }
@@ -933,8 +937,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
     <nav class="tabs glass" id="tabs" aria-label="Sections de l’atlas" hidden></nav>
   </div>
   <div class="brand"><h1>Atlas <em>anatomique</em><span class="devtag" id="devTag" hidden>développement</span></h1><p id="subtitle">Chargement…</p></div>
-  <button class="guidebtn glass" id="bGuide" type="button" title="Toutes les fonctionnalités de l’atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span class="flbl2">Guide</span></button>
-  <button class="guidebtn aproposbtn glass" id="bApropos" type="button" title="À propos de l’atlas : contenu, cours, auteur et sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg><span class="flbl2">À propos</span></button>
+  <button class="guidebtn glass" id="bGuide" type="button" title="Aide : guide de l’atlas, visite guidée, à propos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span class="flbl2">Aide</span></button>
   <button class="guidebtn etudebtn glass" id="bEtude" type="button" title="Espace Étude : fiches, quiz, examen blanc, erreurs à revoir" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5 12 4l10 4.5-10 4.5z"/><path d="M6 10.5V16c2.5 2 9.5 2 12 0v-5.5M22 8.5V14"/></svg><span class="flbl2">Étude</span></button>
 </header>
 
@@ -945,11 +948,12 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
 <div class="guide-fond" id="guideFond" hidden>
 <div class="guide glass" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitre">
   <div class="ghead">
-    <h2 id="guideTitre">Guide de l’atlas</h2>
+    <h2 id="guideTitre">Aide</h2>
     <button class="btn gvisite" id="bVisite" type="button" title="Relancer la visite guidée de l’écran">Visite guidée</button>
     <label class="glang"><span>Langue · Language</span><select id="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
     <button class="btn" id="guideX" type="button">Fermer</button>
   </div>
+  <div class="gtabs" role="tablist" aria-label="Parties de l’aide"><button type="button" role="tab" data-aide="guide" aria-selected="true">Guide de l’atlas</button><button type="button" role="tab" data-aide="apropos" aria-selected="false">À propos</button></div>
   <nav class="gnav" aria-label="Parties du guide">
     <a href="#g-explorer">Explorer</a><a href="#g-manipuler">Manipuler</a><a href="#g-tester">Se tester</a><a href="#g-pratique">Pratique</a><a href="#g-contact">Contact</a><a href="#g-sources">Sources</a>
   </nav>
@@ -957,10 +961,10 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
     <section id="g-explorer">
       <h3><span>1</span>Explorer</h3>
       <dl>
-        <dt>Visite guidée</dt><dd>Au premier lancement, une visite montre chaque partie de l’écran l’une après l’autre. Le bouton « Visite guidée » en haut de ce Guide la relance à tout moment (Échap la quitte, les flèches du clavier passent d’une étape à l’autre). L’Espace Étude a sa propre visite, au premier passage, que le lien « Revoir la visite de l’Espace Étude » en bas de son accueil relance.</dd>
+        <dt>Visite guidée</dt><dd>Au premier lancement, une visite montre chaque partie de l’écran l’une après l’autre. Le bouton « Visite guidée » en haut de cette Aide la relance à tout moment (Échap la quitte, les flèches du clavier passent d’une étape à l’autre). L’Espace Étude a sa propre visite, au premier passage, que le lien « Revoir la visite de l’Espace Étude » en bas de son accueil relance.</dd>
         <dt>Sections</dt><dd>Le menu en haut à gauche change de section : Corps entier, Tissus, Digestif, Respiratoire, Squelette, Articulations, Cœur et vaisseaux, Lymphatique, Endocrine, Urinaire, Reproducteur, Oreille, Muscles, Peau. Le pourcentage à côté de chaque nom indique ce qui est déjà maîtrisé.</dd>
         <dt>Liste des organes</dt><dd>À gauche, rangée par groupes. Clique un nom pour zoomer dessus et ouvrir sa fiche. Survole un organe dans la vue 3D pour voir son nom.</dd>
-        <dt>Fiche</dt><dd>À droite : le résumé du cours (CM) pour l’organe choisi. Sans organe choisi, elle montre le mode d’emploi de la section.</dd>
+        <dt>Fiche</dt><dd>À droite : le résumé du cours (CM) pour l’organe choisi. Sans organe choisi, elle montre comment bien commencer dans la section.</dd>
         <dt>Composition</dt><dd>Zoome sur un organe ou clique-le : ses parties (os, lobes, dents…) se colorent une à une, avec des flèches qui les nomment. « Écarter les parties » les sépare.</dd>
         <dt>Masquer des organes</dt><dd>Dans toutes les sections, l’œil à côté de chaque nom enlève l’organe de la vue (il redevient visible si tu cliques son nom). Le bouton « Tout masquer » en haut de la liste enlève tout d’un coup, puis devient « Tout afficher ». Dans la fiche, « Isoler » ne garde que l’organe choisi. Le puzzle, le quiz et l’examen utilisent toujours toutes les pièces.</dd>
         <dt>Repères</dt><dd>Affiche le squelette et le diaphragme en transparence pour situer les organes.</dd>
@@ -969,7 +973,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
         <dt>Légendes du cours</dt><dd>Dans Reproducteur, en modèle Homme, le bouton « Légendes » tourne l’atlas de côté, l’avant à droite, comme la coupe sagittale du cours (CM 11, diapo 37), et flèche en même temps tous ses termes : vésicule séminale, ampoule du conduit déférent, conduit éjaculateur, prostate, épididyme, testicule, corps caverneux et spongieux, urètre spongieux, gland, couronne, prépuce, ostium externe. Dans Peau, il montre le bloc de face comme le schéma du cours (CM 12, diapo 9), avec ses 22 termes. Dans Cœur et vaisseaux, il montre le cœur de face, transparent, avec le système de conduction du schéma du cours (CM 7, diapo 24). Clique une étiquette pour ouvrir la fiche de l’organe.</dd>
         <dt>Cycle hormonal</dt><dd>Dans Reproducteur, en modèle Femme, le bouton « Cycle » montre les 28 jours du cycle : courbes de FSH, LH, œstrogènes et progestérone, et les phases (règles, folliculaire, ovulation, lutéale). Glisse la barre rouge ou mets en pause (Espace) : la coupe agrandie de l’ovaire et de l’utérus suit le jour choisi (follicule qui grossit, ovulation, corps jaune, endomètre qui s’épaissit puis se détache).</dd>
         <dt>Schéma du cours</dt><dd>Le bouton « Schéma » (barre du bas) montre les diapos du cours de la section. Sur ordinateur, la diapo s’ouvre à droite de la 3D (la fiche se range, sa flèche la remet) ; sur téléphone, le même bouton passe de la 3D à la diapo et « 3D » revient au modèle. Les flèches (ou ← et → du clavier) et la liste passent d’une diapo à l’autre. Choisis une pièce : ses diapos à elle passent d’abord, « Voir toutes les diapos » revient à toute la section. Clique ou touche la diapo pour l’agrandir, puis zoome avec la molette, en pinçant ou en cliquant. Dans l’Espace Étude, « Voir la diapo » ouvre aussi la diapo sous chaque slide du Cours, et un petit bouton « Schéma du cours » ouvre les diapos de la pièce dans les fiches (sur ordinateur, dans une colonne à droite de la fiche, qui suit la pièce choisie), au dos des cartes, après la réponse au quiz, dans la correction de l’examen et dans les erreurs.</dd>
-        <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : affiche-le, masque-le, règle sa transparence. Tu peux aussi chercher un organe, cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
+        <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : coche-le pour l’afficher, décoche-le pour le masquer, règle sa transparence. « Tout masquer » décoche tous les systèmes : coche ensuite seulement celui que tu veux voir. Cherche un organe dans la liste : un clic sur le résultat ouvre sa section (par exemple « aorte » ouvre Cœur et vaisseaux) et le montre. Tu peux aussi cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
       </dl>
     </section>
     <section id="g-manipuler">
@@ -1006,7 +1010,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
       <h3><span>5</span>Contact</h3>
       <dl>
         <dt>Auteur</dt><dd>Atlas créé par Antoine L.</dd>
-        <dt>À propos</dt><dd>Le bouton « À propos » (en haut, à côté du Guide) présente l’atlas en une page : ce qu’il contient, les cours suivis, l’auteur, les sources et les droits.</dd>
+        <dt>À propos</dt><dd>L’onglet « À propos », en haut de cette Aide, présente l’atlas en une page : ce qu’il contient, les cours suivis, l’auteur, les sources et les droits.</dd>
         <dt>E-mail</dt><dd><button class="lreset" type="button" id="mailBtn">Afficher l’adresse</button></dd>
         <dt>Signaler une erreur</dt><dd>Une faute dans une fiche, un organe mal placé ? <a href="https://github.com/AntoineLcs/atlas-anatomie/issues/new" target="_blank" rel="noopener">Laisse un message sur GitHub</a> (compte GitHub gratuit nécessaire) ou écris par e-mail.</dd>
         <dt>Profils</dt><dd><a href="https://github.com/AntoineLcs" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/antoine-lucas-974582389/" target="_blank" rel="noopener">LinkedIn</a></dd>
@@ -1032,9 +1036,10 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
 <div class="guide-fond" id="aproposFond" hidden>
 <div class="guide apropos glass" id="apropos" role="dialog" aria-modal="true" aria-labelledby="aproposTitre">
   <div class="ghead">
-    <h2 id="aproposTitre">À propos</h2>
+    <h2 id="aproposTitre">Aide</h2>
     <button class="btn" id="aproposX" type="button">Fermer</button>
   </div>
+  <div class="gtabs" role="tablist" aria-label="Parties de l’aide"><button type="button" role="tab" data-aide="guide" aria-selected="false">Guide de l’atlas</button><button type="button" role="tab" data-aide="apropos" aria-selected="true">À propos</button></div>
   <p class="apintro">Un atlas d’anatomie humaine en 3D, conçu pour réviser le cours d’anatomie : explorer chaque système, démonter et remonter les organes comme un puzzle, lire la fiche de cours de chaque pièce et se tester.</p>
   <div class="gbody">
     <section>
@@ -1129,7 +1134,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=f054687db2"></script>
+<script type="module" src="app.js?v=0c489f4acd"></script>
 <script src="pwa.js?v=a5a62db855" defer></script>
 
 </body></html>

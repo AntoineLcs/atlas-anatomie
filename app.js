@@ -4,21 +4,21 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { chargerMaillages } from './maillages.js?v=af333df417';
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=9d6c9dca81';
 import * as CY from './cycle.js?v=d28a66b798';
-import { traduireObjet, observer } from './i18n.js?v=4f71a001a7';
+import { traduireObjet, observer } from './i18n.js?v=93bc32c7a7';
 import { revEtat } from './revision.js?v=f53ac12004';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=9698f2ecd7';
-import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=d6167669ca';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=d2c3a9fcb5';
+import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=d012e32cbb';
 import { $, reduceMotion, tactile, esc } from './atlas/commun.js?v=185a93bec2';
 import { installer as installerBattement } from './atlas/battement.js?v=6bbe6cc566';
 import { installer as installerCycle } from './atlas/cycle-hormonal.js?v=827457a40f';
 import { installer as installerFleches } from './atlas/fleches.js?v=c77c4f0b6b';
 import { installer as installerLegendes } from './atlas/legendes.js?v=32bc7a2ad5';
-import { installer as installerBoussole } from './atlas/boussole.js?v=b68443cdbb';
-import { installer as installerGuide } from './atlas/guide.js?v=8993753865';
-import { installer as installerPanneaux } from './atlas/panneaux.js?v=4dbeb69df4';
+import { installer as installerBoussole } from './atlas/boussole.js?v=3eb4a158e2';
+import { installer as installerGuide } from './atlas/guide.js?v=f777cc0ad0';
+import { installer as installerPanneaux } from './atlas/panneaux.js?v=ac9a1da85a';
 import { installer as installerPuzzle } from './atlas/puzzle.js?v=4451b2fa6d';
 import { installer as installerAnnuler } from './atlas/annuler.js?v=21f1a9431a';
-import { installer as installerVisite } from './atlas/visite.js?v=604f607122';
+import { installer as installerVisite } from './atlas/visite.js?v=f09bc00ed1';
 
 // ATLAS : l'atlas vu par les modules d'atlas/ (accès en lecture, et en écriture pour les variables qu'ils modifient).
 // Les getters lisent la valeur au moment de l'appel : l'ordre de définition dans ce fichier n'importe pas.
@@ -447,7 +447,7 @@ ICON.reglages = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" str
 ICON.cut = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>';
 
 // Écran moyen (vidéoprojecteur 1024×768, petit portable) : le mode d'emploi prenait 40 % de la largeur, la boussole passait
-// sur Guide et Étude, les étiquettes des légendes et le cycle n'avaient plus de place. Il s'affiche donc rangé (bouton « Mode d'emploi »
+// sur Aide et Étude, les étiquettes des légendes et le cycle n'avaient plus de place. Il s'affiche donc rangé (bouton « Fiche »
 // en haut à droite) ; la fiche d'un organe s'ouvre normalement. Si on le rouvre soi-même, il reste ouvert.
 const ECRAN_MOYEN = '(min-width: 861px) and (max-width: 1279px)';
 let modeRange = false, modeRouvert = false;
@@ -462,7 +462,7 @@ function renderCard(id) {
   if (!id) {
     card.classList.add('welcome');
     card.innerHTML = `
-      <div class="eyebrow">Mode d’emploi</div>
+      <div class="eyebrow">Pour commencer</div>
       <h3>${SYS.titre}</h3>
       <p class="lead">${SYS.composite ? 'Toutes les sections réunies dans un seul corps. Les muscles sont masqués au départ : active-les dans la liste.' : 'Chaque organe est une pièce que tu peux sortir du corps, comme un puzzle.'}</p>
       <p class="lead mobile-only">Touche un organe pour lire sa fiche.</p>
@@ -599,7 +599,11 @@ function buildLayers() {
     </section>`;
   }).join('') + (SYS.attente?.size ? `<p class="lattente">Encore en chargement : ${ORDRE.filter((s) => SYS.attente.has(s)).map((s) => esc(SYSTEMES[s].court)).join(', ')}</p>` : '');
   nav.querySelectorAll('.vis').forEach((b) => b.addEventListener('click', () => {
-    const L = layers[b.dataset.sys]; L.on = !L.on; b.setAttribute('aria-pressed', String(L.on)); layoutColumns();
+    const L = layers[b.dataset.sys]; L.on = !L.on; b.setAttribute('aria-pressed', String(L.on));
+    // recocher un système dont toutes les pièces avaient été masquées une à une : on le réaffiche en entier
+    const ps = pickables.filter((m) => ORG[m.userData.id].sys === b.dataset.sys);
+    if (L.on && ps.every((m) => m.userData.hidden)) for (const m of ps) m.userData.hidden = false;
+    refreshLayers(); layoutColumns();
     if (!L.on && selected && ORG[selected.userData.id].sys === b.dataset.sys) select(null);
   }));
   nav.querySelectorAll('.open').forEach((b) => b.addEventListener('click', () => {
@@ -609,8 +613,16 @@ function buildLayers() {
   nav.querySelectorAll('.eyeb').forEach((b) => b.addEventListener('click', () => setHidden(b.dataset.id, !organs[b.dataset.id].userData.hidden)));
   nav.querySelectorAll('.item').forEach((b) => b.addEventListener('click', (e) => {
     stopIntro(); const id = b.dataset.id;
+    // Résultat d'une recherche : on ouvre la section de l'organe et on le montre là (ex. « aorte » → Cœur et vaisseaux),
+    // plutôt que dans le corps entier (souhait du 16 décembre 2026).
+    if ($('lsearch').value.trim()) { allerOrgane(ORG[id].sys, id.slice(ORG[id].sys.length + 1)); return; }
     if (organs[id].userData.hidden) setHidden(id, false);
-    const L = layers[ORG[id].sys]; if (!L.on) { L.on = true; refreshLayers(); layoutColumns(); }
+    const L = layers[ORG[id].sys];
+    if (!L.on) {   // système décoché (ex. après « Tout masquer ») : on ne montre que cet organe dans son système
+      L.on = true;
+      for (const m of pickables) if (ORG[m.userData.id].sys === ORG[id].sys) m.userData.hidden = m !== organs[id];
+      refreshLayers(); layoutColumns();
+    }
     select(selected && selected.userData.id === id ? null : id);
   }));
   $('lsearch').addEventListener('input', (e) => filterLayers(e.target.value));
@@ -648,8 +660,13 @@ function filterLayers(q) {
 const anyShown = () => pickables.some((m) => !m.userData.hidden && (!SYS.composite || layers[ORG[m.userData.id].sys].on));
 function toggleAll() {
   stopIntro();
-  if (anyShown()) { for (const m of pickables) m.userData.hidden = true; select(null); }
-  else {
+  if (anyShown()) {
+    // Corps entier : « Tout masquer » décoche aussi chaque système (souhait du 16 décembre 2026), pour n'en recocher qu'un
+    // (ex. Appareil urinaire) et le voir en entier. Les pièces sont remises visibles dans leur calque décoché.
+    if (SYS.composite) { for (const L of Object.values(layers)) L.on = false; for (const m of pickables) m.userData.hidden = false; layoutColumns(); }
+    else for (const m of pickables) m.userData.hidden = true;
+    select(null);
+  } else {
     for (const m of pickables) m.userData.hidden = false;
     if (SYS.composite) { for (const L of Object.values(layers)) L.on = true; layoutColumns(); }
   }
@@ -1185,11 +1202,13 @@ const { GZ, drawGizmo } = installerBoussole(ATLAS);
 // ---------- Espace Étude (etude.js) ----------
 // Version de développement : Quiz et Examen quittent l'atlas pour un espace à part (adresse #etude), ouvert par le bouton « Étude ».
 let dernierSys = '';
+// Ouvre une section et y choisit un organe (fiche d'Étude « Voir dans l'atlas », recherche du Corps entier)
+async function allerOrgane(sec, id) {
+  location.hash = sec; await showSystem(sec);
+  if (organs[id]) { if (organs[id].userData.hidden) setHidden(id, false); select(id); }
+}
 initEtude({
-  async allerAtlas(sec, id) {   // « Voir dans l'atlas » depuis une fiche
-    location.hash = sec; await showSystem(sec);
-    if (organs[id]) { if (organs[id].userData.hidden) setHidden(id, false); select(id); }
-  },
+  allerAtlas: allerOrgane,
   surOuverture(v, versAtlas) {
     if (v) { if (schemaOuvert()) setSchema(false); if (puzzle.on) stopPuzzle(); if (beat.on) setBeat(false); if (cyc.on) setCycle(false); stopIntro(); setGuide(false); }
     else if (versAtlas) location.hash = dernierSys;

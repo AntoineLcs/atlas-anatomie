@@ -40,7 +40,7 @@ function zone3D() {
 // avant : à faire avant de montrer l'étape (ex. ouvrir l'accueil d'Étude).
 const ATLAS_ETAPES = [
   { titre: 'Bienvenue dans l’Atlas anatomique',
-    txt: 'Une visite rapide pour découvrir l’atlas, élément par élément. Tu peux la passer, et la relancer quand tu veux depuis le Guide.' },
+    txt: 'Une visite rapide pour découvrir l’atlas, élément par élément. Tu peux la passer, et la relancer quand tu veux depuis le bouton Aide.' },
   { cible: () => [$('secBtn')], titre: 'Les sections',
     txt: 'Ce menu choisit l’appareil à étudier : digestif, respiratoire, cœur et vaisseaux, squelette, muscles, peau… « Corps entier » les réunit tous dans un seul corps.' },
   { cible: () => [$('list')], titre: 'La liste des organes',
@@ -52,14 +52,14 @@ const ATLAS_ETAPES = [
   { cible: () => [$('gizmo')], titre: 'La boussole',
     txt: 'Glisse dessus pour tourner le corps. Clique une lettre pour te placer de ce côté : A avant, P arrière, G gauche, D droite, H haut, B bas.' },
   { cible: () => [$('card')], titre: 'La fiche',
-    txt: 'Le résumé du cours (CM) pour l’organe choisi. Sans organe choisi, elle montre le mode d’emploi de la section. Sa petite flèche la range ou la rouvre.' },
+    txt: 'Le résumé du cours (CM) pour l’organe choisi. Sans organe choisi, elle montre comment bien commencer dans la section. Sa petite flèche la range ou la rouvre.' },
   { cible: () => [$('dock')], titre: 'Les commandes',
     txt: 'Éclater et Assembler séparent puis remettent les organes, Puzzle te fait remettre chaque pièce à sa place, Schéma montre la diapo du cours, Recentrer remet la vue de face. Les boutons changent selon la section.',
     tel: 'Éclater et Assembler séparent puis remettent les organes, Puzzle te fait remettre chaque pièce à sa place, Schéma montre la diapo du cours, Recentrer remet la vue de face.' },
   { cible: () => [$('bEtude'), $('bEtudeDock')], titre: 'L’Espace Étude',
     txt: 'Pour réviser : fiches, cartes questions, quiz, examen blanc et erreurs à revoir, CM par CM. Ta progression reste dans ce navigateur.' },
-  { cible: () => [$('bGuide'), $('bApropos')], titre: 'Guide et À propos',
-    txt: 'Le Guide explique chaque fonction en détail et permet de passer en anglais. C’est aussi là que tu relances cette visite. « À propos » présente l’atlas, les cours et les sources.' },
+  { cible: () => [$('bGuide')], titre: 'L’Aide',
+    txt: 'Le bouton Aide rassemble tout : le guide qui explique chaque fonction (et permet de passer en anglais), cette visite à relancer quand tu veux, et « À propos » (l’atlas, les cours et les sources).' },
 ];
 
 const q = (sel) => document.querySelector(sel);
