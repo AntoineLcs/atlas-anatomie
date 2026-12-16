@@ -573,8 +573,8 @@ Glisse dessus pour tourner le corps. Clique une lettre pour te placer de ce côt
 La fiche	The card
 Le résumé du cours (CM) pour l’organe choisi. Sans organe choisi, elle montre comment bien commencer dans la section. Sa petite flèche la range ou la rouvre.	The summary of the lecture for the chosen organ. With no organ chosen, it shows how to get started in the section. Its small arrow folds it away or opens it again.
 Les commandes	The controls
-Éclater et Assembler séparent puis remettent les organes, Puzzle te fait remettre chaque pièce à sa place, Schéma montre la diapo du cours, Corps entier situe la section dans le corps, Recentrer remet la vue de face. Les boutons changent selon la section.	Explode and Assemble separate the organs and put them back, Puzzle has you put each piece back in its place, Slide shows the lecture slide, Whole body places the section in the body, Recentre puts the view back to the front. The buttons change with the section.
-Éclater et Assembler séparent puis remettent les organes, Puzzle te fait remettre chaque pièce à sa place, Schéma montre la diapo du cours, Corps entier situe la section dans le corps, Recentrer remet la vue de face.	Explode and Assemble separate the organs and put them back, Puzzle has you put each piece back in its place, Slide shows the lecture slide, Whole body places the section in the body, Recentre puts the view back to the front.
+Éclater et Assembler séparent puis remettent les organes, Puzzle te fait remettre chaque pièce à sa place, Schéma montre la diapo du cours, Recentrer remet la vue de face. Les boutons changent selon la section.	Explode and Assemble separate the organs and put them back, Puzzle has you put each piece back in its place, Slide shows the lecture slide, Recentre puts the view back to the front. The buttons change with the section.
+Éclater et Assembler séparent puis remettent les organes, Puzzle te fait remettre chaque pièce à sa place, Schéma montre la diapo du cours, Recentrer remet la vue de face.	Explode and Assemble separate the organs and put them back, Puzzle has you put each piece back in its place, Slide shows the lecture slide, Recentre puts the view back to the front.
 L’Espace Étude	The Study space
 Pour réviser : le cours avec ses diapos, les schémas à légendes cachées, quiz, cartes, examen blanc et erreurs à revoir, CM par CM. Ta progression reste dans ce navigateur.	To revise: the course with its slides, diagrams with hidden labels, quiz, flash cards, mock exam and mistakes to review, lecture by lecture. Your progress stays in this browser.
 L’Aide	Help
@@ -627,10 +627,7 @@ Fiches des pièces	Piece cards
 Retour au quiz	Back to the quiz
 Retour aux erreurs	Back to the mistakes
 Voir dans l’atlas ›	See in the atlas ›
-# Voir une section dans le corps entier (16 décembre 2026)
-Voir cette section à sa place dans le corps entier	See this section in its place in the whole body
-mis en avant dans le corps	highlighted in the body
-‹ Revenir à la section	‹ Back to the section
-Tout afficher normalement	Show everything normally
-Voir dans le corps entier	See in the whole body
-Dans une section (Digestif, Respiratoire, Urinaire…), le bouton « Corps entier » de la barre du bas ouvre le corps entier avec cette section mise en avant : elle reste en couleur, le reste du corps devient transparent. En haut de la liste, « Revenir à la section » y retourne, « Tout afficher normalement » rend son aspect au corps.	In a section (Digestive, Respiratory, Urinary…), the “Whole body” button of the bottom bar opens the whole body with this section highlighted: it stays in colour, the rest of the body becomes transparent. At the top of the list, “Back to the section” returns to it, “Show everything normally” gives the body back its usual look.
+# Corps entier : ouvrir la section affichée seule (16 décembre 2026)
+Ouvrir	Open
+Ouvrir une section depuis le corps entier	Open a section from the whole body
+Dans Corps entier, quand un seul système est affiché (par exemple « Tout masquer » puis tu coches Appareil respiratoire), le bouton « Ouvrir … » apparaît dans la barre du bas : il ouvre cette section, avec sa liste d’organes, son puzzle et ses schémas.	In Whole body, when only one system is shown (for example “Hide all” then you tick Respiratory system), the “Open …” button appears in the bottom bar: it opens that section, with its list of organs, its puzzle and its diagrams.

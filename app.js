@@ -4,21 +4,21 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { chargerMaillages } from './maillages.js?v=af333df417';
 import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=9d6c9dca81';
 import * as CY from './cycle.js?v=d28a66b798';
-import { traduireObjet, observer } from './i18n.js?v=2c72923fa8';
+import { traduireObjet, observer } from './i18n.js?v=2d45fb9603';
 import { revEtat } from './revision.js?v=f53ac12004';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=37abaa28cd';
-import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=2a4ec725ce';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=00f2cf4c62';
+import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=dae75d4921';
 import { $, reduceMotion, tactile, esc } from './atlas/commun.js?v=185a93bec2';
 import { installer as installerBattement } from './atlas/battement.js?v=6bbe6cc566';
 import { installer as installerCycle } from './atlas/cycle-hormonal.js?v=827457a40f';
 import { installer as installerFleches } from './atlas/fleches.js?v=c77c4f0b6b';
 import { installer as installerLegendes } from './atlas/legendes.js?v=32bc7a2ad5';
-import { installer as installerBoussole } from './atlas/boussole.js?v=ec7a78d155';
-import { installer as installerGuide } from './atlas/guide.js?v=97d29fe810';
+import { installer as installerBoussole } from './atlas/boussole.js?v=0231bbaf59';
+import { installer as installerGuide } from './atlas/guide.js?v=9ab429b26d';
 import { installer as installerPanneaux } from './atlas/panneaux.js?v=ac9a1da85a';
 import { installer as installerPuzzle } from './atlas/puzzle.js?v=4451b2fa6d';
 import { installer as installerAnnuler } from './atlas/annuler.js?v=21f1a9431a';
-import { installer as installerVisite } from './atlas/visite.js?v=bc8db03ea5';
+import { installer as installerVisite } from './atlas/visite.js?v=ce76edd2b0';
 
 // ATLAS : l'atlas vu par les modules d'atlas/ (accès en lecture, et en écriture pour les variables qu'ils modifient).
 // Les getters lisent la valeur au moment de l'appel : l'ordre de définition dans ce fichier n'importe pas.
@@ -571,32 +571,24 @@ function drawColumnLabels() {
 // ---------- Liste ----------
 const EYE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.2-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-// ---------- Voir une section dans le corps entier ----------
-// Bouton « Corps entier » de la barre du bas (souhait d'Antoine, 16 décembre 2026) : depuis une section, on ouvre le corps entier
-// avec cette section en couleur et le reste du corps en transparence, pour voir où elle se trouve.
-// corpsFocus.demande : section à mettre en avant à la prochaine ouverture du corps ; corpsFocus.actif : section mise en avant.
-const corpsFocus = { demande: null, actif: null };
-const corpsMasques = () => SYSTEMES.corps.masques || [];
-function appliquerFocusCorps(sec) {
-  for (const [k, L] of Object.entries(layers)) {
-    if (k === sec) { L.on = true; L.op = 1; }
-    else { L.on = !corpsMasques().includes(k); L.op = k === 'squelette' ? 0.3 : 0.12; }
-  }
-  corpsFocus.actif = sec;
+// ---------- Corps entier → section affichée seule ----------
+// Souhait d'Antoine (16 décembre 2026) : dans Corps entier, quand un seul système est affiché (« Tout masquer » puis on en coche un,
+// ou un organe cliqué dans un système décoché), le bouton « Ouvrir … » de la barre du bas apparaît et ouvre cette section.
+function seulSysteme() {
+  if (!SYS?.composite) return null;
+  const vus = Object.keys(layers).filter((k) => layers[k].on && SYSTEMES[k] && pickables.some((m) => ORG[m.userData.id].sys === k && !m.userData.hidden));
+  return vus.length === 1 ? vus[0] : null;
 }
-function finFocusCorps() {   // le corps reprend son aspect de départ (calques par défaut, opaques)
-  for (const [k, L] of Object.entries(layers)) { L.on = !corpsMasques().includes(k); L.op = 1; }
-  corpsFocus.actif = null;
-  if (SYS?.composite) { refreshLayers(); layoutColumns(); }
+function paintCorpsBtn() {
+  const b = $('bSection'), sec = seulSysteme();
+  b.hidden = !sec;
+  if (!sec) return;
+  b.dataset.sys = sec;
+  b.querySelector('.dot').style.background = SEC_COUL(sec);
+  b.querySelector('.nsec').textContent = SYSTEMES[sec].court;
+  b.title = 'Ouvrir la section ' + SYSTEMES[sec].nom;
 }
-function bandeauFocus() {
-  const sec = corpsFocus.actif;
-  if (!sec || !SYSTEMES[sec]) return '';
-  return `<div class="lfocus"><p><span class="dot" style="background:${SEC_COUL(sec)}"></span><b>${esc(SYSTEMES[sec].nom)}</b><span>mis en avant dans le corps</span></p>
-    <div class="lfb"><button class="lreset" type="button" data-act="retour">‹ Revenir à la section</button><button class="lreset" type="button" data-act="normal">Tout afficher normalement</button></div></div>`;
-}
-const paintCorpsBtn = () => { $('bCorps').hidden = !SYS || !!SYS.composite || !!SYS.horsCorps; };
-$('bCorps').addEventListener('click', () => { stopIntro(); corpsFocus.demande = SYS_ID; location.hash = 'corps'; });
+$('bSection').addEventListener('click', () => { stopIntro(); const sec = $('bSection').dataset.sys; if (sec) location.hash = sec; });
 
 function buildLayers() {
   const nav = $('list');
@@ -613,7 +605,7 @@ function buildLayers() {
       <input type="search" id="lsearch" placeholder="Chercher un organe…" aria-label="Chercher un organe" autocomplete="off">
       <label class="cut"><span>Coupe</span><input type="range" id="lcut" min="0" max="100" value="${Math.round(cutV * 100)}" aria-label="Couper le corps de l’avant vers l’arrière"></label>
       <div class="lbtns"><button class="lreset" type="button" id="lreset">Tout réafficher</button><button class="lreset lall" type="button">Tout masquer</button></div>
-    </div>` + bandeauFocus() + SYS.GROUPES.map((g) => {
+    </div>` + SYS.GROUPES.map((g) => {
     const L = layers[g.id];
     const items = Object.entries(ORG).filter(([, o]) => o.groupe === g.id && pourSexe(o));
     return `<section class="group sys" data-sys="${g.id}">
@@ -652,8 +644,6 @@ function buildLayers() {
     }
     select(selected && selected.userData.id === id ? null : id);
   }));
-  nav.querySelector('.lfocus [data-act="retour"]')?.addEventListener('click', () => { location.hash = corpsFocus.actif; });
-  nav.querySelector('.lfocus [data-act="normal"]')?.addEventListener('click', () => { finFocusCorps(); buildList(); });
   $('lsearch').addEventListener('input', (e) => filterLayers(e.target.value));
   $('lcut').addEventListener('input', (e) => setCut(e.target.value / 100));
   $('lreset').addEventListener('click', resetLayers);
@@ -713,6 +703,7 @@ function refreshLayers() {
     b.setAttribute('aria-label', (h ? 'Afficher ' : 'Masquer ') + ORG[b.dataset.id].nom);
     b.previousElementSibling.classList.toggle('hidden-organ', h);
   });
+  paintCorpsBtn();
 }
 function setHidden(id, h) {
   organs[id].userData.hidden = h;
@@ -999,11 +990,7 @@ async function showSystem(id) {
     clearScene();
     buildMeshes(data); SYS_DATA = data;
     if (SYS.composite) progresFond(SYS); else $('chargeFond').hidden = true;
-    if (SYS.composite) {   // corps entier : section mise en avant (bouton « Corps entier ») ou, sinon, aspect normal
-      if (corpsFocus.demande) appliquerFocusCorps(corpsFocus.demande);
-      else if (corpsFocus.actif) finFocusCorps();
-    }
-    corpsFocus.demande = null; paintCorpsBtn();
+    paintCorpsBtn();
     $('subtitle').textContent = `${SYS.nom} · ${pickables.length} pièces anatomiques`;
     if (cyc.on) { cyc.mesh = null; setCycle(false); }
     if (beat.on) setBeat(false);

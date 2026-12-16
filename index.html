@@ -248,18 +248,15 @@ html[lang="en"] .item[data-rv="ko"]::after { content: "to review"; }
 .chargefond { position: fixed; left: 50%; top: 74px; transform: translateX(-50%); z-index: 9; display: grid; gap: 6px; justify-items: center; padding: 8px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: 12px; color: var(--muted); pointer-events: none; box-shadow: 0 4px 14px rgb(0 0 0 / 0.08); }
 .chargefond .bar { width: 160px; }
 .lattente { margin: 8px 8px 2px; font-size: 12px; color: var(--muted); }
-.lfocus { margin: 2px 4px 8px; padding: 8px 10px; border-radius: 12px; background: var(--accent-soft); font-size: 13px; }
-.lfocus p { margin: 0 0 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.lfocus p .dot { flex: none; }
-.lfocus .lfb { display: flex; flex-wrap: wrap; gap: 6px; }
+#bSection { color: var(--accent); font-weight: 600; }
+/* le bouton garde le nom de la section même quand la barre est serrée ou sur téléphone (« Ouvrir » seul disparaît) */
+.dock .btn#bSection .lbl { display: inline !important; white-space: nowrap; }
+@media (max-width: 860px) { #bSection .lbl > span:first-child { display: none; } }
+.dock.serre2 #bSection .lbl > span:first-child { display: none; }
+#bSection .secdot { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px var(--panel-solid), 0 0 0 3px var(--line); }
 @media (max-width: 860px) {
   .chargefond { top: 108px; }
   .list.layers:not(.reglages) .lattente { display: none; }   /* rangée de pastilles : la barre flottante suffit */
-  /* section mise en avant : une seule pastille « ‹ Appareil respiratoire » (retour), le bandeau complet reste dans Réglages */
-  .list.layers:not(.reglages) .lfocus { flex: none; align-self: center; display: flex; align-items: center; margin: 0; padding: 0 4px 0 10px; border-radius: 99px; white-space: nowrap; }
-  .list.layers:not(.reglages) .lfocus p { margin: 0; flex-wrap: nowrap; }
-  .list.layers:not(.reglages) .lfocus p span:not(.dot), .list.layers:not(.reglages) .lfocus [data-act="normal"] { display: none; }
-  .list.layers:not(.reglages) .lfocus p b { display: none; }
 }
 
 @media (max-width: 860px) {
@@ -1002,7 +999,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
         <dt>Légendes du cours</dt><dd>Dans Reproducteur, en modèle Homme, le bouton « Légendes » tourne l’atlas de côté, l’avant à droite, comme la coupe sagittale du cours (CM 11, diapo 37), et flèche en même temps tous ses termes : vésicule séminale, ampoule du conduit déférent, conduit éjaculateur, prostate, épididyme, testicule, corps caverneux et spongieux, urètre spongieux, gland, couronne, prépuce, ostium externe. Dans Peau, il montre le bloc de face comme le schéma du cours (CM 12, diapo 9), avec ses 22 termes. Dans Cœur et vaisseaux, il montre le cœur de face, transparent, avec le système de conduction du schéma du cours (CM 7, diapo 24). Clique une étiquette pour ouvrir la fiche de l’organe.</dd>
         <dt>Cycle hormonal</dt><dd>Dans Reproducteur, en modèle Femme, le bouton « Cycle » montre les 28 jours du cycle : courbes de FSH, LH, œstrogènes et progestérone, et les phases (règles, folliculaire, ovulation, lutéale). Glisse la barre rouge ou mets en pause (Espace) : la coupe agrandie de l’ovaire et de l’utérus suit le jour choisi (follicule qui grossit, ovulation, corps jaune, endomètre qui s’épaissit puis se détache).</dd>
         <dt>Schéma du cours</dt><dd>Le bouton « Schéma » (barre du bas) montre les diapos du cours de la section. Sur ordinateur, la diapo s’ouvre à droite de la 3D (la fiche se range, sa flèche la remet) ; sur téléphone, le même bouton passe de la 3D à la diapo et « 3D » revient au modèle. Les flèches (ou ← et → du clavier) et la liste passent d’une diapo à l’autre. Choisis une pièce : ses diapos à elle passent d’abord, « Voir toutes les diapos » revient à toute la section. Clique ou touche la diapo pour l’agrandir, puis zoome avec la molette, en pinçant ou en cliquant. Dans l’Espace Étude, l’onglet « Schémas » range les schémas importants par CM, le Cours montre la diapo de chaque slide (à droite sur ordinateur, « Voir la diapo » sur téléphone), et un petit bouton « Schéma du cours » ouvre les diapos de la pièce dans les fiches (sur ordinateur, dans une colonne à droite de la fiche, qui suit la pièce choisie), au dos des cartes, après la réponse au quiz, dans la correction de l’examen et dans les erreurs.</dd>
-        <dt>Voir dans le corps entier</dt><dd>Dans une section (Digestif, Respiratoire, Urinaire…), le bouton « Corps entier » de la barre du bas ouvre le corps entier avec cette section mise en avant : elle reste en couleur, le reste du corps devient transparent. En haut de la liste, « Revenir à la section » y retourne, « Tout afficher normalement » rend son aspect au corps.</dd>
+        <dt>Ouvrir une section depuis le corps entier</dt><dd>Dans Corps entier, quand un seul système est affiché (par exemple « Tout masquer » puis tu coches Appareil respiratoire), le bouton « Ouvrir … » apparaît dans la barre du bas : il ouvre cette section, avec sa liste d’organes, son puzzle et ses schémas.</dd>
         <dt>Corps entier</dt><dd>Toutes les sections dans un seul corps. Chaque système est un calque : coche-le pour l’afficher, décoche-le pour le masquer, règle sa transparence. « Tout masquer » décoche tous les systèmes : coche ensuite seulement celui que tu veux voir. Cherche un organe dans la liste : un clic sur le résultat ouvre sa section (par exemple « aorte » ouvre Cœur et vaisseaux) et le montre. Tu peux aussi cliquer « Isoler » pour ne voir que lui ou « Masquer » pour l’enlever, et couper le corps avec le curseur Coupe.</dd>
       </dl>
     </section>
@@ -1153,8 +1150,8 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="m3 15 5-5 4 4 3-3 6 6M8 21h8"/><circle cx="15.5" cy="8.5" r="1.5"/></svg><span class="lbl">Schéma</span></button>
   <button class="btn" id="bSexe" type="button" title="Passer au modèle féminin ou masculin" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g id="icF"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></g><g id="icH" hidden><circle cx="10" cy="14" r="5"/><path d="M13.5 10.5 20 4M15 4h5v5"/></g></svg><span class="lbl" id="lSexe">Femme</span></button>
-  <button class="btn" id="bCorps" type="button" title="Voir cette section à sa place dans le corps entier" hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M8 9h8M12 9v6M12 15l-2.5 6M12 15l2.5 6M8 9l-2 5M16 9l2 5"/></svg><span class="lbl">Corps entier</span></button>
+  <button class="btn" id="bSection" type="button" title="Ouvrir la section" hidden>
+    <span class="dot secdot"></span><span class="lbl"><span>Ouvrir</span> <span class="nsec"></span></span></button>
   <button class="btn" id="bReset" type="button" title="Recentrer la vue">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><span class="lbl">Recentrer</span></button>
 </div>
@@ -1166,7 +1163,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=871d6e04ad"></script>
+<script type="module" src="app.js?v=597ce8efba"></script>
 <script src="pwa.js?v=a5a62db855" defer></script>
 
 </body></html>

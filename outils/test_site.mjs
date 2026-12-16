@@ -86,17 +86,19 @@ try {
   verifier(/aorte/i.test(await p.textContent('#card h3')), 'la recherche « aorte » n’ouvre pas sa fiche dans Cœur et vaisseaux');
   console.log('ok  recherche « aorte » → Cœur et vaisseaux');
 
-  etape = 'section → bouton « Corps entier »';
-  verifier(await p.isVisible('#bCorps'), 'le bouton « Corps entier » manque dans Cœur et vaisseaux');
-  await p.click('#bCorps');
-  await p.waitForFunction(() => document.querySelector('#tabs [data-sys="corps"]').getAttribute('aria-selected') === 'true' && document.getElementById('loader').hidden, null, { timeout: 60000 });
-  await complet(p);
-  verifier(await p.isVisible('#list .lfocus'), 'le corps entier n’annonce pas la section mise en avant');
-  verifier(await p.evaluate(() => { const L = window.atlasDebug.layers; return L.coeur.on && L.coeur.op === 1 && L.digestif.op < 0.5; }), 'Cœur et vaisseaux n’est pas mis en avant dans le corps entier');
-  verifier(!(await p.isVisible('#bCorps')), 'le bouton « Corps entier » reste affiché dans le corps entier');
-  await p.click('#list .lfocus [data-act="normal"]'); await p.waitForTimeout(200);
-  verifier(!(await p.$('#list .lfocus')) && await p.evaluate(() => Object.values(window.atlasDebug.layers).every((L) => L.op === 1)), '« Tout afficher normalement » ne rend pas son aspect au corps');
-  console.log('ok  Cœur et vaisseaux → Corps entier mis en avant');
+  etape = 'corps entier · un seul système → bouton « Ouvrir »';
+  await p.evaluate(() => { location.hash = 'corps'; }); await complet(p);
+  verifier(!(await p.isVisible('#bSection')), 'le bouton « Ouvrir … » s’affiche alors que tout le corps est visible');
+  await p.click('#list .lall'); await p.waitForTimeout(200);
+  await p.click('#list .vis[data-sys="respiratoire"]'); await p.waitForTimeout(200);
+  verifier(await p.isVisible('#bSection') && await p.getAttribute('#bSection', 'data-sys') === 'respiratoire', 'le bouton « Ouvrir … » n’apparaît pas avec Respiratoire seul');
+  await p.click('#list .vis[data-sys="digestif"]'); await p.waitForTimeout(200);
+  verifier(!(await p.isVisible('#bSection')), 'le bouton « Ouvrir … » reste avec deux systèmes affichés');
+  await p.click('#list .vis[data-sys="digestif"]'); await p.waitForTimeout(200);
+  await p.click('#bSection');
+  await p.waitForFunction(() => document.querySelector('#tabs [data-sys="respiratoire"]').getAttribute('aria-selected') === 'true' && document.getElementById('loader').hidden, null, { timeout: 60000 });
+  verifier(!(await p.isVisible('#bSection')), 'le bouton « Ouvrir … » reste affiché dans la section');
+  console.log('ok  Corps entier, Respiratoire seul → section Respiratoire');
 
   // 2. Boutons et gestes de l'atlas (sélection, déplacement + Annuler, éclatement, puzzle, cœur qui bat, cycle, légendes, boussole, guide…)
   const allerA = async (id) => {
