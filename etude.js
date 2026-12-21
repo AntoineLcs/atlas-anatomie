@@ -10,8 +10,8 @@
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
 import { SYSTEMES, ORDRE, BIENTOT } from './systemes.js?v=9d6c9dca81';
-import { LANG } from './i18n.js?v=2d45fb9603';
-import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=dae75d4921';
+import { LANG } from './i18n.js?v=145ff207b4';
+import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=79e74e6ace';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=f53ac12004';
 import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=d1b8ccc195';
 
@@ -833,7 +833,9 @@ function vueErreurs() {
 // ---------- Cours : lecture pure, CM par CM et slide par slide (data/cours.json) ----------
 // cours.json : { "<n° du CM>": { titre, slides: [{ n: numéro de slide (ou « 5-6 »), titre, texte }] } }
 // Dans « texte », une ligne qui commence par « - » est une puce ; une ligne vide sépare deux paragraphes.
-const co = { data: null, cm: lire('atlas-etude-cours', null), q: '', cache: lire('atlas-etude-cache', '') };
+const co = { data: null, cm: lire('atlas-etude-cours', null), q: '', cache: lire('atlas-etude-cache', ''), plie: lire('atlas-etude-cours-plie', false) };
+// Sur ordi, « Masquer les CM » range la liste des CM à gauche pour lire en grand (gardé sur l'appareil).
+const TXT_PLIE = { true: '› Afficher les CM', false: '‹ Masquer les CM' };
 const CACHES = [['', 'Tout voir'], ['titre', 'Cacher les titres'], ['texte', 'Cacher le texte']];
 async function chargerCours() {
   if (!co.data) co.data = await fetch('data/cours.json?v=420160a2a5').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
@@ -868,7 +870,7 @@ async function vueCours() {
   const cms = CMS.filter(([cm]) => D[cm]?.slides?.length);
   if (!cms.length) { main.innerHTML = '<div class="etpage"><h3 class="ettitre">Cours</h3><p class="etvide">Le texte des cours arrive bientôt.</p></div>'; return; }
   if (!D[co.cm]) co.cm = (cms.find(([cm]) => choixCM.includes(cm)) || cms[0])[0];
-  main.innerHTML = `<div class="etfiches etcoursv${co.ouvert ? ' detail' : ''}">
+  main.innerHTML = `<div class="etfiches etcoursv${co.ouvert ? ' detail' : ''}${co.plie ? ' plie' : ''}">
     <aside class="etliste">
       <div class="etlhead"><input type="search" class="etsearch" placeholder="Chercher dans les cours" value="${esc(co.q)}" aria-label="Chercher dans les cours"></div>
       <div class="etitems"></div>
@@ -957,6 +959,7 @@ async function vueSchemas() {
 function lecture(i) {
   const D = co.data, C = D[co.cm], box = main.querySelector('#etlecture');
   box.innerHTML = `<button type="button" class="lreset etretliste" data-x="liste">‹ Cours</button>
+    <button type="button" class="lreset etplier" data-x="plier" aria-pressed="${co.plie}">${TXT_PLIE[co.plie]}</button>
     <div class="eyebrow">CM ${esc(co.cm)}</div><h3 translate="no">${esc(C.titre)}</h3>
     ${LANG === 'en' ? '<p class="etcoursnote">The course text stays in French, as in the slides.</p>' : ''}
     <div class="etlecgrid"><aside class="etlecside"><div class="etlecsticky">
@@ -982,6 +985,11 @@ function lecture(i) {
     if ((co.cache === 'titre' && t.classList.contains('etct')) || (co.cache === 'texte' && t.classList.contains('etcx'))) t.classList.toggle('montre');
   };
   box.querySelector('[data-x="liste"]').addEventListener('click', () => { co.ouvert = false; main.querySelector('.etcoursv').classList.remove('detail'); });
+  box.querySelector('[data-x="plier"]').addEventListener('click', (e) => {
+    co.plie = !co.plie; ecrire('atlas-etude-cours-plie', co.plie);
+    main.querySelector('.etcoursv').classList.toggle('plie', co.plie);
+    e.currentTarget.textContent = TXT_PLIE[co.plie]; e.currentTarget.setAttribute('aria-pressed', String(co.plie));
+  });
   box.querySelectorAll('[data-k]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); aller2(+a.dataset.k); }));
   const aller2 = (k) => { const t = box.querySelector('#etsl' + k); if (!t) return; t.scrollIntoView({ block: 'start' }); t.classList.add('vise'); setTimeout(() => t.classList.remove('vise'), 1600); };
   box.scrollTop = 0;

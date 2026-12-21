@@ -775,6 +775,9 @@ body.etude-on > :not(.etude):not(.schgrand):not(.visite):not(script) { visibilit
 .etcours { font-weight: 500; text-transform: none; letter-spacing: 0; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); }
 .etfiche h3, .etcartebox h3 { margin: 6px 0 2px; font-family: var(--font-display); font-weight: 400; font-size: 42px; line-height: 1.02; text-wrap: balance; }
 .etretliste { display: none; margin-bottom: 8px; }
+/* Cours : « Masquer les CM » range la liste de gauche (ordi seulement ; sur téléphone la liste est déjà une page à part) */
+.etplier { display: block; margin: -6px 0 8px -4px; }
+@media (min-width: 861px) { .etcoursv.plie { grid-template-columns: minmax(0, 1fr); } .etcoursv.plie .etliste { display: none; } .etcoursv.plie #etlecture { padding-inline: max(28px, calc((100% - 1240px) / 2)); } }
 .etv3dwrap { margin: 8px 0 12px; border-radius: var(--r); border: 1px solid var(--line); overflow: hidden; background: radial-gradient(120% 90% at 50% 30%, var(--panel-solid), var(--bg-deep)); }
 .etv3dhote { height: 340px; }
 .v3d { position: relative; width: 100%; height: 100%; touch-action: none; }
@@ -856,6 +859,7 @@ body.etude-on > :not(.etude):not(.schgrand):not(.visite):not(script) { visibilit
   .etfiches:not(.detail) .etfiche { display: none; }
   .etliste { border-right: 0; }
   .etretliste { display: inline-block; }
+  .etplier { display: none; }
   .etfiche { padding: 14px 14px 40px; }
   .etschhaut { top: -14px; margin: -14px -14px 0; padding: 14px 14px 8px; flex-wrap: nowrap; align-items: center; gap: 8px; }
   .etschhaut > div { min-width: 0; } .etfiche .etschhaut h3 { font-size: 22px; line-height: 1.15; }
@@ -1019,7 +1023,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
     <section id="g-tester">
       <h3><span>3</span>Se tester</h3>
       <dl>
-        <dt>Espace Étude</dt><dd>Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran. En haut, choisis les CM à réviser ; « Replier » réduit ensuite cette barre à une ligne pour laisser de la place (« Modifier » la rouvre). Accueil : ta progression par section et tes dernières notes. Cours : le texte de chaque CM, slide par slide, avec une recherche dans tous les cours ; pour te tester, « Cacher les titres » ou « Cacher le texte » floute cette partie (clique dessus pour la voir). Sur ordi, la colonne de droite suit ta lecture : la diapo du cours de la slide en cours (avec « Cacher les légendes » quand c’est un schéma) et le sommaire. Schémas : les schémas importants du cours, CM par CM, avec une recherche ; « Cacher les légendes » pose un rectangle jaune sur chaque mot (touche-le pour le voir), « Lire le cours » ouvre la slide dans le Cours. Sur l’accueil, « Remettre à zéro » efface la progression d’une section. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Plus bas sur la page du Quiz, les cartes à retourner : « Cartes questions » pose une question précise par carte (« Tubule contourné proximal : il réabsorbe quoi ? ») avec une réponse courte au dos, et « Reconnaître les pièces » montre le modèle seul : trouve son nom. « Lire les fiches des pièces » ouvre le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps, et « Voir dans l’atlas ». Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.</dd>
+        <dt>Espace Étude</dt><dd>Le bouton « Étude » (en haut, ou en bas sur téléphone) ouvre un espace à part, en plein écran. En haut, choisis les CM à réviser ; « Replier » réduit ensuite cette barre à une ligne pour laisser de la place (« Modifier » la rouvre). Accueil : ta progression par section et tes dernières notes. Cours : le texte de chaque CM, slide par slide, avec une recherche dans tous les cours ; sur ordi, « Masquer les CM » range la liste des CM pour lire en plus grand ; pour te tester, « Cacher les titres » ou « Cacher le texte » floute cette partie (clique dessus pour la voir). Sur ordi, la colonne de droite suit ta lecture : la diapo du cours de la slide en cours (avec « Cacher les légendes » quand c’est un schéma) et le sommaire. Schémas : les schémas importants du cours, CM par CM, avec une recherche ; « Cacher les légendes » pose un rectangle jaune sur chaque mot (touche-le pour le voir), « Lire le cours » ouvre la slide dans le Cours. Sur l’accueil, « Remettre à zéro » efface la progression d’une section. Quiz : corrigé tout de suite (extrait de fiche, pièce en couleur à nommer, partie à légender, pièce à retrouver). Plus bas sur la page du Quiz, les cartes à retourner : « Cartes questions » pose une question précise par carte (« Tubule contourné proximal : il réabsorbe quoi ? ») avec une réponse courte au dos, et « Reconnaître les pièces » montre le modèle seul : trouve son nom. « Lire les fiches des pièces » ouvre le résumé du cours de chaque pièce avec son modèle 3D seul ou dans le corps, et « Voir dans l’atlas ». Examen blanc : 10, 20 ou 40 questions, chrono au choix, retour possible sur une question, note sur 20 à la fin. Erreurs : chaque pièce ratée y reste jusqu’à 2 bonnes réponses d’affilée, et tu peux les refaire en quiz ou en cartes.</dd>
         <dt>Cacher les noms</dt><dd>Quand un organe ou une coupe est fléché, le bouton « Cacher les noms » (en bas, au milieu) floute toutes les étiquettes et les noms de la composition : clique une étiquette pour dévoiler ce nom. « Montrer les noms » remet tout.</dd>
         <dt>Suivi des révisions</dt><dd>Le quiz de l’Espace Étude retient tes réponses : les organes ratés reviennent plus souvent, ceux qui sont réussis plusieurs fois sont « maîtrisés ». L’accueil de l’Espace Étude et le pourcentage du menu des sections montrent ta progression ; « Remettre à zéro » y repart de zéro pour une section.</dd>
         <dt>Puzzle</dt><dd>Les pièces sont posées sur le côté : glisse chacune sur sa silhouette grise, elle s’aimante quand tu es assez près.</dd>
@@ -1163,7 +1167,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=597ce8efba"></script>
+<script type="module" src="app.js?v=0783b62378"></script>
 <script src="pwa.js?v=a5a62db855" defer></script>
 
 </body></html>
