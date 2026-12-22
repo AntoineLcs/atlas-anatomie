@@ -23,6 +23,15 @@ REF = re.compile(r'''(?P<q>["'])(?P<chemin>(?:\.\.?/)?(?:[\w-]+/)*[\w.-]+\.(?:js
 # qui change dès que l'importmap change (par exemple quand la version de three.js change).
 IMPORTMAP = re.compile(r'<script type="importmap">(.*?)</script>', re.S)
 CSP = re.compile(r"('sha256-)[A-Za-z0-9+/=]*(')")
+# Modules du démarrage, annoncés dans index.html (<link rel="modulepreload">) : le navigateur les demande tous d'un coup
+# au lieu de découvrir les imports un étage après l'autre.
+IMPORT = re.compile(r"""^import\s(?:[^'"]*?from\s*)?['"]([^'"?]+)(?:\?v=[\w-]*)?['"]""", re.M)
+MODULES = re.compile(r'(<!-- modules : .*? -->\n).*?(<!-- /modules -->)', re.S)
+CARTE = {   # comme l'importmap d'index.html
+    'three': 'vendor/three/three.atlas.min.js',
+    'three/addons/controls/OrbitControls.js': 'vendor/three/addons/OrbitControls.js',
+    'three/addons/environments/RoomEnvironment.js': 'vendor/three/addons/RoomEnvironment.js',
+}
 # Images des diapos : une seule version pour tout le dossier schemas/ (constante V de schemas.js)
 IMAGES = re.compile(r"(const V = ')[\w-]*(')")
 
@@ -57,9 +66,24 @@ def empreinte_images():
     return h.hexdigest()[:10]
 
 
+def modules(textes, depart='app.js'):
+    """Tous les modules qu'app.js importe au démarrage, de proche en proche (sans les import() à la demande)."""
+    vus, file = [], [depart]
+    while file:
+        nom = file.pop(0)
+        if nom in vus:
+            continue
+        vus.append(nom)
+        for m in IMPORT.finditer(textes.get(nom, '')):
+            chemin = m.group(1)
+            file.append(os.path.normpath(os.path.join(os.path.dirname(nom), chemin)) if chemin.startswith('.') else CARTE[chemin])
+    return vus
+
+
 def un_passage(textes, memo, img):
     """Réécrit une fois chaque texte. Renvoie la liste des fichiers modifiés."""
     modifies = []
+    liens = ''.join(f'<link rel="modulepreload" href="{m}">\n' for m in modules(textes))
     for nom, texte in textes.items():
         def rempl(m):
             chemin = m.group('chemin')
@@ -70,7 +94,11 @@ def un_passage(textes, memo, img):
                 return m.group(0)   # pas un fichier du site (ex. « three », adresse externe)
             v = memo[cible] if cible in memo else empreinte_fichier(cible, memo)
             return f"{m.group('q')}{chemin}?v={v}{m.group('q')}"
-        nouveau = REF.sub(rempl, texte)
+        if nom == 'index.html':
+            texte_l = MODULES.sub(lambda m: m.group(1) + liens + m.group(2), texte)
+        else:
+            texte_l = texte
+        nouveau = REF.sub(rempl, texte_l)
         if nom == 'index.html':
             m = IMPORTMAP.search(nouveau)
             h = base64.b64encode(hashlib.sha256(m.group(1).encode('utf-8')).digest()).decode()

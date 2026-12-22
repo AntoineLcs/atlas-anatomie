@@ -275,6 +275,22 @@ try {
   await complet(tel);
   verifier(await pieces(tel) > 100, 'corps entier incomplet sur téléphone');
   console.log('ok  téléphone : ' + await tel.textContent('#subtitle'));
+
+  // 6. Veille : la 3D n'est plus redessinée quand rien ne bouge, et repart au premier geste
+  etape = 'veille';
+  const v = await page({ viewport: { width: 700, height: 500 } });
+  await v.goto(BASE + '#oreille', { waitUntil: 'domcontentloaded' });
+  await charge(v);
+  await v.click('#bReset');
+  const images = () => v.evaluate(() => window.atlasDebug.images);
+  let calme = false;
+  for (let i = 0; i < 20 && !calme; i++) { const n = await images(); await v.waitForTimeout(1500); calme = await images() === n; }
+  verifier(calme, 'la 3D est redessinée en continu alors que rien ne bouge');
+  const avant = await images();
+  await v.evaluate(() => document.querySelector('#list .item[data-id]').click());
+  await v.waitForTimeout(1500);
+  verifier(await images() > avant, 'la 3D ne se redessine pas quand on choisit un organe');
+  console.log('ok  veille');
 } catch (e) {
   erreurs.push(`[${etape}] ${e.message.split('\n')[0]}`);
 }

@@ -4,7 +4,7 @@ const VERSION = 'atlas-v31';
 const SHELL = [
   './', 'index.html', 'app.js', 'pwa.js', 'systemes.js', 'organes.js', 'respiratoire.js', 'squelette.js',
   'coeur.js', 'endocrine.js', 'muscles.js', 'articulations.js', 'lymphatique.js', 'oreille.js', 'tissus.js', 'urinaire.js', 'reproducteur.js', 'manifest.webmanifest',
-  'vendor/three/three.module.min.js', 'vendor/three/addons/OrbitControls.js', 'vendor/three/addons/RoomEnvironment.js',
+  'vendor/three/three.atlas.min.js', 'vendor/three/addons/OrbitControls.js', 'vendor/three/addons/RoomEnvironment.js',
   'icons/icon-192.png', 'icons/favicon-32.png',
 ];
 // Modèles 3D : téléchargés en arrière-plan après l'installation, pour que tout marche hors connexion

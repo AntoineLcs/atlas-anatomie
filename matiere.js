@@ -5,6 +5,7 @@
 //   teinte  : un octet par sommet (base64) ; 128 = couleur de la pièce, moins = plus sombre et plus rouge, plus = plus pâle.
 // La couleur de la pièce ou de la partie reste celle choisie par l'atlas : la matière ne fait que la moduler.
 import * as THREE from 'three';
+import { octets } from './maillages.js?v=468be03cf6';
 
 const SOMMETS = `
 attribute vec3 grain; attribute float teinte;
@@ -24,7 +25,7 @@ const mat3 TOUR = mat3(.36, .48, -.8, -.8, .6, 0., .48, .64, .6), TOUR2 = mat3(.
 float hauteurM(vec3 p, float net) { return bruitM(TOUR * p * .6 + 3.) * .6 + bruitM(TOUR2 * p * 1.7) * .4 * net; }
 `;
 
-const octets = (b64) => { const s = atob(b64), t = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) t[i] = s.charCodeAt(i); return t; };
+
 
 // Attributs du maillage : à poser une seule fois, sur la géométrie centrée (positions de départ : le grain suit la pièce quand elle se déforme)
 export function preparerMatiere(g, d) {
