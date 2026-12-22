@@ -2,7 +2,7 @@
 // montrées à côté de la vue 3D. Ordi : panneau à droite. Téléphone : le panneau prend la place de la 3D (bouton « Schéma » / « 3D »).
 // La diapo suit la section ouverte et, si une pièce est choisie, ses diapos à elle passent d'abord.
 // Les images appartiennent aux enseignants : bouton montré seulement dans la version de développement (?dev).
-import { LANG } from './i18n.js?v=145ff207b4';
+import { LANG } from './i18n.js?v=93709a3322';
 const V = 'b0a94d5d2d';   // version des images schemas/ (calculée par outils/versions.py)
 const DIAPO = LANG === 'en' ? 'slide' : 'diapo';
 let DATA = null, charge = null;
@@ -14,7 +14,8 @@ export function chargerSchemas() {
 let LEG = null, chargeLeg = null;
 const chargerLegendes = () => (chargeLeg ||= fetch('data/legendes.json?v=0ea3a92754').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((d) => (LEG = d)));
 const cleDe = (src) => { const m = /schemas\/([\d.]+)\/(\d+)\.webp/.exec(src || ''); return m ? m[1] + '-' + m[2] : null; };
-let cacher = localStorage.getItem('atlas-schemas-cacher') === '1';
+let cacher = false;
+try { cacher = localStorage.getItem('atlas-schemas-cacher') === '1'; } catch { /* stockage indisponible */ }
 const boutonsCacher = new Set(), calques = new Set();
 // Pose les étiquettes sur une image (calque = div au-dessus de l'image, même taille). Un tap sur une étiquette la retourne.
 function poserCaches(calque, src) {
@@ -39,7 +40,7 @@ function majBoutons() {
   }
 }
 function setCacher(v) {
-  cacher = v; localStorage.setItem('atlas-schemas-cacher', v ? '1' : '0');
+  cacher = v; try { localStorage.setItem('atlas-schemas-cacher', v ? '1' : '0'); } catch { /* stockage indisponible */ }
   chargerLegendes().then(() => {
     for (const c of calques) {
       if (!c.isConnected && c !== calqueP && c !== calqueG) { calques.delete(c); continue; }

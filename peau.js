@@ -11,7 +11,7 @@ export const GROUPES = [
 
 export const ABSENTS = ['Glandes cérumineuses (conduit auditif)'];
 
-const REC = 'Les récepteurs de la peau (diapo 13) : nocicepteur, terminaison libre → douleur ; corpuscule tactile non capsulé → froid et chaud ; mécanorécepteur cutané de type I (disque de Merkel) → pression légère ; corpuscule tactile capsulé (Meissner), dans une papille du derme → toucher ; mécanorécepteur cutané de type II (Ruffini) → étirement ; plexus de la racine du poil → récepteur du follicule pileux ; corpuscule lamelleux (Pacini) → pression.';
+const REC = 'Les récepteurs de la peau (diapo 13) : nocicepteur, terminaison libre → douleur ; corpuscule tactile non capsulé (terminaison libre) → froid et chaud ; mécanorécepteur cutané de type I (disque de Merkel) → pression légère ; corpuscule tactile capsulé (Meissner), dans une papille du derme → toucher ; mécanorécepteur cutané de type II (Ruffini) → étirement ; plexus de la racine du poil → récepteur du follicule pileux ; corpuscule lamelleux (Pacini) → pression.';
 const SENS = 'Sensibilité cutanée : au toucher, à la pression, à la température et à la douleur. Corpuscules tactiles libres (Merkel) et encapsulés (Meissner) près de la surface ; corpuscules de Ruffini et de Pacini plus profonds.';
 const THERMO = 'Régulation thermique : garder 36,8 °C (± 0,5 à 0,75 °C) en dissipant la chaleur de manière contrôlée, selon l’écart entre la température du corps et celle de l’environnement, la surface du corps exposée à l’air et les couches de vêtements.';
 const PERTE = 'Perte de chaleur par évaporation de la sueur, conduction (objets en contact avec la peau) et convection (l’air). Contrôle nerveux central : sécrétion de sueur et diamètre des vaisseaux artériels. Fermer les vaisseaux garde la chaleur : les mains deviennent froides.';
@@ -26,7 +26,7 @@ export const ORGANES = {
       ['Crêtes et papilles', 'La base de l’épiderme fait des crêtes épidermiques qui s’emboîtent avec les papilles du derme, en forme de vague : ce sont les empreintes digitales. Cloque : l’épiderme se décolle du derme.'],
       ['Peau fine, peau épaisse', 'Peau épaisse (paume des mains, face palmaire des doigts, plante des pieds : zones de frottement) : épiderme de 0,6 à 4,5 mm, couche claire et couche cornée épaisses, crêtes épidermiques, pas de follicules pileux ni de glandes sébacées, glandes sudoripares nombreuses, récepteurs denses. Peau fine (tout le reste du corps) : 0,10 à 0,15 mm, en général pas de couche claire, couche cornée mince, pas de crêtes, poils et glandes sébacées présents, glandes sudoripares rares, récepteurs clairsemés.'],
       ['Protection, barrière', 'La peau protège contre l’invasion par les microbes, les produits chimiques, les agents physiques (rayons UV, traumas légers) et la déshydratation.'],
-      ['Vitamine D', 'Sous l’effet des UV, la peau transforme le 7-hydrocholestérol en vitamine D, nécessaire à l’absorption du calcium et du phosphate et à la fixation minérale dans l’os.'],
+      ['Vitamine D', 'Sous l’effet des UV, la peau transforme le 7-déhydrocholestérol en vitamine D, nécessaire à l’absorption du calcium et du phosphate et à la fixation minérale dans l’os.'],
       ['Absorption, excrétion', 'Deux fonctions limitées. Absorption : usage thérapeutique (AINS, antalgiques, hormones, nicotine en patch) ; exposition à des toxiques (le mercure). Excrétion : sodium (sueur), urée (quand la fonction rénale est atteinte), substances aromatiques (ail, épices).'],
       ['Maladies', 'Psoriasis : renouvellement de la couche cornée trop rapide, elle n’a pas le temps de se stabiliser. Hyperkératose (cor) : la couche cornée s’épaissit. Verrue : causée par un virus.'],
     ],
@@ -136,12 +136,12 @@ export const ORGANES = {
   libres: {
     nom: 'Terminaisons nerveuses libres', groupe: 'sens', couleur: '#e6bb2f', role: 'Douleur, froid et chaud',
     accroche: 'Fibres nerveuses sans capsule qui montent jusque dans l’épiderme : nocicepteurs (douleur) et récepteurs du froid et du chaud (corpuscule tactile non capsulé).',
-    fiches: [['Sensibilité', 'Nocicepteur : récepteur de la douleur. Corpuscule tactile non capsulé : froid et chaud.'], ['Récepteurs', REC]],
-    retenir: 'Terminaison libre = douleur ; non capsulé = froid et chaud.',
+    fiches: [['Sensibilité', 'Nocicepteur : récepteur de la douleur. Corpuscule tactile non capsulé (terminaison libre) : froid et chaud.'], ['Récepteurs', REC]],
+    retenir: 'Terminaison libre = douleur, froid et chaud.',
   },
   merkel: {
     nom: 'Disque de Merkel', groupe: 'sens', couleur: '#9a5fb3', role: 'Pression légère',
-    accroche: 'Cellule de Merkel de la couche basale et terminaison nerveuse en disque : mécanorécepteur cutané de type I (corpuscule tactile non capsulé).',
+    accroche: 'Cellule de Merkel de la couche basale et terminaison nerveuse en disque : mécanorécepteur cutané de type I. Le cours l’appelle aussi « corpuscule tactile non capsulé », comme les récepteurs du froid et du chaud.',
     fiches: [['Sensibilité', 'Pression légère.'], ['Récepteurs', REC]],
     retenir: 'Merkel = pression légère, dans la couche basale.',
   },

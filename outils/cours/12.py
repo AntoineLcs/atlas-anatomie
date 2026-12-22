@@ -135,7 +135,7 @@ Images : poil ; cellule de Merkel ; corpuscules tactiles libres (Merkel) et enca
 Contrôle nerveux central :
 - sécrétion sudorale ;
 - diamètre des vaisseaux artériels : fermer les vaisseaux → garder la chaleur → mains froides."""),
-("28", "Fonctions de la peau : vitamine D", """Formation de la vitamine D : sous l’effet des UV, le 7-hydrocholestérol se transforme en vitamine D, nécessaire pour l’absorption du calcium et du phosphate et pour la fixation minérale dans l’os (dessin humoristique sur la crème solaire)."""),
+("28", "Fonctions de la peau : vitamine D", """Formation de la vitamine D : sous l’effet des UV, le 7-déhydrocholestérol (la slide écrit « 7-hydrocholestérol ») se transforme en vitamine D, nécessaire pour l’absorption du calcium et du phosphate et pour la fixation minérale dans l’os (dessin humoristique sur la crème solaire)."""),
 ("29", "Fonctions de la peau : absorption", """Absorption :
 - fonction limitée ;
 - usage thérapeutique pour les AINS, les antalgiques, les hormones, la nicotine (dessin d’un patch) ;

@@ -282,7 +282,7 @@ export const ORGANES = {
     nom: 'Squelette', groupe: 'repere', couleur: '#e9e2d3', role: 'Repères osseux', opacite: 0.45,
     accroche: 'Vertèbres T10 à L5, côtes 7 à 12, os coxaux et sacrum, pour situer les organes.',
     fiches: [
-      ['Repères', 'Rebord costal et ceinture ilio-pubienne : limites apparentes de l’abdomen. L’œsophage descend jusqu’à T11, le tronc cœliaque naît en T12.'],
+      ['Repères', 'Rebord costal et cintre ilio-pubien : limites apparentes de l’abdomen. L’œsophage descend jusqu’à T11, le tronc cœliaque naît en T12.'],
     ],
     retenir: 'Les 9 régions de l’abdomen se tracent à partir de ces repères.',
   },

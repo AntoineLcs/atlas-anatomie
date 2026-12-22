@@ -29,7 +29,7 @@ export const ORGANES = {
     nom: 'Disques intervertébraux', groupe: 'axe', couleur: C.disque, role: 'Amortissent la colonne',
     accroche: '23 disques entre les corps vertébraux, de C2-C3 à L5-S1 : un anneau fibreux autour d’un noyau pulpeux.',
     fiches: [
-      ['Type', 'Amphiarthrose (articulation cartilagineuse) de type symphyse : mobilité faible, de 0 à ±.'],
+      ['Type', 'Amphiarthrose (articulation cartilagineuse) de type symphyse : mobilité + (faible).'],
       ['Constitution', 'Anneau fibreux en fibrocartilage (collagène I et II, résistant à la traction) et noyau pulpeux central, riche en eau.'],
       ['Rôle', 'Amortir les charges et permettre de petits mouvements entre 2 vertèbres ; additionnés, ils donnent la mobilité de la colonne.'],
     ],
@@ -49,7 +49,7 @@ export const ORGANES = {
     nom: 'Symphyse pubienne', groupe: 'axe', couleur: C.disque, role: 'Ferme le bassin en avant',
     accroche: 'Union des 2 os pubis par un disque interpubien en fibrocartilage.',
     fiches: [
-      ['Type', 'Amphiarthrose (cartilagineuse) de type symphyse : presque immobile.'],
+      ['Type', 'Amphiarthrose (cartilagineuse) de type symphyse : mobilité + (faible).'],
       ['Classification', 'Synostoses (osseuses, immobiles) ; synarthroses (fibreuses : sutures, syndesmoses) ; amphiarthroses (cartilagineuses : synchondroses, symphyses) ; diarthroses (synoviales, mobiles).'],
     ],
     retenir: 'Symphyse pubienne et disques intervertébraux sont des symphyses.',

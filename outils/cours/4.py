@@ -162,7 +162,7 @@ Constitution : surface lobulée, grisâtre."""),
 ("25", "Les hormones du thymus", """- La thymopoïétine agit sur les cellules nourricières des prothymocytes.
 - La thymuline (facteur humoral thymique) stimule l’immunocompétence des lymphocytes T : ils deviennent des lymphocytes T matures."""),
 ("26", "La glande surrénale", """Situation : au-dessus du pôle supérieur du rein.
-Rapports : en arrière le diaphragme ; en bas le rein ; à droite le foie et la VCS ; à gauche l’estomac et l’aorte.
+Rapports : en arrière le diaphragme ; en bas le rein ; à droite le foie et la veine cave inférieure (la slide écrit « VCS ») ; à gauche l’estomac et l’aorte.
 Configuration : triangulaire, jaunâtre et friable, asymétrique.
 Constitution : le cortex (stéroïdes) et la médullaire (catécholamines).
 Vascularisation (riche) : artère phrénique inférieure, artère surrénale moyenne, artère rénale.

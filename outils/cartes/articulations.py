@@ -31,7 +31,7 @@ CARTES = [
     (['lig_rachis'], 'Ligament nucal : il prolonge quoi ?', 'Les ligaments supra-épineux, au cou'),
     # Bassin
     (['symphyse'], 'Symphyse pubienne : qu’unit-elle, par quoi ?', 'Les 2 os pubis, par un disque interpubien en fibrocartilage'),
-    (['symphyse'], 'Symphyse pubienne : quel type ?', 'Amphiarthrose de type symphyse, presque immobile'),
+    (['symphyse'], 'Symphyse pubienne : quel type ?', 'Amphiarthrose de type symphyse, mobilité + (faible)'),
     (['bassin_ligs'], 'Articulation sacro-iliaque : ses ligaments ?', 'Antérieurs, postérieurs et interosseux'),
     (['bassin_ligs'], 'Ligaments du bassin à distance ?', 'Sacro-tubéral, sacro-épineux, ilio-lombaux'),
     (['bassin_ligs'], 'Membrane obturatrice : elle ferme quoi ?', 'Le foramen obturé'),

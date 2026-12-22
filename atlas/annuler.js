@@ -12,6 +12,10 @@ export function installer(ATLAS) {
     if (undoStack.length > 60) undoStack.shift();
     updateUndo();
   }
+  function dropUndo() {   // geste abandonné (pincement) : la pièce revient et l'étape est oubliée
+    for (const { m, target } of undoStack.pop() || []) m.userData.dragTarget.copy(target);
+    updateUndo();
+  }
   function clearUndo() { undoStack.length = 0; updateUndo(); }
   function updateUndo() { $('bUndo').disabled = !undoStack.length; }
   function undo() {
@@ -37,5 +41,5 @@ export function installer(ATLAS) {
       e.preventDefault(); undo();
     }
   });
-  return { pushUndo, clearUndo };
+  return { pushUndo, dropUndo, clearUndo };
 }

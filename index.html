@@ -202,6 +202,12 @@ body:has(#card.folded) .gizmo, body:has(#card[hidden]) .gizmo { right: calc(16px
    barre du bas plus serrée pour tenir sur une ligne */
 @media (min-width: 861px) and (max-width: 1279px) {
   .card { width: 320px; }
+  /* l'en-tête s'arrête avant la fiche ouverte : le bouton « ‹ » passait sur son titre */
+  body:has(#card:not(.folded):not([hidden])) .top { right: calc(392px + env(safe-area-inset-right, 0px)); }
+  body:has(#card:not(.folded):not([hidden])) .top { gap: 6px; }
+  body:has(#card:not(.folded):not([hidden])) .top h1 { font-size: 23px; }
+  .brand { min-width: 0; }
+  .brand p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .gizmo { right: calc(352px + env(safe-area-inset-right, 0px)); top: calc(64px + env(safe-area-inset-top, 0px)); }
   .dock { gap: 2px; }
   .btn { padding: 0 8px; gap: 6px; }
@@ -241,6 +247,8 @@ body:has(#card.folded) .gizmo, body:has(#card[hidden]) .gizmo { right: calc(16px
 html[lang="en"] .item[data-rv="ko"]::after { content: "to review"; }
 .loader { position: fixed; inset: 0; display: grid; place-items: center; z-index: 10; pointer-events: none; transition: opacity .5s; }
 .loader div { display: grid; gap: 10px; justify-items: center; font-size: 13px; color: var(--muted); }
+.loader.sans3d .bar { display: none; }
+.loader.sans3d #loadtxt { max-width: 420px; padding: 0 24px; text-align: center; font-size: 15px; line-height: 1.5; color: var(--ink); }
 .bar { width: 180px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
 .mobile-only { display: none; }
@@ -494,6 +502,8 @@ body.cache-noms .clabel.mark { cursor: pointer; }
   body.fleches-serrees .card:not(.pz) { max-height: 30%; }
   body.fleches-serrees .clabel { font-size: 9.5px; line-height: 1.3; }
 }
+@media (min-width: 861px) { body.fleches-serrees .clabel { font-size: 10.5px; line-height: 1.25; padding-top: 0; padding-bottom: 0; } }
+.plusnomsbtn:disabled { color: var(--muted); cursor: default; }
 /* Étiquettes des colonnes de la vue éclatée */
 .collabels { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
 .collabel { position: absolute; transform: translate(-50%, -100%); padding: 3px 10px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); font-size: 12px; font-weight: 600; white-space: nowrap; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -1124,6 +1134,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
 <div class="collabels" id="collabels" aria-hidden="true"></div>
 <div class="callouts" id="callouts" hidden><svg width="100%" height="100%"></svg><div class="clabels"></div></div>
 <button class="ctog cachenomsbtn" id="bCacheNoms" type="button" aria-pressed="false" title="Se tester : flouter les noms des flèches ; clique une étiquette pour la dévoiler" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7 1.9 0 3.6-.6 5-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span>Cacher les noms</span></button>
+<button class="ctog cachenomsbtn plusnomsbtn" id="bPlusNoms" type="button" title="Pas assez de place pour tous les noms : range la fiche pour en voir plus, ou touche une partie dans la fiche" hidden></button>
 
 <div class="ecg glass" id="ecg" hidden></div>
 <div class="ecg cyc glass" id="cycle" hidden></div>
@@ -1167,7 +1178,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
   "three/addons/environments/": "./vendor/three/addons/"
 } }
 </script>
-<script type="module" src="app.js?v=0783b62378"></script>
+<script type="module" src="app.js?v=878b5bfb2c"></script>
 <script src="pwa.js?v=a5a62db855" defer></script>
 
 </body></html>

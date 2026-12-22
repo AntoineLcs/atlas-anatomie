@@ -287,7 +287,7 @@ export const ORGANES = {
 ORGANES.vessie_f = { ...ORGANES.vessie, sexe: 'f' };
 ORGANES.squelette_f = { ...ORGANES.squelette, sexe: 'f', fiches: [...ORGANES.squelette.fiches, ['Bassin féminin', 'Plus large et plus évasé : il laisse passer le bébé. La relaxine assouplit la symphyse pubienne en fin de grossesse.']] };
 ORGANES.ovaires.fiches.push(['Hormones et cycle', 'FSH : fait grandir les follicules. LH : déclenche l’ovulation (pic vers le jour 14) et forme le corps jaune. Œstrogènes : développement des organes génitaux et caractères sexuels, anabolisme des protéines, baisse du cholestérol, freinent FSH et LH en début de cycle. Progestérone : prépare l’endomètre à l’implantation et les seins, freine GnRH et LH. Relaxine : calme les contractions de l’utérus, assouplit la symphyse et le col. Inhibine : freine la FSH.']);
-ORGANES.ovaires.fiches.push(['Contraception', 'Efficacité en usage courant : pilule 98 à 99,5 %, stérilet 96 à 98,5 %, diaphragme environ 90 %. La pilule apporte œstrogènes et progestatif, qui bloquent le pic de LH et donc l’ovulation.']);
+ORGANES.ovaires.fiches.push(['Contraception', 'Efficacité : pilule 98 à 99,5 %, stérilet 96 à 98,5 %, diaphragme 90 % avec un spermicide. La pilule apporte œstrogènes et progestatif, qui bloquent le pic de LH et donc l’ovulation.']);
 
 // Légendes du cours : la coupe sagittale de l'homme (CM 11, diapo 37), tous les termes entourés en même temps (bouton « Légendes »).
 // [étiquette, organe, partie (ou null), pointe de la flèche en mm patient, côté de l'étiquette (g/d, comme sur la diapo)].

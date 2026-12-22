@@ -88,7 +88,7 @@ export const ORGANES = {
     accroche: 'Glande triangulaire, jaunâtre et friable, posée sur le pôle supérieur du rein.',
     fiches: [
       ['Rapports', 'En arrière le diaphragme, en bas le rein. À droite : foie et veine cave inférieure.'],
-      ['Cortex', 'Zone glomérulée : minéralocorticoïdes (aldostérone : Na⁺, K⁺, pression et volume sanguin). Zone fasciculée : glucocorticoïdes (cortisol : glucose, rythme jour-nuit, résistance au stress). Zone réticulée : androgènes (DHA).'],
+      ['Cortex', 'Zone glomérulée : minéralocorticoïdes (aldostérone : Na⁺, K⁺, pression et volume sanguin). Zone fasciculée : glucocorticoïdes (cortisol : glucose, rythme jour-nuit, résistance au stress). Zone réticulée : androgènes (DHEA, ou DHA).'],
       ['Médulla', 'Cellules chromaffines (ganglion sympathique modifié) : adrénaline et noradrénaline, qui intensifient les réactions au stress et à l’effort.'],
       ['Vaisseaux', 'Artère phrénique inférieure, artère surrénale moyenne, artère rénale. Innervation par le plexus solaire.'],
     ],
@@ -100,7 +100,7 @@ export const ORGANES = {
     fiches: [
       ['Rapports', 'En arrière le diaphragme, en bas le rein. À gauche : estomac et aorte.'],
       ['Aldostérone', 'Hémorragie → rénine (rein) → angiotensine I → angiotensine II (poumons) → aldostérone → réabsorption de Na⁺ et d’eau → le volume sanguin remonte.'],
-      ['Androgènes', 'DHA : pilosité axillaire et pubienne, poussée de croissance de fin de puberté. Après la ménopause, seule source d’œstrogènes.'],
+      ['Androgènes', 'DHEA (ou DHA) : pilosité axillaire et pubienne, poussée de croissance de fin de puberté. Après la ménopause, seule source d’œstrogènes.'],
     ],
     retenir: 'Les surrénales sont des glandes endocrines vitales.',
   },
