@@ -10,7 +10,7 @@ import * as lymphatique from './lymphatique.js?v=749c574848';
 import * as oreille from './oreille.js?v=c37d977561';
 import * as tissus from './tissus.js?v=4becd27caa';
 import * as urinaire from './urinaire.js?v=ab29390480';
-import * as reproducteur from './reproducteur.js?v=8e23a05ca4';
+import * as reproducteur from './reproducteur.js?v=1ac5338252';
 import * as peau from './peau.js?v=11d449dc8f';
 
 export const SYSTEMES = {
@@ -52,7 +52,7 @@ export const SYSTEMES = {
   },
   lymphatique: {
     couleur: '#7fb07a',
-    court: 'Lymphatique', nom: 'Système lymphatique', data: 'data/lymphatique.bin?v=fcffb7a0b2', cours: 'CM 9',
+    court: 'Lymphatique', nom: 'Système lymphatique', data: 'data/lymphatique.bin?v=47a9518d49', cours: 'CM 9',
     titre: 'Explore le système lymphatique',
     cadre: { h: 2.05, w: 0.85, he: 0.55, we: 1.2, dy: 0 },
     zoomMax: 4,
@@ -60,7 +60,7 @@ export const SYSTEMES = {
   },
   oreille: {
     couleur: '#c77d6a',
-    court: 'Oreille', nom: 'Oreille', data: 'data/oreille.bin?v=a6030f57eb', cours: 'CM 1 + hors cours',
+    court: 'Oreille', nom: 'Oreille', data: 'data/oreille.bin?v=b1c8e6b79d', cours: 'CM 1 + hors cours',
     titre: 'Explore l’oreille',
     cadre: { h: 2.05, w: 0.9, he: 0.6, we: 1.4, dy: 0 },
     zoomMax: 4, pzMax: 3,   // osselets minuscules
@@ -68,7 +68,7 @@ export const SYSTEMES = {
   },
   urinaire: {
     couleur: '#d8b25f',
-    court: 'Urinaire', nom: 'Appareil urinaire', data: 'data/urinaire.bin?v=5288c855fe', cours: 'CM 11',
+    court: 'Urinaire', nom: 'Appareil urinaire', data: 'data/urinaire.bin?v=168e66e02f', cours: 'CM 11',
     titre: 'Explore l’appareil urinaire',
     cadre: { h: 2.05, w: 0.8, he: 0.4, we: 1.2, dy: 0 },
     zoomMax: 4,
@@ -76,7 +76,7 @@ export const SYSTEMES = {
   },
   reproducteur: {
     couleur: '#d98fa8',
-    court: 'Reproducteur', nom: 'Appareil reproducteur', data: 'data/reproducteur.bin?v=7bc76625f7', cours: 'CM 11',
+    court: 'Reproducteur', nom: 'Appareil reproducteur', data: 'data/reproducteur.bin?v=d31fc4ed57', cours: 'CM 11',
     titre: 'Explore l’appareil reproducteur',
     cadre: { h: 1.2, w: 2.1, he: 0.4, we: 0.6, dy: 0 },
     zoomMax: 5, pzMax: 3,   // petites pièces (glandes bulbo-urétrales, follicules)
@@ -84,7 +84,7 @@ export const SYSTEMES = {
   },
   endocrine: {
     couleur: '#d06d8f',
-    court: 'Endocrine', nom: 'Système endocrinien', data: 'data/endocrine.bin?v=8c2f40d803', cours: 'CM 4',
+    court: 'Endocrine', nom: 'Système endocrinien', data: 'data/endocrine.bin?v=c73b6d16ee', cours: 'CM 4',
     titre: 'Explore les glandes endocrines',
     cadre: { h: 2.05, w: 0.7, he: 0.1, we: 0.75, dy: 0 },
     zoomMax: 4, pzMax: 3,   // glandes minuscules : on zoome plus fort et on les grossit dans le bac du puzzle
@@ -92,7 +92,7 @@ export const SYSTEMES = {
   },
   tissus: {
     couleur: '#b06a9e', horsCorps: true,   // échelle microscopique : pas dans le corps entier
-    court: 'Tissus', nom: 'Tissus (histologie)', data: 'data/tissus.bin?v=7aef84d699', cours: 'CM 2.1 et CM 2.2',
+    court: 'Tissus', nom: 'Tissus (histologie)', data: 'data/tissus.bin?v=fe5a19d4a4', cours: 'CM 2.1 et CM 2.2',
     titre: 'Explore les tissus',
     cadre: { h: 1.8, w: 2.2, he: 0.45, we: 0.5, dy: 0 },
     zoomMax: 4,
@@ -100,7 +100,7 @@ export const SYSTEMES = {
   },
   peau: {
     couleur: '#e2a08a', horsCorps: true,   // bloc de peau agrandi : pas dans le corps entier
-    court: 'Peau', nom: 'Peau (système tégumentaire)', data: 'data/peau.bin?v=1538673201', cours: 'CM 12',
+    court: 'Peau', nom: 'Peau (système tégumentaire)', data: 'data/peau.bin?v=c2e3d1db0b', cours: 'CM 12',
     titre: 'Explore la peau',
     cadre: { h: 1.6, w: 2.2, he: 0.45, we: 0.5, dy: 0 },
     zoomMax: 4,

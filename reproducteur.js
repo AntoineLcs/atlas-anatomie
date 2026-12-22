@@ -225,7 +225,7 @@ export const ORGANES = {
     retenir: 'Ligament large = voile de péritoine.',
   },
   trompes: {
-    nom: 'Trompes utérines', groupe: 'voies', sexe: 'f', couleur: '#e8b07f', role: 'Captent l’ovocyte, lieu de la fécondation',
+    nom: 'Trompes utérines', groupe: 'voies', sexe: 'f', couleur: '#df9a8a', role: 'Captent l’ovocyte, lieu de la fécondation',
     accroche: 'De chaque coin de l’utérus jusqu’au-dessus de l’ovaire, environ 10 cm.',
     fiches: [
       ['Parties', 'Isthme, ampoule, infundibulum (pavillon) bordé de franges.'],
@@ -248,7 +248,7 @@ export const ORGANES = {
     note: 'Forme schématique dessinée pour l’atlas.',
   },
   col: {
-    nom: 'Col de l’utérus', groupe: 'voies', sexe: 'f', couleur: '#d9a0b4', role: 'Ferme l’utérus vers le vagin',
+    nom: 'Col de l’utérus', groupe: 'voies', sexe: 'f', couleur: '#dc98a0', role: 'Ferme l’utérus vers le vagin',
     accroche: 'Partie basse et étroite de l’utérus, qui avance dans le fond du vagin.',
     fiches: [
       ['Canal du col', 'De l’ostium interne (vers la cavité) à l’ostium externe (dans le vagin). Son mucus change au cours du cycle : plus fluide à l’ovulation.'],
