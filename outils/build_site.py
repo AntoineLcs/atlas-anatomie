@@ -23,7 +23,7 @@ R('<title>Atlas anatomique 3D</title>', '''<title>Atlas anatomique 3D</title>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">''')
-R('"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",', '"three": "./vendor/three/three.module.min.js",')
+R('"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",', '"three": "./vendor/three/three.atlas.min.js",')
 R('"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"', '"three/addons/controls/": "./vendor/three/addons/",\n  "three/addons/environments/": "./vendor/three/addons/"')
 s, n = re.subn(r'(<script type="module" src="app\.js(\?v=[^"]*)?"></script>)', r'\1\n<script src="pwa.js" defer></script>', s); assert n == 1   # ?v= : force les navigateurs à recharger app.js
 if INSTALLABLE:

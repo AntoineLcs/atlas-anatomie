@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { chargerMaillages } from './maillages.js?v=af333df417';
-import { preparerMatiere, habiller } from './matiere.js?v=f5a67559f2';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=c7593e356e';
+import { chargerMaillages, octets } from './maillages.js?v=468be03cf6';
+import { preparerMatiere, habiller } from './matiere.js?v=b22f785cb6';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=15077b1e0e';
 import * as CY from './cycle.js?v=d28a66b798';
 import { traduireObjet, observer } from './i18n.js?v=93709a3322';
 import { revEtat } from './revision.js?v=f53ac12004';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=97ba58264b';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=0f42170e43';
 import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=1bc527c21c';
 import { $, reduceMotion, tactile, esc } from './atlas/commun.js?v=185a93bec2';
 import { installer as installerBattement } from './atlas/battement.js?v=6bbe6cc566';
@@ -125,6 +125,9 @@ const HOME_CAM = new THREE.Vector3(0.3, 0.12, 3.9);
 const HOME_TARGET = new THREE.Vector3(0, 0, 0);
 camera.position.copy(HOME_CAM);
 
+// Pièces opaques : de la plus proche à la plus lointaine, la carte graphique saute ce qui est caché derrière (three.js les
+// groupe d'abord par matière, or ici chaque pièce a la sienne)
+renderer.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || a.z - b.z || a.id - b.id);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a6f66, 0.8));
 const key = new THREE.DirectionalLight(0xfff4ea, 2.2); key.position.set(2, 3, 4); scene.add(key);
 const rim = new THREE.DirectionalLight(0xbfe3ff, 1.4); rim.position.set(-3, 1, -3); scene.add(rim);
@@ -137,6 +140,7 @@ let pickables = [];
 const beat = { on: false, t: 0, pause: false, scrub: false };   // cœur qui bat : voir « Cœur qui bat » plus bas
 let hovered = null, selected = null;
 let press = null;           // état du clic en cours
+let survol = null;          // dernier mouvement de souris au-dessus de la 3D, pas encore traité
 let showReperes = false;
 
 function setNdc(e) {
@@ -222,7 +226,7 @@ renderer.domElement.addEventListener('pointermove', (e) => {
       return;
     }
   }
-  if (e.pointerType === 'mouse' && !press) hoverAt(e);
+  if (e.pointerType === 'mouse' && !press) survol = e;   // traité une fois par image, dans tick()
 });
 
 window.addEventListener('pointerup', lacher);
@@ -245,7 +249,7 @@ function lacher(e) {
   press = null;
 }
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());   // le clic droit sert à déplacer les organes
-renderer.domElement.addEventListener('pointerleave', () => { if (!press) { setHover(null); setTip(null); } });
+renderer.domElement.addEventListener('pointerleave', () => { survol = null; if (!press) { setHover(null); setTip(null); } });
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(HOME_TARGET);
@@ -265,7 +269,6 @@ controls.addEventListener('start', () => { focusTarget = null; followSel = false
 function stopIntro() { controls.autoRotate = false; }
 
 // ---------- Chargement des maillages (format .bin décodé par maillages.js, partagé avec l'Espace Étude) ----------
-const b64 = (str, Type) => { const bin = atob(str), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new Type(u8.buffer); };   // petits tableaux restés en texte (conduction cardiaque)
 const loadData = (url, progres = (f) => { $('loadbar').style.width = Math.min(100, f * 100) + '%'; }) => chargerMaillages(url, progres);
 
 const root = new THREE.Group(); scene.add(root);
@@ -343,7 +346,7 @@ function buildMeshes(data, ajout = false) {
     m.userData = { ...m.userData, id, repere, hidden: false, size: Math.max(size.x, size.y, size.z), placed: false, snapped: false, pzScale: 1, hintT: 0, slot: new THREE.Vector3(), home: c.clone(), drag: new THREE.Vector3(), dragTarget: new THREE.Vector3(), explode: new THREE.Vector3(), half: size.clone().multiplyScalar(0.5), opacity: 1 };
     if (repere) { m.renderOrder = 2; mat.depthWrite = false; m.visible = !!info.toujours; }
     m.position.copy(c);
-    if (d.activ) { m.userData.activ = b64(d.activ, Uint8Array); m.userData.suit = b64(d.suit, Uint8Array); }   // système de conduction : instant d'arrivée de l'influx et cavité suivie, par sommet
+    if (d.activ) { m.userData.activ = octets(d.activ); m.userData.suit = octets(d.suit); }   // système de conduction : instant d'arrivée de l'influx et cavité suivie, par sommet
     root.add(m); organs[id] = m;
     if (!repere) {   // silhouette « fantôme » qui montre l'emplacement en mode puzzle
       const gh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: GHOST, transparent: true, opacity: 0.1, depthWrite: false }));
@@ -418,6 +421,7 @@ $('bAssemble').addEventListener('click', () => {
 
 // ---------- Survol, sélection ----------
 function hoverAt(e) {
+  survol = null;
   const hit = pick(e);
   const m = hit ? hit.object : null;
   const pi = m ? partAt(m, hit.faceIndex) : -1;
@@ -849,10 +853,50 @@ const { pushUndo, dropUndo, clearUndo } = installerAnnuler(ATLAS);
 const { flashes, GHOST, PUZZLE_CAM, puzzle, isShown, activePickables, toPx, stopPuzzle, puzzleDragUpdate, puzzleDrop, updateGhost, setMsg, renderPuzzleCard, updateList } = installerPuzzle(ATLAS);
 
 // ---------- Boucle ----------
+// La 3D n'est redessinée que si quelque chose a changé à l'écran. Quand plus rien ne bouge pendant une seconde, la boucle
+// s'endort : un simple coup d'œil quatre fois par seconde (pour ce qui change sans geste : panneau qui se replie, section
+// qui arrive…). Le moindre geste la réveille aussitôt. L'ordinateur et le téléphone ne chauffent plus pendant qu'on lit une fiche.
+const VEILLE_APRES = 1000, COUP_OEIL = 250;
+let forcerImage = true, actifJusqua = 0, reveil = 0, nImages = 0;
+let vue = new Float64Array(0), vuePrec = new Float64Array(0), nVue = 0;   // ce qui détermine l'image : caméra, puis position, opacité… de chaque pièce
+function noter(v, precision) { vue[nVue++] = v / precision; }
+function imageChangee() {
+  const ms = root.children, taille = 33 + ms.length * 12;   // 33 = deux matrices et la coupe
+  if (vue.length !== taille) { vue = new Float64Array(taille); vuePrec = new Float64Array(taille).fill(NaN); }
+  nVue = 0;
+  for (const x of camera.matrixWorld.elements) noter(x, 2e-5);
+  for (const x of camera.projectionMatrix.elements) noter(x, 2e-5);
+  noter(clip.constant, 1e-4);
+  for (const m of ms) {
+    const t = m.material, a = m.geometry.attributes;
+    noter(m.visible ? 1 : 0, 0.5);
+    if (!m.visible) { vue.fill(0, nVue, nVue += 11); continue; }
+    noter(m.position.x, 5e-5); noter(m.position.y, 5e-5); noter(m.position.z, 5e-5); noter(m.scale.x, 1e-4);
+    noter(t.opacity, 1e-3); noter(t.emissiveIntensity ?? 0, 1e-3); noter(t.color.getHex(), 0.5); noter(t.emissive?.getHex() ?? 0, 0.5);
+    noter(t.transparent ? 1 : 0, 0.5); noter(a.position.version, 0.5); noter(a.color?.version ?? 0, 0.5);
+  }
+  // comparé à la dernière image dessinée (et non au dernier passage) : un mouvement très lent finit par être dessiné
+  let change = false;
+  for (let i = 0; i < taille && !change; i++) change = !(Math.abs(vue[i] - vuePrec[i]) < 1);
+  if (change) [vue, vuePrec] = [vuePrec, vue];
+  return change;
+}
+function reveiller() {
+  actifJusqua = performance.now() + VEILLE_APRES;
+  if (reveil) { clearTimeout(reveil); reveil = 0; requestAnimationFrame(tick); }
+}
+for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'wheel', 'keydown', 'click', 'input', 'change', 'resize', 'hashchange', 'transitionrun', 'visibilitychange'])
+  addEventListener(ev, reveiller, { capture: true, passive: true });
+renderer.domElement.addEventListener('webglcontextrestored', () => { forcerImage = true; reveiller(); });
+function suite() {
+  if (performance.now() < actifJusqua) requestAnimationFrame(tick);
+  else reveil = setTimeout(() => { reveil = 0; requestAnimationFrame(tick); }, COUP_OEIL);
+}
 function resize() {
   const w = host.clientWidth, h = host.clientHeight;
   renderer.setSize(w, h, false);
   renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px';
+  forcerImage = true;       // changer la taille efface l'image
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
@@ -913,7 +957,8 @@ addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05);
-  if (etudeOuverte()) { requestAnimationFrame(tick); return; }   // espace Étude plein écran : l'atlas ne se dessine pas derrière
+  if (etudeOuverte()) { forcerImage = true; suite(); return; }   // espace Étude plein écran : l'atlas ne se dessine pas derrière
+  if (survol && !press) hoverAt(survol);
   if (typeof GZ !== 'undefined') drawGizmo();
   const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 7);
   const prevT = explodeT;
@@ -944,6 +989,13 @@ function tick() {
     const base = (ORG[u.id].opacite ?? 1) * (SYS.composite ? layers[ORG[u.id].sys].op : 1) * (beat.on && organs.conduction && /^(coronaire_|veines_coeur)/.test(u.id) ? 0.45 : 1) * (beat.on && u.id === 'coeur' ? 0.35 : 1) * (legActive() && SYS.LEGENDE.translucides?.includes(u.id) ? 0.4 : 1);
     const dim = selected ? (isSel ? 1 : Math.min(base, 0.22)) : base;
     u.opacity += (dim - u.opacity) * k;
+    if (Math.abs(dim - u.opacity) < 2e-3) u.opacity = dim;
+    // une pièce pleine est dessinée comme opaque : ce qui est derrière n'est pas calculé (avant, tout passait par la transparence).
+    // Celle qu'on déplace reste avec les transparentes, qui sont dessinées en dernier : elle passe devant tout.
+    // Les pièces à deux faces (diaphragme) aussi : leur dessin en deux passes demande d'autres programmes.
+    const transp = u.opacity < 1 || grabbed || m.material.side === THREE.DoubleSide;
+    // NoBlending : le programme de la carte graphique reste le même dans les deux cas, rien à recompiler au premier clic.
+    if (m.material.transparent !== !!transp) { m.material.transparent = !!transp; m.material.blending = transp ? THREE.NormalBlending : THREE.NoBlending; }
     m.material.opacity = u.opacity;
     m.material.depthWrite = u.opacity > 0.95;
     let ei = isSel ? 0.22 : isHov ? 0.14 : 0;
@@ -980,8 +1032,12 @@ function tick() {
   controls.update(dt);
   drawColumnLabels();
   updateSeparation(k); drawCallouts();
-  renderer.render(scene, camera);
-  requestAnimationFrame(tick);
+  camera.updateMatrixWorld();
+  const anime = beat.on || cyc.on || puzzle.on || flashes.size > 0;   // animations : une image à chaque passage, comme un film
+  const change = imageChangee();
+  if (change || anime || forcerImage) { forcerImage = false; renderer.render(scene, camera); nImages++; }
+  if (change || anime) actifJusqua = performance.now() + VEILLE_APRES;
+  suite();
 }
 
 // ---------- Sections : un système à la fois ----------
@@ -1307,7 +1363,7 @@ const route = () => {
 };
 addEventListener('hashchange', route);
 buildTabs(); paintRev();
-window.atlasDebug = { organs, toPx, puzzle, showSystem, layers };   // aide aux tests automatisés
+window.atlasDebug = { organs, toPx, puzzle, showSystem, layers, get images() { return nImages; } };   // aide aux tests automatisés
 
 // ---------- Guide des fonctionnalités ---------- → atlas/guide.js
 const { setGuide } = installerGuide(ATLAS);

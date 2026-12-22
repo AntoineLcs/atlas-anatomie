@@ -4,9 +4,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { chargerMaillages } from './maillages.js?v=af333df417';
-import { preparerMatiere, habiller } from './matiere.js?v=f5a67559f2';
-import { SYSTEMES } from './systemes.js?v=c7593e356e';
+import { chargerMaillages } from './maillages.js?v=468be03cf6';
+import { preparerMatiere, habiller } from './matiere.js?v=b22f785cb6';
+import { SYSTEMES } from './systemes.js?v=15077b1e0e';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const sexe = () => { try { return localStorage.getItem('atlas-sexe') === 'f' ? 'f' : 'h'; } catch { return 'h'; } };
@@ -71,6 +71,7 @@ export class Vue3D {
     this.controls = new OrbitControls(this.camera, this.canvas);
     Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.09, rotateSpeed: 0.8, zoomSpeed: 0.9, zoomToCursor: true, autoRotateSpeed: 1.6 });
     this.controls.addEventListener('start', () => { this.controls.autoRotate = false; });
+    this.aDessiner = true;   // rien n'a bougé = on ne redessine pas
     this.meshes = new Map(); this.opts = {}; this.jeton = 0; this.actif = false;
     // clic sans glisser = choisir une pièce (mode « choisir »)
     let bas = null;
@@ -83,7 +84,7 @@ export class Vue3D {
   }
   taille() {
     const w = this.hote.clientWidth, h = this.hote.clientHeight; if (!w || !h) return;
-    this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.aDessiner = true;
   }
   viser(e) {
     const r = this.canvas.getBoundingClientRect(), ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -121,6 +122,7 @@ export class Vue3D {
   vider() { for (const m of this.meshes.values()) { this.root.remove(m); m.material.dispose(); } this.meshes.clear(); }
   // Couleurs selon le mode ; this.choix = pièce choisie (mode « choisir »), this.partie = partie montrée (fiches)
   peindre() {
+    this.aDessiner = true;
     const { mode, id } = this.opts, O = SYSTEMES[this.opts.sec].ORGANES;
     for (const m of this.meshes.values()) {
       const u = m.userData, o = O[u.id], mat = m.material, a = m.geometry.attributes.color;
@@ -167,12 +169,14 @@ export class Vue3D {
     this.camera.near = d / 100; this.camera.far = d * 20; this.camera.updateProjectionMatrix();
     this.controls.minDistance = d * 0.12; this.controls.maxDistance = d * 4;
     if (net) this.controls.update();
+    this.aDessiner = true;
   }
   demarrer() {
+    this.aDessiner = true;
     if (this.actif) return; this.actif = true;
     const boucle = () => {
       if (!this.canvas.isConnected || !this.hote.offsetParent) { this.actif = false; return; }
-      this.controls.update(); this.renderer.render(this.scene, this.camera);
+      if (this.controls.update() || this.aDessiner) { this.aDessiner = false; this.renderer.render(this.scene, this.camera); }
       requestAnimationFrame(boucle);
     };
     requestAnimationFrame(boucle);
