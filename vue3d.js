@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { chargerMaillages } from './maillages.js?v=af333df417';
-import { SYSTEMES } from './systemes.js?v=c6edd12e97';
+import { preparerMatiere, habiller } from './matiere.js?v=f5a67559f2';
+import { SYSTEMES } from './systemes.js?v=c7593e356e';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const sexe = () => { try { return localStorage.getItem('atlas-sexe') === 'f' ? 'f' : 'h'; } catch { return 'h'; } };
@@ -30,6 +31,7 @@ export function chargerSection(sec) {
         const c = g.boundingBox.getCenter(new THREE.Vector3());
         g.translate(-c.x, -c.y, -c.z); g.computeVertexNormals(); g.computeBoundingSphere();
         g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pos.length).fill(1), 3));
+        preparerMatiere(g, d);
         out.set(id, { g, c, parts: d.parts || null });
       }
       return out;
@@ -106,6 +108,7 @@ export class Vue3D {
       const repere = o.groupe === 'repere';
       if (repere && !o.toujours) continue;
       const mat = new THREE.MeshPhysicalMaterial({ color: o.couleur, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.35, sheen: 0.3, sheenRoughness: 0.6, transparent: true, emissive: new THREE.Color(o.couleur), emissiveIntensity: 0, side: id.endsWith('diaphragme') ? THREE.DoubleSide : THREE.FrontSide });
+      habiller(mat, d.g);
       const m = new THREE.Mesh(d.g, mat);
       m.position.copy(d.c); m.userData = { id, parts: d.parts, pickable: !repere, repere };
       this.root.add(m); this.meshes.set(id, m);

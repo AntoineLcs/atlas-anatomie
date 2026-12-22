@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { chargerMaillages } from './maillages.js?v=af333df417';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=c6edd12e97';
+import { preparerMatiere, habiller } from './matiere.js?v=f5a67559f2';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=c7593e356e';
 import * as CY from './cycle.js?v=d28a66b798';
 import { traduireObjet, observer } from './i18n.js?v=93709a3322';
 import { revEtat } from './revision.js?v=f53ac12004';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=22f76cae3a';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=97ba58264b';
 import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=1bc527c21c';
 import { $, reduceMotion, tactile, esc } from './atlas/commun.js?v=185a93bec2';
 import { installer as installerBattement } from './atlas/battement.js?v=6bbe6cc566';
@@ -317,6 +318,7 @@ function buildMeshes(data, ajout = false) {
       clippingPlanes: SYS.composite ? [clip] : null,
       emissive: new THREE.Color(info.couleur), emissiveIntensity: 0,
     });
+    if (preparerMatiere(g, d)) habiller(mat, g);   // pièces dessinées pour l'atlas : grain, marbrures et teintes de tissu
     const m = new THREE.Mesh(g, mat);
     m.name = id;
     // composition utile seulement si les sous-parties ne sont pas juste « côté droit / côté gauche » d'un même muscle
