@@ -11,6 +11,8 @@ export function installer(ATLAS) {
   let cacheNoms = false;
   try { cacheNoms = localStorage.getItem('atlas-cache-noms') === '1'; } catch { /* stockage indisponible */ }
   const bCacheNoms = $('bCacheNoms');
+  const bPlusNoms = $('bPlusNoms');   // « +12 noms » : étiquettes qui ne tiennent pas dans la place libre ; ranger la fiche en libère
+  bPlusNoms.addEventListener('click', () => ATLAS.card.querySelector(':scope > .fold')?.click());
   const nomsCaches = () => cacheNoms && !callouts.hidden;
   function revelerNom(i) {
     cBox.children[i]?.classList.add('montre');
@@ -97,7 +99,7 @@ export function installer(ATLAS) {
     callouts.hidden = !m;
     document.body.classList.toggle('cache-noms', !!m && cacheNoms);
     bCacheNoms.hidden = !m;
-    if (!m) return;
+    if (!m) { bPlusNoms.hidden = true; return; }
     // centré dans le cadre, ou à gauche du bouton « Fiche »/« Mode d'emploi » quand la fiche repliée est en bas (téléphone)
     const fr = ATLAS.card.classList.contains('folded') ? ATLAS.card.getBoundingClientRect() : null;
     const droite = fr && fr.top > ATLAS.host.clientHeight / 2 ? Math.min(ATLAS.frame.r ?? ATLAS.host.clientWidth, fr.left - 4) : (ATLAS.frame.r ?? ATLAS.host.clientWidth);
@@ -126,15 +128,14 @@ export function installer(ATLAS) {
     const hiOf = (i) => (u ? u.hiPart === i || u.focusPart === i : ATLAS.leg.hi === i);
     // en bas, on laisse la place du bouton « Cacher les noms » (posé 42 px au-dessus du bas du cadre)
     const top = (ATLAS.frame.t ?? 0) + 6, bot = (ATLAS.frame.b ?? ATLAS.host.clientHeight) - 48;
-    // téléphone : trop d'étiquettes pour la hauteur libre (bouche : 15 par côté) → fiche plus basse et étiquettes plus petites
-    if (narrow && !document.body.classList.contains('fleches-serrees')
-      && Math.max(L.length, R.length) * 18 > bot - top) document.body.classList.add('fleches-serrees');
-    const gap = narrow ? (document.body.classList.contains('fleches-serrees') ? 15 : 18) : 21;
+    // trop d'étiquettes pour la hauteur libre (bouche : 15 par côté) → étiquettes plus petites, et fiche plus basse sur téléphone
+    const serrees = document.body.classList.contains('fleches-serrees'), gap = narrow ? (serrees ? 15 : 18) : (serrees ? 17 : 21);
+    let deborde = false, reste = 0;
     // obstacles : boussole (ordinateur), menu, titre, boutons Guide et Étude, bouton de la fiche repliée
     const fiche = ATLAS.card.classList.contains('folded') ? ATLAS.card : null;   // fiche repliée : un bouton « Fiche » (en haut à droite sur ordinateur, en bas sur téléphone)
     const obst = [$('gizmo'), ...$('top').children, fiche].filter((e) => e && !e.hidden && e.getClientRects().length).map((e) => e.getBoundingClientRect());
     const hr = ATLAS.host.getBoundingClientRect();
-    for (const [side, ids] of [['l', L], ['r', R]]) {
+    for (let [side, ids] of [['l', L], ['r', R]]) {
       if (!ids.length) continue;
       ids.sort((a, b) => pts[a].y - pts[b].y);
       const edge = side === 'l' ? Math.min(...ids.map((i) => pts[i].x)) - (narrow ? 26 : 48) : Math.max(...ids.map((i) => pts[i].x)) + (narrow ? 26 : 48);
@@ -146,10 +147,6 @@ export function installer(ATLAS) {
         if (el.offsetWidth > place) { el.classList.add('wrap'); el.style.maxWidth = place + 'px'; }
       }
       // on étale les étiquettes pour qu'elles ne se chevauchent pas (selon leur hauteur), en restant entre les panneaux
-      const hs = ids.map((i) => Math.max(gap, labels[i].offsetHeight + 3));
-      const ecart = (j) => (hs[j - 1] + hs[j]) / 2;
-      const ys = ids.map((i) => pts[i].y);
-      for (let j = 1; j < ys.length; j++) ys[j] = Math.max(ys[j], ys[j - 1] + ecart(j));
       // colonne d'étiquettes (en x) : celle qui passerait sous la boussole ou le titre commence sous eux ;
       // sur téléphone, celle qui passerait sous le bouton « Fiche » (fiche repliée, en bas à droite) s'arrête au-dessus
       const lw = Math.max(...ids.map((i) => labels[i].offsetWidth));
@@ -162,6 +159,20 @@ export function installer(ATLAS) {
         if (o.bottom - hr.top < top + (bot - top) / 3) haut = Math.max(haut, o.bottom - hr.top + 4);
         else if (o.top - hr.top > bot - (bot - top) / 3) bas = Math.min(bas, o.top - hr.top - 4);
       }
+      const haute = (i) => Math.max(gap, labels[i].offsetHeight + 3);
+      // celles qui ne tiennent pas sont retirées (dans l'ordre de la composition, pour ne pas changer en tournant ;
+      // la partie survolée ou choisie garde toujours la sienne) : avant, elles passaient sous la fiche et sous la barre du bas
+      let libre = bas - haut; const gardees = new Set();
+      for (const i of [...ids].sort((a, b) => hiOf(b) - hiOf(a) || a - b)) { const h = haute(i); if (h > libre) break; libre -= h; gardees.add(i); }
+      if (gardees.size < ids.length) deborde = true;
+      reste += ids.length - gardees.size;
+      for (const i of ids) { const v = gardees.has(i) ? '' : 'hidden'; labels[i].style.visibility = v; paths[i].style.visibility = v; }
+      ids = ids.filter((i) => gardees.has(i));
+      if (!ids.length) continue;
+      const hs = ids.map(haute);
+      const ecart = (j) => (hs[j - 1] + hs[j]) / 2;
+      const ys = ids.map((i) => pts[i].y);
+      for (let j = 1; j < ys.length; j++) ys[j] = Math.max(ys[j], ys[j - 1] + ecart(j));
       const over = ys[ys.length - 1] - (bas - hs[ys.length - 1] / 2);
       if (over > 0) for (let j = ys.length - 1; j >= 0; j--) ys[j] = Math.min(ys[j] - (j === ys.length - 1 ? over : 0), j < ys.length - 1 ? ys[j + 1] - ecart(j + 1) : Infinity);
       if (ys[0] < haut + hs[0] / 2) { const sh = haut + hs[0] / 2 - ys[0]; for (let j = 0; j < ys.length; j++) ys[j] += sh; }
@@ -175,6 +186,14 @@ export function installer(ATLAS) {
         paths[i].setAttribute('d', `M${sx} ${y}L${mx} ${y}L${p.x} ${p.y}`);
         paths[i].classList.toggle('hi', hiOf(i));
       });
+    }
+    if (deborde && !serrees) document.body.classList.add('fleches-serrees');
+    // ranger la fiche ne sert que si elle est ouverte : sinon le bouton ne fait qu'annoncer le nombre de noms retirés
+    bPlusNoms.hidden = !reste || !serrees; bPlusNoms.disabled = !!fiche;
+    if (!bPlusNoms.hidden) {
+      const t = `+${reste} nom${reste > 1 ? 's' : ''}`; if (bPlusNoms.dataset.n !== t) { bPlusNoms.dataset.n = t; bPlusNoms.textContent = t; }
+      const dx = (bPlusNoms.offsetWidth + 6) / 2, x = parseFloat(bCacheNoms.style.left);
+      bPlusNoms.style.top = bCacheNoms.style.top; bPlusNoms.style.left = x + bCacheNoms.offsetWidth / 2 + 3 + 'px'; bCacheNoms.style.left = x - dx + 'px';
     }
   }
   return { nomsCaches, revelerNom, SEP, updateSeparation, cSvg, cBox, arrowHead, arrowCol, drawCallouts };

@@ -9,11 +9,11 @@
 // - Erreurs à revoir : chaque erreur reste dans la liste jusqu'à 2 bonnes réponses d'affilée (revision.js).
 // Tout le module est indépendant de app.js : il ne reçoit que deux fonctions (initEtude). Pour en faire une page à part
 // (etude.html), il suffirait de l'importer depuis cette page et de faire pointer « Atlas » vers index.html.
-import { SYSTEMES, ORDRE, BIENTOT } from './systemes.js?v=9d6c9dca81';
-import { LANG } from './i18n.js?v=145ff207b4';
-import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=79e74e6ace';
+import { SYSTEMES, ORDRE, BIENTOT } from './systemes.js?v=c6edd12e97';
+import { LANG } from './i18n.js?v=93709a3322';
+import { diaposDe, urlDiapo, ouvrirGrand, chargerSchemas, diaposPour, ouvrirListe, cadreDiapo, boutonCacherPour } from './schemas.js?v=1bc527c21c';
 import { REV, ERR, noter, revEtat, revPoids, retirerErreur, saveRev, saveErr, MAITRISE } from './revision.js?v=f53ac12004';
-import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=d1b8ccc195';
+import { Vue3D, pourSexe, sexe, nomsParties, partiesDe, couleurPartie } from './vue3d.js?v=9d2629874a';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -54,7 +54,12 @@ const secsActives = () => SECS.filter((s) => cmsDe(s).some((cm) => choixCM.inclu
 
 // ---------- Pièces ----------
 const O = (sec) => SYSTEMES[sec].ORGANES;
-const pieces = (sec) => Object.entries(O(sec)).filter(([, o]) => o.groupe !== 'repere' && pourSexe(o)).map(([k]) => k);
+// Toutes les pièces à réviser, homme et femme. Une pièce qui existe dans les deux modèles sous le même nom (vessie, os coxal…)
+// n'est comptée qu'une fois, dans la version du sexe choisi dans l'atlas.
+const pieces = (sec) => {
+  const L = Object.entries(O(sec)).filter(([, o]) => o.groupe !== 'repere'), noms = new Set(L.filter(([, o]) => pourSexe(o)).map(([, o]) => o.nom));
+  return L.filter(([, o]) => pourSexe(o) || !noms.has(o.nom)).map(([k]) => k);
+};
 const cle = (sec, id) => `${sec}.${id}`;
 const deCle = (k) => { const i = k.indexOf('.'); return [k.slice(0, i), k.slice(i + 1)]; };
 const existe = (sec, id) => !!SYSTEMES[sec]?.ORGANES[id];
@@ -63,7 +68,7 @@ function stats(sec) {
   for (const k of ks) { const e = revEtat(k); if (e) vu++; if (e === 'ok') ok++; if (e === 'ko') ko++; }
   return { n: ks.length, ok, ko, vu };
 }
-const erreursActives = () => Object.keys(ERR).filter((k) => { const [s, id] = deCle(k); return existe(s, id) && pourSexe(O(s)[id]); });
+const erreursActives = () => Object.keys(ERR).filter((k) => { const [s, id] = deCle(k); return existe(s, id); });
 
 // Extrait de fiche dont le nom de la pièce est masqué
 function masque(txt, nom) {
@@ -76,7 +81,7 @@ function masque(txt, nom) {
 function pieges(sec, id, n = 3, texte = '') {
   const OO = O(sec), o = OO[id], t = norm(texte);
   const cite = (k) => t && norm(OO[k].nom).split(/[^a-z]+/).some((w) => w.length >= 5 && t.includes(w));
-  const ids = pieces(sec).filter((k) => k !== id && OO[k].nom !== o.nom && !cite(k));
+  const ids = pieces(sec).filter((k) => k !== id && OO[k].nom !== o.nom && !cite(k) && (!o.sexe || !OO[k].sexe || OO[k].sexe === o.sexe));   // pas un organe de l'autre sexe : trop facile
   const out = [], noms = new Set([o.nom]);
   for (const k of [...melange(ids.filter((k) => OO[k].groupe === o.groupe)), ...melange(ids.filter((k) => OO[k].groupe !== o.groupe))]) {
     if (out.length >= n) break; if (!noms.has(OO[k].nom)) { noms.add(OO[k].nom); out.push(k); }
@@ -130,7 +135,7 @@ async function fabriquer(sec, id, type) {
   } else {
     q.prompt = `<span>Clique dans le modèle sur :</span> <b class="etcible">${esc(o.nom)}</b>`;
     q.choix = null;
-    q.vue = { mode: 'choisir', id: null };
+    q.vue = { mode: 'choisir', id: null, sexe: o.sexe };
   }
   return q;
 }
@@ -449,7 +454,7 @@ const CQ_KEY = 'atlas-etude-cartes';
 const CQ = lire(CQ_KEY, {});
 const cq = { data: null };
 async function chargerCartes() {
-  if (!cq.data) cq.data = await fetch('data/cartes.json?v=417a2521b8').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (!cq.data) cq.data = await fetch('data/cartes.json?v=538e93b4a7').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   return cq.data;
 }
 // Cartes dont une pièce est dans la liste L ([[section, id]]) ; la pièce montrée = la 1re de la carte présente dans L
@@ -542,14 +547,14 @@ function htmlCourte(s, id) {
 }
 // Espace / Entrée : retourner la carte ; 1 ou ← : à revoir ; 2 ou → : je savais
 addEventListener('keydown', (e) => {
-  if (!fi.cartes || !main?.querySelector('.etcarte') || e.target.closest?.('input, textarea')) return;
+  if (!etudeOuverte() || !fi.cartes || !main?.querySelector('.etcarte') || e.target.closest?.('input, textarea')) return;
   const b = (x) => main.querySelector(`[data-x="${x}"]`);
   const x = (e.key === ' ' || e.key === 'Enter') ? b('retourner') : (e.key === '1' || e.key === 'ArrowLeft') ? b('non') : (e.key === '2' || e.key === 'ArrowRight') ? b('oui') : null;
   if (x) { e.preventDefault(); x.click(); }
 });
 
 // ---------- Quiz (correction immédiate) ----------
-const qz = { on: false, types: lire('atlas-etude-types', ['fiche', 'nommer', 'legende', 'retrouver']), source: 'cm', q: null, rep: null, score: 0, n: 0, deja: new Set(), ratees: [], pool: [] };
+const qz = { on: false, types: lire('atlas-etude-types', ['fiche', 'nommer', 'legende', 'retrouver']), source: 'cm', q: null, rep: null, fait: false, score: 0, n: 0, deja: new Set(), ratees: [], pool: [] };
 function choixTypes(sel, cible) {
   return `<div class="etchips">${Object.entries(TYPES).map(([k, t]) => `<button type="button" class="exchip ettype" data-t="${k}" aria-pressed="${sel.includes(k)}"><b>${t}</b><span class="etcmt">${TYPE_AIDE[k]}</span></button>`).join('')}</div>`;
 }
@@ -608,8 +613,10 @@ async function questionQuiz() {
   qz.deja.add(k); if (qz.deja.size >= qz.pool.length) qz.deja.clear();
   const [s, id] = deCle(k), type = qz.types[Math.floor(Math.random() * qz.types.length)];
   main.innerHTML = '<p class="etvide">Préparation de la question…</p>';
-  qz.q = await fabriquer(s, id, type); qz.rep = null;
+  qz.q = null; const q = await fabriquer(s, id, type);
   if (!qz.on) return;
+  Object.assign(qz, { q, rep: null, fait: false });
+  if (onglet !== 'quiz') return;   // parti ailleurs pendant la préparation : la question attend son retour
   afficherQuestionQuiz();
 }
 function afficherQuestionQuiz() {
@@ -617,26 +624,31 @@ function afficherQuestionQuiz() {
   const corps = cadreQuestion(`<div class="exhead"><span class="exnum">${pts('Quiz', TYPES[q.type], esc(SYSTEMES[q.sec].court))}</span><span class="etscore" title="Bonnes réponses">${qz.n ? `${qz.score} / ${qz.n}` : ''}</span></div>`, q);
   let v = null;
   if (q.vue) {
-    v = placerVue(main.querySelector('.etv3dhote')); v.choix = null;
-    v.afficher({ sec: q.sec, ...q.vue, tourne: q.vue.mode !== 'choisir', onPick: (pid) => { if (qz.rep == null) repondreQuiz(pid); } });
+    v = placerVue(main.querySelector('.etv3dhote')); v.choix = qz.fait && juste(q, qz.rep) ? qz.rep : null;
+    // le modèle ne sert à répondre que dans « Retrouver » ; ailleurs un clic dessus ne fait rien
+    v.afficher({ sec: q.sec, ...q.vue, tourne: q.vue.mode !== 'choisir', onPick: q.type === 'retrouver' ? (pid) => { if (!qz.fait) repondreQuiz(pid); } : null });
   }
   corps.innerHTML = `<p class="exq">${q.prompt}</p>
     ${q.choix ? `<div class="qchoices exchoix">${q.choix.map((c) => `<button type="button" data-v="${esc(c.v)}">${esc(c.t)}</button>`).join('')}</div>` : '<p class="etsub" id="etret">Clique la pièce dans le modèle.</p>'}
     <div class="etcorr" hidden></div>
     <div class="exbtns"><button class="btn" type="button" data-x="fin">Terminer</button><button class="btn" type="button" data-x="passer">Passer</button><button class="btn primary" type="button" data-x="suiv" hidden>Suivante</button></div>`;
-  corps.querySelectorAll('.exchoix button').forEach((b) => b.addEventListener('click', () => { if (qz.rep == null) repondreQuiz(b.dataset.v); }));
-  corps.querySelector('[data-x="passer"]').addEventListener('click', () => { if (qz.rep == null) repondreQuiz(null); else questionQuiz(); });
+  corps.querySelectorAll('.exchoix button').forEach((b) => b.addEventListener('click', () => { if (!qz.fait) repondreQuiz(b.dataset.v); }));
+  corps.querySelector('[data-x="passer"]').addEventListener('click', () => { if (!qz.fait) repondreQuiz(null); });
   corps.querySelector('[data-x="suiv"]').addEventListener('click', questionQuiz);
   corps.querySelector('[data-x="fin"]').addEventListener('click', finQuiz);
+  if (qz.fait) montrerCorrection();   // retour après « Voir la fiche » : la question est déjà corrigée
 }
 function repondreQuiz(r) {
-  const q = qz.q, ok = juste(q, r), corps = main.querySelector('.etqcorps');
-  qz.rep = r; qz.n++; if (ok) qz.score++; else qz.ratees.push({ q, r });
+  const q = qz.q, ok = juste(q, r);
+  qz.rep = r; qz.fait = true; qz.n++; if (ok) qz.score++; else qz.ratees.push({ q, r });
   noter(cle(q.sec, q.id), ok, { type: q.type, rep: r });
-  badges();
+  if (q.type === 'retrouver' && ok) vue?.choisir(r);
+  badges(); montrerCorrection();
+}
+function montrerCorrection() {
+  const q = qz.q, r = qz.rep, ok = juste(q, r), corps = main.querySelector('.etqcorps');
   corps.querySelectorAll('.exchoix button').forEach((b) => { b.disabled = true; if (b.dataset.v === (q.type === 'legende' ? q.part.nom : q.id)) b.classList.add('ok'); else if (b.dataset.v === r) b.classList.add('ko'); });
   if (q.type === 'retrouver' && vue) {
-    vue.choisir(r);
     const ret = corps.querySelector('#etret');
     if (ret) ret.innerHTML = r ? `<span>Tu as cliqué :</span> <b>${esc(O(q.sec)[r]?.nom || '')}</b>` : '';
     if (!ok) vue.afficher({ sec: q.sec, mode: 'contexte', id: q.id, tourne: false });   // montre où était la bonne pièce
@@ -742,7 +754,7 @@ function questionExamen() {
   ticExamen();
   if (q.vue) {
     const v = placerVue(main.querySelector('.etv3dhote')); v.choix = q.type === 'retrouver' ? r : null;
-    v.afficher({ sec: q.sec, ...q.vue, tourne: q.vue.mode !== 'choisir', onPick: (pid) => {
+    v.afficher({ sec: q.sec, ...q.vue, tourne: q.vue.mode !== 'choisir', onPick: q.type !== 'retrouver' ? null : (pid) => {
       ex.rep[ex.i] = pid; v.choisir(pid);
       const p = $('etret'); if (p) p.innerHTML = `<span>Ta réponse :</span> <b>${esc(O(q.sec)[pid].nom)}</b> <span>(tu peux cliquer une autre pièce)</span>`;
       majBoutons();
@@ -817,7 +829,7 @@ function vueErreurs() {
     ${L.length ? `<div class="exbtns etgauche"><button class="btn primary" type="button" data-x="quiz">Refaire mes erreurs en quiz (${L.length})</button><button class="btn" type="button" data-x="cartes">Revoir en cartes questions</button></div>
     <ol class="exerr eterrliste">${L.map((k) => {
       const [s, id] = deCle(k), o = O(s)[id], e = ERR[k];
-      const rep = e.rep == null ? '' : e.type === 'legende' ? esc(e.rep) : esc(O(s)[e.rep]?.nom || '');
+      const rep = e.rep == null ? '' : e.type === 'legende' ? esc(O(s)[e.rep]?.nom || e.rep) : esc(O(s)[e.rep]?.nom || '');
       return `<li><div class="exe1"><span class="dot" style="background:${SEC_COUL(s)}"></span><b>${esc(o.nom)}</b> <span class="exnum">${esc(SYSTEMES[s].court)}</span></div>
         <div class="exe2">${pts(`Ratée ${e.n} fois`, `<span>dernière fois le</span> <span>${dateCourte(e.t)}</span>`, TYPES[e.type] || (e.type === 'carte' ? 'Cartes' : ''), rep ? `<span>ta réponse :</span> <span>${rep}</span>` : '', e.suite ? `${e.suite} bonne réponse depuis` : '')}</div>
         <div class="exe3"><b>À retenir.</b> ${esc(o.retenir || '')}</div>
@@ -838,7 +850,7 @@ const co = { data: null, cm: lire('atlas-etude-cours', null), q: '', cache: lire
 const TXT_PLIE = { true: '› Afficher les CM', false: '‹ Masquer les CM' };
 const CACHES = [['', 'Tout voir'], ['titre', 'Cacher les titres'], ['texte', 'Cacher le texte']];
 async function chargerCours() {
-  if (!co.data) co.data = await fetch('data/cours.json?v=420160a2a5').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (!co.data) co.data = await fetch('data/cours.json?v=a7489a375f').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   if (!co.m3d) co.m3d = await fetch('data/cours3d.json?v=cb4335f1e5').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   return co.data;
 }

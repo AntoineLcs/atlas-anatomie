@@ -59,7 +59,7 @@ CARTES = [
     (NEPH, 'Néphrons corticaux : quelle proportion ?', '80 à 85 %'),
     (NEPH, 'Néphron cortical : où est le corpuscule, comment est l’anse ?', 'Corpuscule haut dans le cortex, anse courte'),
     (NEPH, 'Néphron juxtamédullaire : où est le corpuscule, comment est l’anse ?', 'Corpuscule près de la médulla, anse longue qui plonge dans la pyramide'),
-    (NEPH, 'Tubule contourné proximal : il réabsorbe quoi ?', '90 % de l’eau, avec Na⁺, Cl⁻, glucose et acides aminés'),
+    (NEPH, 'Tubule contourné proximal : il réabsorbe quoi ?', '65 % de l’eau, avec Na⁺, Cl⁻, tout le glucose et les acides aminés'),
     (NEPH, 'Tubule contourné proximal : réabsorption obligatoire ou facultative ?', 'Obligatoire'),
     (NEPH, 'Anse de Henlé : quel est son rôle ?', 'Créer un gradient osmotique (contre-courant) : concentrer'),
     (NEPH, 'Anse de Henlé : quelle partie est perméable à l’eau ?', 'La partie descendante (l’ascendante est imperméable)'),

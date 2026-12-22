@@ -2,22 +2,22 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { chargerMaillages } from './maillages.js?v=af333df417';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=9d6c9dca81';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=c6edd12e97';
 import * as CY from './cycle.js?v=d28a66b798';
-import { traduireObjet, observer } from './i18n.js?v=145ff207b4';
+import { traduireObjet, observer } from './i18n.js?v=93709a3322';
 import { revEtat } from './revision.js?v=f53ac12004';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=5d1fe16cf4';
-import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=79e74e6ace';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=22f76cae3a';
+import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=1bc527c21c';
 import { $, reduceMotion, tactile, esc } from './atlas/commun.js?v=185a93bec2';
 import { installer as installerBattement } from './atlas/battement.js?v=6bbe6cc566';
 import { installer as installerCycle } from './atlas/cycle-hormonal.js?v=827457a40f';
-import { installer as installerFleches } from './atlas/fleches.js?v=c77c4f0b6b';
+import { installer as installerFleches } from './atlas/fleches.js?v=a476c26fef';
 import { installer as installerLegendes } from './atlas/legendes.js?v=32bc7a2ad5';
-import { installer as installerBoussole } from './atlas/boussole.js?v=2ab28874d3';
-import { installer as installerGuide } from './atlas/guide.js?v=50011ffc46';
+import { installer as installerBoussole } from './atlas/boussole.js?v=458971e8f1';
+import { installer as installerGuide } from './atlas/guide.js?v=39705810a6';
 import { installer as installerPanneaux } from './atlas/panneaux.js?v=ac9a1da85a';
 import { installer as installerPuzzle } from './atlas/puzzle.js?v=4451b2fa6d';
-import { installer as installerAnnuler } from './atlas/annuler.js?v=21f1a9431a';
+import { installer as installerAnnuler } from './atlas/annuler.js?v=3105b7c735';
 import { installer as installerVisite } from './atlas/visite.js?v=ce76edd2b0';
 
 // ATLAS : l'atlas vu par les modules d'atlas/ (accès en lecture, et en écriture pour les variables qu'ils modifient).
@@ -101,7 +101,13 @@ let showArrows = true;
 const host = $('scene');
 
 // ---------- Rendu ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (err) {
+  // pas de WebGL (vieil appareil, accélération matérielle coupée) : on l'explique au lieu de rester sur « Chargement… »
+  $('loader').classList.add('sans3d');
+  $('loadtxt').textContent = 'La 3D ne peut pas s’afficher : ce navigateur n’a pas accès à WebGL. Active l’accélération matérielle dans ses réglages ou essaie un autre navigateur, puis recharge la page.';
+  throw err;
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.9;
@@ -154,8 +160,14 @@ function pick(e) {
   return best ? { object: best, point: best.position.clone() } : null;
 }
 
+const doigts = new Map();   // doigts posés sur la vue : id -> dernier événement
 renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (e.rejoue) return;     // voir pincer()
   stopIntro();
+  if (e.pointerType === 'touch') {
+    doigts.set(e.pointerId, e);
+    if (doigts.size > 1) { pincer(); return; }
+  }
   // Souris : clic gauche glissé = faire glisser la vue (un simple clic choisit l'organe), clic droit = déplacer un organe
   // et rien d'autre, la vue ne tourne qu'avec la boussole (#gizmo). Au doigt, rien ne change (un doigt dans le vide tourne).
   controls.enableRotate = e.pointerType !== 'mouse';   // sinon Maj/Ctrl + clic gauche ferait tourner (OrbitControls)
@@ -171,7 +183,25 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   }
 });
 
+// Un 2e doigt se pose : c'est un zoom. Si le 1er avait attrapé un organe, on le lâche où il était
+// et on rejoue son appui pour OrbitControls, qui ne l'avait pas reçu (controls.enabled était coupé).
+function pincer() {
+  if (!press) return;
+  const p = press; press = null;
+  controls.enabled = true; host.style.cursor = '';
+  if (p.dragging) {
+    const m = p.hit.object; m.renderOrder = 0; m.material.depthTest = true;
+    dropUndo();
+  }
+  if (!p.plane) return;
+  const d = doigts.get(p.id);
+  const ev = new PointerEvent('pointerdown', { pointerId: p.id, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: d.clientX, clientY: d.clientY, bubbles: false, cancelable: true });
+  ev.rejoue = true;
+  renderer.domElement.dispatchEvent(ev);
+}
+
 renderer.domElement.addEventListener('pointermove', (e) => {
+  if (doigts.has(e.pointerId)) doigts.set(e.pointerId, e);
   if (press && press.plane) {
     if (!press.dragging && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 4) {
       press.dragging = true; host.style.cursor = 'grabbing'; setTip(null);
@@ -194,10 +224,13 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'mouse' && !press) hoverAt(e);
 });
 
-window.addEventListener('pointerup', (e) => {
+window.addEventListener('pointerup', lacher);
+window.addEventListener('pointercancel', lacher);
+function lacher(e) {
+  doigts.delete(e.pointerId);
   if (!press) return;
   const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y);
-  if (!press.dragging && moved < 5) {
+  if (!press.dragging && moved < 5 && e.type === 'pointerup') {
     const m = press.hit && !press.hit.object.userData.repere ? press.hit.object : null;
     onOrganClick(m);
   }
@@ -209,7 +242,7 @@ window.addEventListener('pointerup', (e) => {
   if (press.plane && renderer.domElement.hasPointerCapture?.(press.id)) renderer.domElement.releasePointerCapture(press.id);
   controls.enabled = true; host.style.cursor = '';
   press = null;
-});
+}
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());   // le clic droit sert à déplacer les organes
 renderer.domElement.addEventListener('pointerleave', () => { if (!press) { setHover(null); setTip(null); } });
 
@@ -249,11 +282,12 @@ function paintSexe() {
   $('bSexe').setAttribute('aria-pressed', String(SEXE === 'f'));
   $('bSexe').title = SEXE === 'f' ? 'Modèle féminin affiché : passer au modèle masculin' : 'Modèle masculin affiché : passer au modèle féminin';
 }
-$('bSexe').addEventListener('click', () => {
-  stopIntro(); SEXE = SEXE === 'f' ? 'h' : 'f';
+// Change de modèle ; SYS = null oblige showSystem à reconstruire la scène
+function changerSexe(s) {
+  SEXE = s; SYS = null;
   try { localStorage.setItem('atlas-sexe', SEXE); } catch { /* stockage indisponible */ }
-  const id = SYS_ID; SYS = null; showSystem(id);
-});
+}
+$('bSexe').addEventListener('click', () => { stopIntro(); changerSexe(SEXE === 'f' ? 'h' : 'f'); showSystem(SYS_ID); });
 
 // nouveaux : true = toute la scène (changement de section) ; sinon on ajoute ces pièces à la scène déjà affichée (corps entier, chargement en fond)
 function buildMeshes(data, ajout = false) {
@@ -807,7 +841,7 @@ function paintRev() {
 }
 
 // ---------- Annuler un déplacement ---------- → atlas/annuler.js
-const { pushUndo, clearUndo } = installerAnnuler(ATLAS);
+const { pushUndo, dropUndo, clearUndo } = installerAnnuler(ATLAS);
 
 // ---------- Puzzle ---------- → atlas/puzzle.js
 const { flashes, GHOST, PUZZLE_CAM, puzzle, isShown, activePickables, toPx, stopPuzzle, puzzleDragUpdate, puzzleDrop, updateGhost, setMsg, renderPuzzleCard, updateList } = installerPuzzle(ATLAS);
@@ -975,12 +1009,14 @@ document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.secmen
 addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 async function showSystem(id) {
   if (!SYSTEMES[id]) id = ORDRE[0];
-  if (SYS === SYSTEMES[id] || loadingSys === id) return;
-  loadingSys = id;
-  if (puzzle.on) stopPuzzle();
+  if (loadingSys === id || (SYS === SYSTEMES[id] && !loadingSys)) return;
   document.querySelectorAll('#tabs [data-sys]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sys === id)));
   $('secName').textContent = SYSTEMES[id].court; $('secDot').style.background = SEC_COUL(id);
-  const loader = $('loader'); loader.hidden = false; loader.style.opacity = 1; $('loadbar').style.width = '0%';
+  const loader = $('loader');
+  if (SYS === SYSTEMES[id]) { loadingSys = null; loader.hidden = true; return; }   // retour en arrière pendant un chargement : la section est encore là
+  loadingSys = id;
+  if (puzzle.on) stopPuzzle();
+  loader.hidden = false; loader.style.opacity = 1; $('loadbar').style.width = '0%';
   $('loadtxt').textContent = 'Chargement : ' + SYSTEMES[id].nom.toLowerCase() + '…';
   try {
     const data = SYSTEMES[id].composite ? await loadComposite(SYSTEMES[id]) : await loadData(SYSTEMES[id].data);
@@ -1189,7 +1225,7 @@ function compoHTML(id) {
     ${u.zones ? '<p class="chint">Zones tracées d’après le cours sur le modèle 3D : les limites sont approximatives.</p>' : ''}
     ${u.marks?.length ? `<p class="chint">Repères fléchés : ${u.marks.map((k) => esc(k.nom)).join(', ')}.</p>` : ''}
     <div class="ctools"><button type="button" class="ctog" data-c="fleches" aria-pressed="${showArrows}">Flèches</button><button type="button" class="ctog" data-c="ecarter" aria-pressed="${m.userData.sepTarget > 0}">Écarter les parties</button></div>
-    <p class="chint">Survole l’organe, une partie ou une étiquette pour la repérer ; clique une partie pour zoomer dessus.</p>
+    <p class="chint">${tactile ? 'Touche une partie ou une étiquette pour zoomer dessus.' : 'Survole l’organe, une partie ou une étiquette pour la repérer ; clique une partie pour zoomer dessus.'}</p>
     <ul>${P.map(([nom], i) => `<li><button type="button" class="part" data-i="${i}" aria-pressed="${m.userData.focusPart === i}"><span class="dot" style="background:#${m.userData.partCols[i].getHexString()}"></span><span class="pn">${esc(nom)}</span></button></li>`).join('')}</ul></div>`;
 }
 function bindCompo(id) {
@@ -1225,6 +1261,7 @@ const { GZ, drawGizmo } = installerBoussole(ATLAS);
 let dernierSys = '';
 // Ouvre une section et y choisit un organe (fiche d'Étude « Voir dans l'atlas », recherche du Corps entier)
 async function allerOrgane(sec, id) {
+  const sx = SYSTEMES[sec].ORGANES[id]?.sexe; if (sx && sx !== SEXE) changerSexe(sx);   // utérus demandé depuis Étude alors que l'atlas est sur Homme
   location.hash = sec; await showSystem(sec);
   if (organs[id]) { if (organs[id].userData.hidden) setHidden(id, false); select(id); }
 }

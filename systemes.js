@@ -1,17 +1,17 @@
 // Sections de l'atlas : un système à la fois, pour ne pas tout afficher d'un coup.
-import * as digestif from './organes.js?v=7da25792fb';
+import * as digestif from './organes.js?v=33045f53aa';
 import * as respiratoire from './respiratoire.js?v=cb625fd0f2';
 import * as squelette from './squelette.js?v=a1c50f4f40';
 import * as coeur from './coeur.js?v=e88e1c9fc9';
-import * as endocrine from './endocrine.js?v=6c5f4230cf';
+import * as endocrine from './endocrine.js?v=e44e58ed65';
 import * as muscles from './muscles.js?v=491409d54d';
-import * as articulations from './articulations.js?v=3fcac74e25';
+import * as articulations from './articulations.js?v=2e2f031411';
 import * as lymphatique from './lymphatique.js?v=749c574848';
 import * as oreille from './oreille.js?v=c37d977561';
 import * as tissus from './tissus.js?v=4becd27caa';
-import * as urinaire from './urinaire.js?v=3f345e1ff4';
-import * as reproducteur from './reproducteur.js?v=ca9ead33d1';
-import * as peau from './peau.js?v=3050a49e50';
+import * as urinaire from './urinaire.js?v=ab29390480';
+import * as reproducteur from './reproducteur.js?v=8e23a05ca4';
+import * as peau from './peau.js?v=11d449dc8f';
 
 export const SYSTEMES = {
   digestif: {

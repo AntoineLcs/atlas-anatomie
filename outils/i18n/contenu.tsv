@@ -230,7 +230,7 @@ Foie, estomac et rate sont juste sous le diaphragme.	Liver, stomach and spleen l
 Squelette	Skeleton
 Repères osseux	Bony landmarks
 Vertèbres T10 à L5, côtes 7 à 12, os coxaux et sacrum, pour situer les organes.	Vertebrae T10 to L5, ribs 7 to 12, hip bones and sacrum, to locate the organs.
-Rebord costal et ceinture ilio-pubienne : limites apparentes de l’abdomen. L’œsophage descend jusqu’à T11, le tronc cœliaque naît en T12.	Costal margin and iliopubic girdle: apparent limits of the abdomen. The oesophagus descends to T11; the coeliac trunk arises at T12.
+Rebord costal et cintre ilio-pubien : limites apparentes de l’abdomen. L’œsophage descend jusqu’à T11, le tronc cœliaque naît en T12.	Costal margin and iliopubic girdle: apparent limits of the abdomen. The oesophagus descends to T11; the coeliac trunk arises at T12.
 Les 9 régions de l’abdomen se tracent à partir de ces repères.	The 9 regions of the abdomen are drawn from these landmarks.
 Respiratoire	Respiratory
 Appareil respiratoire	Respiratory system
@@ -611,7 +611,7 @@ Disque et ménisques en fibrocartilage améliorent la congruence ; un disque ab�
 Disques intervertébraux	Intervertebral discs
 Amortissent la colonne	Cushion the spine
 23 disques entre les corps vertébraux, de C2-C3 à L5-S1 : un anneau fibreux autour d’un noyau pulpeux.	23 discs between the vertebral bodies, from C2-C3 to L5-S1: an annulus fibrosus around a nucleus pulposus.
-Amphiarthrose (articulation cartilagineuse) de type symphyse : mobilité faible, de 0 à ±.	Amphiarthrosis (cartilaginous joint) of the symphysis type: little mobility, from 0 to ±.
+Amphiarthrose (articulation cartilagineuse) de type symphyse : mobilité + (faible).	Amphiarthrosis (cartilaginous joint) of the symphysis type: mobility + (low).
 Anneau fibreux en fibrocartilage (collagène I et II, résistant à la traction) et noyau pulpeux central, riche en eau.	Annulus fibrosus of fibrocartilage (collagen I and II, resistant to traction) and a central nucleus pulposus, rich in water.
 Amortir les charges et permettre de petits mouvements entre 2 vertèbres ; additionnés, ils donnent la mobilité de la colonne.	Absorb loads and allow small movements between 2 vertebrae; added together, they give the spine its mobility.
 Disque intervertébral = fibrocartilage, comme les ménisques et les bourrelets.	Intervertebral disc = fibrocartilage, like the menisci and labra.
@@ -628,7 +628,7 @@ Ligament = os à os ; tendon = muscle à os.	Ligament = bone to bone; tendon = m
 Symphyse pubienne	Pubic symphysis
 Ferme le bassin en avant	Closes the pelvis in front
 Union des 2 os pubis par un disque interpubien en fibrocartilage.	Union of the 2 pubic bones by a fibrocartilage interpubic disc.
-Amphiarthrose (cartilagineuse) de type symphyse : presque immobile.	Amphiarthrosis (cartilaginous) of the symphysis type: almost immobile.
+Amphiarthrose (cartilagineuse) de type symphyse : mobilité + (faible).	Amphiarthrosis (cartilaginous) of the symphysis type: mobility + (low).
 Classification	Classification
 Synostoses (osseuses, immobiles) ; synarthroses (fibreuses : sutures, syndesmoses) ; amphiarthroses (cartilagineuses : synchondroses, symphyses) ; diarthroses (synoviales, mobiles).	Synostoses (bony, immobile); synarthroses (fibrous: sutures, syndesmoses); amphiarthroses (cartilaginous: synchondroses, symphyses); diarthroses (synovial, mobile).
 Symphyse pubienne et disques intervertébraux sont des symphyses.	The pubic symphysis and intervertebral discs are symphyses.
@@ -1138,7 +1138,7 @@ Glande vitale	Vital gland
 Glande triangulaire, jaunâtre et friable, posée sur le pôle supérieur du rein.	Triangular, yellowish, friable gland sitting on the upper pole of the kidney.
 En arrière le diaphragme, en bas le rein. À droite : foie et veine cave inférieure.	Behind, the diaphragm; below, the kidney. On the right: liver and inferior vena cava.
 Cortex	Cortex
-Zone glomérulée : minéralocorticoïdes (aldostérone : Na⁺, K⁺, pression et volume sanguin). Zone fasciculée : glucocorticoïdes (cortisol : glucose, rythme jour-nuit, résistance au stress). Zone réticulée : androgènes (DHA).	Zona glomerulosa: mineralocorticoids (aldosterone: Na⁺, K⁺, blood pressure and volume). Zona fasciculata: glucocorticoids (cortisol: glucose, day-night rhythm, stress resistance). Zona reticularis: androgens (DHEA).
+Zone glomérulée : minéralocorticoïdes (aldostérone : Na⁺, K⁺, pression et volume sanguin). Zone fasciculée : glucocorticoïdes (cortisol : glucose, rythme jour-nuit, résistance au stress). Zone réticulée : androgènes (DHEA, ou DHA).	Zona glomerulosa: mineralocorticoids (aldosterone: Na⁺, K⁺, blood pressure and volume). Zona fasciculata: glucocorticoids (cortisol: glucose, day-night rhythm, stress resistance). Zona reticularis: androgens (DHEA).
 Médulla	Medulla
 Cellules chromaffines (ganglion sympathique modifié) : adrénaline et noradrénaline, qui intensifient les réactions au stress et à l’effort.	Chromaffin cells (modified sympathetic ganglion): adrenaline and noradrenaline, which intensify reactions to stress and exertion.
 Artère phrénique inférieure, artère surrénale moyenne, artère rénale. Innervation par le plexus solaire.	Inferior phrenic artery, middle suprarenal artery, renal artery. Innervation by the coeliac (solar) plexus.
@@ -1149,7 +1149,7 @@ En arrière le diaphragme, en bas le rein. À gauche : estomac et aorte.	Behind,
 Aldostérone	Aldosterone
 Hémorragie → rénine (rein) → angiotensine I → angiotensine II (poumons) → aldostérone → réabsorption de Na⁺ et d’eau → le volume sanguin remonte.	Haemorrhage → renin (kidney) → angiotensin I → angiotensin II (lungs) → aldosterone → reabsorption of Na⁺ and water → blood volume rises again.
 Androgènes	Androgens
-DHA : pilosité axillaire et pubienne, poussée de croissance de fin de puberté. Après la ménopause, seule source d’œstrogènes.	DHEA: armpit and pubic hair, growth spurt at the end of puberty. After menopause, the only source of oestrogens.
+DHEA (ou DHA) : pilosité axillaire et pubienne, poussée de croissance de fin de puberté. Après la ménopause, seule source d’œstrogènes.	DHEA: armpit and pubic hair, growth spurt at the end of puberty. After menopause, the only source of oestrogens.
 Les surrénales sont des glandes endocrines vitales.	The adrenals are vital endocrine glands.
 Glande mixte	Mixed gland
 Glande à la fois exocrine (suc digestif) et endocrine (insuline, glucagon).	Gland that is both exocrine (digestive juice) and endocrine (insulin, glucagon).
@@ -2297,7 +2297,7 @@ Glomérule (pelote de capillaires) entre l’artériole afférente qui entre et 
 Filtration	Filtration
 Trois filtres : endothélium (pores de 70 à 100 nm), membrane basale (retient les protéines), fentes entre les pédicelles des podocytes (6 à 7 nm). Pression nette de filtration 10 mmHg, débit 105 à 125 mL/min. L’albumine (7,1 nm) passe à moins de 1 %.	Three filters: endothelium (70 to 100 nm pores), basement membrane (holds back proteins), slits between podocyte foot processes (6 to 7 nm). Net filtration pressure 10 mmHg, rate 105 to 125 mL/min. Less than 1 % of albumin (7.1 nm) gets through.
 Le long du tubule	Along the tubule
-Tubule contourné proximal : réabsorption obligatoire (90 % de l’eau, avec Na⁺, Cl⁻, glucose, acides aminés). Anse : gradient osmotique, contre-courant (descendante perméable à l’eau, ascendante imperméable). Tubule distal (peu de villosités) et collecteur : cellules principales (récepteurs ADH et aldostérone) et intercalaires (pH) ; réabsorption facultative de l’eau sous ADH ; sécrétion de H⁺, K⁺, ammonium, créatinine.	Proximal convoluted tubule: obligatory reabsorption (90 % of the water, with Na⁺, Cl⁻, glucose, amino acids). Loop: osmotic gradient, countercurrent (descending limb permeable to water, ascending limb impermeable). Distal tubule (few villi) and collecting duct: principal cells (ADH and aldosterone receptors) and intercalated cells (pH); facultative water reabsorption under ADH; secretion of H⁺, K⁺, ammonium, creatinine.
+Tubule contourné proximal : réabsorbe 65 % de l’eau, avec Na⁺, Cl⁻, tout le glucose et les acides aminés. Anse : gradient osmotique, contre-courant (descendante perméable à l’eau, ascendante imperméable). Tubule distal (peu de villosités) et collecteur : cellules principales (récepteurs ADH et aldostérone) et intercalaires (pH) ; réabsorption facultative de l’eau sous ADH ; sécrétion de H⁺, K⁺, ammonium, créatinine.	Proximal convoluted tubule: reabsorbs 65 % of the water, with Na⁺, Cl⁻, all the glucose and the amino acids. Loop: osmotic gradient, countercurrent (descending limb permeable to water, ascending limb impermeable). Distal tubule (few villi) and collecting duct: principal cells (ADH and aldosterone receptors) and intercalated cells (pH); facultative water reabsorption under ADH; secretion of H⁺, K⁺, ammonium, creatinine.
 Urine diluée ou concentrée	Dilute or concentrated urine
 Sans ADH, le tubule collecteur reste imperméable à l’eau : urine diluée. Avec ADH, l’eau sort vers la médulla très concentrée : urine concentrée.	Without ADH, the collecting duct stays impermeable to water: dilute urine. With ADH, water leaves towards the highly concentrated medulla: concentrated urine.
 Filtrer (glomérule) → réabsorber (proximal) → concentrer (anse) → ajuster (distal et collecteur, ADH et aldostérone).	Filter (glomerulus) → reabsorb (proximal) → concentrate (loop) → fine-tune (distal and collecting duct, ADH and aldosterone).
@@ -2348,7 +2348,7 @@ Autorégulation : mécanisme myogène (les artérioles afférentes se contracten
 Rénine, angiotensine, aldostérone	Renin, angiotensin, aldosterone
 Hémorragie → rénine (rein) → l’angiotensinogène (foie) devient angiotensine I → enzyme de conversion (poumons) → angiotensine II : contraction des artérioles et sécrétion d’aldostérone (surrénale) → réabsorption de Na⁺ puis d’eau → le volume sanguin remonte ; excrétion de K⁺ et de H⁺.	Haemorrhage → renin (kidney) → angiotensinogen (liver) becomes angiotensin I → converting enzyme (lungs) → angiotensin II: constriction of the arterioles and secretion of aldosterone (adrenal) → reabsorption of Na⁺ then water → blood volume rises again; excretion of K⁺ and H⁺.
 Réabsorption et sécrétion	Reabsorption and secretion
-99 % de l’eau filtrée est réabsorbée. Tubule contourné proximal : réabsorption obligatoire (90 %, avec Na⁺, Cl⁻, glucose). Anse : gradient osmotique, écoulement à contre-courant. Tubule collecteur : réabsorption facultative de l’eau sous ADH, sécrétion de H⁺ (pH), K⁺, ammonium, créatinine, pénicilline. Réabsorption active = 6 % de l’énergie du corps au repos.	99 % of filtered water is reabsorbed. Proximal convoluted tubule: obligatory reabsorption (90 %, with Na⁺, Cl⁻, glucose). Loop: osmotic gradient, countercurrent flow. Collecting duct: facultative water reabsorption under ADH, secretion of H⁺ (pH), K⁺, ammonium, creatinine, penicillin. Active reabsorption = 6 % of the body’s energy at rest.
+99 % de l’eau filtrée est réabsorbée. Réabsorption obligatoire : 90 % en tout, dont 65 % dans le tubule contourné proximal (avec Na⁺, Cl⁻, glucose). Anse : gradient osmotique, écoulement à contre-courant. Tubule collecteur : réabsorption facultative de l’eau sous ADH, sécrétion de H⁺ (pH), K⁺, ammonium, créatinine, pénicilline. Réabsorption active = 6 % de l’énergie du corps au repos.	99 % of filtered water is reabsorbed. Obligatory reabsorption: 90 % in all, including 65 % in the proximal convoluted tubule (with Na⁺, Cl⁻, glucose). Loop: osmotic gradient, countercurrent flow. Collecting duct: facultative water reabsorption under ADH, secretion of H⁺ (pH), K⁺, ammonium, creatinine, penicillin. Active reabsorption = 6 % of the body’s energy at rest.
 Hypertension	Hypertension
 Essentielle (bénigne et lente, ou maligne et accélérée) ou secondaire : rénale (rétention de sel et d’eau, rénine accrue), endocrinienne (aldostérone, cortisol, phéochromocytome), résistance artérielle, rétrécissement de la valve aortique.	Essential (benign and slow, or malignant and accelerated) or secondary: renal (salt and water retention, increased renin), endocrine (aldosterone, cortisol, phaeochromocytoma), arterial resistance, narrowing of the aortic valve.
 Insuffisance rénale	Kidney failure
@@ -2575,7 +2575,7 @@ Ligament propre de l’ovaire (vers l’utérus), ligament suspenseur (vers la p
 Hormones et cycle	Hormones and cycle
 FSH : fait grandir les follicules. LH : déclenche l’ovulation (pic vers le jour 14) et forme le corps jaune. Œstrogènes : développement des organes génitaux et caractères sexuels, anabolisme des protéines, baisse du cholestérol, freinent FSH et LH en début de cycle. Progestérone : prépare l’endomètre à l’implantation et les seins, freine GnRH et LH. Relaxine : calme les contractions de l’utérus, assouplit la symphyse et le col. Inhibine : freine la FSH.	FSH: makes the follicles grow. LH: triggers ovulation (surge around day 14) and forms the corpus luteum. Oestrogens: development of the genital organs and sexual characteristics, protein anabolism, lower cholesterol, slow FSH and LH early in the cycle. Progesterone: prepares the endometrium for implantation and the breasts, slows GnRH and LH. Relaxin: calms uterine contractions, softens the symphysis and cervix. Inhibin: slows FSH.
 Contraception	Contraception
-Efficacité en usage courant : pilule 98 à 99,5 %, stérilet 96 à 98,5 %, diaphragme environ 90 %. La pilule apporte œstrogènes et progestatif, qui bloquent le pic de LH et donc l’ovulation.	Effectiveness in typical use: pill 98 to 99.5 %, IUD 96 to 98.5 %, diaphragm about 90 %. The pill provides oestrogen and progestin, which block the LH surge and therefore ovulation.
+Efficacité : pilule 98 à 99,5 %, stérilet 96 à 98,5 %, diaphragme 90 % avec un spermicide. La pilule apporte œstrogènes et progestatif, qui bloquent le pic de LH et donc l’ovulation.	Effectiveness: pill 98 to 99.5 %, IUD 96 to 98.5 %, diaphragm 90 % with a spermicide. The pill provides oestrogen and progestin, which block the LH surge and therefore ovulation.
 Ovaire = follicules (œstrogènes) puis corps jaune (progestérone).	Ovary = follicles (oestrogens) then corpus luteum (progesterone).
 Utérus, trompes et ovaire (coupe agrandie)	Uterus, uterine tubes and ovary (enlarged section)
 Cycle de l’ovaire et paroi de l’utérus	Ovarian cycle and uterine wall
@@ -2727,7 +2727,7 @@ Peau épaisse (paume des mains, face palmaire des doigts, plante des pieds : zon
 Protection, barrière	Protection, barrier
 La peau protège contre l’invasion par les microbes, les produits chimiques, les agents physiques (rayons UV, traumas légers) et la déshydratation.	The skin protects against invasion by microbes, chemicals, physical agents (UV rays, minor trauma) and dehydration.
 Vitamine D	Vitamin D
-Sous l’effet des UV, la peau transforme le 7-hydrocholestérol en vitamine D, nécessaire à l’absorption du calcium et du phosphate et à la fixation minérale dans l’os.	Under UV light, the skin turns 7-dehydrocholesterol into vitamin D, needed to absorb calcium and phosphate and to mineralize bone.
+Sous l’effet des UV, la peau transforme le 7-déhydrocholestérol en vitamine D, nécessaire à l’absorption du calcium et du phosphate et à la fixation minérale dans l’os.	Under UV light, the skin turns 7-dehydrocholesterol into vitamin D, needed to absorb calcium and phosphate and to mineralize bone.
 Absorption, excrétion	Absorption, excretion
 Deux fonctions limitées. Absorption : usage thérapeutique (AINS, antalgiques, hormones, nicotine en patch) ; exposition à des toxiques (le mercure). Excrétion : sodium (sueur), urée (quand la fonction rénale est atteinte), substances aromatiques (ail, épices).	Two limited functions. Absorption: therapeutic use (NSAIDs, painkillers, hormones, nicotine patches); exposure to toxins (mercury). Excretion: sodium (sweat), urea (when kidney function is impaired), aromatic substances (garlic, spices).
 Maladies	Diseases
@@ -2836,7 +2836,7 @@ Meissner = toucher, dans une papille du derme.	Meissner = touch, in a dermal pap
 Sensibilité	Sensation
 Toucher.	Touch.
 Récepteurs	Receptors
-Les récepteurs de la peau (diapo 13) : nocicepteur, terminaison libre → douleur ; corpuscule tactile non capsulé → froid et chaud ; mécanorécepteur cutané de type I (disque de Merkel) → pression légère ; corpuscule tactile capsulé (Meissner), dans une papille du derme → toucher ; mécanorécepteur cutané de type II (Ruffini) → étirement ; plexus de la racine du poil → récepteur du follicule pileux ; corpuscule lamelleux (Pacini) → pression.	Skin receptors (slide 13): nociceptor, free nerve ending → pain; non-encapsulated tactile corpuscle → cold and heat; type I cutaneous mechanoreceptor (Merkel disc) → light pressure; encapsulated tactile corpuscle (Meissner), in a dermal papilla → touch; type II cutaneous mechanoreceptor (Ruffini) → stretch; hair root plexus → hair follicle receptor; lamellar corpuscle (Pacini) → pressure.
+Les récepteurs de la peau (diapo 13) : nocicepteur, terminaison libre → douleur ; corpuscule tactile non capsulé (terminaison libre) → froid et chaud ; mécanorécepteur cutané de type I (disque de Merkel) → pression légère ; corpuscule tactile capsulé (Meissner), dans une papille du derme → toucher ; mécanorécepteur cutané de type II (Ruffini) → étirement ; plexus de la racine du poil → récepteur du follicule pileux ; corpuscule lamelleux (Pacini) → pression.	Skin receptors (slide 13): nociceptor, free nerve ending → pain; non-encapsulated tactile corpuscle (free ending) → cold and heat; type I cutaneous mechanoreceptor (Merkel disc) → light pressure; encapsulated tactile corpuscle (Meissner), in a dermal papilla → touch; type II cutaneous mechanoreceptor (Ruffini) → stretch; hair root plexus → hair follicle receptor; lamellar corpuscle (Pacini) → pressure.
 Sensibilité cutanée	Skin sensation
 Sensibilité cutanée : au toucher, à la pression, à la température et à la douleur. Corpuscules tactiles libres (Merkel) et encapsulés (Meissner) près de la surface ; corpuscules de Ruffini et de Pacini plus profonds.	Skin sensation: touch, pressure, temperature and pain. Free (Merkel) and encapsulated (Meissner) tactile corpuscles near the surface; Ruffini and Pacinian corpuscles deeper.
 Corpuscule lamelleux (de Pacini)	Lamellar corpuscle (Pacinian)
@@ -2851,11 +2851,11 @@ Ruffini = étirement.	Ruffini = stretch.
 Terminaisons nerveuses libres	Free nerve endings
 Douleur, froid et chaud	Pain, cold and heat
 Fibres nerveuses sans capsule qui montent jusque dans l’épiderme : nocicepteurs (douleur) et récepteurs du froid et du chaud (corpuscule tactile non capsulé).	Nerve fibres without a capsule that reach into the epidermis: nociceptors (pain) and cold and heat receptors (non-encapsulated tactile corpuscle).
-Terminaison libre = douleur ; non capsulé = froid et chaud.	Free ending = pain; non-encapsulated = cold and heat.
-Nocicepteur : récepteur de la douleur. Corpuscule tactile non capsulé : froid et chaud.	Nociceptor: pain receptor. Non-encapsulated tactile corpuscle: cold and heat.
+Terminaison libre = douleur, froid et chaud.	Free ending = pain, cold and heat.
+Nocicepteur : récepteur de la douleur. Corpuscule tactile non capsulé (terminaison libre) : froid et chaud.	Nociceptor: pain receptor. Non-encapsulated tactile corpuscle (free ending): cold and heat.
 Disque de Merkel	Merkel disc
 Pression légère	Light pressure
-Cellule de Merkel de la couche basale et terminaison nerveuse en disque : mécanorécepteur cutané de type I (corpuscule tactile non capsulé).	Merkel cell of the basal layer and disc-shaped nerve ending: type I cutaneous mechanoreceptor (non-encapsulated tactile corpuscle).
+Cellule de Merkel de la couche basale et terminaison nerveuse en disque : mécanorécepteur cutané de type I. Le cours l’appelle aussi « corpuscule tactile non capsulé », comme les récepteurs du froid et du chaud.	Merkel cell of the basal layer and disc-shaped nerve ending: type I cutaneous mechanoreceptor. The course also calls it a “non-encapsulated tactile corpuscle”, like the cold and heat receptors.
 Merkel = pression légère, dans la couche basale.	Merkel = light pressure, in the basal layer.
 Pression légère.	Light pressure.
 Plexus de la racine du poil	Hair root plexus

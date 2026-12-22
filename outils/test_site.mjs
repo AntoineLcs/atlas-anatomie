@@ -213,6 +213,23 @@ try {
   await p.click('[data-x="quitter"]');
   verifier(!!(await p.$('.etquizcartes')), '« Arrêter » les cartes lancées du Quiz ne revient pas au Quiz');
   console.log('ok  espace étude (schémas, cours avec diapo, cartes 3D)');
+  // Fiches : les organes féminins y sont même quand l'atlas est réglé sur Homme
+  etape = 'espace étude · fiches';
+  await p.click('[data-x="fiches"]'); await p.fill('.etsearch', 'utérus'); await p.waitForTimeout(200);
+  verifier(await p.$$eval('.etitem', (L) => L.length) > 0, 'Fiches : « utérus » introuvable avec l’atlas réglé sur Homme');
+  await p.click('[data-x="retquiz"]');
+  // Quiz « Nommer » : cliquer le modèle ne répond pas ; « Voir la fiche » puis retour garde la correction sans recompter
+  etape = 'espace étude · quiz';
+  for (const t of ['fiche', 'legende', 'retrouver']) await p.click(`[data-t="${t}"]`);
+  await p.click('[data-x="go"]'); await p.waitForSelector('.exchoix button', { timeout: 60000 }); await p.waitForTimeout(2000);
+  const bv = await p.locator('.v3dcanvas').boundingBox();
+  for (let k = 1; k < 9; k++) await p.mouse.click(bv.x + bv.width / 2, bv.y + (bv.height * k) / 9);
+  verifier(await p.$eval('.etcorr', (c) => c.hidden), 'Quiz « Nommer » : cliquer le modèle compte comme une réponse');
+  await p.click('.exchoix button'); const score = await p.textContent('.etscore');
+  await p.click('[data-x="fiche"]'); await p.click('#etude [data-o="quiz"]'); await p.waitForTimeout(500);
+  verifier(await p.$eval('.etcorr', (c) => !c.hidden) && await p.isVisible('[data-x="suiv"]') && await p.textContent('.etscore') === score, 'Quiz : la correction est perdue au retour de « Voir la fiche »');
+  await p.click('[data-x="fin"]');
+  console.log('ok  espace étude (fiches, quiz)');
   // Le bouton Étude rouvre toujours l'accueil, même après être parti d'un autre onglet
   const ongletEtude = () => p.evaluate(() => document.querySelector('#etude [aria-current="true"]')?.dataset.o);
   await p.click('#etude [data-x="atlas"]'); await p.waitForTimeout(300);

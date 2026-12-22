@@ -633,3 +633,9 @@ Ouvrir une section depuis le corps entier	Open a section from the whole body
 Dans Corps entier, quand un seul système est affiché (par exemple « Tout masquer » puis tu coches Appareil respiratoire), le bouton « Ouvrir … » apparaît dans la barre du bas : il ouvre cette section, avec sa liste d’organes, son puzzle et ses schémas.	In Whole body, when only one system is shown (for example “Hide all” then you tick Respiratory system), the “Open …” button appears in the bottom bar: it opens that section, with its list of organs, its puzzle and its diagrams.
 ‹ Masquer les CM	‹ Hide the lectures
 › Afficher les CM	› Show the lectures
+Touche une partie ou une étiquette pour zoomer dessus.	Tap a part or a label to zoom in on it.
+Ouvrir la section	Open the section
++{0} noms	+{0} names
+Pas assez de place pour tous les noms : range la fiche pour en voir plus, ou touche une partie dans la fiche	Not enough room for all the names: fold the card to see more, or tap a part in the card
+La 3D ne peut pas s’afficher : ce navigateur n’a pas accès à WebGL. Active l’accélération matérielle dans ses réglages ou essaie un autre navigateur, puis recharge la page.	3D cannot be displayed: this browser has no access to WebGL. Turn on hardware acceleration in its settings or try another browser, then reload the page.
++{0} nom	+{0} name

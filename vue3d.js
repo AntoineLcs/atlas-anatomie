@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { chargerMaillages } from './maillages.js?v=af333df417';
-import { SYSTEMES } from './systemes.js?v=9d6c9dca81';
+import { SYSTEMES } from './systemes.js?v=c6edd12e97';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const sexe = () => { try { return localStorage.getItem('atlas-sexe') === 'f' ? 'f' : 'h'; } catch { return 'h'; } };
@@ -72,7 +72,7 @@ export class Vue3D {
     this.meshes = new Map(); this.opts = {}; this.jeton = 0; this.actif = false;
     // clic sans glisser = choisir une pièce (mode « choisir »)
     let bas = null;
-    this.canvas.addEventListener('pointerdown', (e) => { bas = { x: e.clientX, y: e.clientY }; });
+    this.canvas.addEventListener('pointerdown', (e) => { bas = e.isPrimary ? { x: e.clientX, y: e.clientY } : null; });   // 2 doigts = zoom, pas un choix
     this.canvas.addEventListener('pointerup', (e) => {
       if (!bas || Math.hypot(e.clientX - bas.x, e.clientY - bas.y) > 6) { bas = null; return; }
       bas = null; const id = this.viser(e); if (id && this.opts.onPick) this.opts.onPick(id);
@@ -89,7 +89,7 @@ export class Vue3D {
     const hit = ray.intersectObjects([...this.meshes.values()].filter((m) => m.visible && m.userData.pickable), false)[0];
     return hit?.object.userData.id || null;
   }
-  // opts : { sec, id | ids, sexe (sinon celui de l'atlas), mode: 'seul' | 'contexte' | 'legende' | 'choisir' | 'tout', part, onPick, tourne }
+  // opts : { sec, id | ids, sexe (sinon celui de la pièce, ou de l'atlas), mode: 'seul' | 'contexte' | 'legende' | 'choisir' | 'tout', part, onPick, tourne }
   async afficher(opts) {
     const jeton = ++this.jeton; this.opts = opts;
     if (this.canvas.parentNode !== this.hote) this.hote.prepend(this.canvas);
@@ -99,9 +99,9 @@ export class Vue3D {
     if (jeton !== this.jeton) return;
     this.hote.classList.remove('charge');
     this.vider();
-    const O = SYSTEMES[opts.sec].ORGANES, seul = opts.mode === 'seul' || opts.mode === 'legende';
+    const O = SYSTEMES[opts.sec].ORGANES, sx = opts.sexe || O[opts.id]?.sexe || sexe(), seul = opts.mode === 'seul' || opts.mode === 'legende';
     for (const [id, d] of geos) {
-      const o = O[id]; if (!o || !pourSexe(o, opts.sexe)) continue;
+      const o = O[id]; if (!o || !pourSexe(o, sx)) continue;
       if (seul && !this.vise(id)) continue;
       const repere = o.groupe === 'repere';
       if (repere && !o.toujours) continue;
@@ -123,7 +123,7 @@ export class Vue3D {
       const u = m.userData, o = O[u.id], mat = m.material, a = m.geometry.attributes.color;
       const cible = this.vise(u.id);
       let op = 1; mat.emissiveIntensity = 0; mat.depthWrite = true; m.renderOrder = 0; mat.vertexColors = false; mat.color.set(o.couleur);
-      if (u.repere) { op = o.opacite ?? 0.3; mat.depthWrite = false; m.renderOrder = 2; }
+      if (u.repere) { op = o.opacite ?? 0.3; mat.depthWrite = false; m.renderOrder = 2; if (mode === 'contexte') { mat.color.copy(GRIS); op = Math.min(op, 0.16); } }   // une seule pièce en couleur
       else if (mode === 'contexte') {
         if (cible) { mat.emissive.set('#ff9a3c'); mat.emissiveIntensity = 0.35; }
         else { mat.color.copy(GRIS); op = 0.16; mat.depthWrite = false; m.renderOrder = 1; }
