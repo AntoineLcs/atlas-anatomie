@@ -278,13 +278,15 @@ try {
 
   // 6. Veille : la 3D n'est plus redessinée quand rien ne bouge, et repart au premier geste
   etape = 'veille';
+  for (const c of navigateur.contexts()) await c.close();   // les pages d'avant tournent encore et ralentissent tout
   const v = await page({ viewport: { width: 700, height: 500 } });
   await v.goto(BASE + '#oreille', { waitUntil: 'domcontentloaded' });
   await charge(v);
   await v.click('#bReset');
   const images = () => v.evaluate(() => window.atlasDebug.images);
-  let calme = false;
-  for (let i = 0; i < 20 && !calme; i++) { const n = await images(); await v.waitForTimeout(1500); calme = await images() === n; }
+  // la vue met une soixantaine d'images à se poser : sur une machine lente (GitHub), cela peut prendre plus de 30 s
+  let calme = false; const fin = Date.now() + 120000;
+  while (!calme && Date.now() < fin) { const n = await images(); await v.waitForTimeout(3000); calme = await images() === n; }
   verifier(calme, 'la 3D est redessinée en continu alors que rien ne bouge');
   const avant = await images();
   await v.evaluate(() => document.querySelector('#list .item[data-id]').click());

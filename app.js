@@ -864,8 +864,8 @@ function imageChangee() {
   const ms = root.children, taille = 33 + ms.length * 12;   // 33 = deux matrices et la coupe
   if (vue.length !== taille) { vue = new Float64Array(taille); vuePrec = new Float64Array(taille).fill(NaN); }
   nVue = 0;
-  for (const x of camera.matrixWorld.elements) noter(x, 2e-5);
-  for (const x of camera.projectionMatrix.elements) noter(x, 2e-5);
+  for (const x of camera.matrixWorld.elements) noter(x, 1e-4);
+  for (const x of camera.projectionMatrix.elements) noter(x, 1e-4);
   noter(clip.constant, 1e-4);
   for (const m of ms) {
     const t = m.material, a = m.geometry.attributes;
