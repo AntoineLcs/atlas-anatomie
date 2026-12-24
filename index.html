@@ -28,25 +28,25 @@
 </script>
 <script src="amorce.js?v=b92e3af75f" async></script>
 <!-- modules : liste écrite par outils/versions.py -->
-<link rel="modulepreload" href="app.js?v=7d1b9289cf">
+<link rel="modulepreload" href="app.js?v=904dbd8f35">
 <link rel="modulepreload" href="vendor/three/three.atlas.min.js?v=3bf65bc017">
 <link rel="modulepreload" href="vendor/three/addons/OrbitControls.js?v=80efaadea4">
 <link rel="modulepreload" href="vendor/three/addons/RoomEnvironment.js?v=85869bdd22">
 <link rel="modulepreload" href="maillages.js?v=468be03cf6">
 <link rel="modulepreload" href="matiere.js?v=b22f785cb6">
-<link rel="modulepreload" href="systemes.js?v=15077b1e0e">
+<link rel="modulepreload" href="systemes.js?v=a9dafd044e">
 <link rel="modulepreload" href="cycle.js?v=d28a66b798">
-<link rel="modulepreload" href="i18n.js?v=93709a3322">
+<link rel="modulepreload" href="i18n.js?v=dbe7895578">
 <link rel="modulepreload" href="revision.js?v=f53ac12004">
-<link rel="modulepreload" href="etude.js?v=0f42170e43">
-<link rel="modulepreload" href="schemas.js?v=1bc527c21c">
+<link rel="modulepreload" href="etude.js?v=a4d4d17e9f">
+<link rel="modulepreload" href="schemas.js?v=3e5b31146b">
 <link rel="modulepreload" href="atlas/commun.js?v=185a93bec2">
 <link rel="modulepreload" href="atlas/battement.js?v=6bbe6cc566">
 <link rel="modulepreload" href="atlas/cycle-hormonal.js?v=827457a40f">
 <link rel="modulepreload" href="atlas/fleches.js?v=a476c26fef">
 <link rel="modulepreload" href="atlas/legendes.js?v=32bc7a2ad5">
-<link rel="modulepreload" href="atlas/boussole.js?v=458971e8f1">
-<link rel="modulepreload" href="atlas/guide.js?v=39705810a6">
+<link rel="modulepreload" href="atlas/boussole.js?v=84de4323a3">
+<link rel="modulepreload" href="atlas/guide.js?v=859c1b7095">
 <link rel="modulepreload" href="atlas/panneaux.js?v=ac9a1da85a">
 <link rel="modulepreload" href="atlas/puzzle.js?v=4451b2fa6d">
 <link rel="modulepreload" href="atlas/annuler.js?v=3105b7c735">
@@ -64,7 +64,7 @@
 <link rel="modulepreload" href="urinaire.js?v=ab29390480">
 <link rel="modulepreload" href="reproducteur.js?v=1ac5338252">
 <link rel="modulepreload" href="peau.js?v=11d449dc8f">
-<link rel="modulepreload" href="vue3d.js?v=9d5502cc69">
+<link rel="modulepreload" href="vue3d.js?v=81ab0e5d38">
 <!-- /modules -->
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -227,7 +227,11 @@ dd { margin: 0; font-size: 13.5px; line-height: 1.55; }
   background: transparent; cursor: pointer; font-size: 13.5px; font-weight: 500; white-space: nowrap;
 }
 .btn:hover:not(:disabled) { background: var(--accent-soft); }
-.devtag { font: 600 11px/1 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #fff; background: #c0602f; border-radius: 6px; padding: 4px 6px; margin-left: 8px; vertical-align: middle; }
+.devtag { font: 600 11px/1 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #fff; background: #c0602f; border-radius: 6px; padding: 4px 6px; margin-left: 8px; vertical-align: middle; border: 0; cursor: pointer; pointer-events: auto; position: relative; }
+.devtag[hidden] { display: none; }
+.devtag::after { content: ""; position: absolute; inset: -9px -6px; }   /* zone à toucher plus haute que l'étiquette */
+.devtag:hover { background: #a34e22; }
+.devtag:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .btn:disabled { opacity: .35; cursor: default; }
 .btn.on { background: var(--accent); color: var(--panel-solid); }
 .btn svg { width: 17px; height: 17px; }
@@ -606,6 +610,26 @@ body.cache-noms .clabel.mark { cursor: pointer; }
 .apcm { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; }
 .apcm b { display: inline-block; min-width: 72px; font-weight: 600; color: var(--ink); }
 @media (max-width: 600px) { .apintro { padding: 0 16px 12px; font-size: 14px; } .apropos .gbody dl { grid-template-columns: 1fr; } }
+/* Site dev : différences avec le vrai site (atlas/differences.js) */
+.diffs .ghead .btn { text-decoration: none; }
+.diffs .ghead #diffVrai { margin-left: auto; }
+.diffs .gbody h3 span { width: auto; min-width: 22px; padding: 0 6px; border-radius: 11px; }
+.dliste { list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 1.5; }
+.dliste li { padding: 10px 0; border-top: 1px solid var(--line); }
+.dliste li:first-child { border-top: 0; }
+.dliste h4 { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.dliste p { margin: 2px 0 0; color: var(--muted); }
+.gbody .davap { grid-template-columns: 76px 1fr; gap: 2px 12px; margin: 4px 0 0; }
+.gbody .davap dt, .gbody .davap dd { padding: 0; border: 0; }
+.gbody .davap dt { font-size: 12.5px; line-height: 1.7; font-weight: 500; color: var(--muted); }
+.gbody .davap dd { color: var(--ink); }
+.gbody .davap dd:first-of-type { color: var(--muted); }
+.dliens { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.dlien { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; font-size: 12.5px; }
+.dlien a { padding: 4px 11px; color: var(--accent); text-decoration: none; }
+.dlien a + a { border-left: 1px solid var(--line); color: var(--muted); }
+.dlien a:hover { background: var(--accent-soft); }
+@media (max-width: 600px) { .gbody .davap { grid-template-columns: 76px 1fr; } .dlien a { padding: 7px 12px; } }
 /* Teintes alternées et séparations légères dans tous les menus */
 :root { --tint: color-mix(in srgb, var(--accent) 6%, var(--panel-solid)); }
 .tabs .tab + .tab { border-top: 1px solid var(--line); border-radius: 0; }
@@ -1023,7 +1047,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
     </button>
     <nav class="tabs glass" id="tabs" aria-label="Sections de l’atlas" hidden></nav>
   </div>
-  <div class="brand"><h1>Atlas <em>anatomique</em><span class="devtag" id="devTag" hidden>développement</span></h1><p id="subtitle">Chargement…</p></div>
+  <div class="brand"><h1>Atlas <em>anatomique</em><button class="devtag" id="devTag" type="button" aria-haspopup="dialog" title="Voir les différences avec le vrai site" hidden>développement</button></h1><p id="subtitle">Chargement…</p></div>
   <button class="guidebtn glass" id="bGuide" type="button" title="Aide : guide de l’atlas, visite guidée, à propos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span class="flbl2">Aide</span></button>
   <button class="guidebtn etudebtn glass" id="bEtude" type="button" title="Espace Étude : cours, schémas, quiz, examen blanc, erreurs à revoir" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5 12 4l10 4.5-10 4.5z"/><path d="M6 10.5V16c2.5 2 9.5 2 12 0v-5.5M22 8.5V14"/></svg><span class="flbl2">Étude</span></button>
 </header>
@@ -1118,6 +1142,18 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
       </dl>
     </section>
   </div>
+</div>
+</div>
+
+<div class="guide-fond" id="diffFond" hidden>
+<div class="guide diffs glass" role="dialog" aria-modal="true" aria-labelledby="diffTitre">
+  <div class="ghead">
+    <h2 id="diffTitre">Différences avec le vrai site</h2>
+    <a class="btn" id="diffVrai" target="_blank" rel="noopener" hidden>Ouvrir le vrai site</a>
+    <button class="btn" id="diffX" type="button">Fermer</button>
+  </div>
+  <p class="apintro" id="diffIntro" aria-live="polite"></p>
+  <div class="gbody" id="diffCorps"></div>
 </div>
 </div>
 
@@ -1218,7 +1254,7 @@ body.schema-on .dock { margin: 0; left: calc(50% - (var(--schw) + 16px) / 2); tr
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><span class="lbl">Recentrer</span></button>
 </div>
 
-<script type="module" src="app.js?v=7d1b9289cf"></script>
+<script type="module" src="app.js?v=904dbd8f35"></script>
 <script src="pwa.js?v=a5a62db855" defer></script>
 
 </body></html>
