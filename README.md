@@ -212,6 +212,7 @@ Après un changement de `GARDEES`, relancer aussi `outils/legendes.py` et monter
 - 9 décembre 2026 : tout l'atlas est publié sur le site normal (Urinaire, Reproducteur, cycle hormonal, Légendes du cours, Cacher les noms, anglais).
 - 11 décembre 2026 : l'Espace Étude et les schémas du cours sont publiés aussi ; `?dev` ne montre plus que l'étiquette « développement » (et les sections de `EN_DEV`, vide).
 - Version de développement, avec tout : ajouter `?dev` à l'adresse, par exemple https://antoinelcs.github.io/atlas-anatomie/?dev (une étiquette « Développement » s'affiche à côté du titre).
+- **Différences avec le vrai site** (24 décembre 2026) : l'étiquette « développement » est un bouton qui ouvre la liste de ce qui change (`atlas/differences.js`). **À chaque changement visible fait sur `dev`, ajouter une entrée dans `data/nouveautes.json`** (`id` unique, `type` : modeles, contenu, etude, affichage ou vitesse, `titre`, `texte` ou `avant`/`apres`, `sections`) et sa traduction dans `outils/i18n/interface.tsv`. Sur le site dev, la page lit aussi le fichier du vrai site et retire ce qui y est déjà : la liste se vide seule quand `dev` passe sur `main`, il n'y a rien à effacer.
 - Pour publier une section vérifiée : la retirer de `EN_DEV` dans `systemes.js`.
 
 ## Placement des modèles dessinés (4 décembre 2026, version ?dev)

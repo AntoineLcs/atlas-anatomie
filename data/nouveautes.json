@@ -1,0 +1,223 @@
+[
+ {
+  "id": "organes-femme",
+  "type": "modeles",
+  "date": "2026-12-22",
+  "titre": "Organes féminins redessinés",
+  "texte": "Utérus, ovaires, trompes, col, vagin et vulve ont des formes plus réalistes et un aspect de tissu. À regarder avec le modèle Femme.",
+  "sections": [
+   "reproducteur",
+   "endocrine"
+  ]
+ },
+ {
+  "id": "organes-homme",
+  "type": "modeles",
+  "date": "2026-12-22",
+  "titre": "Organes masculins redessinés",
+  "texte": "La coupe du testicule, le spermatozoïde et le scrotum sont refaits ; testicules et épididymes sont plus lisses.",
+  "sections": [
+   "reproducteur"
+  ]
+ },
+ {
+  "id": "organes-rein",
+  "type": "modeles",
+  "date": "2026-12-22",
+  "titre": "Rein et néphron redessinés",
+  "texte": "Le rein en coupe, le néphron, le corpuscule rénal et la barrière de filtration sont plus réalistes.",
+  "sections": [
+   "urinaire"
+  ]
+ },
+ {
+  "id": "grain-tissu",
+  "type": "modeles",
+  "date": "2026-12-22",
+  "titre": "Aspect de tissu sur la peau et les tissus",
+  "texte": "Les surfaces ont un léger grain au lieu d’être lisses. Les formes ne changent pas.",
+  "sections": [
+   "peau",
+   "tissus"
+  ]
+ },
+ {
+  "id": "contenu-eau",
+  "type": "contenu",
+  "date": "2026-12-22",
+  "titre": "Eau réabsorbée par le tubule contourné proximal",
+  "avant": "90 % de l’eau",
+  "apres": "65 % de l’eau (90 % est le total de la réabsorption obligatoire)",
+  "sections": [
+   "urinaire"
+  ]
+ },
+ {
+  "id": "contenu-contraception",
+  "type": "contenu",
+  "date": "2026-12-22",
+  "titre": "Efficacité de la contraception",
+  "avant": "Chiffres donnés « en usage courant », diaphragme environ 90 %",
+  "apres": "Sans « en usage courant », diaphragme 90 % avec un spermicide",
+  "sections": [
+   "reproducteur"
+  ]
+ },
+ {
+  "id": "contenu-symphyses",
+  "type": "contenu",
+  "date": "2026-12-22",
+  "titre": "Mobilité des symphyses",
+  "avant": "« Faible, de 0 à ± » et « presque immobile »",
+  "apres": "« Mobilité + (faible) » partout",
+  "sections": [
+   "articulations"
+  ]
+ },
+ {
+  "id": "contenu-vitamine-d",
+  "type": "contenu",
+  "date": "2026-12-22",
+  "titre": "Molécule à l’origine de la vitamine D",
+  "avant": "7-hydrocholestérol",
+  "apres": "7-déhydrocholestérol (le cours signale que la slide écrit autre chose)",
+  "sections": [
+   "peau"
+  ]
+ },
+ {
+  "id": "contenu-recepteurs",
+  "type": "contenu",
+  "date": "2026-12-22",
+  "titre": "Récepteurs du froid et du chaud",
+  "avant": "Terminaison libre = douleur seulement",
+  "apres": "Terminaison libre = douleur, froid et chaud",
+  "sections": [
+   "peau"
+  ]
+ },
+ {
+  "id": "contenu-surrenale",
+  "type": "contenu",
+  "date": "2026-12-22",
+  "titre": "Rapports de la glande surrénale (CM 4, slide 26)",
+  "avant": "Veine cave supérieure (VCS)",
+  "apres": "Veine cave inférieure (le cours signale que la slide écrit VCS)",
+  "sections": [
+   "etude/cours"
+  ]
+ },
+ {
+  "id": "contenu-dhea",
+  "type": "contenu",
+  "date": "2026-12-22",
+  "titre": "Androgènes de la surrénale",
+  "avant": "DHA",
+  "apres": "DHEA (ou DHA)",
+  "sections": [
+   "endocrine"
+  ]
+ },
+ {
+  "id": "contenu-cintre",
+  "type": "contenu",
+  "date": "2026-12-22",
+  "titre": "Limite basse de l’abdomen",
+  "avant": "Ceinture ilio-pubienne",
+  "apres": "Cintre ilio-pubien",
+  "sections": [
+   "digestif"
+  ]
+ },
+ {
+  "id": "etude-modele",
+  "type": "etude",
+  "date": "2026-12-22",
+  "titre": "Toucher le modèle ne répond plus à ta place",
+  "texte": "Dans le quiz et l’examen, un clic sur la 3D ne compte comme réponse que pour les questions « Retrouver ».",
+  "sections": [
+   "etude/quiz",
+   "etude/examen"
+  ]
+ },
+ {
+  "id": "etude-deux-sexes",
+  "type": "etude",
+  "date": "2026-12-22",
+  "titre": "Organes des deux sexes à réviser",
+  "texte": "Avant, l’Étude cachait les organes féminins quand l’atlas était réglé sur Homme.",
+  "sections": [
+   "etude/fiches"
+  ]
+ },
+ {
+  "id": "etude-correction",
+  "type": "etude",
+  "date": "2026-12-22",
+  "titre": "La correction reste après « Voir la fiche »",
+  "texte": "Avant, la question était bloquée au retour et comptée deux fois.",
+  "sections": [
+   "etude/quiz"
+  ]
+ },
+ {
+  "id": "etude-coeur-repere",
+  "type": "etude",
+  "date": "2026-12-22",
+  "titre": "Le cœur ne reste plus rouge dans Respiratoire",
+  "texte": "Dans les questions « Nommer », il attirait l’œil alors qu’il n’était pas la réponse.",
+  "sections": [
+   "etude/quiz"
+  ]
+ },
+ {
+  "id": "affichage-pincer",
+  "type": "affichage",
+  "date": "2026-12-22",
+  "titre": "Zoomer à deux doigts sur un organe",
+  "texte": "Sur téléphone, pincer sur un organe zoome au lieu de le déplacer.",
+  "sections": [
+   "corps"
+  ]
+ },
+ {
+  "id": "affichage-noms",
+  "type": "affichage",
+  "date": "2026-12-22",
+  "titre": "Bouton « +N noms »",
+  "texte": "Quand toutes les étiquettes ne tiennent pas, celles en trop sont retirées et ce bouton range la fiche pour en montrer plus.",
+  "sections": [
+   "digestif"
+  ]
+ },
+ {
+  "id": "affichage-divers",
+  "type": "affichage",
+  "date": "2026-12-22",
+  "titre": "Petits écrans et chargement",
+  "texte": "Le titre ne passe plus sous la fiche sur un écran moyen, on peut changer d’avis pendant un chargement, et un message s’affiche si la 3D n’est pas disponible.",
+  "sections": [
+   "corps"
+  ]
+ },
+ {
+  "id": "vitesse-modeles",
+  "type": "vitesse",
+  "date": "2026-12-22",
+  "titre": "Téléchargement plus léger",
+  "texte": "Tous les modèles 3D pèsent 5,7 Mo au lieu de 8,9 Mo, et le premier se charge dès l’ouverture de la page.",
+  "sections": [
+   "corps"
+  ]
+ },
+ {
+  "id": "vitesse-veille",
+  "type": "vitesse",
+  "date": "2026-12-22",
+  "titre": "La 3D se repose quand rien ne bouge",
+  "texte": "L’ordinateur et le téléphone chauffent moins pendant la lecture d’une fiche.",
+  "sections": [
+   "corps"
+  ]
+ }
+]

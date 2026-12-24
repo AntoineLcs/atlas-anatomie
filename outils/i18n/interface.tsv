@@ -639,3 +639,69 @@ Ouvrir la section	Open the section
 Pas assez de place pour tous les noms : range la fiche pour en voir plus, ou touche une partie dans la fiche	Not enough room for all the names: fold the card to see more, or tap a part in the card
 La 3D ne peut pas s’afficher : ce navigateur n’a pas accès à WebGL. Active l’accélération matérielle dans ses réglages ou essaie un autre navigateur, puis recharge la page.	3D cannot be displayed: this browser has no access to WebGL. Turn on hardware acceleration in its settings or try another browser, then reload the page.
 +{0} nom	+{0} name
+Organes féminins redessinés	Female organs redrawn
+Utérus, ovaires, trompes, col, vagin et vulve ont des formes plus réalistes et un aspect de tissu. À regarder avec le modèle Femme.	Uterus, ovaries, tubes, cervix, vagina and vulva have more realistic shapes and a tissue-like surface. Best seen with the Female model.
+Organes masculins redessinés	Male organs redrawn
+La coupe du testicule, le spermatozoïde et le scrotum sont refaits ; testicules et épididymes sont plus lisses.	The testis section, the sperm cell and the scrotum are redone; testes and epididymides are smoother.
+Rein et néphron redessinés	Kidney and nephron redrawn
+Le rein en coupe, le néphron, le corpuscule rénal et la barrière de filtration sont plus réalistes.	The kidney section, the nephron, the renal corpuscle and the filtration barrier are more realistic.
+Aspect de tissu sur la peau et les tissus	Tissue-like surface on the skin and tissues
+Les surfaces ont un léger grain au lieu d’être lisses. Les formes ne changent pas.	Surfaces have a slight grain instead of being smooth. The shapes do not change.
+Eau réabsorbée par le tubule contourné proximal	Water reabsorbed by the proximal convoluted tubule
+90 % de l’eau	90 % of the water
+65 % de l’eau (90 % est le total de la réabsorption obligatoire)	65 % of the water (90 % is the total obligatory reabsorption)
+Efficacité de la contraception	Effectiveness of contraception
+Chiffres donnés « en usage courant », diaphragme environ 90 %	Figures given “in typical use”, diaphragm about 90 %
+Sans « en usage courant », diaphragme 90 % avec un spermicide	Without “in typical use”, diaphragm 90 % with a spermicide
+Mobilité des symphyses	Mobility of symphyses
+« Faible, de 0 à ± » et « presque immobile »	“Little mobility, from 0 to ±” and “almost immobile”
+« Mobilité + (faible) » partout	“Mobility + (low)” everywhere
+Molécule à l’origine de la vitamine D	Molecule that vitamin D is made from
+7-hydrocholestérol	7-hydrocholesterol
+7-déhydrocholestérol (le cours signale que la slide écrit autre chose)	7-dehydrocholesterol (the course notes that the slide says otherwise)
+Récepteurs du froid et du chaud	Cold and heat receptors
+Terminaison libre = douleur seulement	Free ending = pain only
+Terminaison libre = douleur, froid et chaud	Free ending = pain, cold and heat
+Rapports de la glande surrénale (CM 4, slide 26)	Relations of the adrenal gland (CM 4, slide 26)
+Veine cave supérieure (VCS)	Superior vena cava (SVC)
+Veine cave inférieure (le cours signale que la slide écrit VCS)	Inferior vena cava (the course notes that the slide says SVC)
+Androgènes de la surrénale	Adrenal androgens
+DHA	DHA
+DHEA (ou DHA)	DHEA (or DHA)
+Limite basse de l’abdomen	Lower limit of the abdomen
+Ceinture ilio-pubienne	Iliopubic girdle
+Cintre ilio-pubien	Iliopubic arch
+Toucher le modèle ne répond plus à ta place	Touching the model no longer answers for you
+Dans le quiz et l’examen, un clic sur la 3D ne compte comme réponse que pour les questions « Retrouver ».	In the quiz and the exam, a click on the 3D only counts as an answer for “Find” questions.
+Organes des deux sexes à réviser	Organs of both sexes to study
+Avant, l’Étude cachait les organes féminins quand l’atlas était réglé sur Homme.	Before, Study hid the female organs when the atlas was set to Male.
+La correction reste après « Voir la fiche »	The correction stays after “See the card”
+Avant, la question était bloquée au retour et comptée deux fois.	Before, the question was stuck when you came back and counted twice.
+Le cœur ne reste plus rouge dans Respiratoire	The heart no longer stays red in Respiratory
+Dans les questions « Nommer », il attirait l’œil alors qu’il n’était pas la réponse.	In “Name” questions, it drew the eye although it was not the answer.
+Zoomer à deux doigts sur un organe	Pinching to zoom on an organ
+Sur téléphone, pincer sur un organe zoome au lieu de le déplacer.	On a phone, pinching on an organ zooms instead of moving it.
+Bouton « +N noms »	“+N names” button
+Quand toutes les étiquettes ne tiennent pas, celles en trop sont retirées et ce bouton range la fiche pour en montrer plus.	When the labels do not all fit, the extra ones are removed and this button folds the card to show more.
+Petits écrans et chargement	Small screens and loading
+Le titre ne passe plus sous la fiche sur un écran moyen, on peut changer d’avis pendant un chargement, et un message s’affiche si la 3D n’est pas disponible.	The title no longer slips under the card on a medium screen, you can change your mind while a section loads, and a message appears if 3D is not available.
+Téléchargement plus léger	Lighter download
+Tous les modèles 3D pèsent 5,7 Mo au lieu de 8,9 Mo, et le premier se charge dès l’ouverture de la page.	All the 3D models weigh 5.7 MB instead of 8.9 MB, and the first one loads as soon as the page opens.
+La 3D se repose quand rien ne bouge	The 3D rests when nothing moves
+L’ordinateur et le téléphone chauffent moins pendant la lecture d’une fiche.	Computers and phones heat up less while you read a card.
+Différences avec le vrai site	Differences from the main site
+Voir les différences avec le vrai site	See the differences from the main site
+Comparaison en cours…	Comparing…
+{0} différences entre cette version et le vrai site.	{0} differences between this version and the main site.
+{0} différence entre cette version et le vrai site.	{0} difference between this version and the main site.
+Aucune différence : le vrai site a déjà tout ce qui est ici.	No differences: the main site already has everything that is here.
+Les deux sites ne sont pas identiques, mais aucune différence n’a encore été décrite ici.	The two sites are not identical, but no difference has been described here yet.
+Le vrai site n’a pas pu être lu : cette liste peut contenir des changements déjà publiés.	The main site could not be read: this list may include changes that are already published.
+La liste des différences n’a pas pu être chargée. Vérifie ta connexion puis réessaie.	The list of differences could not be loaded. Check your connection and try again.
+Contenu du cours corrigé	Corrected course content
+Affichage et gestes	Display and gestures
+Vitesse	Speed
+Vrai site	Main site
+Site dev	Dev site
+Ouvrir le vrai site	Open the main site
+Sur le vrai site	On the main site

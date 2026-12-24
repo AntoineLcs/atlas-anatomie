@@ -251,6 +251,22 @@ try {
   const st = await en.textContent('#subtitle');
   verifier(/anatomical pieces/.test(st), 'sous-titre pas traduit : ' + st);
   console.log('ok  anglais : ' + st);
+  // Version de développement (?dev) : l'étiquette ouvre la liste des différences, traduite, et un lien mène à la section
+  etape = 'différences du site dev';
+  verifier(!(await en.isVisible('#devTag')), 'l’étiquette « développement » s’affiche hors de la version de développement');
+  await en.goto(BASE + '?dev', { waitUntil: 'domcontentloaded', timeout: 60000 }); await charge(en);
+  await en.click('#devTag');
+  const attendues = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/nouveautes.json'), 'utf8'));
+  await en.waitForFunction((n) => document.querySelectorAll('#diffCorps li').length === n, attendues.length, { timeout: 10000 })
+    .catch(() => verifier(false, 'la liste des différences n’affiche pas toutes les entrées de data/nouveautes.json'));
+  const nonTraduits = await en.evaluate((T) => { const v = document.getElementById('diffCorps').textContent; return T.filter((t) => t && v.includes(t)); }, attendues.map((n) => n.titre));
+  verifier(!nonTraduits.length, 'différences sans traduction anglaise : ' + nonTraduits.join(' / '));
+  await en.keyboard.press('Escape'); verifier(await en.$eval('#diffFond', (f) => f.hidden), 'Échap ne ferme pas la liste des différences');
+  if (attendues.length) {
+    await en.click('#devTag'); await en.click('#diffCorps [data-ici]');
+    verifier(await en.$eval('#diffFond', (f) => f.hidden) && await en.evaluate(() => location.hash.length > 1), 'un lien de la liste des différences ne mène pas à la section');
+  }
+  console.log('ok  différences du site dev');
   await en.context().close();
 
   // 5. Téléphone

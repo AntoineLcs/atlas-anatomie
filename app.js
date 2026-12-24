@@ -3,19 +3,19 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { chargerMaillages, octets } from './maillages.js?v=468be03cf6';
 import { preparerMatiere, habiller } from './matiere.js?v=b22f785cb6';
-import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=15077b1e0e';
+import { SYSTEMES, ORDRE, BIENTOT, DEV } from './systemes.js?v=a9dafd044e';
 import * as CY from './cycle.js?v=d28a66b798';
-import { traduireObjet, observer } from './i18n.js?v=93709a3322';
+import { traduireObjet, observer } from './i18n.js?v=dbe7895578';
 import { revEtat } from './revision.js?v=f53ac12004';
-import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=0f42170e43';
-import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=1bc527c21c';
+import { initEtude, ouvrirEtude, fermerEtude, etudeOuverte } from './etude.js?v=a4d4d17e9f';
+import { initSchemas, schemasSection, schemasPiece, schemasDispo, setSchema, schemaOuvert } from './schemas.js?v=3e5b31146b';
 import { $, reduceMotion, tactile, esc } from './atlas/commun.js?v=185a93bec2';
 import { installer as installerBattement } from './atlas/battement.js?v=6bbe6cc566';
 import { installer as installerCycle } from './atlas/cycle-hormonal.js?v=827457a40f';
 import { installer as installerFleches } from './atlas/fleches.js?v=a476c26fef';
 import { installer as installerLegendes } from './atlas/legendes.js?v=32bc7a2ad5';
-import { installer as installerBoussole } from './atlas/boussole.js?v=458971e8f1';
-import { installer as installerGuide } from './atlas/guide.js?v=39705810a6';
+import { installer as installerBoussole } from './atlas/boussole.js?v=84de4323a3';
+import { installer as installerGuide } from './atlas/guide.js?v=859c1b7095';
 import { installer as installerPanneaux } from './atlas/panneaux.js?v=ac9a1da85a';
 import { installer as installerPuzzle } from './atlas/puzzle.js?v=4451b2fa6d';
 import { installer as installerAnnuler } from './atlas/annuler.js?v=3105b7c735';
@@ -1054,7 +1054,7 @@ function clearScene() {
 }
 // Menu déroulant des sections, tout à gauche : il ne recouvre la scène que lorsqu'on l'ouvre
 const SEC_COUL = (id) => SYSTEMES[id].couleur || 'conic-gradient(#c98a5a 0 25%, #d98c95 0 50%, #b9524e 0 75%, #d8cdb6 0)';
-if (DEV) { $('devTag').hidden = false; document.querySelectorAll('.devonly').forEach((e) => { e.hidden = false; }); }   // version de développement : sections en cours de vérification visibles
+if (DEV) { import('./atlas/differences.js?v=7230f7cf9e').then((m) => m.installer()); document.querySelectorAll('.devonly').forEach((e) => { e.hidden = false; }); }   // version de développement : sections en cours de vérification visibles
 function buildTabs() {
   $('tabs').innerHTML = ORDRE.map((id) =>
     `<button class="tab" type="button" data-sys="${id}" aria-selected="false"><span class="dot" style="background:${SEC_COUL(id)}"></span>${SYSTEMES[id].court}<span class="rv" hidden></span><small>${SYSTEMES[id].cours}</small></button>`).join('') +
